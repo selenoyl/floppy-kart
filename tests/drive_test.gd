@@ -46,12 +46,16 @@ func _test_kart(stats: Resource) -> void:
 	await _restart(Vector3(0, 1, 10))
 	_kart.global_transform = Transform3D(Basis(Vector3.FORWARD, PI), Vector3(0, 1.5, 10))
 	await _wait(1.0)
+	_check("driver falls out upside down", _player.kart == null)
+	# Out of the way, so the kart doesn't land on them.
+	_player.place_at(Vector3(3, 0.1, 10), 0.0)
 	_press("reset_kart")
 	await _wait(1.5)
 	_check("reset flips it upright", _kart.global_basis.y.y > 0.95 and absf(_kart.global_position.y - ride_height) < 0.1)
 
 
 func _test_once() -> void:
+	await _restart(Vector3(0, 1, 10))
 	var old: String = _box.get_node("HUD/KartName").text
 	_press("next_kart")
 	await _wait(0.2)

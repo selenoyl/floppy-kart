@@ -7,6 +7,8 @@
 script = ExtResource("1")
 display_name = "Shopping Trolley"
 body_scene = ExtResource("2")
+seat = Vector3(0, 0.05, 0.35)
+knee_bend = 0.0
 top_speed = 21.0
 acceleration = 20.0
 braking = 34.0

@@ -8,16 +8,24 @@ Crash test dummies, terrible karts. Working title.
 2. In Godot, choose Import and pick `project.godot`.
 3. Press F5.
 
-| Action | Keyboard | Controller |
+| Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | Accelerate / brake and reverse | W / S | Right / left trigger |
 | Steer | A / D | Left stick |
 | Hop / drift | Space, hold while turning | A |
-| Flip upright | R | Back |
-| Next kart | Tab | Y |
+| Run | WASD | Left stick |
+| Look around on foot | Mouse | Right stick |
+| Jump | Space | A |
+| Get in, get out, heave a tipped kart upright | E | Y |
+| Flip the nearest kart upright | R | Back |
+| Next kart type | Tab | D-pad right |
 | Tuning sliders | T | |
+| Free the mouse pointer | Esc, click to go back | |
+
+Getting out at speed means bailing out.
 
 Hold a drift until the sparks turn blue or orange, then let go for a boost. Orange lasts longer.
+Steer the other way to swing into a drift on the other side and keep the charge.
 
 ## Change how a kart handles
 
@@ -31,3 +39,4 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
 
     godot --headless --fixed-fps 60 --path . -s tests/drive_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/stunt_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd

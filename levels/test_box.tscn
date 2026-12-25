@@ -2,18 +2,19 @@
 
 [ext_resource type="Script" path="res://levels/test_box.gd" id="e0"]
 [ext_resource type="PackedScene" path="res://karts/kart.tscn" id="e1"]
-[ext_resource type="Script" path="res://karts/player_driver.gd" id="e2"]
-[ext_resource type="Script" path="res://levels/chase_camera.gd" id="e3"]
-[ext_resource type="PackedScene" path="res://levels/cone.tscn" id="e4"]
-[ext_resource type="Shader" path="res://levels/grid.gdshader" id="e5"]
-[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e6"]
-[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e7"]
-[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e8"]
-[ext_resource type="Script" path="res://karts/kart_stats.gd" id="e9"]
-[ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e10"]
+[ext_resource type="Script" path="res://dummies/player_input.gd" id="e2"]
+[ext_resource type="Script" path="res://levels/follow_camera.gd" id="e3"]
+[ext_resource type="PackedScene" path="res://dummies/dummy.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://levels/cone.tscn" id="e5"]
+[ext_resource type="Shader" path="res://levels/grid.gdshader" id="e6"]
+[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e7"]
+[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e8"]
+[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e9"]
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="e10"]
+[ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e11"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.8, 0.72, 0.2, 1)
@@ -160,7 +161,7 @@ radial_segments = 48
 
 [node name="TestBox" type="Node3D"]
 script = ExtResource("e0")
-garage = Array[ExtResource("e9")]([ExtResource("e6"), ExtResource("e7"), ExtResource("e8")])
+garage = Array[ExtResource("e10")]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9")])
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("s4")
@@ -218,58 +219,58 @@ mesh = SubResource("s14")
 
 [node name="Cones" type="Node3D" parent="."]
 
-[node name="Slalom0" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom0" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 30)
 
-[node name="Slalom1" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom1" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 22)
 
-[node name="Slalom2" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom2" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 14)
 
-[node name="Slalom3" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom3" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 6)
 
-[node name="Slalom4" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom4" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -2)
 
-[node name="Slalom5" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom5" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -10)
 
-[node name="Slalom6" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom6" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -18)
 
-[node name="Slalom7" parent="Cones" instance=ExtResource("e4")]
+[node name="Slalom7" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -26)
 
-[node name="Pins0_0" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins0_0" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -30)
 
-[node name="Pins1_0" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins1_0" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.45, 0, -30.9)
 
-[node name="Pins1_1" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins1_1" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.55, 0, -30.9)
 
-[node name="Pins2_0" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins2_0" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.9, 0, -31.8)
 
-[node name="Pins2_1" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins2_1" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -31.8)
 
-[node name="Pins2_2" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins2_2" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.1, 0, -31.8)
 
-[node name="Pins3_0" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins3_0" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.35, 0, -32.7)
 
-[node name="Pins3_1" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins3_1" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.45, 0, -32.7)
 
-[node name="Pins3_2" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins3_2" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.55, 0, -32.7)
 
-[node name="Pins3_3" parent="Cones" instance=ExtResource("e4")]
+[node name="Pins3_3" parent="Cones" instance=ExtResource("e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.65, 0, -32.7)
 
 [node name="Stunts" type="Node3D" parent="."]
@@ -349,14 +350,50 @@ mesh = SubResource("s32")
 [node name="Kart" parent="." instance=ExtResource("e1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 40)
 
-[node name="PlayerDriver" type="Node" parent="Kart"]
-script = ExtResource("e2")
+[node name="ParkedKarts" type="Node3D" parent="."]
 
-[node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+[node name="Parked1" parent="ParkedKarts" instance=ExtResource("e1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 44)
+stats = ExtResource("e8")
+
+[node name="Parked2" parent="ParkedKarts" instance=ExtResource("e1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 44)
+stats = ExtResource("e9")
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="Person0" parent="People" instance=ExtResource("e4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 0.1, 8)
+paint = Color(0.9, 0.3, 0.25, 1)
+
+[node name="Person1" parent="People" instance=ExtResource("e4")]
+transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, -3, 0.1, -8)
+paint = Color(0.3, 0.6, 0.95, 1)
+
+[node name="Person2" parent="People" instance=ExtResource("e4")]
+transform = Transform3D(-0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, -0.17365, 9, 0.1, -20)
+paint = Color(0.4, 0.8, 0.35, 1)
+
+[node name="Person3" parent="People" instance=ExtResource("e4")]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, 42, 0.1, -18)
+paint = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Person4" parent="People" instance=ExtResource("e4")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -32, 0.1, 36)
+paint = Color(0.75, 0.45, 0.9, 1)
+
+[node name="Player" parent="." instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.1, 40)
+
+[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]
+script = ExtResource("e2")
+camera = NodePath("../../FollowCamera")
+
+[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 current = true
 far = 400.0
 script = ExtResource("e3")
-target = NodePath("../Kart")
+target = NodePath("../Player")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -399,13 +436,13 @@ offset_left = 24
 offset_top = -110
 offset_right = 800
 offset_bottom = -20
-text = "WASD or controller: drive     Space / A: hop, hold in a turn to drift, release to boost\nR / Back: flip upright     Tab / Y: next kart     T: tuning sliders"
+text = "WASD or controller: drive, run     Space / A: jump, hop, hold in a turn to drift\nE / Y: get in or out     R / Back: flip kart upright     Tab / D-pad right: next kart     T: tuning sliders"
 horizontal_alignment = 0
 theme_override_font_sizes/font_size = 18
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 
-[node name="Tuning" type="PanelContainer" parent="HUD" node_paths=PackedStringArray("kart")]
+[node name="Tuning" type="PanelContainer" parent="HUD"]
 visible = false
 anchor_left = 1.0
 anchor_right = 1.0
@@ -413,5 +450,4 @@ offset_left = -404.0
 offset_top = 16.0
 offset_right = -16.0
 grow_horizontal = 0
-script = ExtResource("e10")
-kart = NodePath("../../Kart")
+script = ExtResource("e11")

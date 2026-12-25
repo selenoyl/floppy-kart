@@ -5,6 +5,9 @@ extends SceneTree
 var _failures := 0
 var _box: Node3D
 var _kart: Node
+var _player: Node
+## Clears out the parked karts and people, so nothing gets in the way.
+var _empty_box := true
 
 
 func _initialize() -> void:
@@ -15,6 +18,10 @@ func _run() -> void:
 	_box = load("res://levels/test_box.tscn").instantiate()
 	root.add_child(_box)
 	_kart = _box.get_node("Kart")
+	_player = _box.get_node("Player")
+	if _empty_box:
+		_box.get_node("ParkedKarts").free()
+		_box.get_node("People").free()
 	var only := OS.get_cmdline_user_args()
 	var karts: Array = _box.garage if only.is_empty() else [_box.garage[int(only[0])]]
 	for stats in karts:
@@ -46,6 +53,8 @@ func _press(action: String) -> void:
 func _restart(point: Vector3) -> void:
 	_release()
 	_kart.place_at(point, 0.0)
+	if _player.kart != _kart:
+		_player.get_in(_kart)
 	await _wait(1.5)
 
 

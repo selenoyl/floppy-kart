@@ -1,37 +1,49 @@
 extends Node3D
-## The grey box where we find out whether the kart is fun.
+## The grey box where we find out whether the game is fun.
 
 @export var garage: Array[KartStats]
 
-var _current := 0
-
-@onready var _kart: Kart = $Kart
-@onready var _camera: Camera3D = $ChaseCamera
+@onready var _player: Dummy = $Player
+@onready var _camera: FollowCamera = $FollowCamera
 @onready var _tuning: TuningPanel = $HUD/Tuning
-@onready var _start: Transform3D = _kart.global_transform
+@onready var _start: Transform3D = $Kart.global_transform
 @onready var _name_label: Label = $HUD/KartName
 @onready var _speed_label: Label = $HUD/Speed
 
 
 func _ready() -> void:
-	_name_label.text = _kart.stats.display_name
+	_player.kart_changed.connect(_on_kart_changed)
+	_player.get_in($Kart)
 
 
 func _process(_delta: float) -> void:
-	_speed_label.text = "%d km/h" % roundi(absf(_kart.forward_speed()) * 3.6)
+	if _player.kart:
+		_speed_label.text = "%d km/h" % roundi(absf(_player.kart.forward_speed()) * 3.6)
+	else:
+		_speed_label.text = ""
 
 
 func _physics_process(_delta: float) -> void:
-	if _kart.global_position.y < -10.0:
-		_kart.place_at(_start.origin, _start.basis.get_euler().y)
-		_camera.snap()
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart.global_position.y < -10.0:
+			kart.place_at(_start.origin, _start.basis.get_euler().y)
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.global_position.y < -10.0:
+			dummy.place_at(_start.origin + Vector3(0, 0, 4), 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset_kart"):
-		_kart.flip_upright()
-	elif event.is_action_pressed("next_kart"):
-		_current = (_current + 1) % garage.size()
-		_kart.stats = garage[_current]
-		_name_label.text = _kart.stats.display_name
+		var kart := _player.kart if _player.kart else _player.nearest_kart(INF)
+		if kart:
+			kart.flip_upright()
+	elif event.is_action_pressed("next_kart") and _player.kart:
+		_player.kart.stats = garage[(garage.find(_player.kart.stats) + 1) % garage.size()]
+		_on_kart_changed(_player.kart)
+
+
+func _on_kart_changed(kart: Kart) -> void:
+	_name_label.text = kart.stats.display_name if kart else "On foot"
+	if kart:
+		_tuning.kart = kart
 		_tuning.show_stats()

@@ -1,0 +1,658 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dummies/dummy.gd" id="e0"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.98, 0.78, 0.1, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="PhysicsMaterial" id="s3"]
+friction = 0.7
+bounce = 0.25
+
+[sub_resource type="CapsuleShape3D" id="s4"]
+radius = 0.28
+height = 1.5
+
+[sub_resource type="CapsuleShape3D" id="s5"]
+radius = 0.2
+height = 0.64
+
+[sub_resource type="CapsuleMesh" id="s6"]
+material = SubResource("s0")
+radius = 0.2
+height = 0.64
+radial_segments = 12
+rings = 3
+
+[sub_resource type="CapsuleMesh" id="s7"]
+material = SubResource("s1")
+radius = 0.205
+height = 0.42
+radial_segments = 12
+rings = 3
+
+[sub_resource type="CylinderMesh" id="s8"]
+material = SubResource("s1")
+top_radius = 0.207
+bottom_radius = 0.207
+height = 0.07
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="s9"]
+material = SubResource("s1")
+size = Vector3(0.1, 0.1, 0.03)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s2")
+size = Vector3(0.1, 0.1, 0.03)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = SubResource("s2")
+size = Vector3(0.1, 0.1, 0.03)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = SubResource("s1")
+size = Vector3(0.1, 0.1, 0.03)
+
+[sub_resource type="SphereShape3D" id="s13"]
+radius = 0.2
+
+[sub_resource type="SphereMesh" id="s14"]
+material = SubResource("s0")
+radius = 0.2
+height = 0.4
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s15"]
+material = SubResource("s2")
+radius = 0.05
+height = 0.1
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s16"]
+material = SubResource("s1")
+radius = 0.025
+height = 0.05
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s17"]
+material = SubResource("s2")
+radius = 0.05
+height = 0.1
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s18"]
+material = SubResource("s1")
+radius = 0.025
+height = 0.05
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="s19"]
+material = SubResource("s1")
+size = Vector3(0.1, 0.02, 0.02)
+
+[sub_resource type="SphereMesh" id="s20"]
+material = SubResource("s1")
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s21"]
+material = SubResource("s1")
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s22"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s23"]
+material = SubResource("s0")
+radius = 0.07
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s24"]
+material = SubResource("s1")
+radius = 0.085
+height = 0.17
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s25"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s26"]
+material = SubResource("s0")
+radius = 0.065
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s27"]
+material = SubResource("s1")
+radius = 0.075
+height = 0.15
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s28"]
+material = SubResource("s1")
+radius = 0.09
+height = 0.18
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s29"]
+radius = 0.085
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="s30"]
+material = SubResource("s0")
+radius = 0.085
+height = 0.34
+radial_segments = 12
+rings = 3
+
+[sub_resource type="CapsuleShape3D" id="s31"]
+radius = 0.08
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="s32"]
+material = SubResource("s0")
+radius = 0.075
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s33"]
+material = SubResource("s1")
+radius = 0.085
+height = 0.17
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="s34"]
+material = SubResource("s1")
+size = Vector3(0.14, 0.09, 0.27)
+
+[sub_resource type="CapsuleShape3D" id="s35"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s36"]
+material = SubResource("s0")
+radius = 0.07
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s37"]
+material = SubResource("s1")
+radius = 0.085
+height = 0.17
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s38"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s39"]
+material = SubResource("s0")
+radius = 0.065
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s40"]
+material = SubResource("s1")
+radius = 0.075
+height = 0.15
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s41"]
+material = SubResource("s1")
+radius = 0.09
+height = 0.18
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s42"]
+radius = 0.085
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="s43"]
+material = SubResource("s0")
+radius = 0.085
+height = 0.34
+radial_segments = 12
+rings = 3
+
+[sub_resource type="CapsuleShape3D" id="s44"]
+radius = 0.08
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="s45"]
+material = SubResource("s0")
+radius = 0.075
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s46"]
+material = SubResource("s1")
+radius = 0.085
+height = 0.17
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="s47"]
+material = SubResource("s1")
+size = Vector3(0.14, 0.09, 0.27)
+
+[node name="Dummy" type="CharacterBody3D" groups=["dummies"]]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("e0")
+
+[node name="Capsule" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("s4")
+
+[node name="Parts" type="Node3D" parent="."]
+
+[node name="Joints" type="Node3D" parent="."]
+
+[node name="Torso" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 20.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Torso"]
+shape = SubResource("s5")
+
+[node name="PaintBody" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s6")
+
+[node name="Belt" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("s8")
+
+[node name="Mark0" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.13, -0.19)
+mesh = SubResource("s9")
+
+[node name="Mark1" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.13, -0.19)
+mesh = SubResource("s10")
+
+[node name="Mark2" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.03, -0.19)
+mesh = SubResource("s11")
+
+[node name="Mark3" type="MeshInstance3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.03, -0.19)
+mesh = SubResource("s12")
+
+[node name="Head" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 5.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Head"]
+shape = SubResource("s13")
+
+[node name="PaintHead" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s14")
+
+[node name="WhiteL" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.04, -0.165)
+mesh = SubResource("s15")
+
+[node name="PupilL" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.04, -0.205)
+mesh = SubResource("s16")
+
+[node name="WhiteR" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.04, -0.165)
+mesh = SubResource("s17")
+
+[node name="PupilR" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.04, -0.205)
+mesh = SubResource("s18")
+
+[node name="Mouth" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, -0.183)
+mesh = SubResource("s19")
+
+[node name="EarL" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0, 0)
+mesh = SubResource("s20")
+
+[node name="EarR" type="MeshInstance3D" parent="Parts/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0, 0)
+mesh = SubResource("s21")
+
+[node name="ArmL" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.93, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 2.5
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ArmL"]
+shape = SubResource("s22")
+
+[node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s23")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("s24")
+
+[node name="ForearmL" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.65, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 2.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ForearmL"]
+shape = SubResource("s25")
+
+[node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s26")
+
+[node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("s27")
+
+[node name="Hand" type="MeshInstance3D" parent="Parts/ForearmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("s28")
+
+[node name="ThighL" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.45, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 5.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ThighL"]
+shape = SubResource("s29")
+
+[node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s30")
+
+[node name="ShinL" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.17, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 4.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ShinL"]
+shape = SubResource("s31")
+
+[node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s32")
+
+[node name="Knee" type="MeshInstance3D" parent="Parts/ShinL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("s33")
+
+[node name="Foot" type="MeshInstance3D" parent="Parts/ShinL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
+mesh = SubResource("s34")
+
+[node name="ArmR" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.93, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 2.5
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ArmR"]
+shape = SubResource("s35")
+
+[node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s36")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("s37")
+
+[node name="ForearmR" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.65, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 2.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ForearmR"]
+shape = SubResource("s38")
+
+[node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s39")
+
+[node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("s40")
+
+[node name="Hand" type="MeshInstance3D" parent="Parts/ForearmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("s41")
+
+[node name="ThighR" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.45, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 5.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ThighR"]
+shape = SubResource("s42")
+
+[node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s43")
+
+[node name="ShinR" type="RigidBody3D" parent="Parts"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.17, 0)
+collision_layer = 0
+collision_mask = 0
+mass = 4.0
+physics_material_override = SubResource("s3")
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+can_sleep = false
+linear_damp = 0.1
+angular_damp = 2.0
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/ShinR"]
+shape = SubResource("s44")
+
+[node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s45")
+
+[node name="Knee" type="MeshInstance3D" parent="Parts/ShinR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("s46")
+
+[node name="Foot" type="MeshInstance3D" parent="Parts/ShinR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
+mesh = SubResource("s47")
+
+[node name="Head" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.17, 0)
+node_a = NodePath("../../Parts/Torso")
+node_b = NodePath("../../Parts/Head")
+swing_span = 0.8
+twist_span = 0.6
+
+[node name="ArmL" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.27, 1.06, 0)
+node_a = NodePath("../../Parts/Torso")
+node_b = NodePath("../../Parts/ArmL")
+swing_span = 1.9
+twist_span = 1.0
+
+[node name="ForearmL" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.29, 0.79, 0)
+node_a = NodePath("../../Parts/ArmL")
+node_b = NodePath("../../Parts/ForearmL")
+swing_span = 1.4
+twist_span = 0.4
+
+[node name="ThighL" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.11, 0.6, 0)
+node_a = NodePath("../../Parts/Torso")
+node_b = NodePath("../../Parts/ThighL")
+swing_span = 1.3
+twist_span = 0.4
+
+[node name="ShinL" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.11, 0.31, 0)
+node_a = NodePath("../../Parts/ThighL")
+node_b = NodePath("../../Parts/ShinL")
+swing_span = 1.3
+twist_span = 0.3
+
+[node name="ArmR" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.27, 1.06, 0)
+node_a = NodePath("../../Parts/Torso")
+node_b = NodePath("../../Parts/ArmR")
+swing_span = 1.9
+twist_span = 1.0
+
+[node name="ForearmR" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.29, 0.79, 0)
+node_a = NodePath("../../Parts/ArmR")
+node_b = NodePath("../../Parts/ForearmR")
+swing_span = 1.4
+twist_span = 0.4
+
+[node name="ThighR" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.11, 0.6, 0)
+node_a = NodePath("../../Parts/Torso")
+node_b = NodePath("../../Parts/ThighR")
+swing_span = 1.3
+twist_span = 0.4
+
+[node name="ShinR" type="ConeTwistJoint3D" parent="Joints"]
+top_level = true
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.11, 0.31, 0)
+node_a = NodePath("../../Parts/ThighR")
+node_b = NodePath("../../Parts/ShinR")
+swing_span = 1.3
+twist_span = 0.3

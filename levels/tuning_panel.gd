@@ -21,7 +21,7 @@ const SLIDERS := {
 	"lean": ["Body lean", 0.0, 0.6],
 }
 
-@export var kart: Kart
+var kart: Kart
 
 var _sliders := {}
 var _values := {}
@@ -41,12 +41,13 @@ func _ready() -> void:
 	_add_button(buttons, "Save", _save)
 	_add_button(buttons, "Undo changes", _undo)
 	buttons.add_child(_status)
-	show_stats()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_tuning"):
 		visible = not visible
+		# The sliders need a mouse pointer.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 
 
 ## Moves the sliders to match the current kart.

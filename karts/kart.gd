@@ -21,6 +21,9 @@ const BOOST_ACCELERATION := 2.5
 const AIR_LEVELLING := 5.0
 const AIR_STEERING := 2.0
 const SECONDS_BEFORE_SELF_RIGHTING := 2.5
+const SECONDS_BEFORE_DRIVER_FALLS_OUT := 0.5
+## Losing this much speed in a single physics step counts as a crash.
+const CRASH_SPEED_LOST := 8.0
 
 @export var stats: KartStats:
 	set(value):
@@ -34,6 +37,7 @@ var throttle := 0.0
 var steer := 0.0
 ## True while the drift button is held.
 var drift_held := false
+var driver: Dummy
 var wheels_on_ground := 0
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
@@ -44,6 +48,7 @@ var _drift_time := 0.0
 var _counter_steer_time := 0.0
 var _drift_was_held := false
 var _time_tipped := 0.0
+var _last_velocity := Vector3.ZERO
 var _body: Node3D
 var _wheel_spin := 0.0
 
@@ -52,6 +57,7 @@ var _wheel_spin := 0.0
 
 
 func _ready() -> void:
+	add_to_group("karts")
 	_apply_stats()
 
 
@@ -68,12 +74,24 @@ func place_at(point: Vector3, yaw: float) -> void:
 	_end_drift()
 	boost_left = 0.0
 	_time_tipped = 0.0
+	_last_velocity = Vector3.ZERO
 	reset_physics_interpolation()
 
 
 ## Puts a tipped-over kart back on its wheels where it is.
 func flip_upright() -> void:
 	place_at(global_position + Vector3.UP, global_rotation.y)
+
+
+func is_tipped() -> bool:
+	return global_basis.y.y < 0.4
+
+
+## Lets go of everything, for when the driver leaves.
+func release_controls() -> void:
+	throttle = 0.0
+	steer = 0.0
+	drift_held = false
 
 
 ## 0 for no boost earned yet, then 1 and 2.
@@ -94,6 +112,7 @@ func _apply_stats() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_check_for_crash()
 	var ground_normal := _push_springs()
 	boost_left = maxf(boost_left - delta, 0.0)
 	_update_drift(delta)
@@ -109,6 +128,15 @@ func _physics_process(delta: float) -> void:
 		_steady_in_air()
 	_right_itself(delta)
 	_move_wheel_visuals(delta)
+
+
+func _check_for_crash() -> void:
+	var lost := _last_velocity - linear_velocity
+	# Landing hard is not a crash, so only count speed lost along the ground.
+	var hit := Vector2(lost.x, lost.z).length()
+	if driver and hit > CRASH_SPEED_LOST:
+		driver.kart_crashed(_last_velocity)
+	_last_velocity = linear_velocity
 
 
 ## Holds the body up. Returns the average normal of the ground under the wheels.
@@ -250,8 +278,10 @@ func _steady_in_air() -> void:
 
 ## Rescues a kart that has been lying on its side or roof for a while.
 func _right_itself(delta: float) -> void:
-	if global_basis.y.y < 0.4 and linear_velocity.length() < 3.0:
+	if is_tipped() and linear_velocity.length() < 3.0:
 		_time_tipped += delta
+		if driver and _time_tipped > SECONDS_BEFORE_DRIVER_FALLS_OUT:
+			driver.go_limp(linear_velocity)
 		if _time_tipped > SECONDS_BEFORE_SELF_RIGHTING:
 			flip_upright()
 	else:

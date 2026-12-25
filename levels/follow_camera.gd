@@ -1,0 +1,84 @@
+class_name FollowCamera
+extends Camera3D
+## Chases the dummy's kart from behind, or orbits the dummy on foot.
+## On foot, the mouse or right stick looks around.
+
+const MOUSE_SPEED := 0.003
+const STICK_SPEED := 3.0
+
+@export var target: Dummy
+@export var kart_distance := 5.5
+@export var kart_height := 2.6
+@export var foot_distance := 4.2
+@export var follow_speed := 7.0
+@export var normal_fov := 70.0
+@export var fast_fov := 88.0
+
+var yaw := 0.0
+
+var _pitch := -0.3
+var _focus := Vector3.ZERO
+
+
+func _ready() -> void:
+	# This moves every drawn frame, so it must not be interpolated as well.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	snap.call_deferred()
+
+
+## Jumps straight behind the target.
+func snap() -> void:
+	yaw = target.global_rotation.y
+	_focus = _target_point()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_look(-event.relative * MOUSE_SPEED)
+	elif event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(delta: float) -> void:
+	var weight := 1.0 - exp(-follow_speed * delta)
+	var wide := 0.0
+	var offset: Vector3
+	var look_ahead := Vector3.ZERO
+	if target.kart:
+		var forward := -target.kart.get_global_transform_interpolated().basis.z
+		# Pointing straight up or down has no heading, so keep the last one.
+		if Vector2(forward.x, forward.z).length() > 0.2:
+			yaw = lerp_angle(yaw, atan2(-forward.x, -forward.z), weight)
+		var heading := Basis(Vector3.UP, yaw)
+		offset = heading * Vector3(0, kart_height, kart_distance)
+		look_ahead = heading * Vector3(0, 0.4, -2.0)
+		wide = clampf(target.kart.forward_speed() / target.kart.stats.top_speed, 0.0, 1.0)
+		_focus = _target_point()
+	else:
+		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
+		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
+		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
+	fov = lerpf(fov, lerpf(normal_fov, fast_fov, wide), weight)
+	global_position = _clear_of_walls(_focus, _focus + offset)
+	look_at(_focus + look_ahead)
+
+
+func _look(turn: Vector2) -> void:
+	if target.kart == null:
+		yaw = wrapf(yaw + turn.x, -PI, PI)
+		_pitch = clampf(_pitch + turn.y, -1.2, 0.3)
+
+
+func _target_point() -> Vector3:
+	if target.kart:
+		return target.kart.get_global_transform_interpolated().origin + Vector3.UP * 0.4
+	return target.torso.get_global_transform_interpolated().origin + Vector3.UP * 0.4
+
+
+func _clear_of_walls(from: Vector3, to: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position + hit.normal * 0.2 if hit else to

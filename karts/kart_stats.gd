@@ -6,6 +6,12 @@ extends Resource
 @export var display_name := "Kart"
 @export var body_scene: PackedScene
 
+@export_group("Driver")
+## Where the driver's hips go, from the middle of the kart.
+@export var seat := Vector3(0, 0.46, 0.05)
+## How far the driver's knees bend, in radians. 0 is legs straight out.
+@export_range(0.0, 2.0) var knee_bend := 1.3
+
 @export_group("Speed")
 ## Metres per second.
 @export var top_speed := 24.0
