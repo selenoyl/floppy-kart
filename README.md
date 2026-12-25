@@ -27,6 +27,8 @@ Crash test dummies, terrible karts. Working title.
 
 Getting out at speed means bailing out.
 
+To steal a kart, grab it with right click and hang on for 2 seconds. Hard turns shake people off.
+
 Hold a drift until the sparks turn blue or orange, then let go for a boost. Orange lasts longer.
 Steer the other way to swing into a drift on the other side and keep the charge.
 
@@ -43,3 +45,4 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/drive_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/stunt_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd

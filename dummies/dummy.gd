@@ -42,9 +42,18 @@ const CARRY_SLOWDOWN := 0.75
 const THROW_SPEED := 12.0
 ## Stops a held grab button from catching what was just thrown.
 const SECONDS_BEFORE_GRABBING_AGAIN := 0.6
-const HAND_REACH := 0.55
+const HAND_REACH := 0.65
 ## Being dragged further than this from the grip tears the hand loose.
 const GRIP_BREAKS_AT := 1.2
+## Time for the hands to lunge in before the grip can break.
+const LUNGE_SECONDS := 0.4
+## How long to hang on before the driver comes out.
+const PULL_OUT_SECONDS := 2.0
+## The room a kart takes up, including the hollow part people sit in.
+const KART_SPACE := AABB(Vector3(-0.75, -0.4, -1.1), Vector3(1.5, 1.35, 2.2))
+## Turning at least this fast for this long shakes off anyone hanging on.
+const SHAKE_OFF_TURN := 1.0
+const SHAKE_OFF_SECONDS := 0.7
 ## Violent hits can pull joints apart; past this gap they snap back.
 const MOST_JOINT_GAP := 0.08
 const PART_HITS := CONES_AND_WORLD | PEOPLE | PARTS | KART_SHELLS
@@ -82,6 +91,8 @@ var is_carried := false
 var held: RigidBody3D
 ## The kart this dummy is hanging on to, if any.
 var hanging_on: Kart
+## How far along pulling the driver out is, from 0 to 1.
+var pull_progress := 0.0
 var state := State.ON_FOOT
 var kart: Kart
 
@@ -98,6 +109,9 @@ var _held_person: Dummy
 var _grab_wait := 0.0
 ## Where each hand grips the kart, in the kart's own space.
 var _grips := {}
+var _shaken := 0.0
+## The limp pose to swing up from when climbing in off the side of a kart.
+var _swing_pose := {}
 var _limp_seconds := MIN_LIMP_SECONDS
 var _climb_start := Transform3D.IDENTITY
 var _climb_end := Transform3D.IDENTITY
@@ -134,7 +148,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_grab_wait = maxf(_grab_wait - delta, 0.0)
-	_update_grab()
+	_update_grab(delta)
 	match state:
 		State.ON_FOOT:
 			_walk(delta)
@@ -203,9 +217,13 @@ func let_go() -> void:
 			remove_collision_exception_with(body)
 	if _held_person:
 		_held_person.is_carried = false
+	if hanging_on and hanging_on.grabbed_by == self:
+		hanging_on.grabbed_by = null
 	held = null
 	_held_person = null
 	hanging_on = null
+	pull_progress = 0.0
+	_shaken = 0.0
 	_grips.clear()
 
 
@@ -213,6 +231,8 @@ func let_go() -> void:
 func interact() -> void:
 	if state == State.DRIVING:
 		_get_out()
+	elif hanging_on and hanging_on.driver == null:
+		_swing_in(hanging_on)
 	elif state == State.ON_FOOT:
 		var near := nearest_kart()
 		if near == null:
@@ -312,7 +332,7 @@ func _raise_arms(angles: Dictionary, angle: float) -> void:
 
 
 ## Grabs, carries, hangs on, or lets go, depending on the grab button.
-func _update_grab() -> void:
+func _update_grab(delta: float) -> void:
 	if not grab_held or state not in [State.ON_FOOT, State.LIMP]:
 		if held or hanging_on:
 			let_go()
@@ -320,7 +340,7 @@ func _update_grab() -> void:
 	if held:
 		_carry()
 	elif hanging_on:
-		_hang_on()
+		_hang_on(delta)
 	elif _grab_wait == 0.0:
 		_reach()
 
@@ -358,7 +378,7 @@ func _reach() -> void:
 func _reach_points() -> Array[Vector3]:
 	if state == State.LIMP:
 		return [_hand("ForearmL"), _hand("ForearmR")]
-	return [to_global(Vector3(0, 0.4, -0.55)), to_global(Vector3(0, 1.0, -0.55))]
+	return [to_global(Vector3(0, 0.4, -0.8)), to_global(Vector3(0, 1.0, -0.8))]
 
 
 func _hand(forearm: String) -> Vector3:
@@ -401,27 +421,57 @@ func _grab_kart(which: Kart) -> void:
 	if state == State.ON_FOOT:
 		go_limp(velocity)
 	hanging_on = which
+	which.grabbed_by = self
 	for hand: String in ["ForearmL", "ForearmR"]:
-		_grips[hand] = which.to_local(_hand(hand))
+		# Hands go to the nearest edge of the kart, not wherever they were waving.
+		_grips[hand] = which.to_local(_hand(hand)).clamp(Vector3(-0.65, 0.1, -1.0), Vector3(0.65, 0.6, 1.0))
 
 
 ## Drags the hands along with the kart; the rest of the body follows.
-func _hang_on() -> void:
+func _hang_on(delta: float) -> void:
 	for hand: String in _grips.keys():
 		var grip := hanging_on.to_global(_grips[hand])
 		var gap := grip - _hand(hand)
-		if gap.length() > GRIP_BREAKS_AT:
+		if gap.length() > GRIP_BREAKS_AT and _state_time > LUNGE_SECONDS:
 			_grips.erase(hand)
 			continue
 		var offset := grip - hanging_on.global_position
 		var kart_speed := hanging_on.linear_velocity + hanging_on.angular_velocity.cross(offset)
-		_parts[hand].linear_velocity = kart_speed + gap * 15.0
+		_parts[hand].linear_velocity = kart_speed + (gap * 15.0).limit_length(9.0)
 	if _grips.is_empty():
 		let_go()
 		return
 	# Dead weight slows the kart down.
 	hanging_on.apply_central_force(-hanging_on.linear_velocity * 12.0)
 	_state_time = minf(_state_time, 0.5)
+	var turning := absf(hanging_on.angular_velocity.y) > SHAKE_OFF_TURN
+	_shaken = maxf(_shaken + (delta if turning else -delta), 0.0)
+	if _shaken > SHAKE_OFF_SECONDS:
+		let_go()
+		_grab_wait = SECONDS_BEFORE_GRABBING_AGAIN
+	elif hanging_on.driver:
+		pull_progress += delta / PULL_OUT_SECONDS
+		if pull_progress >= 1.0:
+			_steal(hanging_on)
+
+
+## Throws the driver out of the far side and takes their seat.
+func _steal(which: Kart) -> void:
+	var my_side := signf(which.to_local(torso.global_position).x)
+	which.driver.go_limp(which.linear_velocity - which.global_basis.x * my_side * 6.0 + Vector3.UP * 5.5)
+	_swing_in(which)
+
+
+## Climbs in straight from hanging off the side.
+func _swing_in(which: Kart) -> void:
+	_swing_pose.clear()
+	for part: String in _parts:
+		_swing_pose[part] = which.global_transform.affine_inverse() * _parts[part].global_transform
+	global_transform = Transform3D(Basis(Vector3.UP, which.global_rotation.y), torso.global_position + Vector3.DOWN * HIP_HEIGHT)
+	var pose := _swing_pose
+	_stand_up()
+	_start_climbing_in(which)
+	_swing_pose = pose
 
 
 ## Small loose things get shoved along instead of acting like walls.
@@ -502,7 +552,9 @@ func _seat() -> Transform3D:
 
 func _start_climbing_in(new_kart: Kart) -> void:
 	let_go()
-	_climb_start = global_transform
+	# Kept relative to the kart, which may be moving.
+	_climb_start = new_kart.global_transform.affine_inverse() * global_transform
+	_swing_pose = {}
 	velocity = Vector3.ZERO
 	kart = new_kart
 	kart.driver = self
@@ -514,7 +566,11 @@ func _start_climbing_in(new_kart: Kart) -> void:
 
 func _climb_in() -> void:
 	var share := minf(_state_time / CLIMB_SECONDS, 1.0)
-	_climb(_climb_start, _seat(), share, _standing_angles(), _driving_angles())
+	_climb(kart.global_transform * _climb_start, _seat(), share, _standing_angles(), _driving_angles())
+	var swing := smoothstep(0.0, 0.5, share)
+	for part: String in _swing_pose:
+		var body: RigidBody3D = _parts[part]
+		body.global_transform = (kart.global_transform * _swing_pose[part]).interpolate_with(body.global_transform, swing)
 	if share >= 1.0:
 		var new_kart := kart
 		state = State.DRIVING
@@ -618,7 +674,7 @@ func _start_clearing(old_kart: Kart) -> void:
 func _keep_clearing() -> void:
 	for i in range(_parts_clearing.size() - 1, -1, -1):
 		var part := _parts_clearing[i]
-		if not _is_inside_kart(part, _clearing_kart):
+		if not KART_SPACE.has_point(_clearing_kart.to_local(part.global_position)) and not _is_inside_kart(part, _clearing_kart):
 			part.remove_collision_exception_with(_clearing_kart.shell)
 			_parts_clearing.remove_at(i)
 	if _parts_clearing.is_empty():

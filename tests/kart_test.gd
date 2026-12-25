@@ -8,6 +8,7 @@ var _kart: Node
 var _player: Node
 ## Clears out the parked karts and people, so nothing gets in the way.
 var _empty_box := true
+var _keep_bad_driver := false
 
 
 func _initialize() -> void:
@@ -22,6 +23,9 @@ func _run() -> void:
 	if _empty_box:
 		_box.get_node("ParkedKarts").free()
 		_box.get_node("People").free()
+	elif not _keep_bad_driver:
+		_box.get_node("People/BadDriver").free()
+		_box.get_node("ParkedKarts/RovingKart").free()
 	var only := OS.get_cmdline_user_args()
 	var karts: Array = _box.garage if only.is_empty() else [_box.garage[int(only[0])]]
 	for stats in karts:

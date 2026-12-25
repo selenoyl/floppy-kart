@@ -203,9 +203,19 @@ func _test_people_are_solid() -> void:
 	await _wait(0.8)
 	_check("flying bodies bowl people over", person.state == person.State.LIMP)
 	person.place_at(Vector3(-40, 0.1, 45), 0.0)
+	await _test_leaving_the_world()
 	await _test_flop()
 	await _test_carry_and_throw(person)
 	await _test_hang_on()
+
+
+func _test_leaving_the_world() -> void:
+	_player.place_at(Vector3(75, 1, 0), 0.0)
+	await _wait(0.2)
+	_player.go_limp(Vector3(5, 3, 0))
+	await _wait(2.5)
+	var at: Vector3 = _player.global_position
+	_check("comes back after falling out of the world", absf(at.x) < 60.0 and at.y > -0.5 and _player.state == _player.State.ON_FOOT, str(at.snappedf(0.1)))
 
 
 func _test_flop() -> void:

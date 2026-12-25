@@ -34,6 +34,8 @@ var steer := 0.0
 ## True while the drift button is held.
 var drift_held := false
 var driver: Dummy
+## Whoever is hanging on to the kart from outside.
+var grabbed_by: Dummy
 var wheels_on_ground := 0
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
