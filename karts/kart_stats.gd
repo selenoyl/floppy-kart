@@ -26,6 +26,16 @@ extends Resource
 ## Most sideways push the tyres can give. Lower slides more.
 @export var grip := 33.0
 
+@export_group("Drift")
+## How far the kart points into the corner while sliding, in radians.
+@export_range(0.1, 1.2) var drift_angle := 0.55
+## How much sharper the kart turns while drifting.
+@export var drift_turn := 1.35
+## Top speed multiplier while boosting.
+@export var boost_power := 1.35
+## Upward speed of the little hop that starts a drift.
+@export var hop := 2.6
+
 @export_group("Weight and springs")
 @export var mass := 180.0
 ## Bounces per second. Lower is softer.

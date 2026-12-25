@@ -7,6 +7,7 @@ var _current := 0
 
 @onready var _kart: Kart = $Kart
 @onready var _camera: Camera3D = $ChaseCamera
+@onready var _tuning: TuningPanel = $HUD/Tuning
 @onready var _start: Transform3D = _kart.global_transform
 @onready var _name_label: Label = $HUD/KartName
 @onready var _speed_label: Label = $HUD/Speed
@@ -28,8 +29,9 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset_kart"):
-		_kart.place_at(_kart.global_position + Vector3.UP, _kart.global_rotation.y)
+		_kart.flip_upright()
 	elif event.is_action_pressed("next_kart"):
 		_current = (_current + 1) % garage.size()
 		_kart.stats = garage[_current]
 		_name_label.text = _kart.stats.display_name
+		_tuning.show_stats()

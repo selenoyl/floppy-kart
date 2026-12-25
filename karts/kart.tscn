@@ -32,6 +32,14 @@ rings = 1
 material = SubResource("s2")
 size = Vector3(0.22, 0.3, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="s6"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s6")
+size = Vector3(0.09, 0.09, 0.09)
+
 [node name="Kart" type="RigidBody3D"]
 physics_material_override = SubResource("s0")
 center_of_mass_mode = 1
@@ -100,3 +108,27 @@ mesh = SubResource("s4")
 
 [node name="Hub" type="MeshInstance3D" parent="BackRight/Visual"]
 mesh = SubResource("s5")
+
+[node name="SparksLeft" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -0.25, 0.95)
+emitting = false
+amount = 14
+lifetime = 0.35
+local_coords = false
+mesh = SubResource("s7")
+direction = Vector3(0, 0.6, 1)
+spread = 25.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+
+[node name="SparksRight" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, -0.25, 0.95)
+emitting = false
+amount = 14
+lifetime = 0.35
+local_coords = false
+mesh = SubResource("s7")
+direction = Vector3(0, 0.6, 1)
+spread = 25.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0

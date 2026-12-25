@@ -7,6 +7,16 @@ const SPRING_LENGTH := 0.45
 const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
 const SIDE_GRIP_RESPONSE := 12.0
+const MIN_DRIFT_SPEED := 7.0
+const DRIFT_ANGLE_RESPONSE := 4.0
+## Seconds of drifting needed for each boost level, and the boost each one gives.
+const BOOST_CHARGE_TIMES: Array[float] = [0.8, 1.8]
+const BOOST_SECONDS: Array[float] = [0.7, 1.4]
+const SPARK_COLORS: Array[Color] = [Color(0.8, 0.8, 0.8), Color(0.3, 0.7, 1.0), Color(1.0, 0.5, 0.1)]
+const BOOST_ACCELERATION := 2.5
+const AIR_LEVELLING := 5.0
+const AIR_STEERING := 2.0
+const SECONDS_BEFORE_SELF_RIGHTING := 2.5
 
 @export var stats: KartStats:
 	set(value):
@@ -18,11 +28,21 @@ const SIDE_GRIP_RESPONSE := 12.0
 var throttle := 0.0
 ## -1 (right) to 1 (left).
 var steer := 0.0
+## True while the drift button is held.
+var drift_held := false
 var wheels_on_ground := 0
+## 0 when not drifting, 1 when drifting left, -1 when drifting right.
+var drift_side := 0
+## Seconds of boost left.
+var boost_left := 0.0
 
+var _drift_time := 0.0
+var _drift_was_held := false
+var _time_tipped := 0.0
 var _body: Node3D
 var _wheel_spin := 0.0
 
+@onready var _sparks: Array[CPUParticles3D] = [$SparksLeft, $SparksRight]
 @onready var _wheels: Array[RayCast3D] = [$FrontLeft, $FrontRight, $BackLeft, $BackRight]
 
 
@@ -40,7 +60,24 @@ func place_at(point: Vector3, yaw: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+	_end_drift()
+	boost_left = 0.0
+	_time_tipped = 0.0
 	reset_physics_interpolation()
+
+
+## Puts a tipped-over kart back on its wheels where it is.
+func flip_upright() -> void:
+	place_at(global_position + Vector3.UP, global_rotation.y)
+
+
+## 0 for no boost earned yet, then 1 and 2.
+func boost_level() -> int:
+	var level := 0
+	for seconds in BOOST_CHARGE_TIMES:
+		if _drift_time >= seconds:
+			level += 1
+	return level
 
 
 func _apply_stats() -> void:
@@ -53,11 +90,19 @@ func _apply_stats() -> void:
 
 func _physics_process(delta: float) -> void:
 	var ground_normal := _push_springs()
+	boost_left = maxf(boost_left - delta, 0.0)
+	_update_drift(delta)
 	if wheels_on_ground > 0:
 		var traction := wheels_on_ground / 4.0
 		_drive(ground_normal, traction, delta)
-		_hold_sideways(ground_normal, traction)
-		_turn(ground_normal, traction)
+		if drift_side != 0:
+			_slide_through_corner(ground_normal, traction)
+		else:
+			_hold_sideways(ground_normal, traction)
+			_turn(ground_normal, traction)
+	else:
+		_steady_in_air()
+	_right_itself(delta)
 	_move_wheel_visuals(delta)
 
 
@@ -84,14 +129,51 @@ func _push_springs() -> Vector3:
 	return normal_sum.normalized() if normal_sum.length() > 0.01 else Vector3.UP
 
 
+func _update_drift(delta: float) -> void:
+	var just_pressed := drift_held and not _drift_was_held
+	_drift_was_held = drift_held
+	if just_pressed and wheels_on_ground > 2:
+		apply_central_impulse(Vector3.UP * stats.hop * mass)
+	if drift_side == 0:
+		# Steering any time while holding the button starts the drift, so a hop
+		# can come first.
+		if drift_held and wheels_on_ground > 2 and absf(steer) > 0.3 and forward_speed() > MIN_DRIFT_SPEED:
+			drift_side = 1 if steer > 0.0 else -1
+	elif not drift_held:
+		var level := boost_level()
+		if level > 0:
+			boost_left = BOOST_SECONDS[level - 1]
+		_end_drift()
+	elif linear_velocity.length() < MIN_DRIFT_SPEED * 0.6:
+		_end_drift()
+	elif wheels_on_ground > 0:
+		_drift_time += delta
+	for spark in _sparks:
+		spark.emitting = (drift_side != 0 and wheels_on_ground > 0) or boost_left > 0.0
+		spark.color = SPARK_COLORS[2 if boost_left > 0.0 else boost_level()]
+
+
+func _end_drift() -> void:
+	drift_side = 0
+	_drift_time = 0.0
+
+
 func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	var forward := (-global_basis.z).slide(normal).normalized()
 	var speed := linear_velocity.dot(forward)
+	if drift_side != 0:
+		speed = linear_velocity.slide(normal).length()
 	var target := 0.0
 	var rate := stats.coasting
-	if throttle > 0.0:
+	if boost_left > 0.0:
+		target = stats.top_speed * stats.boost_power
+		rate = stats.acceleration * BOOST_ACCELERATION
+	elif throttle > 0.0:
 		target = stats.top_speed * throttle
-		rate = stats.braking if speed < -0.5 else stats.acceleration
+		if speed < -0.5:
+			rate = stats.braking
+		elif speed < target:
+			rate = stats.acceleration
 	elif throttle < 0.0:
 		target = stats.reverse_speed * throttle
 		rate = stats.braking if speed > 0.5 else stats.acceleration
@@ -108,12 +190,57 @@ func _hold_sideways(normal: Vector3, traction: float) -> void:
 
 func _turn(normal: Vector3, traction: float) -> void:
 	var speed := forward_speed()
-	var speed_share := clampf(absf(speed) / stats.top_speed, 0.0, 1.0)
-	var rate := stats.turn_rate * lerpf(1.0, stats.high_speed_turn, speed_share)
 	# No turning on the spot, and steering flips in reverse like a real car.
-	var target := steer * rate * clampf(speed / 5.0, -1.0, 1.0)
+	var target := steer * _turn_rate_at(speed) * clampf(speed / 5.0, -1.0, 1.0)
+	_spin_towards(target, normal, traction)
+
+
+## Bends the kart's path around the corner without losing speed, while the body
+## points further into the corner than it is travelling.
+func _slide_through_corner(normal: Vector3, traction: float) -> void:
+	var travel := linear_velocity.slide(normal)
+	var speed := travel.length()
+	if speed < 1.0:
+		return
+	# A drift always turns its own way; steering only tightens or widens it.
+	var tightness := remap(steer * drift_side, -1.0, 1.0, 0.35, 1.0)
+	var path_turn := _turn_rate_at(speed) * stats.drift_turn * tightness
+	var forward := (-global_basis.z).slide(normal).normalized()
+	var angle := travel.signed_angle_to(forward, normal) * drift_side
+	# The slide builds up as the body swings in, so entry is smooth.
+	var swing := clampf(angle / stats.drift_angle, 0.0, 1.0)
+	var into_corner := normal.cross(travel).normalized() * drift_side
+	apply_force(into_corner * speed * path_turn * swing * mass * traction, _lean_point())
+	var correction := (stats.drift_angle - angle) * DRIFT_ANGLE_RESPONSE
+	_spin_towards((path_turn * swing + correction) * drift_side, normal, traction)
+
+
+func _turn_rate_at(speed: float) -> float:
+	var speed_share := clampf(absf(speed) / stats.top_speed, 0.0, 1.0)
+	return stats.turn_rate * lerpf(1.0, stats.high_speed_turn, speed_share)
+
+
+func _spin_towards(target: float, normal: Vector3, traction: float) -> void:
 	var spin_up := (target - angular_velocity.dot(normal)) * stats.steer_response
 	apply_torque(get_inverse_inertia_tensor().inverse() * normal * spin_up * traction)
+
+
+## Gently levels the kart and allows a little steering while flying.
+func _steady_in_air() -> void:
+	var level := global_basis.y.cross(Vector3.UP) * AIR_LEVELLING
+	var steering := Vector3.UP * (steer * AIR_STEERING - angular_velocity.y)
+	var damping := -Vector3(angular_velocity.x, 0.0, angular_velocity.z) * 1.5
+	apply_torque(get_inverse_inertia_tensor().inverse() * (level + steering + damping))
+
+
+## Rescues a kart that has been lying on its side or roof for a while.
+func _right_itself(delta: float) -> void:
+	if global_basis.y.y < 0.4 and linear_velocity.length() < 3.0:
+		_time_tipped += delta
+		if _time_tipped > SECONDS_BEFORE_SELF_RIGHTING:
+			flip_upright()
+	else:
+		_time_tipped = 0.0
 
 
 ## Pushing below the centre of mass makes the body lean.

@@ -1,33 +1,9 @@
-extends SceneTree
-## Drives every kart around the test box through the real controls.
+extends "res://tests/kart_test.gd"
+## Speed, braking, steering, walls and flipping upright.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/drive_test.gd
-## Add "-- 0" (or 1, 2) to test a single kart from the garage.
-
-var _failures := 0
-var _box: Node3D
-var _kart: Node
-
-
-func _initialize() -> void:
-	_run.call_deferred()
-
-
-func _run() -> void:
-	_box = load("res://levels/test_box.tscn").instantiate()
-	root.add_child(_box)
-	_kart = _box.get_node("Kart")
-	var only := OS.get_cmdline_user_args()
-	var karts: Array = _box.garage if only.is_empty() else [_box.garage[int(only[0])]]
-	for stats in karts:
-		_kart.stats = stats
-		await _test_kart(stats)
-	await _test_next_kart_button()
-	print("%d failure(s)" % _failures)
-	quit(1 if _failures > 0 else 0)
 
 
 func _test_kart(stats: Resource) -> void:
-	print("== ", stats.display_name)
 	await _restart(Vector3(0, 1, 50))
 	_check("settles on four wheels", _kart.wheels_on_ground == 4 and _kart.linear_velocity.length() < 0.1)
 	var ride_height: float = _kart.global_position.y
@@ -70,49 +46,13 @@ func _test_kart(stats: Resource) -> void:
 	await _restart(Vector3(0, 1, 10))
 	_kart.global_transform = Transform3D(Basis(Vector3.FORWARD, PI), Vector3(0, 1.5, 10))
 	await _wait(1.0)
-	var event := InputEventAction.new()
-	event.action = "reset_kart"
-	event.pressed = true
-	Input.parse_input_event(event)
+	_press("reset_kart")
 	await _wait(1.5)
 	_check("reset flips it upright", _kart.global_basis.y.y > 0.95 and absf(_kart.global_position.y - ride_height) < 0.1)
 
 
-func _test_next_kart_button() -> void:
+func _test_once() -> void:
 	var old: String = _box.get_node("HUD/KartName").text
-	var event := InputEventAction.new()
-	event.action = "next_kart"
-	event.pressed = true
-	Input.parse_input_event(event)
+	_press("next_kart")
 	await _wait(0.2)
 	_check("next kart button", _box.get_node("HUD/KartName").text != old)
-
-
-func _restart(point: Vector3) -> void:
-	_release()
-	_kart.place_at(point, 0.0)
-	await _wait(1.5)
-
-
-func _hold(actions: Array, seconds: float) -> void:
-	_release()
-	for action in actions:
-		Input.action_press(action)
-	await _wait(seconds)
-	_release()
-
-
-func _release() -> void:
-	for action in ["accelerate", "brake", "steer_left", "steer_right"]:
-		Input.action_release(action)
-
-
-func _wait(seconds: float) -> void:
-	for i in roundi(seconds * 60.0):
-		await physics_frame
-
-
-func _check(what: String, passed: bool, detail := "") -> void:
-	if not passed:
-		_failures += 1
-	print("  %s %s  %s" % ["ok  " if passed else "FAIL", what, detail])
