@@ -74,6 +74,10 @@ func _ready() -> void:
 	material.albedo_color = paint
 	for mesh: MeshInstance3D in find_children("Paint*", "MeshInstance3D"):
 		mesh.material_override = material
+	var chest: MeshInstance3D = $Parts/Torso/PaintBody
+	var skin: ShaderMaterial = chest.mesh.surface_get_material(0).duplicate()
+	skin.set_shader_parameter("paint", paint)
+	chest.material_override = skin
 	_pose(_standing_angles(), global_transform)
 	_reset_interpolation()
 

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://dummies/dummy.gd" id="e0"]
+[ext_resource type="Shader" path="res://dummies/chest_skin.gdshader" id="e1"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_color = Color(0.98, 0.78, 0.1, 1)
@@ -29,87 +30,92 @@ height = 1.5
 radius = 0.2
 height = 0.64
 
-[sub_resource type="CapsuleMesh" id="s6"]
-material = SubResource("s0")
+[sub_resource type="ShaderMaterial" id="s6"]
+shader = ExtResource("e1")
+
+[sub_resource type="CapsuleMesh" id="s7"]
+material = SubResource("s6")
 radius = 0.2
 height = 0.64
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CapsuleMesh" id="s7"]
+[sub_resource type="CapsuleMesh" id="s8"]
 material = SubResource("s1")
 radius = 0.205
 height = 0.42
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CylinderMesh" id="s8"]
+[sub_resource type="CylinderMesh" id="s9"]
 material = SubResource("s1")
 top_radius = 0.207
 bottom_radius = 0.207
 height = 0.07
 radial_segments = 12
 
-[sub_resource type="BoxMesh" id="s9"]
-material = SubResource("s1")
-size = Vector3(0.1, 0.1, 0.03)
-
-[sub_resource type="BoxMesh" id="s10"]
-material = SubResource("s2")
-size = Vector3(0.1, 0.1, 0.03)
-
-[sub_resource type="BoxMesh" id="s11"]
-material = SubResource("s2")
-size = Vector3(0.1, 0.1, 0.03)
-
-[sub_resource type="BoxMesh" id="s12"]
-material = SubResource("s1")
-size = Vector3(0.1, 0.1, 0.03)
-
-[sub_resource type="SphereShape3D" id="s13"]
+[sub_resource type="SphereShape3D" id="s10"]
 radius = 0.2
 
-[sub_resource type="SphereMesh" id="s14"]
+[sub_resource type="SphereMesh" id="s11"]
 material = SubResource("s0")
 radius = 0.2
 height = 0.4
 radial_segments = 12
 rings = 6
 
-[sub_resource type="StandardMaterial3D" id="s15"]
+[sub_resource type="StandardMaterial3D" id="s12"]
 albedo_color = Color(0.01, 0.01, 0.012, 1)
 metallic = 0
 roughness = 0.08
 
-[sub_resource type="SphereMesh" id="s16"]
-material = SubResource("s15")
+[sub_resource type="SphereMesh" id="s13"]
+material = SubResource("s12")
 radius = 0.042
 height = 0.084
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s14"]
+material = SubResource("s12")
+radius = 0.042
+height = 0.084
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="s15"]
+material = SubResource("s1")
+size = Vector3(0.1, 0.02, 0.02)
+
+[sub_resource type="SphereMesh" id="s16"]
+material = SubResource("s1")
+radius = 0.055
+height = 0.11
 radial_segments = 12
 rings = 6
 
 [sub_resource type="SphereMesh" id="s17"]
-material = SubResource("s15")
-radius = 0.042
-height = 0.084
-radial_segments = 12
-rings = 6
-
-[sub_resource type="BoxMesh" id="s18"]
-material = SubResource("s1")
-size = Vector3(0.1, 0.02, 0.02)
-
-[sub_resource type="SphereMesh" id="s19"]
 material = SubResource("s1")
 radius = 0.055
 height = 0.11
 radial_segments = 12
 rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s18"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s19"]
+material = SubResource("s0")
+radius = 0.07
+height = 0.32
+radial_segments = 12
+rings = 3
 
 [sub_resource type="SphereMesh" id="s20"]
 material = SubResource("s1")
-radius = 0.055
-height = 0.11
+radius = 0.085
+height = 0.17
 radial_segments = 12
 rings = 6
 
@@ -119,75 +125,75 @@ height = 0.32
 
 [sub_resource type="CapsuleMesh" id="s22"]
 material = SubResource("s0")
-radius = 0.07
+radius = 0.065
 height = 0.32
 radial_segments = 12
 rings = 3
 
 [sub_resource type="SphereMesh" id="s23"]
 material = SubResource("s1")
-radius = 0.085
-height = 0.17
-radial_segments = 12
-rings = 6
-
-[sub_resource type="CapsuleShape3D" id="s24"]
-radius = 0.07
-height = 0.32
-
-[sub_resource type="CapsuleMesh" id="s25"]
-material = SubResource("s0")
-radius = 0.065
-height = 0.32
-radial_segments = 12
-rings = 3
-
-[sub_resource type="SphereMesh" id="s26"]
-material = SubResource("s1")
 radius = 0.075
 height = 0.15
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s27"]
+[sub_resource type="SphereMesh" id="s24"]
 material = SubResource("s1")
 radius = 0.09
 height = 0.18
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s28"]
+[sub_resource type="CapsuleShape3D" id="s25"]
 radius = 0.085
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s29"]
+[sub_resource type="CapsuleMesh" id="s26"]
 material = SubResource("s0")
 radius = 0.085
 height = 0.34
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CapsuleShape3D" id="s30"]
+[sub_resource type="CapsuleShape3D" id="s27"]
 radius = 0.08
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s31"]
+[sub_resource type="CapsuleMesh" id="s28"]
 material = SubResource("s0")
 radius = 0.075
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s32"]
+[sub_resource type="SphereMesh" id="s29"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxMesh" id="s33"]
+[sub_resource type="BoxMesh" id="s30"]
 material = SubResource("s1")
 size = Vector3(0.14, 0.09, 0.27)
+
+[sub_resource type="CapsuleShape3D" id="s31"]
+radius = 0.07
+height = 0.32
+
+[sub_resource type="CapsuleMesh" id="s32"]
+material = SubResource("s0")
+radius = 0.07
+height = 0.32
+radial_segments = 12
+rings = 3
+
+[sub_resource type="SphereMesh" id="s33"]
+material = SubResource("s1")
+radius = 0.085
+height = 0.17
+radial_segments = 12
+rings = 6
 
 [sub_resource type="CapsuleShape3D" id="s34"]
 radius = 0.07
@@ -195,73 +201,55 @@ height = 0.32
 
 [sub_resource type="CapsuleMesh" id="s35"]
 material = SubResource("s0")
-radius = 0.07
+radius = 0.065
 height = 0.32
 radial_segments = 12
 rings = 3
 
 [sub_resource type="SphereMesh" id="s36"]
 material = SubResource("s1")
-radius = 0.085
-height = 0.17
-radial_segments = 12
-rings = 6
-
-[sub_resource type="CapsuleShape3D" id="s37"]
-radius = 0.07
-height = 0.32
-
-[sub_resource type="CapsuleMesh" id="s38"]
-material = SubResource("s0")
-radius = 0.065
-height = 0.32
-radial_segments = 12
-rings = 3
-
-[sub_resource type="SphereMesh" id="s39"]
-material = SubResource("s1")
 radius = 0.075
 height = 0.15
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s40"]
+[sub_resource type="SphereMesh" id="s37"]
 material = SubResource("s1")
 radius = 0.09
 height = 0.18
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s41"]
+[sub_resource type="CapsuleShape3D" id="s38"]
 radius = 0.085
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s42"]
+[sub_resource type="CapsuleMesh" id="s39"]
 material = SubResource("s0")
 radius = 0.085
 height = 0.34
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CapsuleShape3D" id="s43"]
+[sub_resource type="CapsuleShape3D" id="s40"]
 radius = 0.08
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s44"]
+[sub_resource type="CapsuleMesh" id="s41"]
 material = SubResource("s0")
 radius = 0.075
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s45"]
+[sub_resource type="SphereMesh" id="s42"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxMesh" id="s46"]
+[sub_resource type="BoxMesh" id="s43"]
 material = SubResource("s1")
 size = Vector3(0.14, 0.09, 0.27)
 
@@ -297,27 +285,11 @@ shape = SubResource("s5")
 
 [node name="PaintBody" type="MeshInstance3D" parent="Parts/Torso"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s6")
+mesh = SubResource("s7")
 
 [node name="Belt" type="MeshInstance3D" parent="Parts/Torso"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("s8")
-
-[node name="Mark0" type="MeshInstance3D" parent="Parts/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.13, -0.19)
 mesh = SubResource("s9")
-
-[node name="Mark1" type="MeshInstance3D" parent="Parts/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.13, -0.19)
-mesh = SubResource("s10")
-
-[node name="Mark2" type="MeshInstance3D" parent="Parts/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.03, -0.19)
-mesh = SubResource("s11")
-
-[node name="Mark3" type="MeshInstance3D" parent="Parts/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.03, -0.19)
-mesh = SubResource("s12")
 
 [node name="Head" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -334,31 +306,31 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/Head"]
-shape = SubResource("s13")
+shape = SubResource("s10")
 
 [node name="PaintHead" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s14")
+mesh = SubResource("s11")
 
 [node name="EyeL" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.035, -0.178)
-mesh = SubResource("s16")
+mesh = SubResource("s13")
 
 [node name="EyeR" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.035, -0.178)
-mesh = SubResource("s17")
+mesh = SubResource("s14")
 
 [node name="Mouth" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, -0.183)
-mesh = SubResource("s18")
+mesh = SubResource("s15")
 
 [node name="EarL" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0, 0)
-mesh = SubResource("s19")
+mesh = SubResource("s16")
 
 [node name="EarR" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0, 0)
-mesh = SubResource("s20")
+mesh = SubResource("s17")
 
 [node name="ArmL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -375,15 +347,15 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ArmL"]
-shape = SubResource("s21")
+shape = SubResource("s18")
 
 [node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s22")
+mesh = SubResource("s19")
 
 [node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s23")
+mesh = SubResource("s20")
 
 [node name="ForearmL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -400,19 +372,19 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ForearmL"]
-shape = SubResource("s24")
+shape = SubResource("s21")
 
 [node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s25")
+mesh = SubResource("s22")
 
 [node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("s26")
+mesh = SubResource("s23")
 
 [node name="Hand" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("s27")
+mesh = SubResource("s24")
 
 [node name="ThighL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -429,11 +401,11 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ThighL"]
-shape = SubResource("s28")
+shape = SubResource("s25")
 
 [node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s29")
+mesh = SubResource("s26")
 
 [node name="ShinL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -450,19 +422,19 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ShinL"]
-shape = SubResource("s30")
+shape = SubResource("s27")
 
 [node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s31")
+mesh = SubResource("s28")
 
 [node name="Knee" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s32")
+mesh = SubResource("s29")
 
 [node name="Foot" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
-mesh = SubResource("s33")
+mesh = SubResource("s30")
 
 [node name="ArmR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -479,15 +451,15 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ArmR"]
-shape = SubResource("s34")
+shape = SubResource("s31")
 
 [node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s35")
+mesh = SubResource("s32")
 
 [node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s36")
+mesh = SubResource("s33")
 
 [node name="ForearmR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -504,19 +476,19 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ForearmR"]
-shape = SubResource("s37")
+shape = SubResource("s34")
 
 [node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s38")
+mesh = SubResource("s35")
 
 [node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("s39")
+mesh = SubResource("s36")
 
 [node name="Hand" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("s40")
+mesh = SubResource("s37")
 
 [node name="ThighR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -533,11 +505,11 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ThighR"]
-shape = SubResource("s41")
+shape = SubResource("s38")
 
 [node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s42")
+mesh = SubResource("s39")
 
 [node name="ShinR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -554,19 +526,19 @@ linear_damp = 0.1
 angular_damp = 2.0
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ShinR"]
-shape = SubResource("s43")
+shape = SubResource("s40")
 
 [node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s44")
+mesh = SubResource("s41")
 
 [node name="Knee" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s45")
+mesh = SubResource("s42")
 
 [node name="Foot" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
-mesh = SubResource("s46")
+mesh = SubResource("s43")
 
 [node name="Head" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
