@@ -362,7 +362,7 @@ mesh = SubResource("s20")
 
 [node name="ArmL" type="RigidBody3D" parent="Parts"]
 top_level = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.93, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.91, 0)
 collision_layer = 0
 collision_mask = 0
 mass = 2.5
@@ -387,7 +387,7 @@ mesh = SubResource("s23")
 
 [node name="ForearmL" type="RigidBody3D" parent="Parts"]
 top_level = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.63, 0)
 collision_layer = 0
 collision_mask = 0
 mass = 2.0
@@ -466,7 +466,7 @@ mesh = SubResource("s33")
 
 [node name="ArmR" type="RigidBody3D" parent="Parts"]
 top_level = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.93, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.91, 0)
 collision_layer = 0
 collision_mask = 0
 mass = 2.5
@@ -491,7 +491,7 @@ mesh = SubResource("s36")
 
 [node name="ForearmR" type="RigidBody3D" parent="Parts"]
 top_level = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.63, 0)
 collision_layer = 0
 collision_mask = 0
 mass = 2.0
@@ -578,7 +578,7 @@ twist_span = 0.6
 
 [node name="ArmL" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.27, 1.06, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.2, 1.04, 0)
 node_a = NodePath("../../Parts/Torso")
 node_b = NodePath("../../Parts/ArmL")
 swing_span = 1.9
@@ -586,7 +586,7 @@ twist_span = 1.0
 
 [node name="ForearmL" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.29, 0.79, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.215, 0.77, 0)
 node_a = NodePath("../../Parts/ArmL")
 node_b = NodePath("../../Parts/ForearmL")
 swing_span = 1.4
@@ -610,7 +610,7 @@ twist_span = 0.3
 
 [node name="ArmR" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.27, 1.06, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.2, 1.04, 0)
 node_a = NodePath("../../Parts/Torso")
 node_b = NodePath("../../Parts/ArmR")
 swing_span = 1.9
@@ -618,7 +618,7 @@ twist_span = 1.0
 
 [node name="ForearmR" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.29, 0.79, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.215, 0.77, 0)
 node_a = NodePath("../../Parts/ArmR")
 node_b = NodePath("../../Parts/ForearmR")
 swing_span = 1.4
