@@ -7,8 +7,10 @@
 script = ExtResource("1")
 display_name = "Bathtub"
 body_scene = ExtResource("2")
-seat = Vector3(0, 0.06, 0.35)
+seat = Vector3(0, 0.06, 0.3)
 knee_bend = 0.0
+most_lean_back = 0.3
+most_lean_sideways = 0.35
 top_speed = 28.0
 acceleration = 9.0
 braking = 22.0

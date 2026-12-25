@@ -9,6 +9,7 @@ func _init() -> void:
 
 func _test_kart(stats: Resource) -> void:
 	await _test_in_and_out()
+	await _test_stays_out_of_the_seat()
 	await _test_bail_out()
 	await _test_wall(stats)
 	await _test_run_over(stats)
@@ -34,6 +35,42 @@ func _test_in_and_out() -> void:
 		biggest_step = maxf(biggest_step, last.distance_to(_player.torso.global_position))
 		last = _player.torso.global_position
 	_check("climbs back in smoothly", _player.state == _player.State.DRIVING and biggest_step < 0.15, "biggest step %.2f m" % biggest_step)
+
+
+## Floors it, brakes and drifts, checking the driver never sinks into the kart.
+func _test_stays_out_of_the_seat() -> void:
+	await _restart(Vector3(0, 1, 45))
+	var deepest := 0.0
+	for actions: Array in [["accelerate"], ["accelerate", "drift", "steer_left"], ["accelerate"], ["accelerate", "steer_right"], ["brake"]]:
+		_release()
+		for action in actions:
+			Input.action_press(action)
+		for i in 50:
+			# Measured as drawn; mid-step, the driver is a tick behind the kart.
+			await process_frame
+			if _player.kart:
+				deepest = maxf(deepest, maxf(_overlap(_player.torso), _overlap(_player.get_node("Parts/Head"))))
+	_release()
+	_check("driver stays in the kart", _player.kart == _kart)
+	_check("head and body stay out of the seat", deepest < 0.03, "deepest %.2f m" % deepest)
+
+
+## How far a round part pokes into the kart's back, sides or front.
+func _overlap(part: Node3D) -> float:
+	var shape: CollisionShape3D = part.get_node("Shape")
+	var points: Array[Vector3] = [part.global_position]
+	if shape.shape is CapsuleShape3D:
+		points.append(part.to_global(Vector3(0, 0.12, 0)))
+	var deepest := 0.0
+	for solid: CollisionShape3D in _kart.shell.get_children():
+		if not solid.shape is BoxShape3D or solid.name.contains("Floor") or solid.name.contains("Seat"):
+			continue
+		for point in points:
+			var local := solid.global_transform.affine_inverse() * point
+			var half: Vector3 = solid.shape.size * 0.5
+			var gap := local.distance_to(local.clamp(-half, half))
+			deepest = maxf(deepest, shape.shape.radius - gap)
+	return deepest
 
 
 func _test_bail_out() -> void:
@@ -258,6 +295,10 @@ func _test_carry_and_throw(person: Node) -> void:
 				and _player.velocity.length() > 3.0, "%.1f m/s" % _player.velocity.length())
 		Input.action_release("move_forward")
 		var from: Vector3 = _player.global_position
+		if thing == person:
+			# Letting go a moment too early should still throw.
+			Input.action_release("grab")
+			await _wait(0.2)
 		_press("use_item")
 		await _wait(1.0)
 		_check("throws " + what, _player.held == null and body.global_position.z < from.z - 5.0, "%.1f m" % (from.z - body.global_position.z))

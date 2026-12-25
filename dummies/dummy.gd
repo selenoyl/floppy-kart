@@ -42,6 +42,8 @@ const CARRY_SLOWDOWN := 0.75
 const THROW_SPEED := 12.0
 ## Stops a held grab button from catching what was just thrown.
 const SECONDS_BEFORE_GRABBING_AGAIN := 0.6
+## After letting go of grab, there is this long to still turn it into a throw.
+const SECONDS_TO_THROW_AFTER_RELEASE := 0.35
 const HAND_REACH := 0.65
 ## Being dragged further than this from the grip tears the hand loose.
 const GRIP_BREAKS_AT := 1.2
@@ -107,6 +109,7 @@ var _last_velocity := Vector3.ZERO
 var _limp_pose := {}
 var _held_person: Dummy
 var _grab_wait := 0.0
+var _released_time := 0.0
 ## Where each hand grips the kart, in the kart's own space.
 var _grips := {}
 var _shaken := 0.0
@@ -333,7 +336,9 @@ func _raise_arms(angles: Dictionary, angle: float) -> void:
 
 ## Grabs, carries, hangs on, or lets go, depending on the grab button.
 func _update_grab(delta: float) -> void:
-	if not grab_held or state not in [State.ON_FOOT, State.LIMP]:
+	_released_time = 0.0 if grab_held else _released_time + delta
+	var letting_go := _released_time > (SECONDS_TO_THROW_AFTER_RELEASE if held else 0.0)
+	if letting_go or state not in [State.ON_FOOT, State.LIMP]:
 		if held or hanging_on:
 			let_go()
 		return
@@ -540,8 +545,19 @@ func _touching(radius: float, mask: int) -> Array[Dictionary]:
 func _ride(delta: float) -> void:
 	velocity = kart.linear_velocity
 	_wobble(velocity, delta)
+	_rest_against_seat()
 	global_transform = _seat()
 	_pose(_driving_angles(), global_transform)
+
+
+## The seat back and sides catch the driver, with a little bounce.
+func _rest_against_seat() -> void:
+	if _lean.x > kart.stats.most_lean_back:
+		_lean.x = kart.stats.most_lean_back
+		_lean_speed.x = minf(_lean_speed.x, -_lean_speed.x * 0.3)
+	if absf(_lean.y) > kart.stats.most_lean_sideways:
+		_lean.y = kart.stats.most_lean_sideways * signf(_lean.y)
+		_lean_speed.y *= -0.3
 
 
 ## Where to put the dummy so its hips rest on the kart's seat.
@@ -734,7 +750,10 @@ func _flop() -> void:
 		return
 	var spot := _place_to_stand()
 	if spot == Vector3.INF:
-		return
+		# Wedged somewhere with no room. Pop out on top rather than wait forever.
+		if not still or _state_time < MAX_LIMP_SECONDS:
+			return
+		spot = torso.global_position + Vector3.UP * 0.5
 	for part: String in _parts:
 		_limp_pose[part] = _parts[part].global_transform
 	# Get up facing the way the head was pointing.

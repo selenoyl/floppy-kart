@@ -6,6 +6,8 @@ const ROAM := 42.0
 const SPEED := 0.38
 const STUCK_SECONDS := 1.2
 const REVERSE_SECONDS := 1.3
+## Barely moving for this long means trying something else.
+const GIVE_UP_SECONDS := 6.0
 
 @export var starting_kart: Kart
 
@@ -15,6 +17,8 @@ var _stuck_time := 0.0
 var _reverse_time := 0.0
 var _daydream_time := 0.0
 var _time := 0.0
+var _last_spot := Vector3.ZERO
+var _same_spot_time := 0.0
 
 @onready var _dummy: Dummy = get_parent()
 
@@ -28,6 +32,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_dummy.move_input = Vector3.ZERO
+	_same_spot_time += delta
+	if _dummy.global_position.distance_to(_last_spot) > 1.5:
+		_last_spot = _dummy.global_position
+		_same_spot_time = 0.0
 	match _dummy.state:
 		Dummy.State.DRIVING:
 			_drive(delta)
@@ -37,6 +45,10 @@ func _physics_process(delta: float) -> void:
 
 func _drive(delta: float) -> void:
 	var kart := _dummy.kart
+	if _same_spot_time > GIVE_UP_SECONDS and not kart.grabbed_by:
+		_same_spot_time = 0.0
+		_dummy.interact()
+		return
 	var to_goal := _goal - kart.global_position
 	to_goal.y = 0.0
 	_goal_time -= delta
@@ -78,6 +90,10 @@ func _chase_a_kart() -> void:
 		_dummy.interact()
 	else:
 		_dummy.move_input = way.normalized()
+		if _same_spot_time > 1.5:
+			# Something is in the way, so go around it.
+			_dummy.move_input = _dummy.move_input.rotated(Vector3.UP, 1.4 if fmod(_time, 4.0) < 2.0 else -1.4)
+			_dummy.jump()
 
 
 func _pick_goal() -> void:

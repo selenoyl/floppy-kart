@@ -2,7 +2,14 @@
 
 Crash test dummies, terrible karts. Working title.
 
-## Play
+## Download and play
+
+Windows: get the zip from the Releases page, unzip it, and run `FloppyKart.exe`.
+Windows may warn about an unknown publisher; choose More info, then Run anyway.
+
+To make the zip's exe yourself, use Project > Export > Windows in Godot.
+
+## Play from Godot
 
 1. Install Godot 4.8 or newer (the standard version).
 2. In Godot, choose Import and pick `project.godot`.
