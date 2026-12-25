@@ -1,0 +1,36 @@
+class_name KartStats
+extends Resource
+## Everything that makes one kart handle differently from another.
+## Make a new kart by duplicating a file in karts/stats and changing the numbers.
+
+@export var display_name := "Kart"
+@export var body_scene: PackedScene
+
+@export_group("Speed")
+## Metres per second.
+@export var top_speed := 24.0
+@export var reverse_speed := 9.0
+## Metres per second, gained each second.
+@export var acceleration := 14.0
+@export var braking := 30.0
+## How quickly the kart slows down when you let go of everything.
+@export var coasting := 5.0
+
+@export_group("Handling")
+## Radians per second at low speed.
+@export var turn_rate := 2.4
+## Share of turn_rate left at top speed.
+@export_range(0.1, 1.0) var high_speed_turn := 0.6
+## How sharply the kart answers the steering.
+@export var steer_response := 9.0
+## Most sideways push the tyres can give. Lower slides more.
+@export var grip := 33.0
+
+@export_group("Weight and springs")
+@export var mass := 180.0
+## Bounces per second. Lower is softer.
+@export var spring_frequency := 2.2
+## 0 bounces forever, 1 does not bounce.
+@export_range(0.0, 1.0) var spring_damping := 0.45
+## How far the body leans in corners and under braking.
+@export var lean := 0.12

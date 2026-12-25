@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/bathtub.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bathtub"
+body_scene = ExtResource("2")
+top_speed = 28.0
+acceleration = 9.0
+braking = 22.0
+turn_rate = 1.9
+steer_response = 6.0
+grip = 29.0
+mass = 320.0
+spring_frequency = 1.6
+spring_damping = 0.35
+lean = 0.16

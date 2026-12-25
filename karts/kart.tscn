@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://karts/kart.gd" id="e0"]
+[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e1"]
+
+[sub_resource type="PhysicsMaterial" id="s0"]
+friction = 0.3
+bounce = 0.25
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.9, 0.8, 0.15, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(1.15, 0.6, 1.9)
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = SubResource("s1")
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.2
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxMesh" id="s5"]
+material = SubResource("s2")
+size = Vector3(0.22, 0.3, 0.1)
+
+[node name="Kart" type="RigidBody3D"]
+physics_material_override = SubResource("s0")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0, 0)
+continuous_cd = true
+can_sleep = false
+script = ExtResource("e0")
+stats = ExtResource("e1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("s3")
+
+[node name="FrontLeft" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.2, -0.68)
+target_position = Vector3(0, -0.73, 0)
+
+[node name="Visual" type="Node3D" parent="FrontLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+
+[node name="Tyre" type="MeshInstance3D" parent="FrontLeft/Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s4")
+
+[node name="Hub" type="MeshInstance3D" parent="FrontLeft/Visual"]
+mesh = SubResource("s5")
+
+[node name="FrontRight" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.2, -0.68)
+target_position = Vector3(0, -0.73, 0)
+
+[node name="Visual" type="Node3D" parent="FrontRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+
+[node name="Tyre" type="MeshInstance3D" parent="FrontRight/Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s4")
+
+[node name="Hub" type="MeshInstance3D" parent="FrontRight/Visual"]
+mesh = SubResource("s5")
+
+[node name="BackLeft" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.2, 0.68)
+target_position = Vector3(0, -0.73, 0)
+
+[node name="Visual" type="Node3D" parent="BackLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+
+[node name="Tyre" type="MeshInstance3D" parent="BackLeft/Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s4")
+
+[node name="Hub" type="MeshInstance3D" parent="BackLeft/Visual"]
+mesh = SubResource("s5")
+
+[node name="BackRight" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.2, 0.68)
+target_position = Vector3(0, -0.73, 0)
+
+[node name="Visual" type="Node3D" parent="BackRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+
+[node name="Tyre" type="MeshInstance3D" parent="BackRight/Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s4")
+
+[node name="Hub" type="MeshInstance3D" parent="BackRight/Visual"]
+mesh = SubResource("s5")

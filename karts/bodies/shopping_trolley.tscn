@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.7, 0.73, 0.77, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.85, 0.1, 0.12, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="s2"]
+material = SubResource("s0")
+size = Vector3(0.85, 0.08, 1.5)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = SubResource("s0")
+size = Vector3(0.035, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="s17"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = SubResource("s0")
+size = Vector3(0.9, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s20"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s21"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s22"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s23"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s24"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s25"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s27"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s28"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s29"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s30"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s31"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s32"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s33"]
+material = SubResource("s0")
+size = Vector3(0.03, 0.8, 0.03)
+
+[sub_resource type="BoxMesh" id="s34"]
+material = SubResource("s0")
+size = Vector3(0.04, 0.04, 0.3)
+
+[sub_resource type="BoxMesh" id="s35"]
+material = SubResource("s0")
+size = Vector3(0.04, 0.04, 0.3)
+
+[sub_resource type="CylinderMesh" id="s36"]
+material = SubResource("s1")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 1.0
+radial_segments = 12
+rings = 1
+
+[node name="ShoppingTrolley" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s2")
+
+[node name="RailL0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.2, 0)
+mesh = SubResource("s3")
+
+[node name="RailR0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.2, 0)
+mesh = SubResource("s4")
+
+[node name="RailF0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.75)
+mesh = SubResource("s5")
+
+[node name="RailB0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.75)
+mesh = SubResource("s6")
+
+[node name="RailL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.4, 0)
+mesh = SubResource("s7")
+
+[node name="RailR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.4, 0)
+mesh = SubResource("s8")
+
+[node name="RailF1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.75)
+mesh = SubResource("s9")
+
+[node name="RailB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.75)
+mesh = SubResource("s10")
+
+[node name="RailL2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.6, 0)
+mesh = SubResource("s11")
+
+[node name="RailR2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.6, 0)
+mesh = SubResource("s12")
+
+[node name="RailF2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.75)
+mesh = SubResource("s13")
+
+[node name="RailB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.75)
+mesh = SubResource("s14")
+
+[node name="RailL3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.8, 0)
+mesh = SubResource("s15")
+
+[node name="RailR3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.8, 0)
+mesh = SubResource("s16")
+
+[node name="RailF3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.75)
+mesh = SubResource("s17")
+
+[node name="RailB3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.75)
+mesh = SubResource("s18")
+
+[node name="PostL0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, -0.75)
+mesh = SubResource("s19")
+
+[node name="PostR0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, -0.75)
+mesh = SubResource("s20")
+
+[node name="PostL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, -0.45)
+mesh = SubResource("s21")
+
+[node name="PostR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, -0.45)
+mesh = SubResource("s22")
+
+[node name="PostL2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, -0.15)
+mesh = SubResource("s23")
+
+[node name="PostR2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, -0.15)
+mesh = SubResource("s24")
+
+[node name="PostL3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, 0.15)
+mesh = SubResource("s25")
+
+[node name="PostR3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, 0.15)
+mesh = SubResource("s26")
+
+[node name="PostL4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, 0.45)
+mesh = SubResource("s27")
+
+[node name="PostR4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, 0.45)
+mesh = SubResource("s28")
+
+[node name="PostL5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, 0.75)
+mesh = SubResource("s29")
+
+[node name="PostR5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, 0.75)
+mesh = SubResource("s30")
+
+[node name="PostF1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 0.42, -0.75)
+mesh = SubResource("s31")
+
+[node name="PostF2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.75)
+mesh = SubResource("s32")
+
+[node name="PostF3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.42, -0.75)
+mesh = SubResource("s33")
+
+[node name="HandleL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.86, 0.88)
+mesh = SubResource("s34")
+
+[node name="HandleR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.86, 0.88)
+mesh = SubResource("s35")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.86, 1.02)
+mesh = SubResource("s36")
