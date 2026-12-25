@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu/game.gd" id="e0"]
+[ext_resource type="Script" path="res://online/online.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://menu/start_menu.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="e3"]
+
+
+[node name="Game" type="Node"]
+process_mode = 3
+script = ExtResource("e0")
+
+[node name="Online" type="Node" parent="."]
+script = ExtResource("e1")
+
+[node name="StartMenu" parent="." instance=ExtResource("e2")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("e3")]

@@ -1,0 +1,70 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="n"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.14, 0.17, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="h"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.78, 0.1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="p"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.85, 0.62, 0.05, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="f"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.98, 0.78, 0.1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[resource]
+default_font_size = 24
+Button/colors/font_hover_color = Color(0.1, 0.1, 0.1, 1)
+Button/colors/font_pressed_color = Color(0.1, 0.1, 0.1, 1)
+Button/colors/font_hover_pressed_color = Color(0.1, 0.1, 0.1, 1)
+Button/styles/focus = SubResource("f")
+Button/styles/hover = SubResource("h")
+Button/styles/hover_pressed = SubResource("h")
+Button/styles/normal = SubResource("n")
+Button/styles/pressed = SubResource("p")
+CheckButton/colors/font_hover_color = Color(0.1, 0.1, 0.1, 1)
+CheckButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+CheckButton/colors/font_hover_pressed_color = Color(0.1, 0.1, 0.1, 1)
+CheckButton/styles/focus = SubResource("f")
+CheckButton/styles/hover = SubResource("h")
+CheckButton/styles/hover_pressed = SubResource("h")
+CheckButton/styles/normal = SubResource("n")
+CheckButton/styles/pressed = SubResource("n")
+Label/colors/font_outline_color = Color(0, 0, 0, 0.7)
+Label/constants/outline_size = 8
+LineEdit/styles/focus = SubResource("f")
+LineEdit/styles/normal = SubResource("n")
+VBoxContainer/constants/separation = 12

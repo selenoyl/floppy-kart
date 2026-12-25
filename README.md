@@ -30,7 +30,19 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |
 | Tuning sliders | T | |
-| Free the mouse pointer | Esc, click to go back | |
+| Menu | Esc | Start |
+
+## Play together
+
+One player picks **Host a game** and reads out the code in the top right corner. Everyone else picks
+**Join a game** and types it in. For now this works between copies on the same PC, or PCs on the same
+home network. Windows may ask to let the game through its firewall the first time; allow it on
+private networks.
+
+To try it alone, open the game twice. Online you can run, jump and go limp; karts, grabbing and
+throwing are next.
+
+## Moves
 
 Getting out at speed means bailing out.
 
@@ -53,3 +65,5 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/stunt_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd
+    godot --headless --path . -s tests/online_test.gd
+    godot --headless --path . -s tests/online_test.gd -- lag

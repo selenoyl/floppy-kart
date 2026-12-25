@@ -77,7 +77,11 @@ const CLIMB_ANGLES := {
 	"ThighR": Vector3(1.0, 0, 0.35), "ShinR": Vector3(-1.2, 0, 0),
 }
 
-@export var paint := Color(0.98, 0.78, 0.1)
+@export var paint := Color(0.98, 0.78, 0.1):
+	set(value):
+		paint = value
+		if is_node_ready():
+			_apply_paint()
 
 ## Direction to run in, flat, length 0 to 1.
 var move_input := Vector3.ZERO
@@ -97,12 +101,17 @@ var hanging_on: Kart
 var pull_progress := 0.0
 var state := State.ON_FOOT
 var kart: Kart
+## Online: the host decides when this dummy is knocked down and gets back up.
+var obeys_host := false
+## Online: someone else's dummy, only copying what the host says.
+var is_puppet := false
 
 var _parts := {}
 var _rest := {}
 var _pivots := {}
 var _state_time := 0.0
 var _stride := 0.0
+var _puppet_on_floor := true
 var _lean := Vector2.ZERO
 var _lean_speed := Vector2.ZERO
 var _last_velocity := Vector3.ZERO
@@ -136,6 +145,12 @@ func _ready() -> void:
 			part.add_collision_exception_with(other)
 	for joint: Node3D in $Joints.get_children():
 		_pivots[joint.name] = joint.position
+	_apply_paint()
+	_pose(_standing_angles(), global_transform)
+	_reset_interpolation()
+
+
+func _apply_paint() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = paint
 	for mesh: MeshInstance3D in find_children("Paint*", "MeshInstance3D"):
@@ -144,8 +159,6 @@ func _ready() -> void:
 	var skin: ShaderMaterial = chest.mesh.surface_get_material(0).duplicate()
 	skin.set_shader_parameter("paint", paint)
 	chest.material_override = skin
-	_pose(_standing_angles(), global_transform)
-	_reset_interpolation()
 
 
 func _physics_process(delta: float) -> void:
@@ -154,9 +167,13 @@ func _physics_process(delta: float) -> void:
 	_update_grab(delta)
 	match state:
 		State.ON_FOOT:
-			_walk(delta)
-			_check_for_karts()
-			_check_for_flying_bodies()
+			if is_puppet:
+				_pose_on_foot(_puppet_on_floor, delta)
+			else:
+				_walk(delta)
+			if not obeys_host:
+				_check_for_karts()
+				_check_for_flying_bodies()
 		State.GETTING_IN:
 			_climb_in()
 		State.DRIVING:
@@ -180,6 +197,30 @@ func place_at(point: Vector3, yaw: float) -> void:
 	_stand_up()
 	_pose(_standing_angles(), global_transform)
 	_reset_interpolation()
+
+
+## Online: copies what the host says someone else's dummy is doing.
+func follow(point: Vector3, yaw: float, speed: Vector3, on_floor: bool, limp: bool) -> void:
+	_puppet_on_floor = on_floor
+	if limp:
+		if state != State.LIMP:
+			go_limp(speed)
+		var gap := point - torso.global_position
+		shift(gap if gap.length() > 3.0 else gap * 0.2)
+		torso.linear_velocity = torso.linear_velocity.lerp(speed, 0.3)
+	elif state == State.LIMP:
+		get_up_at(point, yaw)
+	else:
+		velocity = speed
+		global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
+
+
+## Moves the dummy without disturbing what it is doing.
+func shift(offset: Vector3) -> void:
+	global_position += offset
+	if state == State.LIMP:
+		for part: RigidBody3D in _parts.values():
+			part.global_position += offset
 
 
 func jump() -> void:
@@ -317,9 +358,14 @@ func _walk(delta: float) -> void:
 	if move_input.length() > 0.1:
 		var facing := atan2(-move_input.x, -move_input.z)
 		global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
+	_pose_on_foot(is_on_floor(), delta)
+
+
+func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	_wobble(velocity, delta)
-	_stride += flat.length() * delta * 2.1
-	var angles := _running_angles(flat.length() / RUN_SPEED) if is_on_floor() else _falling_angles()
+	var speed := Vector2(velocity.x, velocity.z).length()
+	_stride += speed * delta * 2.1
+	var angles := _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
 	if held:
 		_raise_arms(angles, 3.0)
 	elif grab_held:
@@ -741,7 +787,7 @@ func _flop() -> void:
 	velocity = torso.linear_velocity
 	_keep_clearing()
 	_close_joints()
-	if is_carried or limp_held:
+	if is_carried or limp_held or obeys_host:
 		return
 	# Wriggling along the floor helps nobody, but it is fun.
 	torso.apply_central_force(move_input * torso.mass * 12.0)
@@ -754,11 +800,19 @@ func _flop() -> void:
 		if not still or _state_time < MAX_LIMP_SECONDS:
 			return
 		spot = torso.global_position + Vector3.UP * 0.5
-	for part: String in _parts:
-		_limp_pose[part] = _parts[part].global_transform
 	# Get up facing the way the head was pointing.
 	var up_body := torso.global_basis.y
 	var yaw := atan2(-up_body.x, -up_body.z) if Vector2(up_body.x, up_body.z).length() > 0.3 else global_rotation.y
+	get_up_at(spot, yaw)
+
+
+func get_up_at(spot: Vector3, yaw: float) -> void:
+	if spot.distance_to(torso.global_position) > 4.0:
+		# Put back on the map, most likely.
+		place_at(spot, yaw)
+		return
+	for part: String in _parts:
+		_limp_pose[part] = _parts[part].global_transform
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), spot)
 	velocity = Vector3.ZERO
 	_stand_up()

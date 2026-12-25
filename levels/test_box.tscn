@@ -440,6 +440,21 @@ theme_override_font_sizes/font_size = 48
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 
+[node name="Online" type="Label" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = -424
+offset_top = 16
+offset_right = -24
+offset_bottom = 100
+text = ""
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 28
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+
 [node name="Prompt" type="Label" parent="HUD"]
 anchor_left = 0.5
 anchor_right = 0.5
@@ -464,7 +479,7 @@ offset_left = 24
 offset_top = -136
 offset_right = 900
 offset_bottom = -20
-text = "WASD or controller: drive, run     Space / A: jump, hop, hold in a turn to drift\nE / Y: get in or out     Ctrl / B: go limp     Right click / RB: grab     Left click / X: throw\nR / Back: flip kart upright     Tab / D-pad right: next kart     T: tuning sliders"
+text = "WASD or controller: drive, run     Space / A: jump, hop, hold in a turn to drift\nE / Y: get in or out     Ctrl / B: go limp     Right click / RB: grab     Left click / X: throw\nR / Back: flip kart upright     Tab / D-pad right: next kart     T: tuning sliders     Esc / Start: menu"
 horizontal_alignment = 0
 theme_override_font_sizes/font_size = 18
 theme_override_constants/outline_size = 8

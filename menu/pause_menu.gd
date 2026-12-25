@@ -1,0 +1,52 @@
+class_name PauseMenu
+extends CanvasLayer
+## Opens with Esc during a game.
+
+signal closed
+signal leave
+
+@onready var _main: Control = %Main
+@onready var _settings: SettingsPage = %Settings
+@onready var _copy_code: Button = %CopyCode
+
+var _code := ""
+
+
+func _ready() -> void:
+	%Resume.pressed.connect(close)
+	%OpenSettings.pressed.connect(_open_settings)
+	%Leave.pressed.connect(leave.emit)
+	_copy_code.pressed.connect(_copy)
+	_settings.closed.connect(_open_main)
+
+
+## Shows the menu, with the join code if hosting.
+func open(code: String) -> void:
+	_code = code
+	show()
+	_open_main()
+
+
+func close() -> void:
+	if _settings.visible:
+		Settings.save()
+	hide()
+	closed.emit()
+
+
+func _open_main() -> void:
+	_settings.hide()
+	_main.show()
+	_copy_code.visible = _code != ""
+	_copy_code.text = "Copy join code: %s" % _code
+	%Resume.grab_focus()
+
+
+func _open_settings() -> void:
+	_main.hide()
+	_settings.open()
+
+
+func _copy() -> void:
+	DisplayServer.clipboard_set(_code)
+	_copy_code.text = "Copied!"

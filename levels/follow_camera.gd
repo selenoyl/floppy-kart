@@ -3,7 +3,6 @@ extends Camera3D
 ## Chases the dummy's kart from behind, or orbits the dummy on foot.
 ## On foot, the mouse or right stick looks around.
 
-const MOUSE_SPEED := 0.003
 const STICK_SPEED := 3.0
 ## How long the view takes to glide between a kart and walking.
 const BLEND_SECONDS := 0.55
@@ -42,10 +41,10 @@ func snap() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_look(-event.relative * MOUSE_SPEED)
+		_look(-event.relative * Settings.mouse_speed * 0.003)
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("pause"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -84,6 +83,8 @@ func _process(delta: float) -> void:
 
 func _look(turn: Vector2) -> void:
 	if target.kart == null:
+		if Settings.flip_look:
+			turn.y = -turn.y
 		yaw = wrapf(yaw + turn.x, -PI, PI)
 		_pitch = clampf(_pitch + turn.y, -1.2, 0.3)
 
