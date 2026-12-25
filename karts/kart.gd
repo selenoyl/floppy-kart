@@ -8,7 +8,11 @@ const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
 const SIDE_GRIP_RESPONSE := 12.0
 const MIN_DRIFT_SPEED := 7.0
-const DRIFT_ANGLE_RESPONSE := 4.0
+const DRIFT_ANGLE_RESPONSE := 5.0
+## Extra snap while the body still points the wrong way after a swap.
+const DRIFT_SWAP_SNAP := 1.8
+## How long to steer the other way before the drift swaps sides.
+const SECONDS_TO_SWAP_DRIFT := 0.08
 ## Seconds of drifting needed for each boost level, and the boost each one gives.
 const BOOST_CHARGE_TIMES: Array[float] = [0.8, 1.8]
 const BOOST_SECONDS: Array[float] = [0.7, 1.4]
@@ -37,6 +41,7 @@ var drift_side := 0
 var boost_left := 0.0
 
 var _drift_time := 0.0
+var _counter_steer_time := 0.0
 var _drift_was_held := false
 var _time_tipped := 0.0
 var _body: Node3D
@@ -148,6 +153,11 @@ func _update_drift(delta: float) -> void:
 		_end_drift()
 	elif wheels_on_ground > 0:
 		_drift_time += delta
+		_counter_steer_time = _counter_steer_time + delta if steer * drift_side < -0.5 else 0.0
+		if _counter_steer_time > SECONDS_TO_SWAP_DRIFT:
+			# The boost charge carries over, so linking drifts pays off.
+			drift_side = -drift_side
+			_counter_steer_time = 0.0
 	for spark in _sparks:
 		spark.emitting = (drift_side != 0 and wheels_on_ground > 0) or boost_left > 0.0
 		spark.color = SPARK_COLORS[2 if boost_left > 0.0 else boost_level()]
@@ -156,6 +166,7 @@ func _update_drift(delta: float) -> void:
 func _end_drift() -> void:
 	drift_side = 0
 	_drift_time = 0.0
+	_counter_steer_time = 0.0
 
 
 func _drive(normal: Vector3, traction: float, delta: float) -> void:
@@ -202,16 +213,20 @@ func _slide_through_corner(normal: Vector3, traction: float) -> void:
 	var speed := travel.length()
 	if speed < 1.0:
 		return
-	# A drift always turns its own way; steering only tightens or widens it.
-	var tightness := remap(steer * drift_side, -1.0, 1.0, 0.35, 1.0)
+	# Steering into the drift tightens it, letting go widens it, and steering
+	# against it straightens the path.
+	var into := steer * drift_side
+	var tightness := lerpf(0.55, 1.0, into) if into > 0.0 else lerpf(0.55, 0.0, -into)
 	var path_turn := _turn_rate_at(speed) * stats.drift_turn * tightness
 	var forward := (-global_basis.z).slide(normal).normalized()
 	var angle := travel.signed_angle_to(forward, normal) * drift_side
 	# The slide builds up as the body swings in, so entry is smooth.
-	var swing := clampf(angle / stats.drift_angle, 0.0, 1.0)
+	var swing := clampf(angle / stats.drift_angle, 0.25, 1.0)
 	var into_corner := normal.cross(travel).normalized() * drift_side
 	apply_force(into_corner * speed * path_turn * swing * mass * traction, _lean_point())
 	var correction := (stats.drift_angle - angle) * DRIFT_ANGLE_RESPONSE
+	if angle < 0.0:
+		correction *= DRIFT_SWAP_SNAP
 	_spin_towards((path_turn * swing + correction) * drift_side, normal, traction)
 
 

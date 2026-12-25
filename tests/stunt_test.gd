@@ -6,6 +6,7 @@ extends "res://tests/kart_test.gd"
 func _test_kart(stats: Resource) -> void:
 	for side in ["steer_left", "steer_right"]:
 		await _test_drift(stats, side)
+	await _test_drift_swap()
 	await _test_ramp("small ramp", Vector3(-45, 1, 48), 0.25)
 	await _test_ramp("big ramp", Vector3(42, 1, 52), 0.6)
 	await _test_flipper()
@@ -42,6 +43,33 @@ func _test_drift(stats: Resource, side: String) -> void:
 		await physics_frame
 		fastest = maxf(fastest, _kart.forward_speed())
 	_check("boost beats top speed", fastest > stats.top_speed * 1.05, "%.1f m/s" % fastest)
+
+
+func _test_drift_swap() -> void:
+	await _restart(Vector3(4, 1, 45))
+	await _hold(["accelerate"], 1.5)
+	for action in ["accelerate", "drift", "steer_left"]:
+		Input.action_press(action)
+	await _wait(0.7)
+	var speed: float = _kart.linear_velocity.length()
+	Input.action_release("steer_left")
+	Input.action_press("steer_right")
+	var path := _travel_heading()
+	var turned := 0.0
+	var ticks := 0
+	while turned > -0.2 and ticks < 120:
+		await physics_frame
+		ticks += 1
+		var heading := _travel_heading()
+		turned += wrapf(heading - path, -PI, PI)
+		path = heading
+	_check("swaps drift direction", ticks < 36 and _kart.drift_side == -1, "%.2f s until heading the other way" % (ticks / 60.0))
+	await _wait(0.5)
+	_check("keeps speed and charge", _kart.linear_velocity.length() > speed * 0.85 and _kart.boost_level() >= 1)
+
+
+func _travel_heading() -> float:
+	return atan2(-_kart.linear_velocity.x, -_kart.linear_velocity.z)
 
 
 func _test_ramp(what: String, from: Vector3, least_air: float) -> void:
