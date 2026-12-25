@@ -67,7 +67,7 @@ func _hold(actions: Array, seconds: float) -> void:
 
 
 func _release() -> void:
-	for action in ["accelerate", "brake", "steer_left", "steer_right", "drift"]:
+	for action in ["accelerate", "brake", "steer_left", "steer_right", "drift", "grab", "go_limp"]:
 		Input.action_release(action)
 
 

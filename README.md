@@ -16,6 +16,9 @@ Crash test dummies, terrible karts. Working title.
 | Run | WASD | Left stick |
 | Look around on foot | Mouse | Right stick |
 | Jump | Space | A |
+| Go limp, hold to stay down | Ctrl | B |
+| Grab, hold to carry or hang on | Right click | Right bumper |
+| Use item, or throw what you're carrying | Left click | X |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |

@@ -13,6 +13,7 @@ const SLIDERS := {
 	"grip": ["Grip", 5.0, 70.0],
 	"drift_angle": ["Drift angle", 0.1, 1.2],
 	"drift_turn": ["Drift turning", 0.8, 2.5],
+	"drift_swap_time": ["Drift swap delay", 0.0, 1.0],
 	"boost_power": ["Boost power", 1.0, 2.0],
 	"hop": ["Hop height", 0.0, 8.0],
 	"mass": ["Weight", 50.0, 600.0],

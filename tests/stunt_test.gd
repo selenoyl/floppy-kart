@@ -63,7 +63,7 @@ func _test_drift_swap() -> void:
 		var heading := _travel_heading()
 		turned += wrapf(heading - path, -PI, PI)
 		path = heading
-	_check("swaps drift direction", ticks < 36 and _kart.drift_side == -1, "%.2f s until heading the other way" % (ticks / 60.0))
+	_check("swaps drift direction", ticks > 36 and ticks < 84 and _kart.drift_side == -1, "%.2f s until heading the other way" % (ticks / 60.0))
 	await _wait(0.5)
 	_check("keeps speed and charge", _kart.linear_velocity.length() > speed * 0.85 and _kart.boost_level() >= 1)
 

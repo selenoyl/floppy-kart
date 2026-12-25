@@ -79,6 +79,24 @@ height = 0.4
 radial_segments = 12
 rings = 1
 
+[sub_resource type="BoxShape3D" id="s16"]
+size = Vector3(1.1, 0.12, 1.7)
+
+[sub_resource type="BoxShape3D" id="s17"]
+size = Vector3(0.8, 0.42, 0.75)
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(0.75, 0.85, 0.16)
+
+[sub_resource type="BoxShape3D" id="s19"]
+size = Vector3(0.1, 0.35, 0.5)
+
+[sub_resource type="BoxShape3D" id="s20"]
+size = Vector3(0.1, 0.35, 0.5)
+
+[sub_resource type="BoxShape3D" id="s21"]
+size = Vector3(0.5, 0.5, 0.5)
+
 [node name="OfficeChair" type="Node3D"]
 
 [node name="FrameLong" type="MeshInstance3D" parent="."]
@@ -132,3 +150,27 @@ mesh = SubResource("s14")
 [node name="ExhaustR" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, -0.86603, 0, 0.86603, 0.5, 0.15, 0.45, 0.95)
 mesh = SubResource("s15")
+
+[node name="SolidFrame" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s16")
+
+[node name="SolidSeat" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+shape = SubResource("s17")
+
+[node name="SolidBackrest" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.95, 0.42)
+shape = SubResource("s18")
+
+[node name="SolidArmLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.54, 0.05)
+shape = SubResource("s19")
+
+[node name="SolidArmRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.54, 0.05)
+shape = SubResource("s20")
+
+[node name="SolidEngine" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.85)
+shape = SubResource("s21")

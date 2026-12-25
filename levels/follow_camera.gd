@@ -5,6 +5,8 @@ extends Camera3D
 
 const MOUSE_SPEED := 0.003
 const STICK_SPEED := 3.0
+## How long the view takes to glide between a kart and walking.
+const BLEND_SECONDS := 0.55
 
 @export var target: Dummy
 @export var kart_distance := 5.5
@@ -18,6 +20,9 @@ var yaw := 0.0
 
 var _pitch := -0.3
 var _focus := Vector3.ZERO
+var _was_in_kart := false
+var _blend := 1.0
+var _blend_from := Transform3D.IDENTITY
 
 
 func _ready() -> void:
@@ -31,6 +36,8 @@ func _ready() -> void:
 func snap() -> void:
 	yaw = target.global_rotation.y
 	_focus = _target_point()
+	_was_in_kart = target.kart != null
+	_blend = 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -43,6 +50,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var in_kart := target.kart != null
+	if in_kart != _was_in_kart:
+		_was_in_kart = in_kart
+		_blend = 0.0
+		_blend_from = global_transform
+		_focus = _target_point()
 	var weight := 1.0 - exp(-follow_speed * delta)
 	var wide := 0.0
 	var offset: Vector3
@@ -64,6 +77,9 @@ func _process(delta: float) -> void:
 	fov = lerpf(fov, lerpf(normal_fov, fast_fov, wide), weight)
 	global_position = _clear_of_walls(_focus, _focus + offset)
 	look_at(_focus + look_ahead)
+	if _blend < 1.0:
+		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
+		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
 
 
 func _look(turn: Vector2) -> void:

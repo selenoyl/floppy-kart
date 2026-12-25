@@ -154,6 +154,24 @@ height = 1.0
 radial_segments = 12
 rings = 1
 
+[sub_resource type="BoxShape3D" id="s37"]
+size = Vector3(0.9, 0.1, 1.5)
+
+[sub_resource type="BoxShape3D" id="s38"]
+size = Vector3(0.08, 0.85, 1.5)
+
+[sub_resource type="BoxShape3D" id="s39"]
+size = Vector3(0.08, 0.85, 1.5)
+
+[sub_resource type="BoxShape3D" id="s40"]
+size = Vector3(0.9, 0.85, 0.08)
+
+[sub_resource type="BoxShape3D" id="s41"]
+size = Vector3(0.9, 0.85, 0.08)
+
+[sub_resource type="BoxShape3D" id="s42"]
+size = Vector3(1, 0.1, 0.32)
+
 [node name="ShoppingTrolley" type="Node3D"]
 
 [node name="Base" type="MeshInstance3D" parent="."]
@@ -295,3 +313,27 @@ mesh = SubResource("s35")
 [node name="Handle" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.86, 1.02)
 mesh = SubResource("s36")
+
+[node name="SolidFloor" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s37")
+
+[node name="SolidLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.42, 0)
+shape = SubResource("s38")
+
+[node name="SolidRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.42, 0)
+shape = SubResource("s39")
+
+[node name="SolidFront" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.75)
+shape = SubResource("s40")
+
+[node name="SolidBack" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.75)
+shape = SubResource("s41")
+
+[node name="SolidHandle" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0.92)
+shape = SubResource("s42")

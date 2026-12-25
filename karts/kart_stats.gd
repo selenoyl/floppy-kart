@@ -37,6 +37,8 @@ extends Resource
 @export_range(0.1, 1.2) var drift_angle := 0.55
 ## How much sharper the kart turns while drifting.
 @export var drift_turn := 1.35
+## Seconds of steering the other way before a drift swaps sides.
+@export_range(0.0, 1.0) var drift_swap_time := 0.25
 ## Top speed multiplier while boosting.
 @export var boost_power := 1.35
 ## Upward speed of the little hop that starts a drift.

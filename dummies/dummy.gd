@@ -6,7 +6,7 @@ extends CharacterBody3D
 
 signal kart_changed(kart: Kart)
 
-enum State { ON_FOOT, DRIVING, LIMP, GETTING_UP }
+enum State { ON_FOOT, GETTING_IN, DRIVING, GETTING_OUT, LIMP, GETTING_UP }
 
 const RUN_SPEED := 6.5
 const GROUND_ACCELERATION := 26.0
@@ -20,6 +20,11 @@ const HARD_LANDING_SPEED := 15.0
 const MIN_LIMP_SECONDS := 1.5
 const MAX_LIMP_SECONDS := 6.0
 const GET_UP_SECONDS := 0.45
+const CLIMB_SECONDS := 0.55
+const CLIMB_HEIGHT := 0.75
+## A limp body flying into someone faster than this knocks them down too.
+const BOWLED_OVER_SPEED := 5.0
+const SECONDS_BETWEEN_LAUNCHES := 0.4
 const REACH := 2.4
 const BAIL_OUT_SPEED := 7.0
 ## Being thrown out again right after getting in is no fun.
@@ -28,8 +33,21 @@ const HIP_HEIGHT := 0.6
 const SEATED_HIP_HEIGHT := 0.09
 const CONES_AND_WORLD := 1
 const KARTS := 2
+const PEOPLE := 4
 const PARTS := 8
-const EVERYTHING := 15
+const KART_SHELLS := 16
+const HEAVIEST_CARRY := 50.0
+const CARRY_HEIGHT := 1.95
+const CARRY_SLOWDOWN := 0.75
+const THROW_SPEED := 12.0
+## Stops a held grab button from catching what was just thrown.
+const SECONDS_BEFORE_GRABBING_AGAIN := 0.6
+const HAND_REACH := 0.55
+## Being dragged further than this from the grip tears the hand loose.
+const GRIP_BREAKS_AT := 1.2
+## Violent hits can pull joints apart; past this gap they snap back.
+const MOST_JOINT_GAP := 0.08
+const PART_HITS := CONES_AND_WORLD | PEOPLE | PARTS | KART_SHELLS
 
 ## Which part each part hangs from. Legs hang from the root so that leaning the
 ## torso does not swing them.
@@ -39,10 +57,31 @@ const PARENTS := {
 	"ThighL": "", "ShinL": "ThighL", "ThighR": "", "ShinR": "ThighR",
 }
 
+## Mid-air pose for climbing in and out: arms up, knees tucked.
+const CLIMB_ANGLES := {
+	"Torso": Vector3(-0.45, 0, 0.1), "Head": Vector3(0.3, 0, 0),
+	"ArmL": Vector3(1.2, 0, -0.9), "ForearmL": Vector3(0.6, 0, 0),
+	"ArmR": Vector3(0.9, 0, 1.2), "ForearmR": Vector3(0.4, 0, 0),
+	"ThighL": Vector3(1.9, 0, -0.25), "ShinL": Vector3(-1.5, 0, 0),
+	"ThighR": Vector3(1.0, 0, 0.35), "ShinR": Vector3(-1.2, 0, 0),
+}
+
 @export var paint := Color(0.98, 0.78, 0.1)
 
 ## Direction to run in, flat, length 0 to 1.
 var move_input := Vector3.ZERO
+## Where the dummy is looking, for throwing.
+var aim := Vector3.FORWARD
+## Reaching out to grab, or holding on to whatever was grabbed.
+var grab_held := false
+## Staying limp on purpose.
+var limp_held := false
+## True while someone is carrying this dummy.
+var is_carried := false
+## The loose thing or body part being carried, if any.
+var held: RigidBody3D
+## The kart this dummy is hanging on to, if any.
+var hanging_on: Kart
 var state := State.ON_FOOT
 var kart: Kart
 
@@ -55,7 +94,17 @@ var _lean := Vector2.ZERO
 var _lean_speed := Vector2.ZERO
 var _last_velocity := Vector3.ZERO
 var _limp_pose := {}
-var _ignored_kart: Kart
+var _held_person: Dummy
+var _grab_wait := 0.0
+## Where each hand grips the kart, in the kart's own space.
+var _grips := {}
+var _limp_seconds := MIN_LIMP_SECONDS
+var _climb_start := Transform3D.IDENTITY
+var _climb_end := Transform3D.IDENTITY
+var _seated_angles := {}
+## The kart each part still overlaps after being thrown out of it.
+var _clearing_kart: Kart
+var _parts_clearing: Array[RigidBody3D] = []
 
 @onready var torso: RigidBody3D = $Parts/Torso
 @onready var _capsule: CollisionShape3D = $Capsule
@@ -84,16 +133,26 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	_grab_wait = maxf(_grab_wait - delta, 0.0)
+	_update_grab()
 	match state:
 		State.ON_FOOT:
 			_walk(delta)
 			_check_for_karts()
+			_check_for_flying_bodies()
+		State.GETTING_IN:
+			_climb_in()
 		State.DRIVING:
 			_ride(delta)
+		State.GETTING_OUT:
+			_climb_out()
+			_check_for_karts()
 		State.LIMP:
 			_flop()
+			_check_for_karts()
 		State.GETTING_UP:
 			_get_up()
+			_check_for_karts()
 
 
 ## Moves the dummy, on its feet, to a point.
@@ -111,6 +170,45 @@ func jump() -> void:
 		velocity.y = JUMP_SPEED
 
 
+## Flops on purpose, keeping whatever speed the dummy has.
+func flop() -> void:
+	if state == State.DRIVING:
+		_bail_out()
+	elif state in [State.ON_FOOT, State.GETTING_UP]:
+		go_limp(velocity)
+		_limp_seconds = 0.5
+
+
+## Uses what is in the dummy's hands. For now that means throwing it.
+func use_item() -> void:
+	if held == null:
+		return
+	var throw := velocity * 0.8 + Vector3(aim.x, 0.0, aim.z).normalized() * THROW_SPEED + Vector3.UP * (3.0 + maxf(aim.y, 0.0) * 8.0)
+	var thing := held
+	var person := _held_person
+	let_go()
+	_grab_wait = SECONDS_BEFORE_GRABBING_AGAIN
+	if person:
+		person.fling(throw)
+	else:
+		thing.linear_velocity = throw
+		thing.angular_velocity = _random_vector(8.0)
+
+
+## Drops whatever is held and lets go of any kart.
+func let_go() -> void:
+	if held and is_instance_valid(held):
+		for body in _held_bodies():
+			body.remove_collision_exception_with(self)
+			remove_collision_exception_with(body)
+	if _held_person:
+		_held_person.is_carried = false
+	held = null
+	_held_person = null
+	hanging_on = null
+	_grips.clear()
+
+
 ## Gets into a nearby kart, heaves a tipped one upright, or gets out.
 func interact() -> void:
 	if state == State.DRIVING:
@@ -122,7 +220,7 @@ func interact() -> void:
 		if near.is_tipped():
 			near.flip_upright()
 		else:
-			get_in(near)
+			_start_climbing_in(near)
 
 
 ## The closest empty kart within reach, or null.
@@ -136,6 +234,7 @@ func nearest_kart(reach := REACH) -> Kart:
 	return best
 
 
+## Sits in a kart at once, without the climbing animation.
 func get_in(new_kart: Kart) -> void:
 	_leave_kart()
 	_stand_up()
@@ -150,7 +249,7 @@ func get_in(new_kart: Kart) -> void:
 
 ## Called by the kart when it hits something hard.
 func kart_crashed(speed_before: Vector3) -> void:
-	if _state_time > SAFE_SECONDS_IN_KART:
+	if state == State.DRIVING and _state_time > SAFE_SECONDS_IN_KART:
 		go_limp(speed_before * 0.85 + Vector3.UP * 5.0)
 
 
@@ -158,22 +257,31 @@ func kart_crashed(speed_before: Vector3) -> void:
 func go_limp(launch: Vector3) -> void:
 	if state == State.LIMP:
 		return
-	_ignore_kart(kart)
+	_start_clearing(kart)
 	_leave_kart()
+	let_go()
+	_limp_seconds = MIN_LIMP_SECONDS
 	state = State.LIMP
 	_state_time = 0.0
 	_capsule.disabled = true
-	var tumble := launch.cross(Vector3.UP) * -0.25 + _random_vector(3.0)
 	for part: RigidBody3D in _parts.values():
 		part.collision_layer = PARTS
-		part.collision_mask = EVERYTHING
+		part.collision_mask = PART_HITS
 		part.freeze = false
+	fling(launch)
+
+
+## Sends an already limp dummy flying.
+func fling(launch: Vector3) -> void:
+	_state_time = 0.0
+	var tumble := launch.cross(Vector3.UP) * -0.25 + _random_vector(3.0)
+	for part: RigidBody3D in _parts.values():
 		part.linear_velocity = launch + tumble.cross(part.global_position - torso.global_position)
 		part.angular_velocity = tumble + _random_vector(4.0)
 
 
 func _walk(delta: float) -> void:
-	var wanted := move_input.limit_length() * RUN_SPEED
+	var wanted := move_input.limit_length() * RUN_SPEED * (CARRY_SLOWDOWN if held else 1.0)
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
@@ -188,67 +296,302 @@ func _walk(delta: float) -> void:
 		global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
 	_wobble(velocity, delta)
 	_stride += flat.length() * delta * 2.1
-	_pose(_running_angles(flat.length() / RUN_SPEED) if is_on_floor() else _falling_angles(), global_transform)
+	var angles := _running_angles(flat.length() / RUN_SPEED) if is_on_floor() else _falling_angles()
+	if held:
+		_raise_arms(angles, 3.0)
+	elif grab_held:
+		_raise_arms(angles, 1.5)
+	_pose(angles, global_transform)
+
+
+func _raise_arms(angles: Dictionary, angle: float) -> void:
+	angles["ArmL"] = Vector3(angle, 0, 0.12)
+	angles["ArmR"] = Vector3(angle, 0, -0.12)
+	angles["ForearmL"] = Vector3(0.15, 0, 0)
+	angles["ForearmR"] = Vector3(0.15, 0, 0)
+
+
+## Grabs, carries, hangs on, or lets go, depending on the grab button.
+func _update_grab() -> void:
+	if not grab_held or state not in [State.ON_FOOT, State.LIMP]:
+		if held or hanging_on:
+			let_go()
+		return
+	if held:
+		_carry()
+	elif hanging_on:
+		_hang_on()
+	elif _grab_wait == 0.0:
+		_reach()
+
+
+func _reach() -> void:
+	var state_space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var nearest: RigidBody3D = null
+	var nearest_distance := INF
+	for from in _reach_points():
+		var sphere := SphereShape3D.new()
+		sphere.radius = HAND_REACH
+		query.shape = sphere
+		query.transform = Transform3D(Basis.IDENTITY, from)
+		query.collision_mask = CONES_AND_WORLD | PEOPLE | PARTS | KARTS
+		for hit in state_space.intersect_shape(query, 16):
+			var body := hit.collider as RigidBody3D
+			var person := hit.collider as Dummy
+			if person and person != self:
+				body = person.torso
+			if body == null or body.owner == self or body.freeze and person == null:
+				continue
+			var distance := from.distance_to(body.global_position)
+			if distance < nearest_distance:
+				nearest = body
+				nearest_distance = distance
+	if nearest is Kart:
+		_grab_kart(nearest)
+	elif nearest and state == State.ON_FOOT and nearest.mass < HEAVIEST_CARRY:
+		_pick_up(nearest)
+
+
+## On foot, reach in front from the floor to the chest. Limp hands grab what
+## they touch.
+func _reach_points() -> Array[Vector3]:
+	if state == State.LIMP:
+		return [_hand("ForearmL"), _hand("ForearmR")]
+	return [to_global(Vector3(0, 0.4, -0.55)), to_global(Vector3(0, 1.0, -0.55))]
+
+
+func _hand(forearm: String) -> Vector3:
+	return _parts[forearm].to_global(Vector3(0, -0.14, 0))
+
+
+func _pick_up(thing: RigidBody3D) -> void:
+	_held_person = thing.owner as Dummy
+	if _held_person:
+		if _held_person.is_carried:
+			_held_person = null
+			return
+		_held_person.go_limp(Vector3.UP)
+		_held_person.is_carried = true
+		thing = _held_person.torso
+	held = thing
+	for body in _held_bodies():
+		body.add_collision_exception_with(self)
+		add_collision_exception_with(body)
+
+
+func _held_bodies() -> Array[RigidBody3D]:
+	var bodies: Array[RigidBody3D] = [held]
+	if _held_person:
+		bodies.assign(_held_person._parts.values())
+	return bodies
+
+
+## Keeps the held thing over the dummy's head.
+func _carry() -> void:
+	if not is_instance_valid(held) or (_held_person and _held_person.state != State.LIMP):
+		let_go()
+		return
+	var spot := global_position + Vector3.UP * CARRY_HEIGHT
+	held.linear_velocity = velocity + ((spot - held.global_position) * 14.0).limit_length(9.0)
+	held.angular_velocity *= 0.85
+
+
+func _grab_kart(which: Kart) -> void:
+	if state == State.ON_FOOT:
+		go_limp(velocity)
+	hanging_on = which
+	for hand: String in ["ForearmL", "ForearmR"]:
+		_grips[hand] = which.to_local(_hand(hand))
+
+
+## Drags the hands along with the kart; the rest of the body follows.
+func _hang_on() -> void:
+	for hand: String in _grips.keys():
+		var grip := hanging_on.to_global(_grips[hand])
+		var gap := grip - _hand(hand)
+		if gap.length() > GRIP_BREAKS_AT:
+			_grips.erase(hand)
+			continue
+		var offset := grip - hanging_on.global_position
+		var kart_speed := hanging_on.linear_velocity + hanging_on.angular_velocity.cross(offset)
+		_parts[hand].linear_velocity = kart_speed + gap * 15.0
+	if _grips.is_empty():
+		let_go()
+		return
+	# Dead weight slows the kart down.
+	hanging_on.apply_central_force(-hanging_on.linear_velocity * 12.0)
+	_state_time = minf(_state_time, 0.5)
 
 
 ## Small loose things get shoved along instead of acting like walls.
 func _kick_loose_things() -> void:
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
+		var person := hit.get_collider() as Dummy
+		if person:
+			person.shove(-hit.get_normal() * 2.5)
 		var body := hit.get_collider() as RigidBody3D
 		if body and body.mass < 50.0:
 			body.apply_impulse(-hit.get_normal() * body.mass * 2.0, hit.get_position() - body.global_position)
 
 
+## Makes a standing dummy stumble back a little.
+func shove(push: Vector3) -> void:
+	if state == State.ON_FOOT:
+		push.y = 0.0
+		velocity = (velocity + push).limit_length(3.0) if move_input.is_zero_approx() else velocity
+
+
+## Bodies flying into a standing dummy bowl it over.
+func _check_for_flying_bodies() -> void:
+	for hit in _touching(0.6, PARTS):
+		var part := hit.collider as RigidBody3D
+		if part == held or part.owner == _held_person:
+			continue
+		var closing := part.linear_velocity - velocity
+		if closing.dot((torso.global_position - part.global_position).normalized()) > BOWLED_OVER_SPEED:
+			go_limp(part.linear_velocity * 0.6 + Vector3.UP * 3.0)
+			return
+
+
 func _check_for_karts() -> void:
-	var query := PhysicsShapeQueryParameters3D.new()
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.5
-	shape.height = 1.5
-	query.shape = shape
-	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.8)
-	query.collision_mask = KARTS
-	for hit in get_world_3d().direct_space_state.intersect_shape(query, 4):
+	if state == State.LIMP and _state_time < SECONDS_BETWEEN_LAUNCHES:
+		return
+	var middle := torso.global_position
+	for hit in _touching(0.5, KARTS):
 		var other := hit.collider as Kart
-		if other == null:
+		if other == null or other == _clearing_kart or other == hanging_on:
 			continue
 		var closing := other.linear_velocity - velocity
-		var towards_me := (global_position - other.global_position).normalized()
+		var towards_me := (middle - other.global_position).slide(Vector3.UP).normalized()
 		if closing.dot(towards_me) > KNOCKDOWN_SPEED:
-			go_limp(other.linear_velocity * 1.05 + Vector3.UP * (2.0 + closing.length() * 0.2))
+			var launch := other.linear_velocity * 1.05 + Vector3.UP * (2.0 + closing.length() * 0.2)
+			if state == State.LIMP:
+				fling(launch)
+			else:
+				go_limp(launch)
 			# Hitting people costs the driver some speed.
 			other.apply_central_impulse(-closing * 38.0)
 			return
 
 
+func _touching(radius: float, mask: int) -> Array[Dictionary]:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = 1.5 if state != State.LIMP else radius * 2.0
+	query.shape = shape
+	query.transform = Transform3D(Basis.IDENTITY, torso.global_position)
+	query.collision_mask = mask
+	return get_world_3d().direct_space_state.intersect_shape(query, 8)
+
+
 func _ride(delta: float) -> void:
 	velocity = kart.linear_velocity
 	_wobble(velocity, delta)
-	var seat := kart.global_transform.translated_local(
+	global_transform = _seat()
+	_pose(_driving_angles(), global_transform)
+
+
+## Where to put the dummy so its hips rest on the kart's seat.
+func _seat() -> Transform3D:
+	return kart.global_transform.translated_local(
 			kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
-	global_transform = seat
-	_pose(_driving_angles(), seat)
+
+
+func _start_climbing_in(new_kart: Kart) -> void:
+	let_go()
+	_climb_start = global_transform
+	velocity = Vector3.ZERO
+	kart = new_kart
+	kart.driver = self
+	state = State.GETTING_IN
+	_state_time = 0.0
+	_capsule.disabled = true
+	kart_changed.emit(kart)
+
+
+func _climb_in() -> void:
+	var share := minf(_state_time / CLIMB_SECONDS, 1.0)
+	_climb(_climb_start, _seat(), share, _standing_angles(), _driving_angles())
+	if share >= 1.0:
+		var new_kart := kart
+		state = State.DRIVING
+		_state_time = 0.0
+		_last_velocity = new_kart.linear_velocity
+		_lean_speed = Vector2(-5.0, 0.0)
+		# Dropping into the seat makes the springs bounce.
+		new_kart.apply_central_impulse(Vector3.DOWN * new_kart.mass * 1.6)
+
+
+func _climb_out() -> void:
+	var share := minf(_state_time / CLIMB_SECONDS, 1.0)
+	_climb(_climb_start, _climb_end, share, _seated_angles, _standing_angles())
+	if share >= 1.0:
+		velocity = Vector3.ZERO
+		_stand_up()
+		_lean_speed = Vector2(-4.0, 0.0)
+
+
+## A hop from one place to another, tucking the legs over the side on the way.
+func _climb(from: Transform3D, to: Transform3D, share: float, first: Dictionary, last: Dictionary) -> void:
+	# A small crouch at the start sells the effort.
+	var travel := smoothstep(0.15, 1.0, share)
+	var at := from.interpolate_with(to, travel)
+	at.origin.y += sin(travel * PI) * CLIMB_HEIGHT - sin(minf(share / 0.15, 1.0) * PI) * 0.12
+	global_transform = at
+	var angles := {}
+	for part: String in PARENTS:
+		var tuck: Vector3 = CLIMB_ANGLES[part]
+		if travel < 0.5:
+			angles[part] = first[part].lerp(tuck, smoothstep(0.0, 0.5, travel))
+		else:
+			angles[part] = tuck.lerp(last[part], smoothstep(0.5, 1.0, travel))
+	_pose(angles, at)
 
 
 func _get_out() -> void:
 	var old_kart := kart
 	if old_kart.linear_velocity.length() > BAIL_OUT_SPEED:
-		go_limp(old_kart.linear_velocity - old_kart.global_basis.x * 4.0 + Vector3.UP * 3.0)
+		_bail_out()
 		return
 	var yaw := old_kart.global_rotation.y
 	for side: Vector3 in [Vector3(-1.4, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, 1.8), Vector3(0, 0, -1.8)]:
 		var point := old_kart.global_position + Basis(Vector3.UP, yaw) * side
 		if _has_room(point):
-			place_at(point, yaw)
+			_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), _floor_below(point)))
 			return
 	place_at(old_kart.global_position + Vector3.UP * 1.2, yaw)
+
+
+func _start_climbing_out(to: Transform3D) -> void:
+	_seated_angles = _driving_angles()
+	_climb_start = global_transform
+	_climb_end = to
+	kart.apply_central_impulse(Vector3.DOWN * kart.mass * 1.2)
+	_leave_kart()
+	state = State.GETTING_OUT
+	_state_time = 0.0
+
+
+func _floor_below(point: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(
+			point + Vector3.UP * 0.5, point + Vector3.DOWN * 2.0, CONES_AND_WORLD | KART_SHELLS)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position if hit else point
+
+
+func _bail_out() -> void:
+	go_limp(kart.linear_velocity - kart.global_basis.x * 4.0 + Vector3.UP * 3.0)
 
 
 func _has_room(point: Vector3) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _capsule.shape
 	query.transform = Transform3D(Basis.IDENTITY, point + _capsule.position)
-	query.collision_mask = CONES_AND_WORLD | KARTS
+	query.collision_mask = CONES_AND_WORLD | KART_SHELLS | PEOPLE
+	query.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
@@ -261,46 +604,104 @@ func _leave_kart() -> void:
 	kart_changed.emit(null)
 
 
-## Lets a thrown driver clear their own kart instead of getting stuck in it.
-func _ignore_kart(old_kart: Kart) -> void:
+## A thrown driver starts out inside their own kart. Each part passes through
+## the kart only until it is clear, then bumps into it like anything else.
+func _start_clearing(old_kart: Kart) -> void:
 	if old_kart == null:
 		return
-	_ignored_kart = old_kart
-	for part: RigidBody3D in _parts.values():
-		part.add_collision_exception_with(old_kart)
+	_clearing_kart = old_kart
+	_parts_clearing.assign(_parts.values())
+	for part in _parts_clearing:
+		part.add_collision_exception_with(old_kart.shell)
 
 
-func _stop_ignoring_kart() -> void:
-	if is_instance_valid(_ignored_kart):
-		for part: RigidBody3D in _parts.values():
-			part.remove_collision_exception_with(_ignored_kart)
-	_ignored_kart = null
+func _keep_clearing() -> void:
+	for i in range(_parts_clearing.size() - 1, -1, -1):
+		var part := _parts_clearing[i]
+		if not _is_inside_kart(part, _clearing_kart):
+			part.remove_collision_exception_with(_clearing_kart.shell)
+			_parts_clearing.remove_at(i)
+	if _parts_clearing.is_empty():
+		_clearing_kart = null
+
+
+func _stop_clearing() -> void:
+	for part in _parts_clearing:
+		part.remove_collision_exception_with(_clearing_kart.shell)
+	_parts_clearing.clear()
+	_clearing_kart = null
+
+
+## Pulls parts back together after a hit violent enough to separate them.
+func _close_joints() -> void:
+	for part: String in PARENTS:
+		if part == "Torso":
+			continue
+		var parent: String = PARENTS[part] if PARENTS[part] else "Torso"
+		var pivot: Vector3 = _pivots[part]
+		var here: Vector3 = _parts[part].global_transform * (_rest[part].affine_inverse() * pivot)
+		var there: Vector3 = _parts[parent].global_transform * (_rest[parent].affine_inverse() * pivot)
+		var gap := there - here
+		var body: RigidBody3D = _parts[part]
+		if gap.length() > MOST_JOINT_GAP:
+			body.global_position += gap
+			# It is probably wedged in a kart, so let it slip out.
+			body.collision_mask &= ~KART_SHELLS
+		elif not body.collision_mask & KART_SHELLS and not _is_inside_kart(body):
+			body.collision_mask |= KART_SHELLS
+
+
+## Whether a part overlaps the given kart, or any kart if none is given.
+func _is_inside_kart(part: RigidBody3D, which: Kart = null) -> bool:
+	var shape: CollisionShape3D = part.get_node("Shape")
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.transform = shape.global_transform
+	query.collision_mask = KART_SHELLS
+	for hit in get_world_3d().direct_space_state.intersect_shape(query, 8):
+		if which == null or hit.collider == which.shell:
+			return true
+	return false
 
 
 func _flop() -> void:
 	global_position = torso.global_position
 	velocity = torso.linear_velocity
-	if _state_time > 0.6:
-		_stop_ignoring_kart()
+	_keep_clearing()
+	_close_joints()
+	if is_carried or limp_held:
+		return
 	# Wriggling along the floor helps nobody, but it is fun.
 	torso.apply_central_force(move_input * torso.mass * 12.0)
 	var still := velocity.length() < 1.5
-	if _state_time < MIN_LIMP_SECONDS or not (still or _state_time > MAX_LIMP_SECONDS):
+	if _state_time < _limp_seconds or not (still or _state_time > MAX_LIMP_SECONDS):
 		return
-	var ray := PhysicsRayQueryParameters3D.create(
-			torso.global_position + Vector3.UP * 0.3, torso.global_position + Vector3.DOWN * 1.2, CONES_AND_WORLD | KARTS)
-	var floor_hit := get_world_3d().direct_space_state.intersect_ray(ray)
-	if floor_hit.is_empty():
+	var spot := _place_to_stand()
+	if spot == Vector3.INF:
 		return
 	for part: String in _parts:
 		_limp_pose[part] = _parts[part].global_transform
 	# Get up facing the way the head was pointing.
 	var up_body := torso.global_basis.y
 	var yaw := atan2(-up_body.x, -up_body.z) if Vector2(up_body.x, up_body.z).length() > 0.3 else global_rotation.y
-	global_transform = Transform3D(Basis(Vector3.UP, yaw), floor_hit.position)
+	global_transform = Transform3D(Basis(Vector3.UP, yaw), spot)
 	velocity = Vector3.ZERO
 	_stand_up()
 	state = State.GETTING_UP
+
+
+## The nearest free bit of floor, or INF when there is none, such as in mid-air.
+func _place_to_stand() -> Vector3:
+	var middle := torso.global_position
+	for ring: float in [0.0, 0.6, 1.2, 1.8]:
+		for step in (8 if ring > 0.0 else 1):
+			var spot := middle + Basis(Vector3.UP, step * TAU / 8.0) * Vector3(ring, 0.0, 0.0)
+			var ray := PhysicsRayQueryParameters3D.create(
+					spot + Vector3.UP * 0.3, spot + Vector3.DOWN * 1.2, CONES_AND_WORLD | KART_SHELLS)
+			var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+			if hit and _has_room(hit.position + Vector3.UP * 0.05):
+				return hit.position
+	return Vector3.INF
 
 
 func _get_up() -> void:
@@ -315,7 +716,8 @@ func _get_up() -> void:
 
 ## Stops being a ragdoll; the parts go back to being posed.
 func _stand_up() -> void:
-	_stop_ignoring_kart()
+	let_go()
+	_stop_clearing()
 	for part: RigidBody3D in _parts.values():
 		part.freeze = true
 		part.collision_layer = 0
