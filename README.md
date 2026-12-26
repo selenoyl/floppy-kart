@@ -54,7 +54,8 @@ Getting out at speed means bailing out.
 To steal a kart, grab it with right click and hang on for 2 seconds. Hard turns shake people off.
 
 Hold a drift until the sparks turn blue or orange, then let go for a boost. Orange lasts longer.
-Steer the other way to swing into a drift on the other side and keep the charge.
+While drifting, steering tightens or widens the slide, and it stays about where you leave it.
+Keep steering the other way to swing across to the other side and keep the charge.
 
 ## Change how a kart handles
 

@@ -9,6 +9,12 @@ const MAX_WHEEL_ANGLE := 0.5
 const SIDE_GRIP_RESPONSE := 12.0
 const MIN_DRIFT_SPEED := 7.0
 const DRIFT_ANGLE_RESPONSE := 4.0
+## A drift starts this far into its slide.
+const DRIFT_KICK := 0.4
+## Steering against a drift works this much faster than steering into it.
+const DRIFT_SWAP_BOOST := 2.0
+## Sliding less than this earns no boost.
+const LEAST_CHARGING_SLIDE := 0.25
 ## Seconds of drifting needed for each boost level, and the boost each one gives.
 const BOOST_CHARGE_TIMES: Array[float] = [0.8, 1.8]
 const BOOST_SECONDS: Array[float] = [0.7, 1.4]
@@ -23,6 +29,17 @@ const SECONDS_BEFORE_SELF_RIGHTING := 2.5
 const SECONDS_BEFORE_DRIVER_FALLS_OUT := 0.5
 ## Losing this much speed in a single physics step counts as a crash.
 const CRASH_SPEED_LOST := 8.0
+## Walls are more forgiving, so scraping along one is fine.
+const WALL_CRASH_SPEED_LOST := 13.0
+## How long the kart remembers scraping a wall.
+const SCRAPE_SECONDS := 0.35
+## How fast the nose swings away from a wall it is pushed against.
+const WALL_TURN := 3.5
+## Push away from the wall, giving the nose room to swing.
+const WALL_PUSH := 6.0
+## Noses pointing straighter at a wall than this stay put, unless steered.
+const HEAD_ON := 0.9
+const SLOW_AT_WALL := 4.0
 
 @export var stats: KartStats:
 	set(value):
@@ -51,14 +68,18 @@ var is_held := false
 var wheels_on_ground := 0
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
+## How far into the drift the kart is, from -1 (hard right) to 1 (hard left).
+## Steering moves it, so a drift can be held anywhere in between.
+var slide := 0.0
 ## Seconds of boost left.
 var boost_left := 0.0
 
 var _drift_time := 0.0
-var _counter_steer_time := 0.0
 var _drift_was_held := false
 var _time_tipped := 0.0
 var _last_velocity := Vector3.ZERO
+var _wall_normal := Vector3.ZERO
+var _scrape_left := 0.0
 var _body: Node3D
 var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
@@ -162,13 +183,16 @@ func _physics_process(delta: float) -> void:
 		_move_wheel_visuals(delta)
 		return
 	_check_for_crash()
+	_scrape_left -= delta
 	var ground_normal := _push_springs()
 	boost_left = maxf(boost_left - delta, 0.0)
 	_update_drift(delta)
 	if wheels_on_ground > 0:
 		var traction := wheels_on_ground / 4.0
 		_drive(ground_normal, traction, delta)
-		if drift_side != 0:
+		if _is_against_wall():
+			_turn_from_wall(ground_normal, traction)
+		elif drift_side != 0:
 			_slide_through_corner(ground_normal, traction)
 		else:
 			_hold_sideways(ground_normal, traction)
@@ -183,7 +207,8 @@ func _check_for_crash() -> void:
 	var lost := _last_velocity - linear_velocity
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := Vector2(lost.x, lost.z).length()
-	if driver and not obeys_host and hit > CRASH_SPEED_LOST:
+	var limit := WALL_CRASH_SPEED_LOST if _scrape_left == SCRAPE_SECONDS else CRASH_SPEED_LOST
+	if driver and not obeys_host and hit > limit:
 		driver.kart_crashed(_last_velocity)
 	_last_velocity = linear_velocity
 
@@ -221,6 +246,7 @@ func _update_drift(delta: float) -> void:
 		# can come first.
 		if drift_held and wheels_on_ground > 2 and absf(steer) > 0.3 and forward_speed() > MIN_DRIFT_SPEED:
 			drift_side = 1 if steer > 0.0 else -1
+			slide = DRIFT_KICK * drift_side
 	elif not drift_held:
 		var level := boost_level()
 		if level > 0:
@@ -229,12 +255,16 @@ func _update_drift(delta: float) -> void:
 	elif linear_velocity.length() < MIN_DRIFT_SPEED * 0.6:
 		_end_drift()
 	elif wheels_on_ground > 0:
-		_drift_time += delta
-		_counter_steer_time = _counter_steer_time + delta if steer * drift_side < -0.5 else 0.0
-		if _counter_steer_time > stats.drift_swap_time:
-			# The boost charge carries over, so linking drifts pays off.
-			drift_side = -drift_side
-			_counter_steer_time = 0.0
+		var rate := stats.drift_response if absf(steer) > 0.05 else stats.drift_ease
+		if steer * slide < 0.0:
+			rate *= DRIFT_SWAP_BOOST
+		slide = move_toward(slide, steer, rate * delta)
+		# The boost charge carries over when changing sides, so linking drifts
+		# pays off.
+		if slide != 0.0:
+			drift_side = 1 if slide > 0.0 else -1
+		if absf(slide) > LEAST_CHARGING_SLIDE:
+			_drift_time += delta
 	show_sparks(drift_side != 0 and wheels_on_ground > 0, boost_left > 0.0, boost_level())
 
 
@@ -247,7 +277,7 @@ func show_sparks(drifting: bool, boosting: bool, level: int) -> void:
 func _end_drift() -> void:
 	drift_side = 0
 	_drift_time = 0.0
-	_counter_steer_time = 0.0
+	slide = 0.0
 
 
 func _drive(normal: Vector3, traction: float, delta: float) -> void:
@@ -272,7 +302,10 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 		target = stats.reverse_speed * throttle
 		rate = stats.braking if speed > 0.5 else stats.acceleration
 	var change := move_toward(speed, target, rate * delta) - speed
-	apply_force(forward * change / delta * mass * traction, _lean_point())
+	var push := forward * change / delta
+	if _is_against_wall() and push.dot(_wall_normal) < 0.0:
+		push = push.slide(_wall_normal)
+	apply_force(push * mass * traction, _lean_point())
 
 
 func _hold_sideways(normal: Vector3, traction: float) -> void:
@@ -296,19 +329,44 @@ func _slide_through_corner(normal: Vector3, traction: float) -> void:
 	var speed := travel.length()
 	if speed < 1.0:
 		return
-	# Steering into the drift tightens it, letting go widens it, and steering
-	# against it widens it further until the drift swaps sides.
-	var into := steer * drift_side
-	var tightness := lerpf(0.6, 1.0, into) if into > 0.0 else lerpf(0.6, 0.25, -into)
-	var path_turn := _turn_rate_at(speed) * stats.drift_turn * tightness
 	var forward := (-global_basis.z).slide(normal).normalized()
-	var angle := travel.signed_angle_to(forward, normal) * drift_side
-	# The slide builds up as the body swings in, so entry is smooth.
-	var swing := clampf(angle / stats.drift_angle, 0.0, 1.0)
-	var into_corner := normal.cross(travel).normalized() * drift_side
-	apply_force(into_corner * speed * path_turn * swing * mass * traction, _lean_point())
-	var correction := (stats.drift_angle - angle) * DRIFT_ANGLE_RESPONSE
-	_spin_towards((path_turn * swing + correction) * drift_side, normal, traction)
+	var angle := travel.signed_angle_to(forward, normal)
+	# The path bends with how sideways the kart really is, so what you see is
+	# what you get.
+	var path_turn := _turn_rate_at(speed) * stats.drift_turn * clampf(angle / stats.drift_angle, -1.0, 1.0)
+	var left := normal.cross(travel).normalized()
+	apply_force(left * speed * path_turn * mass * traction, _lean_point())
+	var correction := (stats.drift_angle * slide - angle) * DRIFT_ANGLE_RESPONSE
+	_spin_towards(path_turn + correction, normal, traction)
+
+
+## Remembers the wall being scraped, so the kart can peel off it.
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	for i in state.get_contact_count():
+		var normal := state.get_contact_local_normal(i)
+		if absf(normal.y) < 0.5 and state.get_contact_collider_object(i) is StaticBody3D:
+			_wall_normal = normal.slide(Vector3.UP).normalized()
+			_scrape_left = SCRAPE_SECONDS
+
+
+## Whether the kart is being driven nose first into a wall.
+func _is_against_wall() -> bool:
+	return _scrape_left > 0.0 and throttle > 0.0 and (-global_basis.z).dot(_wall_normal) < -0.05
+
+
+## Swings the nose along the wall, even when stopped, so nobody gets stuck.
+func _turn_from_wall(normal: Vector3, traction: float) -> void:
+	var forward := (-global_basis.z).slide(normal).normalized()
+	var side := signf(forward.cross(_wall_normal).dot(normal))
+	if linear_velocity.length() < SLOW_AT_WALL:
+		# Nearly stopped, so the player chooses which way to swing round.
+		if absf(steer) > 0.3:
+			side = signf(steer)
+		elif forward.dot(_wall_normal) < -HEAD_ON:
+			side = 0.0
+	_spin_towards(side * WALL_TURN, normal, traction)
+	if side != 0.0 and linear_velocity.dot(_wall_normal) < 1.0:
+		apply_central_force(_wall_normal * WALL_PUSH * mass * traction)
 
 
 func _turn_rate_at(speed: float) -> float:

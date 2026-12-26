@@ -6,6 +6,7 @@ extends "res://tests/kart_test.gd"
 func _test_kart(stats: Resource) -> void:
 	for side in ["steer_left", "steer_right"]:
 		await _test_drift(stats, side)
+	await _test_drift_control()
 	await _test_drift_swap()
 	await _test_ramp("small ramp", Vector3(-45, 1, 48), 0.25)
 	await _test_ramp("big ramp", Vector3(42, 1, 52), 0.6)
@@ -43,6 +44,41 @@ func _test_drift(stats: Resource, side: String) -> void:
 		await physics_frame
 		fastest = maxf(fastest, _kart.forward_speed())
 	_check("boost beats top speed", fastest > stats.top_speed * 1.05, "%.1f m/s" % fastest)
+
+
+## Any slide in between straight and hard over should be easy to hold.
+func _test_drift_control() -> void:
+	var turns := []
+	for strength: float in [0.35, 0.65, 1.0]:
+		turns.append(await _drift_turning(func(_tick: int) -> float: return strength))
+	_check("a stick sets how tight the drift is", turns[1] > turns[0] * 1.3 and turns[2] > turns[1] * 1.2, "%.0f, %.0f and %.0f deg/s" % turns)
+	var tapping := await _drift_turning(func(tick: int) -> float: return 1.0 if tick % 24 < 6 else 0.0)
+	_check("tapping a key holds it in between", tapping > turns[2] * 0.2 and tapping < turns[2] * 0.9, "%.0f deg/s" % tapping)
+	var let_go := await _drift_turning(func(tick: int) -> float: return 1.0 if tick < 30 else 0.0)
+	_check("letting go widens it slowly", let_go < turns[2] * 0.8, "%.0f deg/s" % let_go)
+
+
+## Average turning speed in a drift after a moment to settle.
+func _drift_turning(steering: Callable) -> float:
+	await _restart(Vector3(4, 1, 45))
+	await _hold(["accelerate"], 1.2)
+	Input.action_press("accelerate")
+	Input.action_press("steer_left")
+	Input.action_press("drift")
+	await _wait(0.2)
+	var path := 0.0
+	var turned := 0.0
+	for tick in 100:
+		Input.action_release("steer_left")
+		var strength: float = steering.call(tick)
+		if strength > 0.0:
+			Input.action_press("steer_left", strength)
+		await physics_frame
+		var heading := _travel_heading()
+		if tick >= 50:
+			turned += wrapf(heading - path, -PI, PI)
+		path = heading
+	return rad_to_deg(turned) / (50 / 60.0)
 
 
 func _test_drift_swap() -> void:

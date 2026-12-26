@@ -17,8 +17,8 @@ albedo_color = Color(0.9, 0.8, 0.15, 1)
 metallic = 0
 roughness = 0.7
 
-[sub_resource type="BoxShape3D" id="s3"]
-size = Vector3(1.15, 0.6, 1.9)
+[sub_resource type="ConvexPolygonShape3D" id="s3"]
+points = PackedVector3Array(0.75, -0.3, 0.72, 0.75, -0.3, -0.72, 0.5, -0.3, -1, -0.5, -0.3, -1, -0.75, -0.3, -0.72, -0.75, -0.3, 0.72, -0.5, -0.3, 1, 0.5, -0.3, 1, 0.75, 0.3, 0.72, 0.75, 0.3, -0.72, 0.5, 0.3, -1, -0.5, 0.3, -1, -0.75, 0.3, -0.72, -0.75, 0.3, 0.72, -0.5, 0.3, 1, 0.5, 0.3, 1)
 
 [sub_resource type="CylinderMesh" id="s4"]
 material = SubResource("s1")
@@ -45,6 +45,7 @@ material = SubResource("s7")
 size = Vector3(0.09, 0.09, 0.09)
 
 [node name="Kart" type="RigidBody3D"]
+max_contacts_reported = 8
 physics_material_override = SubResource("s0")
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0, 0)
