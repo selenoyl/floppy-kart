@@ -265,6 +265,10 @@ func _gather() -> void:
 	if level is BreakRoom:
 		for look: Node3D in GolfCourse.hidden_looks():
 			_things.add_child(look)
+	if level is MineTrack:
+		var cart := MultiMeshInstance3D.new()
+		cart.multimesh = MineCarts.new_carts(1)
+		_things.add_child(cart)
 	if level is GolfTrack:
 		_things.add_child(BallRain.new_balls(1))
 	# Clothes all share one material, and jackets another.

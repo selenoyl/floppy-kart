@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://mine/road.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://levels/noise.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/specks = ExtResource("2")
+shader_parameter/lamp_from = 6.0
+shader_parameter/lamp_gap = 27.0
+shader_parameter/trestles = PackedVector2Array(415, 800, 285, 400, 1050, 1225, 1240, 1700, 1740, 2130)

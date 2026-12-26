@@ -2,20 +2,20 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, TEST_AREA, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, TEST_AREA, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Test area", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Test area", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
-const TO_PICK := 5
+const TO_PICK := 6
 ## Why a track is still closed.
-const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown"}
+const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown", MINE: "Finish a race at Camp Crumple"}
 ## What counts the races finished on each. Those that weren't on any of these were
 ## on Crash Lab.
-const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races"}
+const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races", MINE: "mine_races"}
 
 
 ## Not on any list. It has its own button in the menu.

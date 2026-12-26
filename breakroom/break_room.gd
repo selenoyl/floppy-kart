@@ -47,7 +47,7 @@ var _incidents := 0
 var _was_down := {}
 
 ## As Tracks numbers them.
-@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/TestArea]
+@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/MineTrack]
 @onready var _sign: Label3D = $Incidents/Count
 
 

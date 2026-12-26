@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/loose_thing.gd" id="e0"]
+[ext_resource type="AudioStream" path="res://sounds/grab.wav" id="e1"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.6, 0.42, 0.26, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.36, 0.23, 0.14, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="s2"]
+material = SubResource("s0")
+size = Vector3(0.86, 0.86, 0.86)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = SubResource("s1")
+size = Vector3(0.12, 0.92, 0.12)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("s1")
+size = Vector3(0.12, 0.92, 0.12)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = SubResource("s1")
+size = Vector3(0.12, 0.92, 0.12)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = SubResource("s1")
+size = Vector3(0.12, 0.92, 0.12)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s1")
+size = Vector3(0.92, 0.12, 0.1)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = SubResource("s1")
+size = Vector3(0.92, 0.12, 0.1)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = SubResource("s1")
+size = Vector3(0.92, 0.12, 0.1)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s1")
+size = Vector3(0.92, 0.12, 0.1)
+
+[sub_resource type="BoxShape3D" id="s11"]
+size = Vector3(0.92, 0.92, 0.92)
+
+[node name="Crate" type="RigidBody3D" groups=["props"]]
+script = ExtResource("e0")
+collision_layer = 32
+collision_mask = 63
+mass = 5.0
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("s2")
+
+[node name="Edge0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.45, -0.42)
+mesh = SubResource("s3")
+
+[node name="Edge1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.45, -0.42)
+mesh = SubResource("s4")
+
+[node name="Edge2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.45, 0.42)
+mesh = SubResource("s5")
+
+[node name="Edge3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.45, 0.42)
+mesh = SubResource("s6")
+
+[node name="Slat0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.42)
+mesh = SubResource("s7")
+
+[node name="Slat1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.42)
+mesh = SubResource("s8")
+
+[node name="Slat2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.42)
+mesh = SubResource("s9")
+
+[node name="Slat3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.42)
+mesh = SubResource("s10")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("s11")
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 40.0
+stream = ExtResource("e1")

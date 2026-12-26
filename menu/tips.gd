@@ -28,6 +28,7 @@ const ALL: Array[String] = [
 	"Red rings on the road mean mortars. Be somewhere else.",
 	"Fuel barrels don't like being shot. Drivers near fuel barrels like it less.",
 	"The cargo plane is open at both ends.",
+	"Crumple Mine: the carts' bridge is a shortcut. The carts think so too.",
 	"The saloon is a shortcut. Wipe your wheels.",
 	"Sand slows you down. Boost to get through it.",
 	"Grab a kart with right click and hang on. It's yours in 2 seconds.",
