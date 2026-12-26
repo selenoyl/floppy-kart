@@ -12,6 +12,7 @@ signal username_changed
 ## The host's buttons in the lobby.
 signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
+signal map_picked(level: int)
 signal leave_lobby
 ## Puts the lobby page away and goes back to brawling.
 signal back_to_room
@@ -20,9 +21,13 @@ const OPEN_TEXT := "Friends can join from anywhere."
 const CLOSED_TEXT := "Friends elsewhere may not get in, because your router didn't open up by itself. Turn on UPnP in its settings, or forward UDP port %d to %s. Or have a friend host."
 
 var _join_code := ""
+## Whether the carousel picks for the lobby rather than for a player alone.
+var _is_for_lobby := false
+var _last_picked := Tracks.LAB
+var _lobby_level := Tracks.LAB
 
 @onready var _main: Control = %Main
-@onready var _where: Control = %Where
+@onready var _where: LevelSelect = %Where
 @onready var _join: Control = %Join
 @onready var _waiting: Control = %Waiting
 @onready var _lobby: Control = %Lobby
@@ -38,13 +43,9 @@ func _ready() -> void:
 	%Credit.text += "   v" + ProjectSettings.get_setting("application/config/version")
 	%PlayAlone.pressed.connect(_choose_where)
 	%Host.pressed.connect(host.emit)
-	%LabTrack.pressed.connect(play_alone.emit.bind(Tracks.LAB))
-	%GolfTrack.pressed.connect(play_alone.emit.bind(Tracks.GOLF))
-	%WestTrack.pressed.connect(play_alone.emit.bind(Tracks.WEST))
-	%TestBox.pressed.connect(play_alone.emit.bind(Tracks.TEST_AREA))
-	%BreakRoom.pressed.connect(play_alone.emit.bind(Tracks.BREAK_ROOM))
+	_where.picked.connect(_pick)
+	_where.closed.connect(_leave_carousel)
 	%BackToRoom.pressed.connect(back_to_room.emit)
-	%WhereBack.pressed.connect(open)
 	%Fewer.pressed.connect(_change_robots.bind(-1))
 	%More.pressed.connect(_change_robots.bind(1))
 	%FewerLaps.pressed.connect(_change_laps.bind(-1))
@@ -66,7 +67,11 @@ func _ready() -> void:
 	%LobbyMore.pressed.connect(lobby_edited.emit.bind(0, 1, 0))
 	%LobbyFewerLaps.pressed.connect(lobby_edited.emit.bind(0, 0, -1))
 	%LobbyMoreLaps.pressed.connect(lobby_edited.emit.bind(0, 0, 1))
+	%PickMap.pressed.connect(_choose_lobby_map)
 	%StartRace.pressed.connect(start.emit)
+	%LobbyPicture.material = ShaderMaterial.new()
+	%LobbyPicture.material.shader = preload("res://menu/map_picture.gdshader")
+	%LobbyPicture.material.set_shader_parameter("size", Vector2(520.0, 302.0))
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
@@ -92,6 +97,7 @@ func show_waiting() -> void:
 
 
 func close() -> void:
+	_where.drop()
 	hide()
 	_lobby.hide()
 
@@ -120,11 +126,13 @@ func show_lobby(online: Online) -> void:
 	%LobbyCode.disabled = online.code == ""
 	%Reach.visible = is_host and online.code != ""
 	%Reach.text = OPEN_TEXT if online.is_open_to_internet else CLOSED_TEXT % [Online.PORT, online.home_address()]
+	_lobby_level = online.level
 	%LobbyLevel.text = Tracks.NAMES[online.level]
+	%LobbyPicture.texture = LevelSelect.PICTURES[online.level]
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(online.laps)
 	%LobbyLapsRow.visible = Tracks.has_race(online.level)
-	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %StartRace]:
+	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
 	var ids := online.members.keys()
@@ -155,16 +163,38 @@ func _copy_code() -> void:
 
 
 func _choose_where() -> void:
+	_is_for_lobby = false
+	_open_carousel(Tracks.all(), _last_picked, "Play")
+
+
+## Host only: the same carousel, but only the maps everyone can go to.
+func _choose_lobby_map() -> void:
+	_is_for_lobby = true
+	_open_carousel(Tracks.all().slice(0, Tracks.TO_PICK), _lobby_level, "Pick")
+
+
+func _open_carousel(maps: Array[int], which: int, button: String) -> void:
 	_show_page(_where, "")
 	_change_robots(0)
 	_change_laps(0)
-	%GolfTrack.disabled = not Tracks.is_open(Tracks.GOLF)
-	%WestTrack.disabled = not Tracks.is_open(Tracks.WEST)
-	# Says how to open the next one.
-	var next := Tracks.GOLF if %GolfTrack.disabled else Tracks.WEST
-	%HowToOpen.visible = not Tracks.is_open(next)
-	%HowToOpen.text = "%s to open %s" % [Tracks.TO_OPEN[next], Tracks.NAMES[next]]
-	%LabTrack.grab_focus()
+	_where.open(maps, which, button)
+
+
+func _pick(which: int) -> void:
+	if _is_for_lobby:
+		_leave_carousel()
+		map_picked.emit(which)
+	else:
+		_last_picked = which
+		play_alone.emit(which)
+
+
+func _leave_carousel() -> void:
+	if _is_for_lobby:
+		_show_page(_lobby, "")
+		%PickMap.grab_focus()
+	else:
+		open()
 
 
 func _change_robots(by: int) -> void:
@@ -172,6 +202,8 @@ func _change_robots(by: int) -> void:
 	%Count.text = str(Settings.robots)
 	if by != 0:
 		Settings.save()
+		if _is_for_lobby:
+			lobby_edited.emit(0, 0, 0)
 
 
 func _change_laps(by: int) -> void:
@@ -179,6 +211,8 @@ func _change_laps(by: int) -> void:
 	%LapCount.text = str(Settings.laps)
 	if by != 0:
 		Settings.save()
+		if _is_for_lobby:
+			lobby_edited.emit(0, 0, 0)
 
 
 func _open_settings() -> void:
@@ -203,15 +237,23 @@ func _open_credits() -> void:
 
 func _show_page(page: Control, message: String) -> void:
 	show()
+	# Over everything in the Break Room too.
+	layer = 8 if page == _where else 1
+	if page != _where:
+		_where.leave()
 	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls, _credits, _feats]:
 		other.visible = other == page
 	# These need the room.
-	$Screen/Column/Title.visible = page not in [_lobby, _controls, _credits, _feats]
+	$Screen/Column/Title.visible = page not in [_where, _lobby, _controls, _credits, _feats]
 	# The coins are in that corner of the lobby.
-	%Credit.visible = page != _lobby
+	%Credit.visible = page not in [_lobby, _where]
+	%LobbyPicture.visible = page == _lobby
+	# That one has its own way of coming in.
+	$Screen/Shade.visible = page != _where
 	_message.text = message
 	_message.visible = message != ""
-	Motion.unfold(page)
+	if page != _where:
+		Motion.unfold(page)
 
 
 func _send_code() -> void:

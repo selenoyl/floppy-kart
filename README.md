@@ -244,6 +244,8 @@ Finishing a race on mini golf opens it. Everything in it is in `west/`.
 
 `levels/track_road.gd` builds the road from its curve. `jump_from` and `jump_to` are the ends of the gap in the big jump. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
 
+Maps are picked from a carousel (`menu/level_select.gd`), alone and in the lobby. Each map has two pictures in `menu/maps/`: one for its card and one of the scenery that wobbles in behind it (`menu/scenery.gdshader`).
+
 The number of AI racers is chosen in the menu, for single player and for hosting. Friends who join take over an AI racer's place, and the AI racer moves to an empty place for the next race.
 
 ## Items

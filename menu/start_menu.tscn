@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://menu/controls_page.tscn" id="4"]
 [ext_resource type="Script" path="res://menu/title.gd" id="5"]
+[ext_resource type="Script" path="res://menu/level_select.gd" id="6"]
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 1)
@@ -51,6 +52,140 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.7)
 theme_override_constants/outline_size = 4
 text = "By Ryan Raikes"
 horizontal_alignment = 2
+
+[node name="Where" type="Control" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="WhereLeft" type="Button" parent="Screen/Where"]
+unique_name_in_owner = true
+z_index = 25
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.43
+anchor_bottom = 0.43
+offset_left = 18.0
+offset_right = 82.0
+offset_top = -34.0
+offset_bottom = 34.0
+focus_mode = 0
+text = "<"
+alignment = 1
+
+[node name="WhereRight" type="Button" parent="Screen/Where"]
+unique_name_in_owner = true
+z_index = 25
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.43
+anchor_bottom = 0.43
+offset_left = -82.0
+offset_right = -18.0
+offset_top = -34.0
+offset_bottom = 34.0
+focus_mode = 0
+text = ">"
+alignment = 1
+
+[node name="WhereBar" type="HBoxContainer" parent="Screen/Where"]
+unique_name_in_owner = true
+z_index = 25
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 40.0
+offset_right = -40.0
+offset_top = -92.0
+offset_bottom = -32.0
+alignment = 1
+theme_override_constants/separation = 34
+
+[node name="WhereBack" type="Button" parent="Screen/Where/WhereBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Back"
+alignment = 1
+
+[node name="Robots" type="HBoxContainer" parent="Screen/Where/WhereBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Screen/Where/WhereBar/Robots"]
+layout_mode = 2
+text = "AI racers"
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.07, 0.08, 0.11, 0.8)
+
+[node name="Fewer" type="Button" parent="Screen/Where/WhereBar/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "-"
+alignment = 1
+
+[node name="Count" type="Label" parent="Screen/Where/WhereBar/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "2"
+horizontal_alignment = 1
+
+[node name="More" type="Button" parent="Screen/Where/WhereBar/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "+"
+alignment = 1
+
+[node name="Laps" type="HBoxContainer" parent="Screen/Where/WhereBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Screen/Where/WhereBar/Laps"]
+layout_mode = 2
+text = "Laps"
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.07, 0.08, 0.11, 0.8)
+
+[node name="FewerLaps" type="Button" parent="Screen/Where/WhereBar/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "-"
+alignment = 1
+
+[node name="LapCount" type="Label" parent="Screen/Where/WhereBar/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "2"
+horizontal_alignment = 1
+
+[node name="MoreLaps" type="Button" parent="Screen/Where/WhereBar/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "+"
+alignment = 1
+
+[node name="PlayHere" type="Button" parent="Screen/Where/WhereBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "Play"
+alignment = 1
 
 [node name="Column" type="VBoxContainer" parent="Screen"]
 layout_mode = 1
@@ -123,129 +258,6 @@ alignment = 0
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"
-alignment = 0
-
-[node name="Where" type="VBoxContainer" parent="Screen/Column"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="Heading" type="Label" parent="Screen/Column/Where"]
-layout_mode = 2
-theme_type_variation = &"Heading"
-text = "Choose a level"
-
-[node name="Tracks" type="GridContainer" parent="Screen/Column/Where"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 2
-
-[node name="LabTrack" type="Button" parent="Screen/Column/Where/Tracks"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Crash Lab"
-alignment = 0
-
-[node name="GolfTrack" type="Button" parent="Screen/Column/Where/Tracks"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Mini golf"
-alignment = 0
-
-[node name="WestTrack" type="Button" parent="Screen/Column/Where/Tracks"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Boomtown"
-alignment = 0
-
-[node name="HowToOpen" type="Label" parent="Screen/Column/Where"]
-unique_name_in_owner = true
-visible = false
-modulate = Color(1, 1, 1, 0.7)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Finish a race on Crash Lab to open it"
-
-[node name="BreakRoom" type="Button" parent="Screen/Column/Where"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Break Room"
-alignment = 0
-
-[node name="Robots" type="HBoxContainer" parent="Screen/Column/Where"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Screen/Column/Where/Robots"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "AI racers"
-
-[node name="Fewer" type="Button" parent="Screen/Column/Where/Robots"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-text = "-"
-alignment = 1
-
-[node name="Count" type="Label" parent="Screen/Column/Where/Robots"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 0)
-layout_mode = 2
-text = "7"
-horizontal_alignment = 1
-
-[node name="More" type="Button" parent="Screen/Column/Where/Robots"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-text = "+"
-alignment = 1
-
-[node name="Laps" type="HBoxContainer" parent="Screen/Column/Where"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Screen/Column/Where/Laps"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Laps"
-
-[node name="FewerLaps" type="Button" parent="Screen/Column/Where/Laps"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-text = "-"
-alignment = 1
-
-[node name="LapCount" type="Label" parent="Screen/Column/Where/Laps"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 0)
-layout_mode = 2
-text = "2"
-horizontal_alignment = 1
-
-[node name="MoreLaps" type="Button" parent="Screen/Column/Where/Laps"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-text = "+"
-alignment = 1
-
-[node name="TestBox" type="Button" parent="Screen/Column/Where"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Test area"
-alignment = 0
-
-[node name="WhereBack" type="Button" parent="Screen/Column/Where"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Back"
 alignment = 0
 
 [node name="Join" type="VBoxContainer" parent="Screen/Column"]
@@ -549,6 +561,12 @@ visible = false
 theme_type_variation = &"Note"
 text = "Waiting for the host to start."
 
+[node name="PickMap" type="Button" parent="Screen/Column/Lobby"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Choose a map"
+alignment = 0
+
 [node name="StartRace" type="Button" parent="Screen/Column/Lobby"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -592,3 +610,19 @@ layout_mode = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+
+[node name="LobbyPicture" type="TextureRect" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -620.0
+offset_right = -100.0
+offset_top = -190.0
+offset_bottom = 112.0
+rotation = 0.035
+expand_mode = 1
+mouse_filter = 2

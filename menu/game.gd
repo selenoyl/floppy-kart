@@ -40,6 +40,7 @@ func _ready() -> void:
 	_menu.start.connect(online.start_game)
 	_menu.leave_lobby.connect(back_to_menu)
 	_menu.lobby_edited.connect(_edit_lobby)
+	_menu.map_picked.connect(_pick_map)
 	_menu.back_to_room.connect(_close_lobby_page)
 	_pause.to_lobby.connect(online.return_to_lobby)
 	online.started.connect(_start_level.bind(true))
@@ -183,6 +184,12 @@ func _edit_lobby(level_step: int, robots_step: int, laps_step: int) -> void:
 	Settings.save()
 	online.robots = Settings.robots
 	online.laps = Settings.laps
+	online.update_lobby()
+
+
+## Host only: straight from the carousel.
+func _pick_map(which: int) -> void:
+	online.level = which
 	online.update_lobby()
 
 

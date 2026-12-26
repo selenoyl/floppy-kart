@@ -28,6 +28,12 @@ static func is_open(which: int) -> bool:
 	return which != WEST or golf > 0.0
 
 
+static func all() -> Array[int]:
+	var found: Array[int] = []
+	found.assign(range(SCENES.size()))
+	return found
+
+
 ## One bit for each open track, to tell others about.
 static func open_ones() -> int:
 	var found := 0
