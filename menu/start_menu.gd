@@ -10,7 +10,7 @@ signal join(code: String)
 signal cancel_joining
 ## The host's buttons in the lobby.
 signal start
-signal lobby_edited(level_step: int, robots_step: int)
+signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
 signal leave_lobby
 
 const OPEN_TEXT := "Friends can join from anywhere."
@@ -40,6 +40,8 @@ func _ready() -> void:
 	%WhereBack.pressed.connect(open)
 	%Fewer.pressed.connect(_change_robots.bind(-1))
 	%More.pressed.connect(_change_robots.bind(1))
+	%FewerLaps.pressed.connect(_change_laps.bind(-1))
+	%MoreLaps.pressed.connect(_change_laps.bind(1))
 	%JoinPage.pressed.connect(open_join)
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)
@@ -49,10 +51,12 @@ func _ready() -> void:
 	%JoinBack.pressed.connect(open)
 	%Cancel.pressed.connect(cancel_joining.emit)
 	%LobbyCode.pressed.connect(_copy_code)
-	%LastLevel.pressed.connect(lobby_edited.emit.bind(-1, 0))
-	%NextLevel.pressed.connect(lobby_edited.emit.bind(1, 0))
-	%LobbyFewer.pressed.connect(lobby_edited.emit.bind(0, -1))
-	%LobbyMore.pressed.connect(lobby_edited.emit.bind(0, 1))
+	%LastLevel.pressed.connect(lobby_edited.emit.bind(-1, 0, 0))
+	%NextLevel.pressed.connect(lobby_edited.emit.bind(1, 0, 0))
+	%LobbyFewer.pressed.connect(lobby_edited.emit.bind(0, -1, 0))
+	%LobbyMore.pressed.connect(lobby_edited.emit.bind(0, 1, 0))
+	%LobbyFewerLaps.pressed.connect(lobby_edited.emit.bind(0, 0, -1))
+	%LobbyMoreLaps.pressed.connect(lobby_edited.emit.bind(0, 0, 1))
 	%StartRace.pressed.connect(start.emit)
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
 	_settings.closed.connect(open)
@@ -100,7 +104,10 @@ func show_lobby(online: Online) -> void:
 	%Reach.text = OPEN_TEXT if online.is_open_to_internet else CLOSED_TEXT % [Online.PORT, online.home_address()]
 	%LobbyLevel.text = LEVEL_NAMES[online.level]
 	%LobbyRobots.text = str(online.robots)
-	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %StartRace]:
+	%LobbyLaps.text = str(online.laps)
+	# The test area has no race.
+	%LobbyLapsRow.visible = online.level == 0
+	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %StartRace]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
 	var ids := online.members.keys()
@@ -130,12 +137,20 @@ func _copy_code() -> void:
 func _choose_where() -> void:
 	_show_page(_where, "")
 	_change_robots(0)
+	_change_laps(0)
 	%LabTrack.grab_focus()
 
 
 func _change_robots(by: int) -> void:
 	Settings.robots = clampi(Settings.robots + by, 0, Settings.MOST_ROBOTS)
 	%Count.text = str(Settings.robots)
+	if by != 0:
+		Settings.save()
+
+
+func _change_laps(by: int) -> void:
+	Settings.laps = clampi(Settings.laps + by, 1, Settings.MOST_LAPS)
+	%LapCount.text = str(Settings.laps)
 	if by != 0:
 		Settings.save()
 

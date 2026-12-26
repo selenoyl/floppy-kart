@@ -39,7 +39,7 @@ func _drive_through(what: String, side: float, share: float, boosting: bool) -> 
 	while distance < _road.corkscrew_to + 28.0 and _player.state == DRIVING and ticks < 60 * 12:
 		Autopilot.drive(_kart, _road)
 		if boosting and ticks < SODA_SECONDS * 60.0:
-			_kart.boost_left = 1.0
+			_kart.boost(2, 1.0)
 		await physics_frame
 		ticks += 1
 		distance = _road.distance_along(_kart.global_position)

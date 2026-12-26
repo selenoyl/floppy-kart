@@ -33,14 +33,15 @@ func _in_lobby() -> void:
 	var menu: Node = _game.get_node("StartMenu")
 	_check("the host sees both players", _shown_members() == 2 and menu.get_node("%StartRace").visible)
 	_check("nothing starts by itself", _game._level == null)
-	menu.lobby_edited.emit(1, -2)
+	menu.lobby_edited.emit(1, -2, 3)
 	await _until(func() -> bool: return _link.notes.get("level", "") == "Test area", 5.0)
-	_check("the guest sees what the host picks", _link.notes.get("level", "") == "Test area" and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.members == 2)
+	_check("the guest sees what the host picks", _link.notes.get("level", "") == "Test area" and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
 	_check("but can't start or change it", not _link.notes.get("can_start", true))
 
 
 func _host_plays(_me: Node, guest: Node) -> void:
 	var race: Node = _game._level.get_node("Race")
+	_check("the race has the laps the host picked", race.laps == 5, "%d laps" % race.laps)
 	await _until(func() -> bool: return race.phase == COUNTDOWN, 8.0)
 	_check("the race starts once both are there", race.phase == COUNTDOWN and race.racers.any(func(racer: Object) -> bool: return racer.dummy == guest))
 	race.points_so_far[1] = 12
@@ -97,6 +98,7 @@ func _be_guest() -> void:
 				return
 		if _game._level == null and menu.is_in_lobby():
 			notes.level = menu.get_node("%LobbyLevel").text
+			notes.laps = menu.get_node("%LobbyLaps").text
 			notes.robots = menu.get_node("%LobbyRobots").text
 			notes.members = _shown_members()
 			notes.can_start = menu.get_node("%StartRace").visible or menu.get_node("%NextLevel").visible

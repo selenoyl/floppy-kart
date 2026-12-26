@@ -1,7 +1,8 @@
 class_name Fists
 extends RefCounted
 ## A dummy's punches. A quick press throws a jab, which only pushes people back.
-## Holding on winds up a haymaker, which knocks them out.
+## Holding on winds up a haymaker, which pushes harder and, from half way,
+## knocks them out.
 
 enum Mode { IDLE, WINDING, SWINGING }
 
@@ -10,6 +11,8 @@ const HAYMAKER_SECONDS := 0.36
 ## Holding for longer than this starts charging, until it can't get any harder.
 const CHARGE_AFTER := 0.25
 const FULL_AFTER := 1.2
+## Charged at least this much, a punch knocks people out.
+const KNOCKS_OUT_FROM := 0.5
 ## The part of a swing that can hit.
 const HITS_FROM := 0.25
 const HITS_TO := 0.7
@@ -148,13 +151,16 @@ func _try_to_hit() -> void:
 	if victim and victim.is_unmovable:
 		_has_hit = true
 		_tell(Items.Event.UNMOVED, victim)
-		if charge > 0.0:
+		if charge >= KNOCKS_OUT_FROM:
 			_dummy.go_limp(way * -(4.0 + 4.0 * charge) + Vector3.UP * 3.0)
 		else:
 			_dummy.velocity -= way * 5.0
 	elif victim and victim.take_punch(_dummy, way, charge):
 		_has_hit = true
-		_tell(Items.Event.HAYMAKER if charge > 0.0 else Items.Event.JAB, victim)
+		if victim.is_in_pieces:
+			_tell(Items.Event.BURST, victim)
+		else:
+			_tell(Items.Event.HAYMAKER if charge >= KNOCKS_OUT_FROM else Items.Event.JAB, victim, way)
 		_dummy.get_tree().call_group("crowd", "see_punch", _dummy, victim)
 	elif prop and victim == null:
 		_has_hit = true
@@ -166,5 +172,7 @@ func _gap(person: Dummy) -> float:
 	return person.global_position.distance_squared_to(_dummy.global_position)
 
 
-func _tell(what: Items.Event, victim: Dummy) -> void:
-	_dummy.get_tree().call_group("items", "happen", what, victim.torso.global_position + Vector3.UP * 0.7)
+func _tell(what: Items.Event, victim: Dummy, way := Vector3.ZERO) -> void:
+	# Which way it went in degrees, with how hard it was in the thousands.
+	var turn := posmod(roundi(rad_to_deg(atan2(way.x, way.z))), 360) + roundi(charge * 10.0) * 1000
+	_dummy.get_tree().call_group("items", "happen", what, victim.torso.global_position + Vector3.UP * 0.7, turn)

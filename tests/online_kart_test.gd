@@ -110,6 +110,26 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_face_off(me, guest)
 	await _guest_turn(8)
 	_check("guest lifts the host overhead", notes.most_progress > 0.5 and notes.lifted_host, "%.2f" % notes.most_progress)
+
+	# A jab, then one too many.
+	await _until(func() -> bool: return me.state == 0, 10.0)
+	_face_off(guest, me)
+	_link.take_turn.rpc(9)
+	await _wait(1.5)
+	guest._hurt = 0.0
+	me.fists._try_to_hit()
+	await _wait(1.5)
+	var reeled_to: Vector3 = guest.global_position
+	me.place_at(reeled_to + Vector3(0, 0, 1.05), 0.0)
+	await _wait(0.3)
+	guest._hurt = 5.9
+	me.fists._try_to_hit()
+	await _wait(0.1)
+	_check("one whack too many and the guest comes apart", guest.is_in_pieces)
+	await _until(func() -> bool: return _link.notes.reports == 9, 12.0)
+	_check("guest feels the jab at once", notes.reel_speed > 4.0 and notes.reel_lean > 0.25, "%.1f m/s, leaning %.2f" % [notes.reel_speed, notes.reel_lean])
+	_check("both agree where that left them", notes.reeled_to.distance_to(reeled_to) < 0.1, "%.3f m apart" % notes.reeled_to.distance_to(reeled_to))
+	_check("guest sees itself in pieces, then whole again", notes.spread > 1.5 and notes.is_whole, "%.1f m" % notes.spread)
 	_game.back_to_menu()
 
 
@@ -253,6 +273,21 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 		notes.lifted_host = host.is_carried
 		return host.is_carried, 4.0)
 	Input.action_release("grab")
+	_link.report.rpc_id(1, notes)
+
+	await _turn(9)
+	notes = {reel_speed = 0.0, reel_lean = 0.0, spread = 0.0, is_whole = false}
+	await _count(func() -> bool:
+		if me.state == 0:
+			notes.reel_speed = maxf(notes.reel_speed, me.velocity.length())
+			notes.reel_lean = maxf(notes.reel_lean, absf(me._bendy.pose().Torso.x))
+			notes.reeled_to = me.global_position
+		return me.is_in_pieces, 8.0)
+	await _count(func() -> bool:
+		for part: Node3D in me.get_node("Parts").get_children():
+			notes.spread = maxf(notes.spread, part.global_position.distance_to(me.torso.global_position))
+		return me.state == 0, 8.0)
+	notes.is_whole = me.state == 0 and not me.is_in_pieces
 	_link.report.rpc_id(1, notes)
 	await _until(func() -> bool: return _game._level == null, 10.0)
 

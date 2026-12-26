@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" path="res://sounds/scrape.wav" id="e6"]
 [ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e7"]
 [ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e8"]
+[ext_resource type="Script" path="res://karts/kart_effects.gd" id="e9"]
 
 [sub_resource type="PhysicsMaterial" id="s0"]
 friction = 0.3
@@ -74,6 +75,130 @@ height = 2.0
 radial_segments = 24
 rings = 12
 material = SubResource("s12")
+
+[sub_resource type="StandardMaterial3D" id="s14"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s15"]
+radius = 0.275
+height = 0.55
+radial_segments = 6
+rings = 3
+material = SubResource("s14")
+
+[sub_resource type="Curve" id="s16"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="s17"]
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
+colors = PackedColorArray(1, 0.25, 0.3, 1, 1, 0.85, 0.15, 1, 0.3, 0.9, 0.4, 1, 0.25, 0.65, 1, 1, 0.9, 0.35, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="s18"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s19"]
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+material = SubResource("s18")
+
+[sub_resource type="Curve" id="s20"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s21"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s22"]
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+material = SubResource("s21")
+
+[sub_resource type="Curve" id="s23"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s24"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s25"]
+radius = 0.06
+height = 0.12
+radial_segments = 6
+rings = 3
+material = SubResource("s24")
+
+[sub_resource type="Curve" id="s26"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s27"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s28"]
+radius = 0.21
+height = 0.42
+radial_segments = 6
+rings = 3
+material = SubResource("s27")
+
+[sub_resource type="Curve" id="s29"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s30"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s31"]
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+material = SubResource("s30")
+
+[sub_resource type="Curve" id="s32"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s33"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s34"]
+radius = 0.21
+height = 0.42
+radial_segments = 6
+rings = 3
+material = SubResource("s33")
+
+[sub_resource type="Curve" id="s35"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s36"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s37"]
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+material = SubResource("s36")
+
+[sub_resource type="Curve" id="s38"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [node name="Kart" type="RigidBody3D"]
 max_contacts_reported = 8
@@ -245,3 +370,144 @@ volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
 stream = ExtResource("e8")
+
+[node name="Effects" type="Node3D" parent="."]
+script = ExtResource("e9")
+
+[node name="Dust" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 26
+lifetime = 0.7
+local_coords = false
+mesh = SubResource("s15")
+direction = Vector3(0, 1, 0)
+spread = 88.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.5
+scale_amount_curve = SubResource("s16")
+color = Color(0.86, 0.82, 0.74, 1)
+position = Vector3(0, -0.3, 0)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Confetti" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 46
+lifetime = 1.5
+local_coords = false
+mesh = SubResource("s19")
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 9.0
+scale_amount_curve = SubResource("s20")
+color = Color(1, 1, 1, 1)
+position = Vector3(0, 0.4, 0)
+color_initial_ramp = SubResource("s17")
+angular_velocity_max = 400.0
+one_shot = true
+explosiveness = 1.0
+
+[node name="Stars" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 14
+lifetime = 0.7
+local_coords = false
+mesh = SubResource("s22")
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+scale_amount_curve = SubResource("s23")
+color = Color(1, 0.85, 0.15, 1)
+position = Vector3(0, 0.8, 0)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Nuts" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 22
+lifetime = 1.1
+local_coords = false
+mesh = SubResource("s25")
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 9.0
+scale_amount_curve = SubResource("s26")
+color = Color(0.55, 0.56, 0.6, 1)
+position = Vector3(0, 0.3, 0)
+one_shot = true
+explosiveness = 1.0
+
+[node name="SmokeLeft" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 22
+lifetime = 0.7
+local_coords = false
+mesh = SubResource("s28")
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 1.2, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+scale_amount_curve = SubResource("s29")
+color = Color(0.88, 0.88, 0.9, 1)
+position = Vector3(-0.62, -0.3, 0.8)
+
+[node name="FlameLeft" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 26
+lifetime = 0.28
+local_coords = false
+mesh = SubResource("s31")
+direction = Vector3(0, 0.05, 1)
+spread = 9.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 9.0
+scale_amount_curve = SubResource("s32")
+color = Color(1, 0.5, 0.1, 1)
+position = Vector3(-0.341, 0.05, 1)
+
+[node name="SmokeRight" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 22
+lifetime = 0.7
+local_coords = false
+mesh = SubResource("s34")
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 1.2, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+scale_amount_curve = SubResource("s35")
+color = Color(0.88, 0.88, 0.9, 1)
+position = Vector3(0.62, -0.3, 0.8)
+
+[node name="FlameRight" type="CPUParticles3D" parent="Effects"]
+emitting = false
+cast_shadow = 0
+amount = 26
+lifetime = 0.28
+local_coords = false
+mesh = SubResource("s37")
+direction = Vector3(0, 0.05, 1)
+spread = 9.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 9.0
+scale_amount_curve = SubResource("s38")
+color = Color(1, 0.5, 0.1, 1)
+position = Vector3(0.341, 0.05, 1)

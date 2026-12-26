@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 7
+const VERSION := 8
 ## Keeps an update small enough to travel in one piece.
 const MOST_PEOPLE_SENT := 22
 const STEPS_BETWEEN_UPDATES := 2
@@ -71,6 +71,7 @@ class DummyState:
 	var is_holding: bool
 	var is_carried: bool
 	var is_gripped: bool
+	var is_in_pieces: bool
 	var fists: int
 	var is_angry: bool
 	var kart: int
@@ -93,8 +94,9 @@ class KartState:
 	var steer: float
 	var throttle: float
 	var drift_side: int
-	var boosting: bool
+	var boosts: int
 	var boost_level: int
+	var is_tricking: bool
 
 ## Everything the host says about one moment.
 class Update:
@@ -309,7 +311,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_32(id)
 		out.put_u8(player.slot)
 		out.put_u32(player.played_step)
-		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6)
+		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
@@ -329,7 +331,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(level.garage.find(kart.stats))
 		out.put_8(roundi(kart.steer * 100.0))
 		out.put_8(roundi(kart.throttle * 100.0))
-		out.put_u8(kart.drift_side + 1 | int(kart.boost_left > 0.0) << 2 | kart.boost_level() << 3)
+		out.put_u8(kart.drift_side + 1 | kart.boost_level() << 2 | kart.boost_stack() << 4 | int(kart.trick > 0) << 7)
 	var moving := _props_to_send()
 	out.put_u8(moving.size())
 	for i in moving:
@@ -349,7 +351,7 @@ func _put_crowd(out: StreamPeerBuffer) -> void:
 	out.put_u8(awake.size())
 	for dummy: Dummy in awake:
 		out.put_u8(level.crowd.people.find(dummy))
-		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6)
+		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
@@ -472,6 +474,7 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.is_holding = flags & 16
 		state.is_carried = flags & 32
 		state.is_gripped = flags & 64
+		state.is_in_pieces = flags & 128
 		state.fists = from.get_u8()
 		state.kart = from.get_u8()
 		state.hanging_on = from.get_u8()
@@ -496,8 +499,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		kart.throttle = from.get_8() / 100.0
 		var drift := from.get_u8()
 		kart.drift_side = (drift & 3) - 1
-		kart.boosting = drift & 4
-		kart.boost_level = drift >> 3
+		kart.boost_level = drift >> 2 & 3
+		kart.boosts = drift >> 4 & 7
+		kart.is_tricking = drift & 128
 		update.karts.append(kart)
 	for i in from.get_u8():
 		var prop := from.get_u8()
@@ -519,6 +523,7 @@ func _get_crowd(from: StreamPeerBuffer, update: Update) -> void:
 		state.is_carried = flags & 32
 		state.fists = from.get_u8()
 		state.is_angry = flags & 64
+		state.is_in_pieces = flags & 128
 		state.kart = from.get_u8()
 		state.hanging_on = from.get_u8()
 		state.place = _get_near_place(from)
@@ -589,6 +594,8 @@ func _compare_me(host: DummyState) -> void:
 	elif limp and me.state != Dummy.State.LIMP or not limp and me.state == Dummy.State.LIMP and host.played_step >= _limp_since:
 		_correction = Vector3.ZERO
 		me.obey(host.state, null, host.place, host.yaw, host.speed)
+	if host.is_in_pieces and limp:
+		me.come_apart()
 
 
 func _compare_my_kart(step: int, host: KartState) -> void:
@@ -688,6 +695,8 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 	dummy.is_angry = from.is_angry
 	dummy.look_wanted = from.look.lerp(to.look, share)
 	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
+	if from.is_in_pieces:
+		dummy.come_apart()
 	dummy.hang_on_to(_kart(from.hanging_on))
 	# Getting up moves a body's middle to its feet; that isn't real movement.
 	if from.state != to.state or _was_moved(from.place, from.speed, to.place, gap):
@@ -709,6 +718,7 @@ func _show_kart(kart: Kart, from: KartState, to: KartState, share: float, gap: f
 	kart.steer = lerpf(from.steer, to.steer, share)
 	kart.throttle = from.throttle
 	kart.follow(from.place.lerp(to.place, share) + to.speed * overdue, from.turn.slerp(to.turn, share), from.speed.lerp(to.speed, share), from.spin)
-	kart.show_effects(from.drift_side != 0, from.boosting, from.boost_level)
+	kart.show_effects(from.drift_side != 0, from.boosts, from.boost_level)
+	kart.show_trick(from.is_tricking)
 
 #endregion

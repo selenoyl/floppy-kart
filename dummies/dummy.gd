@@ -43,6 +43,7 @@ const BAIL_OUT_SPEED := 7.0
 ## Being thrown out again right after getting in is no fun.
 const SAFE_SECONDS_IN_KART := 3.0
 const HIP_HEIGHT := 0.6
+const STUNT_HEIGHT := 0.95
 const SEATED_HIP_HEIGHT := 0.09
 const WORLD := 1
 const KARTS := 2
@@ -53,6 +54,7 @@ const KART_SHELLS := 16
 const PROPS := 32
 const HEAVIEST_CARRY := 50.0
 const CARRY_HEIGHT := 1.95
+const SLIP_SPEED := 4.0
 const CARRY_SLOWDOWN := 0.75
 const THROW_SPEED := 12.0
 ## After being shaken off a kart.
@@ -70,7 +72,16 @@ const LIFT_LIMP_SECONDS := 0.8
 const GRIP_SLIPS_AT := 1.9
 const GRIPPED_SLOWDOWN := 0.25
 const WINDING_SLOWDOWN := 0.6
-const STAGGER_SECONDS := 0.35
+const STAGGER_SECONDS := 0.45
+## How fast a jab sends someone stumbling back, and up.
+const JAB_PUSH := 6.5
+const JAB_LIFT := 2.4
+## A jab hurts 1, a haymaker 2 to 3.5. This much at once and a dummy comes apart.
+const MOST_HURT := 6.0
+const HEALS_PER_SECOND := 0.35
+const SECONDS_IN_PIECES := 2.3
+## Getting back together takes a bit longer than getting up.
+const REASSEMBLE_SECONDS := 0.8
 ## Nobody can be punched again right after getting up.
 const SAFE_SECONDS_ON_FEET := 0.5
 ## The room a kart takes up, including the hollow part people sit in.
@@ -82,10 +93,14 @@ const SHAKE_OFF_SECONDS := 0.7
 const MOST_JOINT_GAP := 0.08
 const PART_HITS := WORLD | PROPS | PEOPLE | PARTS | KART_SHELLS
 
+## The hips take this much of any lean, and the waist does the rest.
+const HIPS_SHARE := 0.3
+## A landing at this speed hardly bends the knees.
+const SOFT_LANDING_SPEED := 2.0
 ## Which part each part hangs from. Legs hang from the root so that leaning the
-## torso does not swing them.
+## body does not swing them.
 const PARENTS := {
-	"Torso": "", "Head": "Torso",
+	"Hips": "", "Torso": "Hips", "Head": "Torso",
 	"ArmL": "Torso", "ForearmL": "ArmL", "ArmR": "Torso", "ForearmR": "ArmR",
 	"ThighL": "", "ShinL": "ThighL", "ThighR": "", "ShinR": "ThighR",
 }
@@ -109,6 +124,8 @@ const CLIMB_ANGLES := {
 @export var hit_cost := 38.0
 ## Nothing knocks this one over. Karts come off worse.
 @export var is_unmovable := false
+## Some are too old to sway about much. From 0 to 1.
+@export var bendiness := 1.0
 
 ## Shows the parts named "Angry...", such as eyebrows.
 var is_angry := false:
@@ -142,6 +159,8 @@ var swing_held := false
 var fists := Fists.new(self)
 ## Somebody is lifting this dummy, who can hardly walk like that.
 var is_gripped := false
+## All the parts have come off. They snap back on when it gets up.
+var is_in_pieces := false
 ## True while someone is carrying this dummy.
 var is_carried := false
 ## The loose thing or body part being carried, if any.
@@ -179,6 +198,10 @@ var _state_time := 0.0
 var _stride := 0.0
 var _puppet_on_floor := true
 var _lean := Vector2.ZERO
+var _bendy := Bendy.new()
+var _sway := randf() * 60.0
+var _was_on_floor := true
+var _fall_speed := 0.0
 var _lean_speed := Vector2.ZERO
 var _last_velocity := Vector3.ZERO
 var _limp_pose := {}
@@ -187,6 +210,8 @@ var _held_person: Dummy
 var _lifting: Dummy
 ## Can't walk properly for this long after being punched.
 var _stagger := 0.0
+var _hurt := 0.0
+var _get_up_seconds := GET_UP_SECONDS
 var _grab_wait := 0.0
 var _grab_was_held := false
 ## After a throw or drop, the button must come up before grabbing again.
@@ -239,6 +264,7 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_grab_wait = maxf(_grab_wait - delta, 0.0)
 	_stagger = maxf(_stagger - delta, 0.0)
+	_hurt = maxf(_hurt - HEALS_PER_SECOND * delta, 0.0)
 	_update_grab(delta)
 	if state == State.ON_FOOT:
 		fists.run(delta)
@@ -503,6 +529,7 @@ func _walk(delta: float) -> void:
 	var fall_speed := velocity.y - get_gravity().y * -delta
 	velocity = Vector3(flat.x, fall_speed, flat.z)
 	move_and_slide()
+	_slip_off_people()
 	if is_on_floor() and fall_speed < -HARD_LANDING_SPEED:
 		go_limp(Vector3(flat.x, 2.0, flat.z))
 		return
@@ -569,7 +596,24 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 		angles["ForearmR"] = Vector3(0.3, 0, 0)
 	else:
 		fists.pose(angles)
-	_pose(angles, global_transform)
+	_squash(on_floor, delta)
+	var is_punching := fists.mode != Fists.Mode.IDLE
+	angles = _bendy.follow(angles, delta, is_punching)
+	var lower := _bendy.bend_knees(angles)
+	_pose(angles, global_transform.translated(Vector3.DOWN * lower), false)
+
+
+## Lets the knees give when landing.
+func _squash(on_floor: bool, delta: float) -> void:
+	if on_floor and not _was_on_floor and _fall_speed > SOFT_LANDING_SPEED:
+		_bendy.land(_fall_speed * 1.6)
+		for side: float in [-1.0, 1.0]:
+			_bendy.kick("ArmL" if side < 0.0 else "ArmR", Vector3(0, 0, side * _fall_speed * 1.3))
+		_bendy.kick("Torso", Vector3(-_fall_speed * 0.7, 0, 0))
+		_bendy.kick("Head", Vector3(-_fall_speed * 0.8, 0, 0))
+	_was_on_floor = on_floor
+	_fall_speed = -velocity.y if not on_floor else 0.0
+	_bendy.run_crouch(delta)
 
 
 ## Whether there is nothing to stop a punch.
@@ -664,7 +708,7 @@ func _hand(forearm: String) -> Vector3:
 
 
 func _start_lifting(person: Dummy) -> void:
-	if person.is_carried or person.is_gripped or person.kart:
+	if person.is_carried or person.is_gripped or person.is_in_pieces or person.kart:
 		return
 	_lifting = person
 	person.is_gripped = true
@@ -673,7 +717,7 @@ func _start_lifting(person: Dummy) -> void:
 
 ## People take a moment to get off the ground, more so if they are standing.
 func _lift(delta: float) -> void:
-	var is_gone := not is_instance_valid(_lifting) or _lifting.kart or _lifting.is_carried
+	var is_gone := not is_instance_valid(_lifting) or _lifting.kart or _lifting.is_carried or _lifting.is_in_pieces
 	if is_gone or _lifting.torso.global_position.distance_to(torso.global_position) > GRIP_SLIPS_AT:
 		let_go()
 		_grab_wait = SECONDS_BEFORE_GRABBING_AGAIN
@@ -696,17 +740,70 @@ func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
 		return false
 	let_go()
 	fists.stop()
-	if charge > 0.0:
+	var is_knockout := charge >= Fists.KNOCKS_OUT_FROM
+	_hurt += 2.0 + 1.5 * charge if is_knockout else 1.0 + charge
+	if _hurt >= MOST_HURT and not is_wrapped and not is_in_pieces:
+		_hurt = 0.0
+		knock_out(way * 3.0 + Vector3.UP * 5.0)
+		come_apart()
+	elif is_knockout:
 		knock_out(way * (4.5 + 7.5 * charge) + Vector3.UP * (2.5 + 3.0 * charge))
 		_limp_seconds = MIN_LIMP_SECONDS * (1.0 + charge)
 	elif state == State.LIMP:
 		torso.linear_velocity += way * 3.0
 	else:
-		velocity += way * 5.0
-		_stagger = STAGGER_SECONDS
+		reel(way, charge)
 	wronged.emit(by)
 	punched.emit(by)
 	return true
+
+
+## Every part of a limp dummy flies off by itself.
+func come_apart() -> void:
+	if state != State.LIMP or is_in_pieces:
+		return
+	is_in_pieces = true
+	_limp_seconds = SECONDS_IN_PIECES
+	for joint: Joint3D in $Joints.get_children():
+		joint.set_meta("ends", [joint.node_a, joint.node_b])
+		joint.node_a = NodePath()
+		joint.node_b = NodePath()
+	for part: RigidBody3D in _parts.values():
+		if part == torso:
+			continue
+		var out := (part.global_position - torso.global_position).normalized() + _random_vector(0.5)
+		part.linear_velocity = torso.linear_velocity * 0.5 + out * randf_range(4.0, 8.0) + Vector3.UP * randf_range(2.0, 6.0)
+		part.angular_velocity = _random_vector(18.0)
+
+
+## Joints remember how the parts sit when they are joined, so that has to be
+## done in the pose they were made in.
+func _put_together() -> void:
+	is_in_pieces = false
+	var places := {}
+	for part: String in _parts:
+		places[part] = _parts[part].global_transform
+		_parts[part].global_transform = _rest[part]
+	for joint: Joint3D in $Joints.get_children():
+		var ends: Array = joint.get_meta("ends")
+		joint.node_a = ends[0]
+		joint.node_b = ends[1]
+	for part: String in places:
+		_parts[part].global_transform = places[part]
+
+
+## Stumbles back from a punch, with the head and chest whipping that way.
+func reel(way: Vector3, charge: float) -> void:
+	var force := 1.0 + 0.8 * charge
+	if not is_puppet:
+		velocity = way * JAB_PUSH * force + Vector3.UP * JAB_LIFT
+		_stagger = STAGGER_SECONDS
+	var side := global_basis.inverse() * way
+	var lean := Vector3(side.z, 0, -side.x) * bendiness * force
+	_bendy.kick("Torso", lean * 10.0)
+	_bendy.kick("Head", lean * 14.0)
+	_bendy.kick("ArmL", lean * 9.0 + Vector3(0, 0, -6.0) * bendiness)
+	_bendy.kick("ArmR", lean * 9.0 + Vector3(0, 0, 6.0) * bendiness)
 
 
 func _pick_up(thing: RigidBody3D) -> void:
@@ -808,6 +905,18 @@ func _swing_in(which: Kart) -> void:
 	_swing_pose = pose
 
 
+## Nobody can stand on somebody else's head.
+func _slip_off_people() -> void:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var person := hit.get_collider() as Dummy
+		if person and hit.get_normal().y > 0.3:
+			var away := (global_position - person.global_position).slide(Vector3.UP)
+			away = away.normalized() if away.length() > 0.02 else global_basis.z
+			velocity = away * SLIP_SPEED + Vector3.UP * minf(velocity.y, 0.0)
+			return
+
+
 ## Small loose things get shoved along instead of acting like walls.
 func _kick_loose_things() -> void:
 	for i in get_slide_collision_count():
@@ -898,7 +1007,13 @@ func _ride(delta: float) -> void:
 	_wobble(velocity, delta)
 	_rest_against_seat()
 	global_transform = _seat()
-	_pose(_driving_angles(), global_transform)
+	_bendy.follow(_stunt_angles() if kart.trick else _driving_angles(), delta)
+	# The springs can't go through the back of the seat either.
+	_bendy.stop_at("Torso", 0, -INF, 0.1 + kart.stats.most_lean_back)
+	_bendy.stop_at("Torso", 2, -kart.stats.most_lean_sideways, kart.stats.most_lean_sideways)
+	_bendy.stop_at("Head", 0, -INF, kart.stats.most_lean_back)
+	_bendy.stop_at("Head", 2, -kart.stats.most_lean_sideways, kart.stats.most_lean_sideways)
+	_pose(_bendy.pose(), global_transform, false)
 
 
 ## The seat back and sides catch the driver, with a little bounce.
@@ -913,8 +1028,46 @@ func _rest_against_seat() -> void:
 
 ## Where to put the dummy so its hips rest on the kart's seat.
 func _seat() -> Transform3D:
-	return kart.global_transform.translated_local(
+	var seat := kart.global_transform.translated_local(
 			kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
+	return seat * _stunt() if kart.trick and state == State.DRIVING else seat
+
+
+## Where a trick takes the dummy, compared to sitting: up out of the seat, and
+## round once before coming down.
+func _stunt() -> Transform3D:
+	var share := minf(kart.trick_time / Kart.TRICK_SECONDS, 1.0)
+	var up := sin(PI * share)
+	var turn := Basis.IDENTITY
+	match kart.trick:
+		1:
+			turn = Basis(Vector3.RIGHT, TAU * smoothstep(0.12, 0.88, share))
+		2:
+			turn = Basis(Vector3.UP, TAU * smoothstep(0.05, 0.95, share))
+		3:
+			turn = Basis(Vector3.RIGHT, -1.45 * minf(up * 1.6, 1.0))
+	var hips := Vector3(0, HIP_HEIGHT, 0)
+	return Transform3D(turn, hips - turn * hips + Vector3.UP * STUNT_HEIGHT * minf(up * 1.3, 1.0))
+
+
+## Tucked up for a flip, spread out for a twirl, or stretched out flying.
+func _stunt_angles() -> Dictionary:
+	var angles := _standing_angles()
+	match kart.trick:
+		1:
+			for side in ["L", "R"]:
+				angles["Thigh" + side] = Vector3(1.7, 0, 0)
+				angles["Shin" + side] = Vector3(-2.0, 0, 0)
+				angles["Arm" + side] = Vector3(1.2, 0, 0)
+		2:
+			for side: String in ["L", "R"]:
+				var out := -1.0 if side == "L" else 1.0
+				angles["Arm" + side] = Vector3(0, 0, out * 1.9)
+				angles["Thigh" + side] = Vector3(0, 0, out * 0.7)
+		3:
+			for side in ["L", "R"]:
+				angles["Arm" + side] = Vector3(2.9, 0, 0)
+	return angles
 
 
 func _start_climbing_in(new_kart: Kart) -> void:
@@ -965,7 +1118,7 @@ func _climb(from: Transform3D, to: Transform3D, share: float, first: Dictionary,
 	at.origin.y += sin(travel * PI) * CLIMB_HEIGHT - sin(minf(share / 0.15, 1.0) * PI) * 0.12
 	global_transform = at
 	var angles := {}
-	for part: String in PARENTS:
+	for part: String in CLIMB_ANGLES:
 		var tuck: Vector3 = CLIMB_ANGLES[part]
 		if travel < 0.5:
 			angles[part] = first[part].lerp(tuck, smoothstep(0.0, 0.5, travel))
@@ -1060,9 +1213,9 @@ func _stop_clearing() -> void:
 ## Pulls parts back together after a hit violent enough to separate them.
 func _close_joints() -> void:
 	for part: String in PARENTS:
-		if part == "Torso":
+		if part == "Hips":
 			continue
-		var parent: String = PARENTS[part] if PARENTS[part] else "Torso"
+		var parent: String = PARENTS[part] if PARENTS[part] else "Hips"
 		var pivot: Vector3 = _pivots[part]
 		var here: Vector3 = _parts[part].global_transform * (_rest[part].affine_inverse() * pivot)
 		var there: Vector3 = _parts[parent].global_transform * (_rest[parent].affine_inverse() * pivot)
@@ -1093,7 +1246,8 @@ func _flop() -> void:
 	global_position = torso.global_position
 	velocity = torso.linear_velocity
 	_keep_clearing()
-	_close_joints()
+	if not is_in_pieces:
+		_close_joints()
 	if is_carried or is_gripped or limp_held or obeys_host:
 		return
 	var still := velocity.length() < 1.5
@@ -1118,6 +1272,7 @@ func get_up_at(spot: Vector3, yaw: float) -> void:
 		return
 	for part: String in _parts:
 		_limp_pose[part] = _parts[part].global_transform
+	_get_up_seconds = REASSEMBLE_SECONDS if is_in_pieces else GET_UP_SECONDS
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), spot)
 	velocity = Vector3.ZERO
 	_stand_up()
@@ -1139,19 +1294,24 @@ func _place_to_stand() -> Vector3:
 
 
 func _get_up() -> void:
-	var share := smoothstep(0.0, 1.0, _state_time / GET_UP_SECONDS)
+	var share := smoothstep(0.0, 1.0, _state_time / _get_up_seconds)
 	_pose(_standing_angles(), global_transform)
 	for part: String in _parts:
 		var body: RigidBody3D = _parts[part]
 		body.global_transform = _limp_pose[part].interpolate_with(body.global_transform, share)
-	if _state_time >= GET_UP_SECONDS:
+	if _state_time >= _get_up_seconds:
 		state = State.ON_FOOT
+		# Not quite steady yet.
+		_bendy.kick("Torso", _random_vector(5.0) * bendiness)
+		_bendy.kick("Head", _random_vector(6.0) * bendiness)
 
 
 ## Stops being a ragdoll; the parts go back to being posed.
 func _stand_up() -> void:
 	let_go()
 	_stop_clearing()
+	if is_in_pieces:
+		_put_together()
 	for part: RigidBody3D in _parts.values():
 		part.freeze = true
 		part.collision_layer = 0
@@ -1162,6 +1322,7 @@ func _stand_up() -> void:
 	_lean = Vector2.ZERO
 	_lean_speed = Vector2.ZERO
 	_last_velocity = velocity
+	_was_on_floor = true
 
 
 ## A loose spring that throws the torso and head around when the speed changes.
@@ -1170,6 +1331,7 @@ func _wobble(now: Vector3, delta: float) -> void:
 	_last_velocity = now
 	var target := Vector2(-push.z, push.x) * 0.02
 	target = target.limit_length(0.7)
+	_sway += delta
 	_lean_speed += ((target - _lean) * 90.0 - _lean_speed * 7.0) * delta
 	_lean = (_lean + _lean_speed * delta).limit_length(0.8)
 
@@ -1180,11 +1342,17 @@ func _standing_angles() -> Dictionary:
 
 func _running_angles(effort: float) -> Dictionary:
 	var swing := sin(_stride) * effort
+	# Nobody made of rubber stands quite still.
+	var idle := (1.0 - minf(effort, 1.0)) * bendiness
+	var sway := Vector2(sin(_sway * 1.3) * 0.05, sin(_sway * 1.9) * 0.07) * idle
+	var roll := 0.16 * swing * bendiness
+	var twist := 0.22 * swing * bendiness
+	var drag := _lean * bendiness
 	return {
-		"Torso": Vector3(-0.22 * effort + _lean.x, 0, _lean.y + 0.08 * swing),
-		"Head": Vector3(_lean.x * 0.8 + 0.12 * effort, 0, _lean.y * 0.8 - 0.1 * swing),
-		"ArmL": Vector3(-1.1 * swing, 0, -0.18 - 0.5 * effort), "ForearmL": Vector3(0.2 + 0.9 * effort, 0, 0),
-		"ArmR": Vector3(1.1 * swing, 0, 0.18 + 0.5 * effort), "ForearmR": Vector3(0.2 + 0.9 * effort, 0, 0),
+		"Torso": Vector3(-0.22 * effort + _lean.x + sway.x, twist, _lean.y + sway.y + roll),
+		"Head": Vector3(_lean.x * 0.8 + 0.12 * effort - sway.x, -twist, _lean.y * 0.8 - sway.y * 1.4 - roll * 1.2),
+		"ArmL": Vector3(-0.9 * swing + drag.x, 0, -0.18 - 0.5 * effort + drag.y * 0.6), "ForearmL": Vector3(0.2 + 0.8 * effort, 0, 0),
+		"ArmR": Vector3(0.9 * swing + drag.x, 0, 0.18 + 0.5 * effort + drag.y * 0.6), "ForearmR": Vector3(0.2 + 0.8 * effort, 0, 0),
 		"ThighL": Vector3(1.0 * swing, 0, 0), "ShinL": Vector3(-0.7 * effort * (1.0 - cos(_stride)), 0, 0),
 		"ThighR": Vector3(-1.0 * swing, 0, 0), "ShinR": Vector3(-0.7 * effort * (1.0 + cos(_stride)), 0, 0),
 	}
@@ -1221,7 +1389,13 @@ func _driving_angles() -> Dictionary:
 
 
 ## Places every part by turning it, and whatever hangs from it, about its joint.
-func _pose(angles: Dictionary, base: Transform3D) -> void:
+## A lean is shared between the hips and the waist, which bends the body.
+func _pose(angles: Dictionary, base: Transform3D, snaps := true) -> void:
+	if snaps:
+		_bendy.snap(angles)
+	var lean: Vector3 = angles["Torso"]
+	angles["Hips"] = lean * HIPS_SHARE
+	angles["Torso"] = lean * (1.0 - HIPS_SHARE)
 	var turned := {"": Transform3D.IDENTITY}
 	for part: String in PARENTS:
 		var pivot: Vector3 = _pivots[part]

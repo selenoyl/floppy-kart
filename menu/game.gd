@@ -86,6 +86,7 @@ func _host() -> void:
 		_menu.open(problem)
 	else:
 		online.robots = Settings.robots
+		online.laps = Settings.laps
 		_open_lobby()
 
 
@@ -104,11 +105,13 @@ func _show_lobby() -> void:
 
 
 ## Host only: the arrows in the lobby.
-func _edit_lobby(level_step: int, robots_step: int) -> void:
+func _edit_lobby(level_step: int, robots_step: int, laps_step: int) -> void:
 	online.level = posmod(online.level + level_step, LEVELS.size())
 	Settings.robots = clampi(Settings.robots + robots_step, 0, Settings.MOST_ROBOTS)
+	Settings.laps = clampi(Settings.laps + laps_step, 1, Settings.MOST_LAPS)
 	Settings.save()
 	online.robots = Settings.robots
+	online.laps = Settings.laps
 	online.update_lobby()
 
 

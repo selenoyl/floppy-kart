@@ -9,7 +9,7 @@ const SECONDS_BETWEEN_CRASHES := 0.25
 var _last_velocity := Vector3.ZERO
 var _last_place := Vector3.ZERO
 var _until_crash := 0.0
-var _was_boosting := false
+var _boosts := 0
 
 @onready var _kart: Kart = get_parent()
 @onready var _engine: AudioStreamPlayer3D = $Engine
@@ -29,9 +29,11 @@ func _physics_process(delta: float) -> void:
 	_play(_skid, _kart.is_sliding, -13.0, delta)
 	_scrape.pitch_scale = 0.75 + 0.4 * share
 	_play(_scrape, _kart.is_scraping(), -16.0 + 12.0 * minf(share, 1.0), delta)
-	if _kart.is_boosting and not _was_boosting:
+	# Higher for every boost on the pile.
+	if _kart.boosts_shown > _boosts:
+		_boost.pitch_scale = 0.75 + 0.25 * _kart.boosts_shown
 		_boost.play()
-	_was_boosting = _kart.is_boosting
+	_boosts = _kart.boosts_shown
 	_listen_for_crash(delta)
 
 

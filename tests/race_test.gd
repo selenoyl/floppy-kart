@@ -52,11 +52,16 @@ func _test_kart(_stats: Resource) -> void:
 	var place: Transform3D = _road.place_on(600.0, 0.0, 1.0)
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
-	_check("a shortcut doesn't count", racer.part < 2, "part %d" % racer.part)
+	_check("cutting the course counts", racer.part > 9 and racer.lap == 1, "part %d" % racer.part)
+	place = _road.place_on(_road.length - 60.0, 0.0, 1.0)
+	_kart.place_at(place.origin, place.basis.get_euler().y)
+	await _wait(0.5)
+	_check("but not by going backwards over the line", racer.part < 13 and racer.lap == 1, "part %d" % racer.part)
+	racer.part = 0
 	place = _road.place_on(30.0, 0.0, 1.0)
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
-	_check("going back puts it right", racer.lap == 1 and racer.part < 2, "part %d" % racer.part)
+	_check("back at the start", racer.lap == 1 and racer.part < 2, "part %d" % racer.part)
 
 	var falls := 0
 	var was_limp := false

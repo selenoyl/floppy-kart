@@ -44,4 +44,4 @@ func _add_sheet(corners: Array[Vector3], material: Material) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	var kart := body as Kart
 	if kart and not kart.is_puppet:
-		kart.boost_left = maxf(kart.boost_left, seconds)
+		kart.boost(Kart.Boost.PAD, seconds)

@@ -79,12 +79,16 @@ func _test_finish() -> void:
 	# Robots halfway round, and the player nearly home.
 	for racer in _race.racers:
 		var distance: float = _road.length - 40.0 if racer == mine else _road.length * 0.5 - racer.slot * 6.0
-		racer.lap = 1
-		racer.part = _race._part_at(distance)
 		var place: Transform3D = _road.place_on(distance, 0.0, 0.7)
 		if racer.dummy.kart == null:
 			_box.give_kart(racer.dummy)
 		racer.dummy.kart.place_at(place.origin, place.basis.get_euler().y)
+	# The move takes a step, and must not count as cutting the course.
+	await _wait(0.1)
+	for racer in _race.racers:
+		racer.lap = 1
+		racer.part = _race._part_at(_road.length - 40.0 if racer == mine else _road.length * 0.5 - racer.slot * 6.0)
+		racer.finished_at = -1.0
 	Input.action_press("accelerate")
 	for i in 60 * 10:
 		await physics_frame

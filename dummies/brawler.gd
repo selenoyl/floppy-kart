@@ -36,7 +36,7 @@ func fight(foe: Dummy, delta: float) -> void:
 		if _until_swing < 0.0 and way.length() < SWINGS_FROM:
 			_until_swing = randf_range(0.25, 0.9)
 			var is_haymaker := _jabs >= MOST_JABS or randf() < HAYMAKER_CHANCE
-			_hold_for = randf_range(0.5, 1.1) if is_haymaker else 0.08
+			_hold_for = randf_range(0.85, 1.3) if is_haymaker else 0.08
 			_jabs = 0 if is_haymaker else _jabs + 1
 			_dummy.swing_held = true
 			fists.wind_up()

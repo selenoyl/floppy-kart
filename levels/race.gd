@@ -13,7 +13,9 @@ enum Phase { WAITING, COUNTDOWN, RACING, RESULTS }
 ## stops shortcuts from counting.
 const PARTS := 48
 ## Cutting a corner by up to this many parts is forgiven.
-const MOST_SKIPPED := 3
+const MOST_SKIPPED := PARTS / 2
+## Flying over the road any higher than this doesn't count as reaching it.
+const HIGHEST_ON_ROAD := 3.0
 const COUNTDOWN_SECONDS := 3.0
 ## Points for 1st place, 2nd and so on. They add up over the races.
 const POINTS: Array[int] = [15, 12, 10, 8, 6, 4, 2, 1]
@@ -133,8 +135,8 @@ func rescue_distance(dummy: Dummy) -> float:
 	var here := road.distance_along(dummy.kart.global_position if dummy.kart else dummy.global_position)
 	var racer := racer_for(dummy)
 	if racer == null or _part_at(here) == racer.part:
-		return road.before_corkscrew(here)
-	return road.before_corkscrew((racer.part + 0.1) * road.length / PARTS)
+		return road.before_stunts(here)
+	return road.before_stunts((racer.part + 0.1) * road.length / PARTS)
 
 
 ## How far the leading player still racing has got, or -1 if there isn't one.
@@ -203,7 +205,7 @@ func _follow(racer: Racer) -> void:
 	var distance := road.distance_along(at)
 	var part := _part_at(distance)
 	var ahead := posmod(part - racer.part, PARTS)
-	if ahead > 0 and ahead <= MOST_SKIPPED and road.has_on_it(at):
+	if ahead > 0 and ahead <= MOST_SKIPPED and _is_down_on_road(at, distance):
 		var is_new_lap := racer.part + ahead >= PARTS
 		racer.part = part
 		if is_new_lap:
@@ -214,6 +216,11 @@ func _follow(racer: Racer) -> void:
 					_first_finish = clock
 	var into_part := fposmod(distance / road.length * PARTS - racer.part, PARTS)
 	racer.progress = racer.lap * PARTS + racer.part + (into_part if into_part < 1.0 else 0.0)
+
+
+func _is_down_on_road(at: Vector3, distance: float) -> bool:
+	var place := road.place_on(distance)
+	return road.has_on_it(at) and (at - place.origin).dot(place.basis.y) < HIGHEST_ON_ROAD
 
 
 func _part_at(distance: float) -> int:

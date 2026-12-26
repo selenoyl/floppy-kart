@@ -6,7 +6,7 @@ uniform vec3 dark : source_color = vec3(0.12, 0.12, 0.13);
 uniform vec3 light : source_color = vec3(0.95);
 uniform float body_radius = 0.2;
 uniform float square_size = 0.1;
-uniform float marker_height = 0.08;
+uniform float marker_height = 0.02;
 varying vec3 skin;
 
 void vertex() {

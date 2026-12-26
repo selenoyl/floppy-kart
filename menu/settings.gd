@@ -3,6 +3,8 @@ class_name Settings
 
 const FILE := "user://settings.cfg"
 const MOST_ROBOTS := 7
+const MOST_LAPS := 9
+const USUAL_LAPS := 2
 
 static var mouse_speed := 1.0
 ## 0 is silent and 1 is full.
@@ -11,6 +13,7 @@ static var flip_look := false
 static var fullscreen := false
 ## How many AI racers join in.
 static var robots := MOST_ROBOTS
+static var laps := USUAL_LAPS
 ## Off in tests, so that they never change the player's own settings.
 static var keeps_changes := true
 
@@ -24,6 +27,7 @@ static func load_saved() -> void:
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	robots = clampi(int(file.get_value("race", "robots", MOST_ROBOTS)), 0, MOST_ROBOTS)
+	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
 
 
 static func save() -> void:
@@ -35,6 +39,7 @@ static func save() -> void:
 	file.set_value("sound", "volume", volume)
 	file.set_value("screen", "fullscreen", fullscreen)
 	file.set_value("race", "robots", robots)
+	file.set_value("race", "laps", laps)
 	file.save(FILE)
 
 

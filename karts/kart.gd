@@ -6,6 +6,8 @@ extends RigidBody3D
 ## Hit something hard enough to throw the driver out.
 signal crashed
 
+enum Boost { DRIFT, PAD, ITEM, START, TRICK }
+
 const SPRING_LENGTH := 0.45
 const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
@@ -23,6 +25,21 @@ const BOOST_CHARGE_TIMES: Array[float] = [0.8, 1.8]
 const BOOST_SECONDS: Array[float] = [0.7, 1.4]
 const SPARK_COLORS: Array[Color] = [Color(0.8, 0.8, 0.8), Color(0.3, 0.7, 1.0), Color(1.0, 0.5, 0.1)]
 const BOOST_ACCELERATION := 2.5
+## Boosts of different kinds stack. Each one on top makes the kart faster, and
+## they keep each other going for at least this long.
+const STACK_SECONDS := 1.6
+const STACK_POWER: Array[float] = [1.0, 1.0, 1.2, 1.35, 1.45, 1.5]
+const STACK_COLORS: Array[Color] = [
+	Color.WHITE, Color(1.0, 0.5, 0.1), Color(1.0, 0.25, 0.85), Color(0.55, 0.3, 1.0), Color(1.0, 0.95, 0.6), Color.WHITE,
+]
+## A hop this close to the end of a ramp, before or after, makes the driver do a
+## trick. Landing it gives a boost.
+const TRICK_WISH_SECONDS := 0.35
+const TRICK_WINDOW := 0.45
+const TRICK_CLEARANCE := 1.4
+const TRICK_SECONDS := 0.75
+const TRICK_BOOST_SECONDS := 0.8
+const TRICKS := 3
 ## Without a driver, karts slow down this much faster, so they are easier to
 ## catch up with.
 const EMPTY_KART_DRAG := 4.0
@@ -92,15 +109,28 @@ var drift_side := 0
 ## Steering moves it, so a drift can be held anywhere in between.
 var slide := 0.0
 ## Seconds of boost left.
-var boost_left := 0.0
+var boost_left: float:
+	get:
+		return _boosts.max()
+## Which trick the driver is doing, from 1, or 0 for none.
+var trick := 0
+var trick_time := 0.0
 ## What can be seen and heard from outside, also for other players' karts.
 var is_sliding := false
 var is_boosting := false
+## How many boosts are stacked up.
+var boosts_shown := 0
 
 ## Away from whatever is holding the kart down. Only differs from straight up on
 ## sticky road.
 var up := Vector3.UP
 
+static var _stack_glows := {}
+
+## Seconds left of each kind.
+var _boosts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+var _trick_wish := 0.0
+var _air_time := 0.0
 var _sticky_left := 0.0
 var _drift_time := 0.0
 var _drift_was_held := false
@@ -137,7 +167,7 @@ func place_at(point: Vector3, yaw: float) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_end_drift()
-	boost_left = 0.0
+	stop_boosting()
 	_time_tipped = 0.0
 	_last_velocity = Vector3.ZERO
 	up = Vector3.UP
@@ -172,6 +202,10 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 	_last_velocity += push
 
 
+func is_on_ground() -> bool:
+	return _wheels.any(func(wheel: RayCast3D) -> bool: return wheel.is_colliding())
+
+
 func is_tipped() -> bool:
 	return global_basis.y.dot(up) < 0.4
 
@@ -181,6 +215,29 @@ func release_controls() -> void:
 	throttle = 0.0
 	steer = 0.0
 	drift_held = false
+
+
+func boost(kind: Boost, seconds: float) -> void:
+	_boosts[kind] = maxf(_boosts[kind], seconds)
+	if boost_stack() > 1:
+		for i in _boosts.size():
+			if _boosts[i] > 0.0:
+				_boosts[i] = maxf(_boosts[i], STACK_SECONDS)
+
+
+func stop_boosting() -> void:
+	_boosts.fill(0.0)
+	trick = 0
+
+
+## How many kinds of boost are going at once.
+func boost_stack() -> int:
+	return _boosts.filter(func(left: float) -> bool: return left > 0.0).size()
+
+
+## Does a trick if the kart is just leaving a ramp.
+func wish_for_trick() -> void:
+	_trick_wish = TRICK_WISH_SECONDS
 
 
 ## 0 for no boost earned yet, then 1 and 2.
@@ -212,6 +269,7 @@ func _physics_process(delta: float) -> void:
 	_scrape_left -= delta
 	_show_scraping()
 	if is_puppet:
+		trick_time += delta
 		_last_velocity = linear_velocity
 		for wheel in _wheels:
 			wheel.force_raycast_update()
@@ -221,7 +279,9 @@ func _physics_process(delta: float) -> void:
 	_check_for_crash()
 	var ground_normal := _push_springs()
 	_stick(ground_normal, delta)
-	boost_left = maxf(boost_left - delta, 0.0)
+	for i in _boosts.size():
+		_boosts[i] = maxf(_boosts[i] - delta, 0.0)
+	_update_trick(delta)
 	_update_drift(delta)
 	if wheels_on_ground > 0:
 		var traction := wheels_on_ground / 4.0
@@ -311,9 +371,34 @@ func _stick(ground_normal: Vector3, delta: float) -> void:
 		apply_central_force((-up * pull + sideways - get_gravity()) * mass)
 
 
+func _update_trick(delta: float) -> void:
+	_trick_wish -= delta
+	trick_time += delta
+	if wheels_on_ground > 0:
+		_air_time = 0.0
+		if trick and wheels_on_ground > 1:
+			trick = 0
+			if driver:
+				boost(Boost.TRICK, TRICK_BOOST_SECONDS)
+		return
+	_air_time += delta
+	if trick == 0 and _trick_wish > 0.0 and driver and _air_time < TRICK_WINDOW and _sticky_left <= 0.0 and _is_well_clear():
+		trick = randi_range(1, TRICKS)
+		trick_time = 0.0
+		_trick_wish = 0.0
+
+
+## Hops and speed bumps don't get this high.
+func _is_well_clear() -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * TRICK_CLEARANCE, 1)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
 func _update_drift(delta: float) -> void:
 	var just_pressed := drift_held and not _drift_was_held
 	_drift_was_held = drift_held
+	if just_pressed:
+		wish_for_trick()
 	if just_pressed and wheels_on_ground > 2:
 		apply_central_impulse(up * stats.hop * mass)
 	if drift_side == 0:
@@ -325,7 +410,7 @@ func _update_drift(delta: float) -> void:
 	elif not drift_held:
 		var level := boost_level()
 		if level > 0:
-			boost_left = BOOST_SECONDS[level - 1]
+			boost(Boost.DRIFT, BOOST_SECONDS[level - 1])
 		_end_drift()
 	elif linear_velocity.length() < MIN_DRIFT_SPEED * 0.6:
 		_end_drift()
@@ -340,16 +425,38 @@ func _update_drift(delta: float) -> void:
 			drift_side = 1 if slide > 0.0 else -1
 		if absf(slide) > LEAST_CHARGING_SLIDE:
 			_drift_time += delta
-	show_effects(drift_side != 0 and wheels_on_ground > 0, boost_left > 0.0, boost_level())
+	show_effects(drift_side != 0 and wheels_on_ground > 0, boost_stack(), boost_level())
 
 
-func show_effects(drifting: bool, boosting: bool, level: int) -> void:
+func show_effects(drifting: bool, stack: int, level: int) -> void:
 	is_sliding = drifting
-	is_boosting = boosting
-	_halo.visible = boosting
+	is_boosting = stack > 0
+	_halo.visible = is_boosting
+	if stack != boosts_shown:
+		boosts_shown = stack
+		_halo.material_override = _glow_for(stack) if stack > 1 else null
+		_halo.scale = Vector3.ONE * (1.0 + 0.2 * maxi(stack - 1, 0))
 	for spark in _sparks:
-		spark.emitting = drifting or boosting
-		spark.color = SPARK_COLORS[2 if boosting else level]
+		spark.emitting = drifting or is_boosting
+		spark.color = STACK_COLORS[stack] if is_boosting else SPARK_COLORS[level]
+
+
+## Other players' tricks are only copied, so which one it is may differ.
+func show_trick(is_tricking: bool) -> void:
+	if is_tricking and trick == 0:
+		trick = randi_range(1, TRICKS)
+		trick_time = 0.0
+	elif not is_tricking and trick_time > TRICK_SECONDS:
+		trick = 0
+
+
+func _glow_for(stack: int) -> ShaderMaterial:
+	if stack not in _stack_glows:
+		var glow: ShaderMaterial = _halo.mesh.surface_get_material(0).duplicate()
+		glow.set_shader_parameter("paint", STACK_COLORS[stack])
+		glow.set_shader_parameter("strength", 1.6 + 0.6 * (stack - 1))
+		_stack_glows[stack] = glow
+	return _stack_glows[stack]
 
 
 func _end_drift() -> void:
@@ -366,7 +473,7 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	var target := 0.0
 	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
 	if boost_left > 0.0:
-		target = stats.top_speed * stats.boost_power
+		target = stats.top_speed * stats.boost_power * STACK_POWER[boost_stack()]
 		if _sticky_left > 0.0:
 			target = minf(target, FASTEST_STICKING)
 		rate = stats.acceleration * BOOST_ACCELERATION

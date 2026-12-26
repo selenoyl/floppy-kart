@@ -3,6 +3,10 @@ extends Node
 
 const THUD_SPEED := 3.5
 const SECONDS_BETWEEN_THUDS := 0.2
+## Falling from this high up comes with a whistle.
+const WHISTLE_HEIGHT := 5.0
+
+const WHISTLE := preload("res://sounds/whistle.wav")
 
 @export var squeaks: Array[AudioStream] = [
 	preload("res://sounds/squeak1.wav"), preload("res://sounds/squeak2.wav"), preload("res://sounds/squeak3.wav"),
@@ -16,12 +20,20 @@ var _last_state := Dummy.State.ON_FOOT
 var _last_velocity := Vector3.ZERO
 var _was_holding := false
 var _was_swinging := false
+var _was_in_pieces := false
 var _until_thud := 0.0
 
 @onready var _dummy: Dummy = get_parent()
 @onready var _voice: AudioStreamPlayer3D = $"../Parts/Torso/Voice"
 @onready var _thud: AudioStreamPlayer3D = $"../Parts/Torso/Thud"
+@onready var _puff: CPUParticles3D = $"../Puff"
 @onready var _hands: AudioStreamPlayer3D = $"../Parts/Torso/Hands"
+
+
+func _is_high_up() -> bool:
+	var from := _dummy.torso.global_position
+	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * WHISTLE_HEIGHT, Dummy.WORLD)
+	return _dummy.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _physics_process(delta: float) -> void:
@@ -40,6 +52,14 @@ func _physics_process(delta: float) -> void:
 			_thud.volume_db = clampf(remap(lost, THUD_SPEED, 14.0, -14.0, 0.0), -14.0, 0.0)
 			_thud.pitch_scale = randf_range(0.85, 1.2)
 			_thud.play()
+			_puff.global_position = _dummy.torso.global_position
+			_puff.restart()
+			if _hands.stream == WHISTLE:
+				_hands.stop()
+		if velocity.y < -0.5 and _last_velocity.y >= -0.5 and _is_high_up():
+			_hands.stream = WHISTLE
+			_hands.pitch_scale = randf_range(0.9, 1.2)
+			_hands.play()
 	_last_velocity = velocity
 	var is_holding := _dummy.held != null or _dummy.is_holding
 	if is_holding != _was_holding:
@@ -51,6 +71,11 @@ func _physics_process(delta: float) -> void:
 			_voice.stream = yelps.pick_random()
 			_voice.pitch_scale = randf_range(0.8, 1.35)
 			_voice.play()
+	if _was_in_pieces and not _dummy.is_in_pieces:
+		_hands.stream = preload("res://sounds/pop.wav")
+		_hands.pitch_scale = 0.8
+		_hands.play()
+	_was_in_pieces = _dummy.is_in_pieces
 	var is_swinging := _dummy.fists.mode == Fists.Mode.SWINGING
 	if is_swinging and not _was_swinging:
 		_hands.stream = preload("res://sounds/whoosh.wav")

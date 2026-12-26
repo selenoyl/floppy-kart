@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT }
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
@@ -15,8 +15,8 @@ const ROPE_SECONDS := 2.6
 const ROPE_WALL_SECONDS := 1.0
 ## Sideways aim is forgiving: about 25 degrees.
 const ROPE_AIM := 0.9
-const ROPE_PULL := 17.0
-const ROPE_DRAG := 7.0
+const ROPE_PULL := 30.0
+const ROPE_DRAG := 10.0
 const ROPE_ENDS_AT := 4.0
 const SLINGSHOT_SECONDS := 0.5
 
@@ -382,7 +382,7 @@ func _blow_strength(from: Vector3, way: Vector3, at: Vector3) -> float:
 
 
 func _boost(kart: Kart, seconds: float) -> void:
-	kart.boost_left = maxf(kart.boost_left, seconds)
+	kart.boost(Kart.Boost.ITEM, seconds)
 	if _level.sync:
 		happen(Event.BOOST, Vector3(seconds, 0, 0), get_tree().get_nodes_in_group("karts").find(kart))
 
@@ -483,7 +483,7 @@ func _bang_push(at: Vector3, where: Vector3) -> Vector3:
 func _on_kart_crashed(kart: Kart) -> void:
 	if is_host and kart.driver and kart.driver.is_fizzing:
 		kart.driver.is_fizzing = false
-		kart.boost_left = 0.0
+		kart.stop_boosting()
 		explode.call_deferred(kart.global_position)
 
 
@@ -562,32 +562,49 @@ func _feel_peck(kart: Kart, where: Vector3) -> void:
 #region Shown to everyone
 
 ## Something everyone should see and hear. Host only.
-func happen(what: Event, where: Vector3, kart := -1) -> void:
-	_show_event(what, where, kart)
+func happen(what: Event, where: Vector3, which := -1) -> void:
+	_show_event(what, where, which)
 	if _level.sync:
 		for id: int in _level.sync.people():
 			if id != 1:
-				_show_event.rpc_id(id, what, where, kart)
+				_show_event.rpc_id(id, what, where, which)
 
 
 @rpc("authority", "reliable")
-func _show_event(what: Event, where: Vector3, kart: int) -> void:
+func _show_event(what: Event, where: Vector3, which: int) -> void:
 	if what == Event.BOOST:
 		# Other PCs run their own kart, so they need telling.
-		var boosted: Kart = get_tree().get_nodes_in_group("karts")[kart]
+		var boosted: Kart = get_tree().get_nodes_in_group("karts")[which]
 		if not is_host and not boosted.is_puppet:
-			boosted.boost_left = maxf(boosted.boost_left, where.x)
+			boosted.boost(Kart.Boost.ITEM, where.x)
 		return
 	if what == Event.PECK:
-		_feel_peck(get_tree().get_nodes_in_group("karts")[kart], where)
+		_feel_peck(get_tree().get_nodes_in_group("karts")[which], where)
 	elif what == Event.BANG and not is_host:
 		for near: Kart in get_tree().get_nodes_in_group("karts"):
 			if not near.is_puppet:
 				near.shift(Vector3.ZERO, Quaternion.IDENTITY, _bang_push(where, near.global_position))
+	elif what == Event.JAB and not is_host:
+		@warning_ignore("integer_division")
+		_show_reeling(where, deg_to_rad(which % 1000), (which / 1000) / 10.0)
 	var effect: Node3D = preload("res://items/effect.tscn").instantiate()
 	add_child(effect)
 	effect.global_position = where
 	effect.show_event(what)
+
+
+## Online: the host only says where a punch landed, which way it went and how
+## hard it was.
+func _show_reeling(where: Vector3, turn: float, charge: float) -> void:
+	var victim: Dummy = null
+	var closest := 1.5
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		var gap := dummy.torso.global_position.distance_to(where + Vector3.DOWN * 0.7)
+		if gap < closest and dummy.state == Dummy.State.ON_FOOT:
+			closest = gap
+			victim = dummy
+	if victim:
+		victim.reel(Vector3(sin(turn), 0, cos(turn)), charge)
 
 
 ## Online: writes everything about items into an update.

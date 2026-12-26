@@ -157,6 +157,36 @@ layout_mode = 2
 text = "+"
 alignment = 1
 
+[node name="Laps" type="HBoxContainer" parent="Screen/Column/Where"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Screen/Column/Where/Laps"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Laps"
+
+[node name="FewerLaps" type="Button" parent="Screen/Column/Where/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "-"
+alignment = 1
+
+[node name="LapCount" type="Label" parent="Screen/Column/Where/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "2"
+horizontal_alignment = 1
+
+[node name="MoreLaps" type="Button" parent="Screen/Column/Where/Laps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "+"
+alignment = 1
+
 [node name="TestBox" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -426,6 +456,37 @@ text = ""
 horizontal_alignment = 1
 
 [node name="LobbyMore" type="Button" parent="Screen/Column/Lobby/LobbyRobotsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "+"
+alignment = 1
+
+[node name="LobbyLapsRow" type="HBoxContainer" parent="Screen/Column/Lobby"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Screen/Column/Lobby/LobbyLapsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Laps"
+
+[node name="LobbyFewerLaps" type="Button" parent="Screen/Column/Lobby/LobbyLapsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "-"
+alignment = 1
+
+[node name="LobbyLaps" type="Label" parent="Screen/Column/Lobby/LobbyLapsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+text = ""
+horizontal_alignment = 1
+
+[node name="LobbyMoreLaps" type="Button" parent="Screen/Column/Lobby/LobbyLapsRow"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(56, 0)

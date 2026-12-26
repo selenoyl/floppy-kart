@@ -6,6 +6,8 @@ extends "res://tests/kart_test.gd"
 func _test_kart(stats: Resource) -> void:
 	for side in ["steer_left", "steer_right"]:
 		await _test_drift(stats, side)
+	await _test_stacking()
+	await _test_tricks()
 	await _test_drift_control()
 	await _test_drift_swap()
 	await _test_ramp("small ramp", Vector3(-45, 1, 48), 0.25)
@@ -44,6 +46,68 @@ func _test_drift(stats: Resource, side: String) -> void:
 		await physics_frame
 		fastest = maxf(fastest, _kart.forward_speed())
 	_check("boost beats top speed", fastest > stats.top_speed * 1.05, "%.1f m/s" % fastest)
+
+
+## An item, a boost pad and a good start, one at a time and then together.
+func _test_stacking() -> void:
+	const PAD := 1
+	const ITEM := 2
+	const START := 3
+	var fastest := {}
+	var widest := {}
+	var camera: Camera3D = _box.get_node("FollowCamera")
+	for how: Array in [[ITEM], [ITEM, PAD], [ITEM, PAD, START]]:
+		await _restart(Vector3(4, 1, 55))
+		await _hold(["accelerate"], 1.2)
+		_kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -_kart.global_basis.z * (_kart.stats.top_speed - _kart.forward_speed()))
+		Input.action_press("accelerate")
+		for kind: int in how:
+			_kart.boost(kind, 1.5)
+		var stack := how.size()
+		var most := 0
+		fastest[stack] = 0.0
+		widest[stack] = 0.0
+		for i in 85:
+			await physics_frame
+			fastest[stack] = maxf(fastest[stack], _kart.forward_speed())
+			widest[stack] = maxf(widest[stack], camera.fov)
+			most = maxi(most, _kart.boosts_shown)
+		_check("%d boosts at once" % stack, most == stack)
+	_check("stacked boosts are faster", fastest[2] > fastest[1] * 1.08 and fastest[3] > fastest[2] * 1.04, str(fastest))
+	_check("and stretch the view further", widest[2] > widest[1] + 4.0 and widest[3] > widest[2] + 3.0, str(widest))
+	await _wait(1.5)
+	_check("then wear off", _kart.boosts_shown == 0 and not _kart.is_boosting)
+
+
+## Hopping at the end of a ramp does a trick, and landing it boosts. Hopping on
+## flat ground doesn't.
+func _test_tricks() -> void:
+	for early: float in [-3.0, 0.5]:
+		await _restart(Vector3(42, 1, 52))
+		Input.action_press("accelerate")
+		var tricked := 0
+		var boosted := false
+		var ramp_end := 11.5
+		for i in 60 * 6:
+			await physics_frame
+			if _kart.global_position.z < ramp_end - early and not Input.is_action_pressed("drift") and tricked == 0:
+				Input.action_press("drift")
+			tricked = maxi(tricked, _kart.trick)
+			boosted = boosted or _kart.boosts_shown > 0
+		Input.action_release("drift")
+		_check("a hop %.1f m %s the edge does a trick" % [absf(early), "before" if early < 0.0 else "past"], tricked > 0)
+		_check("and landing it is a boost", boosted)
+	await _restart(Vector3(4, 1, 45))
+	Input.action_press("accelerate")
+	var hopped := false
+	for i in 60 * 2:
+		await physics_frame
+		if i % 30 == 0:
+			Input.action_press("drift")
+		elif i % 30 == 5:
+			Input.action_release("drift")
+		hopped = hopped or _kart.trick > 0
+	_check("no tricks on flat ground", not hopped)
 
 
 ## Any slide in between straight and hard over should be easy to hold.

@@ -38,6 +38,7 @@ var doorway := Doorway.new()
 var level := 0
 ## How many AI racers the host has chosen.
 var robots := 0
+var laps := Settings.USUAL_LAPS
 ## Whether the level is on, rather than everyone being in the lobby.
 var is_playing := false
 ## The slot of everyone here, by connection id. Slots decide the colour.
@@ -102,7 +103,7 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, is_playing, members, points)
+			_tell_lobby.rpc_id(id, level, robots, laps, is_playing, members, points)
 
 
 ## Host only.
@@ -209,12 +210,13 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, playing: bool, new_members: Dictionary, new_points: Dictionary) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, playing: bool, new_members: Dictionary, new_points: Dictionary) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	_joining_for = -1.0
 	level = new_level
 	robots = new_robots
+	laps = new_laps
 	is_playing = playing
 	members = new_members
 	points = new_points

@@ -53,6 +53,7 @@ func _ready() -> void:
 	items.road = _road
 	if online:
 		_race.points_so_far = online.points
+	_race.laps = online.laps if online else Settings.laps
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -274,7 +275,7 @@ func _grid_side(slot: int) -> float:
 
 
 func _rescue_kart(kart: Kart) -> void:
-	var place := _road.place_on(_road.before_corkscrew(_road.distance_along(kart.global_position)), 0.0, 1.0)
+	var place := _road.place_on(_road.before_stunts(_road.distance_along(kart.global_position)), 0.0, 1.0)
 	kart.place_at(place.origin, place.basis.get_euler().y)
 
 

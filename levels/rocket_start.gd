@@ -86,7 +86,7 @@ func _give(dummy: Dummy, result: Result) -> void:
 	if kart == null:
 		return
 	if result == Result.BOOST:
-		kart.boost_left = maxf(kart.boost_left, BOOST_SECONDS)
+		kart.boost(Kart.Boost.START, BOOST_SECONDS)
 	elif result == Result.CHOKE:
 		_choking[kart] = CHOKE_SECONDS
 		if multiplayer.is_server():

@@ -3,6 +3,11 @@ extends Camera3D
 ## Chases the dummy's kart from behind, or orbits the dummy on foot.
 ## On foot, the mouse or right stick looks around.
 
+## How far the view stretches for each number of stacked boosts.
+const RUSHES: Array[float] = [0.0, 1.0, 1.5, 1.9, 2.2, 2.4]
+## Every new boost gives it an extra tug.
+const BOOST_KICK := 0.3
+const WIDEST_FOV := 125.0
 const STICK_SPEED := 3.0
 ## How long the view takes to glide between a kart and walking.
 const BLEND_SECONDS := 0.55
@@ -24,7 +29,8 @@ var yaw := 0.0
 ## The kart's idea of up, which rolls over in a corkscrew.
 var _up := Vector3.UP
 var _forward := Vector3.FORWARD
-## 0 normally, 1 in the middle of a boost.
+## 0 normally, 1 in the middle of a boost and more when boosts are stacked.
+var _boosts := 0
 var _rush := 0.0
 var _base_fov := 70.0
 var _pitch := -0.3
@@ -77,7 +83,10 @@ func _process(delta: float) -> void:
 		var heading := _roll_with(target.kart, Basis(Vector3.UP, yaw), delta)
 		# Kicks in fast and eases off slowly.
 		var is_boosting := target.kart.is_boosting
-		_rush = lerpf(_rush, float(is_boosting), 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
+		if target.kart.boosts_shown > _boosts:
+			_rush += BOOST_KICK
+		_boosts = target.kart.boosts_shown
+		_rush = lerpf(_rush, RUSHES[_boosts], 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
 		offset = heading * Vector3(0, kart_height, kart_distance + boost_distance * _rush)
 		look_ahead = heading * Vector3(0, 0.4, -2.0)
 		wide = clampf(target.kart.forward_speed() / target.kart.stats.top_speed, 0.0, 1.0)
@@ -89,7 +98,7 @@ func _process(delta: float) -> void:
 		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
 		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
-	fov = _base_fov + boost_fov * _rush
+	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
 	global_position = clear_of_walls(_focus, _focus + offset)
 	look_at(_focus + look_ahead, _up)
 	if _blend < 1.0:

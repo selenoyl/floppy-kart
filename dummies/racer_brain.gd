@@ -5,7 +5,12 @@ extends Node
 ## solves that with a crate of shaken soda.
 
 ## How far to the side of the middle it will drive.
+const JUMP_NOTICED := 90.0
+const JUMP_LANE := 2.6
+const TRICK_CHANCE := 0.5
 const WIDEST_LANE := 5.2
+## Looks for traffic once in this many steps.
+const STEPS_BETWEEN_LOOKS := 4
 const KART_GAP := 13.0
 const KART_WIDTH := 2.0
 const STUCK_SPEED := 1.5
@@ -39,6 +44,16 @@ const HOLD_SECONDS := 0.9
 const GLOAT_SECONDS := 1.3
 ## Leading the players by this many metres makes it ease off.
 const COMFORTABLE_LEAD := 50.0
+## Every so often, one stops to have it out with another driver over nothing at
+## all, if a player is near enough to enjoy it. Only one fight at a time.
+const LEAST_CALM := 70.0
+const MOST_CALM := 240.0
+const DISPUTE_REACH := 16.0
+const DISPUTE_SEEN_FROM := 90.0
+const DISPUTE_SECONDS := 13.0
+const DISPUTE_DISTANCE := 60.0
+const SECONDS_TO_PULL_OVER := 4.0
+const WALKING_PACE := 3.0
 
 var level: Level
 var road: TrackRoad
@@ -48,6 +63,12 @@ var skill := 0.92
 
 var _until_item := -1.0
 var _item_patience := 0.0
+var _was_flying := false
+var _calm_left := 0.0
+## Who it is having words with, and for how much longer.
+var _rival: Dummy
+var _dispute_left := 0.0
+var _has_stopped := false
 var _lane := 0.0
 var _lane_time := 0.0
 var _reaction := 0.0
@@ -84,6 +105,8 @@ func _ready() -> void:
 func get_ready() -> void:
 	_reaction = randf_range(0.0, 0.45)
 	_until_mistake = randf_range(8.0, 40.0)
+	_calm_left = randf_range(LEAST_CALM, MOST_CALM) * 0.6
+	_rival = null
 	_lane_time = 0.0
 	_slow_time = 0.0
 	_stuck_time = 0.0
@@ -102,6 +125,9 @@ func _physics_process(delta: float) -> void:
 	_dummy.swing_held = false
 	_dummy.catches_rides = false
 	_dummy.pace = 1.0
+	_dispute_left -= delta
+	if _rival and (_dispute_left < 0.0 or not is_instance_valid(_rival)):
+		_make_peace()
 	if race.phase not in [Race.Phase.RACING, Race.Phase.RESULTS]:
 		if _dummy.state == Dummy.State.DRIVING:
 			_dummy.kart.release_controls()
@@ -112,7 +138,8 @@ func _physics_process(delta: float) -> void:
 		Dummy.State.DRIVING:
 			_foot_time = 0.0
 			_flights = 0
-			_drive(_dummy.kart, delta)
+			if not _pull_over(_dummy.kart, delta):
+				_drive(_dummy.kart, delta)
 		Dummy.State.ON_FOOT:
 			_foot_time += delta
 			if not _settle_score(delta):
@@ -123,17 +150,95 @@ func _physics_process(delta: float) -> void:
 				_hang_on(delta)
 
 
+## Starts a dispute now and then, and stops to settle it. Returns whether it is
+## busy with that.
+func _pull_over(kart: Kart, delta: float) -> bool:
+	if _rival == null:
+		_calm_left -= delta
+		if _calm_left < 0.0 and race.phase == Race.Phase.RACING:
+			_calm_left = 1.0
+			_pick_a_fight()
+	if _rival == null:
+		return false
+	if _has_stopped or _dispute_left < DISPUTE_SECONDS - SECONDS_TO_PULL_OVER:
+		_make_peace()
+		return false
+	kart.steer = clampf(road.turn_needed(kart, _lane) * 2.5, -1.0, 1.0)
+	kart.throttle = -1.0 if kart.forward_speed() > WALKING_PACE * 0.7 else 0.0
+	if kart.linear_velocity.length() < WALKING_PACE:
+		_dummy.interact()
+	return true
+
+
+func _pick_a_fight() -> void:
+	var me := race.racer_for(_dummy)
+	if me == null or me.finished_at >= 0.0 or not _is_good_spot(_dummy.kart):
+		return
+	var is_watched := race.racers.any(func(racer: Race.Racer) -> bool:
+		return racer.id > 0 and racer.dummy.global_position.distance_to(_dummy.global_position) < DISPUTE_SEEN_FROM)
+	if not is_watched:
+		return
+	for racer in race.racers:
+		var brain := racer.dummy.get_node_or_null("Brain") as RacerBrain
+		if brain and brain._rival:
+			return
+	for racer in race.racers:
+		var other := racer.dummy
+		var brain := other.get_node_or_null("Brain") as RacerBrain
+		if brain == null or brain == self or racer.finished_at >= 0.0 or other.state != Dummy.State.DRIVING:
+			continue
+		if other.global_position.distance_to(_dummy.global_position) < DISPUTE_REACH and _is_good_spot(other.kart):
+			_fall_out_with(other)
+			brain._fall_out_with(_dummy)
+			level.items.happen(Items.Event.SHOUT, _dummy.torso.global_position + Vector3.UP)
+			return
+
+
+func _fall_out_with(other: Dummy) -> void:
+	_rival = other
+	_enemy = other
+	_revenge_time = 0.0
+	_has_stopped = false
+	_dispute_left = DISPUTE_SECONDS
+	_calm_left = randf_range(LEAST_CALM, MOST_CALM)
+
+
+func _make_peace() -> void:
+	if _enemy == _rival:
+		_enemy = null
+	_rival = null
+
+
+func _is_good_spot(kart: Kart) -> bool:
+	var distance := road.distance_along(kart.global_position)
+	var ahead := distance + 50.0
+	return kart.wheels_on_ground > 2 and not road.is_near_jump(distance, 110.0) and not road.is_in_corkscrew(distance) and not road.is_in_corkscrew(ahead)
+
+
 func _drive(kart: Kart, delta: float) -> void:
 	var speed := kart.linear_velocity.length()
 	var distance := road.distance_along(kart.global_position)
-	_choose_lane(kart, distance, delta)
+	if (Engine.get_physics_frames() + _dummy.get_instance_id()) % STEPS_BETWEEN_LOOKS == 0:
+		_choose_lane(kart, distance, delta * STEPS_BETWEEN_LOOKS)
 	var angle := road.turn_needed(kart, _lane)
 	kart.steer = clampf(angle * 2.5, -1.0, 1.0)
 	kart.throttle = _wanted_speed() * (1.0 if absf(angle) < 0.5 else 0.5)
-	if not road.is_in_corkscrew(distance):
+	if road.is_near_jump(distance, JUMP_NOTICED):
+		# Lines up with the boost pads and doesn't fool around.
+		_lane = clampf(_lane, -JUMP_LANE, JUMP_LANE)
+	elif not road.is_in_corkscrew(distance):
 		_make_mistakes(kart, delta)
+	_do_tricks(kart)
 	_get_unstuck(kart, speed, delta)
 	_use_item(delta)
+
+
+## Shows off now and then when leaving a ramp.
+func _do_tricks(kart: Kart) -> void:
+	var is_flying := kart.wheels_on_ground == 0
+	if is_flying and not _was_flying and randf() < TRICK_CHANCE:
+		kart.wish_for_trick()
+	_was_flying = is_flying
 
 
 ## Wanders between lanes, and moves over for karts in front.
@@ -308,6 +413,17 @@ func _settle_score(delta: float) -> bool:
 		_enemy = null
 		return false
 	var way := (_enemy.global_position - _dummy.global_position).slide(Vector3.UP)
+	if _enemy == _rival:
+		_has_stopped = true
+		if way.length() > DISPUTE_DISTANCE:
+			_make_peace()
+			return false
+		if _enemy.kart or way.length() > REVENGE_DISTANCE:
+			# Storms over, and waits for them to climb out, hopping mad.
+			_dummy.pace = FRANTIC
+			_dummy.move_input = way.normalized() if way.length() > 3.0 else Vector3.ZERO
+			_dummy.jump()
+			return true
 	if _enemy.kart or _enemy.is_carried or way.length() > REVENGE_DISTANCE:
 		return false
 	_revenge_time += delta
@@ -353,12 +469,13 @@ func _find_kart(delta: float) -> void:
 	var here := _dummy.global_position
 	var beside := road.place_on(road.distance_along(here)).affine_inverse() * here
 	var kart := _closest_worth_having()
-	if kart and kart.global_position.distance_to(here) < RUNNING_DISTANCE and absf(kart.global_position.y - here.y) < 2.5:
+	var is_walled_off := absf(beside.x) > road.edge and (kart == null or not _is_outside(kart.global_position))
+	if not is_walled_off and kart and kart.global_position.distance_to(here) < RUNNING_DISTANCE and absf(kart.global_position.y - here.y) < 2.5:
 		_run_to(kart, delta)
-	elif beside.y < -1.5:
-		# Stuck down below. Get out from under the road, then fly.
+	elif is_walled_off or beside.y < -1.5:
+		# Stuck down below or behind the barrier. Get clear of the road, then fly.
 		var way := road.place_on(road.distance_along(here)).basis.x * (1.0 if beside.x > 0.0 else -1.0)
-		_dummy.move_input = way.slide(Vector3.UP).normalized() if absf(beside.x) < road.edge + 4.0 else Vector3.ZERO
+		_dummy.move_input = way.slide(Vector3.UP).normalized() if absf(beside.x) < road.edge + 4.0 or not _has_headroom(here) else Vector3.ZERO
 		if _foot_time > MOST_SECONDS_ON_FOOT * 0.5 and _has_headroom(here):
 			_fly_to_kart()
 	else:
@@ -371,6 +488,10 @@ func _find_kart(delta: float) -> void:
 		if _foot_time > MOST_SECONDS_ON_FOOT:
 			_fly_to_kart()
 	_hop_over_things()
+
+
+func _is_outside(point: Vector3) -> bool:
+	return absf((road.place_on(road.distance_along(point)).affine_inverse() * point).x) > road.edge
 
 
 func _run_to(kart: Kart, delta: float) -> void:
@@ -419,7 +540,7 @@ func _fly_to_kart() -> void:
 
 
 func _deliver(kart: Kart) -> void:
-	var distance := road.before_corkscrew(road.distance_along(_dummy.global_position) + DELIVERY_DISTANCE)
+	var distance := road.before_stunts(road.distance_along(_dummy.global_position) + DELIVERY_DISTANCE)
 	var place := road.place_on(distance, 0.0, 1.0)
 	if _has_headroom(place.origin):
 		place.origin.y += DELIVERY_HEIGHT

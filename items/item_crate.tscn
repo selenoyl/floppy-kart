@@ -82,6 +82,7 @@ double_sided = false
 
 [node name="Burst" type="CPUParticles3D" parent="."]
 emitting = false
+cast_shadow = 0
 amount = 18
 lifetime = 0.5
 local_coords = false

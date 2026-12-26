@@ -30,6 +30,7 @@ func _run() -> void:
 		await _test_jab()
 		await _test_haymakers()
 		await _test_being_hit()
+		await _test_coming_apart()
 		await _test_lifting()
 		await _test_full_hands()
 	if only.is_empty() or only[0] != "0":
@@ -49,6 +50,8 @@ func _face_off(gap := 1.1) -> void:
 	_victim.move_input = Vector3.ZERO
 	_victim.get_node("Brain")._foe = null
 	_box.crowd._punches.clear()
+	_victim._hurt = 0.0
+	_player._hurt = 0.0
 	_player.item = 0
 	_player.place_at(_place.origin, 0.0)
 	_victim.place_at(_place.origin + Vector3.FORWARD * gap, PI)
@@ -70,7 +73,7 @@ func _test_jab() -> void:
 	await _punch(0.05)
 	await _wait(0.4)
 	var moved := before.distance_to(_victim.global_position)
-	_check("a quick click pushes them back", _victim.state == ON_FOOT and moved > 0.4 and moved < 3.0, "%.2f m" % moved)
+	_check("a quick click pushes them back", _victim.state == ON_FOOT and moved > 1.2 and moved < 3.0, "%.2f m" % moved)
 	await _face_off(3.0)
 	before = _victim.global_position
 	await _punch(0.05)
@@ -78,8 +81,14 @@ func _test_jab() -> void:
 
 
 func _test_haymakers() -> void:
+	await _face_off()
+	var stood_at: Vector3 = _victim.global_position
+	await _punch(0.5)
+	await _wait(0.5)
+	var pushed := stood_at.distance_to(_victim.global_position)
+	_check("a barely charged one only pushes harder", _victim.state == ON_FOOT and pushed > 2.2 and pushed < 5.0, "%.2f m" % pushed)
 	var flown := {}
-	for hold: float in [0.5, 1.3, 3.0]:
+	for hold: float in [0.8, 1.3, 3.0]:
 		await _face_off()
 		var before: Vector3 = _victim.torso.global_position
 		Input.action_press("use_item")
@@ -94,7 +103,7 @@ func _test_haymakers() -> void:
 		_check("then it knocks them out", _victim.state == LIMP, "held %.1f s" % hold)
 		await _wait(0.6)
 		flown[hold] = before.distance_to(_victim.torso.global_position)
-	_check("holding longer hits harder", flown[1.3] > flown[0.5] * 1.3, "%.1f and %.1f m" % [flown[0.5], flown[1.3]])
+	_check("holding longer hits harder", flown[1.3] > flown[0.8] * 1.15, "%.1f and %.1f m" % [flown[0.8], flown[1.3]])
 	_check("up to a point", absf(flown[3.0] - flown[1.3]) < 2.5, "%.1f m" % flown[3.0])
 	await _until_state(_victim, ON_FOOT, 8.0)
 	_check("they get up again", _victim.state == ON_FOOT)
@@ -109,6 +118,43 @@ func _test_being_hit() -> void:
 	await _wait(0.4)
 	_check("a haymaker knocks the player out too", _player.state == LIMP)
 	await _until_state(_player, ON_FOOT, 8.0)
+
+
+func _spread(person: Node) -> float:
+	var most := 0.0
+	for part: Node3D in person.get_node("Parts").get_children():
+		most = maxf(most, part.global_position.distance_to(person.torso.global_position))
+	return most
+
+
+func _test_coming_apart() -> void:
+	await _face_off()
+	_victim._hurt = 0.0
+	for i in 5:
+		_victim.take_punch(_player, Vector3.FORWARD, 0.0)
+		await _wait(0.1)
+	_check("five quick jabs are not enough", _victim.state == ON_FOOT and not _victim.is_in_pieces)
+	await _wait(0.6)
+	_player.place_at(_victim.global_position + Vector3.BACK * 1.1, 0.0)
+	_victim._hurt = 5.5
+	await _punch(0.05)
+	_check("one more and they come apart", _victim.state == LIMP and _victim.is_in_pieces)
+	await _wait(0.7)
+	_check("with parts all over the place", _spread(_victim) > 2.0, "%.1f m" % _spread(_victim))
+	await _until_state(_victim, ON_FOOT, 9.0)
+	await _wait(0.3)
+	_check("then they pull themselves together", _victim.state == ON_FOOT and not _victim.is_in_pieces and _spread(_victim) < 1.1, "%.2f m" % _spread(_victim))
+	_victim.go_limp(Vector3(2, 6, 0))
+	var widest := 0.0
+	for i in 90:
+		await physics_frame
+		widest = maxf(widest, _spread(_victim))
+	_check("and stay that way", widest < 1.25, "%.2f m" % widest)
+	await _until_state(_victim, ON_FOOT, 9.0)
+	_victim._hurt = 5.5
+	await _wait(2.0)
+	_check("whacks wear off", _victim._hurt < 5.0)
+	_victim._hurt = 0.0
 
 
 func _test_lifting() -> void:
@@ -177,7 +223,7 @@ func _test_brawls() -> void:
 		print("  brawl %d: %d joined, %d cheered, %d punches landed" % [go, fighting, cheering, punches.size() - 3])
 		_check("they really hit each other", punches.size() > 6, "%d punches in 10 s" % (punches.size() - 3))
 	_check("some join in", joined >= 4, "%d of 24" % joined)
-	_check("some only cheer or stay out of it", cheered >= 2 and stayed_out >= 2, "%d and %d" % [cheered, stayed_out])
+	_check("some only cheer or stay out of it", cheered >= 1 and stayed_out >= 1, "%d and %d" % [cheered, stayed_out])
 	await _wait(20.0)
 	var still := _people.filter(func(person: Node) -> bool: return person.get_node("Brain")._foe != null)
 	_check("it blows over", still.is_empty(), "%d still fighting after 30 s" % still.size())

@@ -38,9 +38,14 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 
 ## Race
 
-Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots.
-Online, it starts when the host presses Start in the lobby.
+Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots, unless
+you pick other numbers. Online, the host picks them in the lobby and presses Start.
 Hit the accelerator right on GO for a boost. Hold it down too early and the engine chokes.
+Boosts stack: an item, a boost pad, a drift, a good start and a trick can all run at once, and each
+one on top makes you faster.
+Hop just as you leave a ramp to do a trick, which gives a boost when you land.
+Come up short on the big jump and the net throws you back to try again.
+Cutting the course counts, as long as you skip less than half a lap at a time.
 Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
@@ -53,6 +58,8 @@ To reshape the track, open `levels/lab_track.tscn`, select Road and drag the cur
 | Dummies in hard hats | Walk out to measure crashes | Fly, then get up and carry on measuring |
 | Subject Zero | Crosses very slowly | She's fine. You aren't |
 
+A quick punch whacks people back. Hold it until the bar turns red and it knocks them out instead.
+Anyone who takes too many in a short time comes apart, then pulls themselves together.
 Punch one and they punch back. When a proper fight breaks out, some of the others run over and join
 in, and some only cheer.
 
@@ -116,6 +123,8 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/fight_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/bend_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/jump_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
@@ -129,7 +138,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
 
 ## The lab track
 
-`levels/track_road.gd` builds the road from its curve. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
+`levels/track_road.gd` builds the road from its curve. `jump_from` and `jump_to` are the ends of the gap in the big jump. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
 
 The number of AI racers is chosen in the menu, for single player and for hosting. Friends who join take over an AI racer's place, and the AI racer moves to an empty place for the next race.
 
@@ -151,3 +160,7 @@ After changing an item's model, `godot --path . -s tools/make_icons.gd` takes it
 
 `python3 tools/make_sounds.py` makes every sound in `sounds/` (needs numpy). The menu fonts are Lilita One
 and Fredoka, both under the SIL Open Font License; the licences sit beside them in `menu/fonts`.
+
+## Icon
+
+The icon is drawn in `tools/icon.svg`. `icon.png` and `icon.ico` are made from it.

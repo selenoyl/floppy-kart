@@ -1,30 +1,53 @@
 extends Node3D
-## A bang, a peck, a bonk, a punch, a plunger landing or bubble wrap popping. Removes
+## A bang, a peck, a bonk, a punch, someone coming apart, a plunger landing or bubble wrap popping. Removes
 ## itself.
 
 const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/bang.wav"), null, preload("res://sounds/honk.wav"), preload("res://sounds/plunk.wav"),
 	preload("res://sounds/pop.wav"), preload("res://sounds/bonk.wav"), preload("res://sounds/clang.wav"),
 	preload("res://sounds/jab.wav"), preload("res://sounds/haymaker.wav"),
+	preload("res://sounds/burst.wav"), preload("res://sounds/grumble.wav"),
 ]
-const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!"]
-const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!"]
-const HAYMAKERS: Array[String] = ["POW!", "KAPOW!", "WALLOP!", "GOODNIGHT!"]
+const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
+const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
+const BURSTS: Array[String] = ["KABLOOEY!", "SOME ASSEMBLY REQUIRED", "WARRANTY VOID", "TO BITS!"]
+const HAYMAKERS: Array[String] = ["POW!", "KAPOW!", "WALLOP!", "GOODNIGHT!", "KERBLAM!", "NAP TIME!"]
+const SHOUTS: Array[String] = ["HEY!", "YOU BLINKED AT ME!", "SAY THAT AGAIN!", "THAT'S MY LANE!", "I SAW THAT!", "OUTSIDE. NOW.", "NICE HELMET, DOOFUS!", "YOU BUMPED MY COUSIN!"]
+## No point in showing the small stuff to people further away than this.
+const SEEN_FROM := 110.0
+
+
+func _ready() -> void:
+	$Stars.mesh = StarMesh.small()
 
 
 func show_event(what: Items.Event) -> void:
 	$Sound.stream = SOUNDS[what]
 	$Sound.pitch_scale = randf_range(0.92, 1.1)
-	$Sound.volume_db = 4.0 if what == Items.Event.BANG else -4.0
+	$Sound.volume_db = 4.0 if what in [Items.Event.BANG, Items.Event.BURST] else -4.0
 	$Sound.play()
 	if what == Items.Event.BANG:
 		$Foam.emitting = true
 		$Cans.emitting = true
+	if what in [Items.Event.BANG, Items.Event.BURST]:
 		$Flash.show()
 		var tween := create_tween()
-		tween.tween_property($Flash, "scale", Vector3.ONE * 4.0, 0.09).from(Vector3.ONE * 0.5)
+		tween.tween_property($Flash, "scale", Vector3.ONE * (4.0 if what == Items.Event.BANG else 1.6), 0.09).from(Vector3.ONE * 0.5)
 		tween.tween_property($Flash, "scale", Vector3.ZERO, 0.12)
 		tween.tween_callback($Flash.hide)
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
+		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST]
+		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK]
+		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG]
+	if what == Items.Event.JAB:
+		$Stars.amount = 5
+		$Puffs.amount = 6
+	if what == Items.Event.SHOUT:
+		_show_word(SHOUTS.pick_random())
+	elif what == Items.Event.BURST:
+		$Bolts.emitting = true
+		_show_word(BURSTS.pick_random())
 	elif what == Items.Event.PECK:
 		$Feathers.emitting = true
 	elif what == Items.Event.BONK:

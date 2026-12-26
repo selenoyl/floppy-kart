@@ -56,7 +56,11 @@ func _process(_delta: float) -> void:
 		progress = player.fists.charge
 	_progress.visible = progress > 0.0
 	_progress.value = progress
-	_progress_fill.bg_color = PROGRESS_STARTS.lerp(PROGRESS_ENDS, progress)
+	var colour := progress
+	if player.fists.mode == Fists.Mode.WINDING:
+		# Changes at once when it is enough to knock someone out.
+		colour = 1.0 if progress >= Fists.KNOCKS_OUT_FROM else 0.0
+	_progress_fill.bg_color = PROGRESS_STARTS.lerp(PROGRESS_ENDS, colour)
 
 
 func _show_item() -> void:
