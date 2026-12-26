@@ -173,6 +173,20 @@ func malfunction_kind() -> Malfunction.Kind:
 	return Malfunction.Kind.GRAVITY
 
 
+## For levels with a malfunction of their own, which is Kind.OWN. Every PC runs
+## it at the same time. What gets added below the malfunction leaves with it.
+func begin_malfunction(_malfunction: Malfunction) -> void:
+	pass
+
+
+func malfunction_name() -> String:
+	return ""
+
+
+func malfunction_seconds() -> float:
+	return Malfunction.SECONDS
+
+
 ## Where coins lie, each with what it is worth.
 func coin_spots() -> Array:
 	return []

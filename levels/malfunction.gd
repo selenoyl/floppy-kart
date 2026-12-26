@@ -3,10 +3,12 @@ extends CanvasLayer
 ## Something in the building breaks for a while, for everyone at once. What it
 ## is depends on the level.
 
-enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, RAID }
+enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, RAID, OWN }
 
 const SECONDS := 9.0
 const NAMES: Array[String] = ["Gravity offline", "Floor test running", "Ball machine overflowing", "Chicken stampede", "Artillery drill"]
+## The name and the red light don't need to stay for a long one.
+const SHOWN_SECONDS := 7.0
 const LOW_GRAVITY := 4.0
 const SECONDS_BETWEEN_THUMPS := 1.5
 const THUMP := 7.0
@@ -15,6 +17,7 @@ const RED := Color(1.0, 0.12, 0.08)
 
 var _level: Level
 var _kind: Kind
+var _seconds := SECONDS
 var _time := 0.0
 var _until_thump := 0.6
 var _space: RID
@@ -22,6 +25,7 @@ var _gravity := 0.0
 
 var _shade := ColorRect.new()
 var _siren := AudioStreamPlayer.new()
+var _label := Label.new()
 
 
 static func is_on(level: Level) -> bool:
@@ -38,13 +42,18 @@ static func start(level: Level) -> void:
 	level.add_child(malfunction)
 
 
+static func stop(level: Level) -> void:
+	if is_on(level):
+		level.get_node(NODE).free()
+
+
 func _ready() -> void:
 	_space = _level.get_world_3d().space
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
-	var label := Label.new()
-	label.text = NAMES[_kind]
+	var label := _label
+	label.text = _level.malfunction_name() if _kind == Kind.OWN else NAMES[_kind]
 	label.theme = preload("res://menu/theme.tres")
 	label.add_theme_font_override("font", preload("res://menu/fonts/lilita_one.woff2"))
 	label.add_theme_font_size_override("font_size", 44)
@@ -68,6 +77,9 @@ func _ready() -> void:
 		stampede.level = _level
 		stampede.seconds = SECONDS
 		add_child(stampede)
+	if _kind == Kind.OWN:
+		_seconds = _level.malfunction_seconds()
+		_level.begin_malfunction(self)
 	if _kind == Kind.RAID:
 		_level.get_node("Barrage").raid()
 	if _kind == Kind.GRAVITY:
@@ -82,13 +94,15 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	var fade := clampf((SECONDS - _time) * 2.0, 0.0, 1.0)
+	var shown := minf(_seconds, SHOWN_SECONDS if _seconds > SECONDS else INF)
+	var fade := clampf((shown - _time) * 2.0, 0.0, 1.0)
+	_label.modulate.a = fade
 	_shade.color = Color(RED, 0.13 * fade * (0.5 + 0.5 * sin(_time * 7.0)))
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if _time > SECONDS:
+	if _time > _seconds:
 		queue_free()
 		return
 	if _kind == Kind.FLOOR:

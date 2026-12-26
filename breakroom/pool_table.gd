@@ -187,8 +187,8 @@ func can_shoot(dummy: Dummy) -> bool:
 	var local := to_local(dummy.global_position)
 	var gap := Vector2(maxf(absf(local.x) - LENGTH / 2.0, 0.0), maxf(absf(local.z) - WIDTH / 2.0, 0.0)).length()
 	if is_shooting(dummy):
-		return gap < WALKED_OFF
-	var is_playing := dummy.pool_ball.is_finite()
+		return dummy.ball_belongs_to == self and gap < WALKED_OFF
+	var is_playing := dummy.ball_belongs_to == self
 	var facing := _to_table(dummy.aim).dot(-Vector2(local.x, local.z).normalized())
 	return absf(local.y) < 1.2 and gap < STAND_BACK + (STEP_BACK if is_playing else 0.0) and facing > (-0.2 if is_playing else 0.05)
 
@@ -201,8 +201,7 @@ static func is_shooting(dummy: Dummy) -> bool:
 func _physics_process(delta: float) -> void:
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.item != Item.Kind.CUE:
-			if dummy.pool_ball.is_finite():
-				dummy.pool_ball = Vector3.INF
+			dummy.stand_at_ball(self, Vector3.INF)
 			continue
 		var is_winding := dummy.fists.mode == Fists.Mode.WINDING
 		var can := can_shoot(dummy)
@@ -210,7 +209,7 @@ func _physics_process(delta: float) -> void:
 			shoot(dummy, _to_table(dummy.aim), dummy.fists.charge)
 			can = false
 		_was_winding[dummy] = is_winding
-		dummy.pool_ball = white_place() if can else Vector3.INF
+		dummy.stand_at_ball(self, white_place() if can else Vector3.INF)
 	if not multiplayer.is_server():
 		return
 	if _until_rack > 0.0:
@@ -471,7 +470,7 @@ func _drop(which: int, delta: float) -> void:
 ## Where the white ball would go, for whoever is about to hit it.
 func _show_aim() -> void:
 	var me := _level.player
-	var is_aiming := me != null and me.pool_ball.is_finite()
+	var is_aiming := me != null and me.ball_belongs_to == self
 	_line.visible = is_aiming
 	_ghost.visible = is_aiming
 	if not is_aiming:

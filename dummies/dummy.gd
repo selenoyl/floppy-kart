@@ -225,7 +225,9 @@ var stool := Vector3.INF
 var stool_yaw := 0.0
 ## From 0 to 1, how high the mug is.
 var sip := 0.0
+## The ball about to be hit, and the pool table or golf course it is on.
 var pool_ball := Vector3.INF
+var ball_belongs_to: Node3D
 var _pelted := 0.0
 ## Using the item behind instead of in front.
 var aims_back := false
@@ -773,6 +775,17 @@ func pelt(by: Dummy, way: Vector3, how_hard := 1.0) -> void:
 		_pelted = 0.0
 		knock_out(way * 7.0 + Vector3.UP * 4.0)
 	punched.emit(by)
+
+
+## INF when there is no ball to hit there. That doesn't change anything for a
+## ball that belongs somewhere else.
+func stand_at_ball(where: Node3D, ball: Vector3) -> void:
+	if ball.is_finite():
+		pool_ball = ball
+		ball_belongs_to = where
+	elif ball_belongs_to == where:
+		pool_ball = Vector3.INF
+		ball_belongs_to = null
 
 
 ## Whether this one is up on its barstool.
