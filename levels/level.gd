@@ -1,0 +1,155 @@
+class_name Level
+extends Node3D
+## What every place you can play in shares: the player, the camera, the
+## on-screen text and online play.
+
+const MOST_KARTS := 8
+const KART := preload("res://karts/kart.tscn")
+
+@export var garage: Array[KartStats]
+
+## Set before adding the level to play with others.
+var online: Online
+var sync: WorldSync
+
+@onready var player: Dummy = $Player
+@onready var _input: PlayerInput = $Player/PlayerInput
+@onready var _tuning: TuningPanel = $HUD/Tuning
+@onready var _name_label: Label = $HUD/KartName
+@onready var _prompt: Label = $HUD/Prompt
+@onready var _speed_label: Label = $HUD/Speed
+@onready var _online_label: Label = $HUD/Online
+
+
+func _enter_tree() -> void:
+	if online:
+		_add_karts_for_everyone()
+		$Player.position = spot(0)
+
+
+func _ready() -> void:
+	player.kart_changed.connect(_on_kart_changed)
+	if online:
+		_start_online()
+	else:
+		player.get_in(first_kart())
+
+
+func _process(_delta: float) -> void:
+	var kart := player.kart
+	_speed_label.text = "%d km/h" % roundi(absf(kart.forward_speed()) * 3.6) if kart else ""
+	_name_label.text = kart.stats.display_name if kart else "On foot"
+	_prompt.text = _prompt_text()
+
+
+func _physics_process(_delta: float) -> void:
+	if not multiplayer.is_server():
+		return
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart.global_position.y < -10.0:
+			_rescue_kart(kart)
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.global_position.y < -10.0:
+			_rescue_dummy(dummy)
+
+
+## The kart the player starts in when alone.
+func first_kart() -> Kart:
+	return $Kart
+
+
+## Where a player starts on foot when online. Slots count from 0.
+func spot(_slot: int) -> Vector3:
+	return Vector3.ZERO
+
+
+## Host only: someone has just joined.
+func player_arrived(_id: int, _dummy: Dummy, _slot: int) -> void:
+	pass
+
+
+## Does what a player's buttons ask for. The host does this for everyone.
+func press(dummy: Dummy, presses: int) -> void:
+	if presses & PlayerInput.JUMP:
+		dummy.jump()
+	if presses & PlayerInput.FLOP:
+		dummy.flop()
+	if dummy.obeys_host:
+		return
+	if presses & PlayerInput.INTERACT:
+		dummy.interact()
+	if presses & PlayerInput.USE:
+		dummy.use_item()
+	if presses & PlayerInput.RESET:
+		_reset(dummy)
+	if presses & PlayerInput.NEXT_KART and dummy.kart:
+		dummy.kart.stats = garage[(garage.find(dummy.kart.stats) + 1) % garage.size()]
+		if dummy == player:
+			_on_kart_changed(dummy.kart)
+
+
+## Stops the player's buttons from working while a menu is open.
+func set_listening(on: bool) -> void:
+	_input.is_listening = on
+
+
+func _add_karts_for_everyone() -> void:
+	pass
+
+
+func _rescue_kart(kart: Kart) -> void:
+	kart.place_at(Vector3.UP, 0.0)
+
+
+func _rescue_dummy(dummy: Dummy) -> void:
+	dummy.place_at(Vector3.UP, 0.0)
+
+
+func _reset(dummy: Dummy) -> void:
+	var kart := dummy.kart if dummy.kart else dummy.nearest_kart(INF)
+	if kart:
+		kart.flip_upright()
+
+
+func _start_online() -> void:
+	_tuning.set_process_unhandled_input(false)
+	sync = WorldSync.new()
+	sync.name = "WorldSync"
+	sync.level = self
+	sync.me = player
+	sync.my_input = _input
+	sync.players_changed.connect(_show_players)
+	sync.refused.connect(func(reason: String) -> void: online.lost.emit(reason))
+	add_child(sync)
+
+
+func _show_players() -> void:
+	var count := sync.people().size()
+	_online_label.text = "%d player%s" % [count, "" if count == 1 else "s"]
+	if online.code:
+		_online_label.text = "Join code: %s\n%s" % [online.code, _online_label.text]
+
+
+## What the player can do right now.
+func _prompt_text() -> String:
+	if player.hanging_on:
+		if player.hanging_on.driver:
+			return "Hold on! Dragging them out: %d%%" % roundi(player.pull_progress * 100.0)
+		return "E: climb in"
+	if player.held or player.is_holding:
+		return "Left click: throw     Right click: drop"
+	if player.state != Dummy.State.ON_FOOT:
+		return ""
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart.driver and kart.global_position.distance_to(player.global_position) < 4.0:
+			return "Hold right click: grab the kart"
+	var near := player.nearest_kart()
+	if near:
+		return "E: heave it upright" if near.is_tipped() else "E: get in"
+	return ""
+
+
+func _on_kart_changed(kart: Kart) -> void:
+	if kart:
+		_tuning.kart = kart
+		_tuning.show_stats()

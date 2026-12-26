@@ -1,0 +1,587 @@
+class_name WorldSync
+extends Node
+## Keeps everyone's dummies, karts and loose things matching during an online game.
+##
+## The host runs everything for real. Other PCs send the host their buttons, and
+## the host sends back where everything is. Your own dummy and the kart you drive
+## also run on your PC so that they respond at once, then get nudged to where the
+## host had them. Everything else is shown a moment late, which hides uneven
+## connections.
+
+signal players_changed
+## The host will not have us. Says why.
+signal refused(reason: String)
+
+## Raise this whenever a change stops old and new versions playing together.
+const VERSION := 2
+const STEPS_BETWEEN_UPDATES := 2
+## Each message repeats the last few steps in case one gets lost.
+const STEPS_PER_MESSAGE := 5
+const MOST_WAITING_STEPS := 8
+const SHOW_LATE_BY := 6.0
+const HISTORY_STEPS := 180
+## Further off than this, jump there instead of sliding.
+const JUMP_DISTANCE := 3.0
+const CORRECTION_PER_STEP := 0.12
+## Height and tilt while on wheels. The springs settle those by themselves, and
+## correcting them late makes the kart bounce forever.
+const SPRING_CORRECTION_PER_STEP := 0.02
+## Loose things sent in one update, to keep messages small.
+const PROPS_PER_UPDATE := 16
+const NONE := 255
+const PAINTS: Array[Color] = [
+	Color(0.98, 0.78, 0.1), Color(0.3, 0.6, 0.95), Color(0.9, 0.3, 0.25), Color(0.4, 0.8, 0.35),
+	Color(0.75, 0.45, 0.9), Color(1.0, 0.5, 0.1), Color(0.95, 0.95, 0.95), Color(0.95, 0.5, 0.7),
+]
+const DUMMY := preload("res://dummies/dummy.tscn")
+
+var level: Level
+var me: Dummy
+var my_input: PlayerInput
+
+## One step of another PC's buttons.
+class Step:
+	var number: int
+	var move: Vector2
+	## Steering and throttle.
+	var drive: Vector2
+	var held: int
+	var presses: int
+
+## Everyone with a dummy: players by connection id, bystanders by -1, -2 and so on.
+class Player:
+	var dummy: Dummy
+	var slot := 0
+	## Host only: steps received but not played yet, oldest first.
+	var waiting: Array[Step] = []
+	var newest_step := 0
+	var played_step := 0
+
+class DummyState:
+	var slot: int
+	var played_step: int
+	var state: int
+	var on_floor: bool
+	var is_holding: bool
+	var is_carried: bool
+	var kart: int
+	var hanging_on: int
+	var pull_progress: float
+	var place: Vector3
+	var yaw: float
+	var speed: Vector3
+
+class KartState:
+	var place: Vector3
+	var turn: Quaternion
+	var speed: Vector3
+	var spin: Vector3
+	var stats: int
+	var steer: float
+	var throttle: float
+	var drift_side: int
+	var boosting: bool
+	var boost_level: int
+
+## Everything the host says about one moment.
+class Update:
+	var step: int
+	var dummies := {}
+	var karts: Array[KartState] = []
+
+var players := {}
+
+var _karts: Array[Kart] = []
+var _props: Array[RigidBody3D] = []
+var _next_prop := 0
+## Guests only: where the host says each loose thing is.
+var _prop_places := {}
+var _step := 0
+var _sent: Array[Step] = []
+## Where my own dummy was after each step: [position, was limp], if on foot or limp.
+var _history := {}
+var _correction := Vector3.ZERO
+## The same for the kart I drive: [position, turn, speed].
+var _kart_history := {}
+var _kart_correction := Vector3.ZERO
+var _turn_correction := Quaternion.IDENTITY
+var _speed_correction := Vector3.ZERO
+var _limp_since := 0
+var _was_limp := false
+var _updates: Array[Update] = []
+var _showing := -1.0
+
+
+func _ready() -> void:
+	# After everything has moved.
+	process_physics_priority = 100
+	get_tree().physics_frame.connect(_before_step)
+	_karts.assign(get_tree().get_nodes_in_group("karts"))
+	_props.assign(get_tree().get_nodes_in_group("props"))
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy != me:
+			var bystander := Player.new()
+			bystander.dummy = dummy
+			players[-players.size() - 1] = bystander
+	if multiplayer.is_server():
+		multiplayer.peer_disconnected.connect(_remove)
+		_add(1, 0)
+		return
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		dummy.obeys_host = true
+		dummy.is_puppet = dummy != me
+		var brain := dummy.get_node_or_null("Brain")
+		if brain:
+			brain.queue_free()
+	for kart in _karts:
+		kart.obeys_host = true
+		kart.is_puppet = true
+	for prop in _props:
+		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		prop.freeze = true
+		# My kart would hit these like walls. The host works out the bump.
+		prop.collision_layer = 0
+	_hello.rpc_id(1, VERSION)
+
+
+## The people playing, without bystanders.
+func people() -> Array:
+	return players.keys().filter(func(id: int) -> bool: return id > 0)
+
+
+func _before_step() -> void:
+	_step += 1
+	if multiplayer.is_server():
+		for id: int in people():
+			if id != 1:
+				_play_step(players[id])
+	else:
+		_send_step()
+		_show_everything()
+
+
+func _physics_process(_delta: float) -> void:
+	if not multiplayer.is_server():
+		_remember_step()
+		_correct_me()
+	elif _step % STEPS_BETWEEN_UPDATES == 0 and people().size() > 1:
+		_send_update()
+
+
+## The first free colour and starting spot.
+func _free_slot() -> int:
+	var taken := people().map(func(id: int) -> int: return players[id].slot)
+	for slot in PAINTS.size():
+		if slot not in taken:
+			return slot
+	return -1
+
+
+func _add(id: int, slot: int) -> void:
+	var player := Player.new()
+	player.slot = slot
+	if id == multiplayer.get_unique_id():
+		player.dummy = me
+		me.paint = PAINTS[slot]
+	else:
+		player.dummy = DUMMY.instantiate()
+		player.dummy.name = "Player%d" % id
+		player.dummy.paint = PAINTS[slot]
+		player.dummy.is_puppet = not multiplayer.is_server()
+		player.dummy.obeys_host = player.dummy.is_puppet
+		player.dummy.position = level.spot(slot)
+		add_child(player.dummy)
+	players[id] = player
+	players_changed.emit()
+
+
+func _remove(id: int) -> void:
+	if id in players:
+		var dummy: Dummy = players[id].dummy
+		dummy.leave_world()
+		dummy.queue_free()
+		players.erase(id)
+		players_changed.emit()
+
+
+#region Host
+
+@rpc("any_peer", "reliable")
+func _hello(version: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or id in players:
+		return
+	var slot := _free_slot()
+	if version != VERSION:
+		_refuse.rpc_id(id, "You and the host have different versions of the game.")
+	elif slot < 0:
+		_refuse.rpc_id(id, "That game is full.")
+	else:
+		_add(id, slot)
+		level.player_arrived(id, players[id].dummy, slot)
+
+
+@rpc("any_peer", "unreliable_ordered")
+func _take_steps(newest: int, moves: PackedVector2Array, drives: PackedVector2Array, buttons: PackedInt32Array, aim: Vector3) -> void:
+	var player: Player = players.get(multiplayer.get_remote_sender_id())
+	var count := moves.size()
+	if not multiplayer.is_server() or player == null or count > STEPS_PER_MESSAGE or drives.size() != count or buttons.size() != count:
+		return
+	if aim.is_finite():
+		player.dummy.aim = aim.limit_length()
+	for i in count:
+		var step := Step.new()
+		step.number = newest - count + 1 + i
+		if step.number <= player.newest_step or not moves[i].is_finite() or not drives[i].is_finite():
+			continue
+		step.move = moves[i].limit_length()
+		step.drive = drives[i].clampf(-1.0, 1.0)
+		step.held = buttons[i] & 7
+		step.presses = buttons[i] >> 3
+		player.waiting.append(step)
+		player.newest_step = step.number
+	# After a hiccup, skip ahead rather than lag behind for good.
+	while player.waiting.size() > MOST_WAITING_STEPS:
+		var skipped: Step = player.waiting.pop_front()
+		player.waiting[0].presses |= skipped.presses
+
+
+## Plays one step of another player's buttons. If none has arrived, everything
+## carries on as it was.
+func _play_step(player: Player) -> void:
+	if player.waiting.is_empty():
+		return
+	var step: Step = player.waiting.pop_front()
+	var dummy := player.dummy
+	player.played_step = step.number
+	dummy.move_input = Vector3(step.move.x, 0.0, step.move.y)
+	dummy.limp_held = step.held & PlayerInput.HOLD_LIMP
+	dummy.grab_held = step.held & PlayerInput.HOLD_GRAB
+	if dummy.state == Dummy.State.DRIVING:
+		dummy.kart.steer = step.drive.x
+		dummy.kart.throttle = step.drive.y
+		dummy.kart.drift_held = step.held & PlayerInput.HOLD_DRIFT
+	level.press(dummy, step.presses)
+
+
+func _send_update() -> void:
+	var message := _pack_update()
+	for id: int in people():
+		if id != 1:
+			_take_update.rpc_id(id, message)
+
+
+func _pack_update() -> PackedByteArray:
+	var out := StreamPeerBuffer.new()
+	out.put_u32(_step)
+	out.put_u8(players.size())
+	for id: int in players:
+		var player: Player = players[id]
+		var dummy := player.dummy
+		var place := dummy.place_to_share()
+		out.put_32(id)
+		out.put_u8(player.slot)
+		out.put_u32(player.played_step)
+		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null) << 4 | int(dummy.is_carried) << 5)
+		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
+		out.put_u8(int(dummy.pull_progress * 100.0))
+		_put_place(out, place.origin)
+		out.put_half(place.basis.get_euler().y)
+		_put_small(out, dummy.velocity)
+	out.put_u8(_karts.size())
+	for kart in _karts:
+		_put_place(out, kart.global_position)
+		_put_turn(out, kart.quaternion)
+		_put_small(out, kart.linear_velocity)
+		_put_small(out, kart.angular_velocity)
+		out.put_u8(level.garage.find(kart.stats))
+		out.put_8(roundi(kart.steer * 100.0))
+		out.put_8(roundi(kart.throttle * 100.0))
+		out.put_u8(kart.drift_side + 1 | int(kart.boost_left > 0.0) << 2 | kart.boost_level() << 3)
+	var moving := _props_to_send()
+	out.put_u8(moving.size())
+	for i in moving:
+		out.put_u8(i)
+		_put_place(out, _props[i].global_position)
+		_put_turn(out, _props[i].quaternion)
+	return out.data_array
+
+
+## Things that are moving, plus a couple that aren't, so everyone catches up.
+func _props_to_send() -> Array[int]:
+	var chosen: Array[int] = []
+	for tries in _props.size():
+		var i := (_next_prop + tries) % _props.size()
+		if tries < 2 or not _props[i].sleeping:
+			chosen.append(i)
+		if chosen.size() == PROPS_PER_UPDATE:
+			break
+	if not chosen.is_empty():
+		_next_prop = (chosen[-1] + 1 if chosen.size() == PROPS_PER_UPDATE else _next_prop + 2) % _props.size()
+	return chosen
+
+
+func _put_place(out: StreamPeerBuffer, place: Vector3) -> void:
+	for axis in 3:
+		out.put_float(place[axis])
+
+
+func _put_small(out: StreamPeerBuffer, value: Vector3) -> void:
+	for axis in 3:
+		out.put_half(value[axis])
+
+
+func _put_turn(out: StreamPeerBuffer, turn: Quaternion) -> void:
+	for part: float in [turn.x, turn.y, turn.z, turn.w]:
+		out.put_half(part)
+
+#endregion
+#region Guests
+
+@rpc("authority", "reliable")
+func _refuse(reason: String) -> void:
+	refused.emit(reason)
+
+
+func _send_step() -> void:
+	var step := Step.new()
+	step.number = _step
+	step.presses = my_input.take_presses()
+	step.held = my_input.held_buttons()
+	if me.state in [Dummy.State.ON_FOOT, Dummy.State.LIMP]:
+		step.move = Vector2(me.move_input.x, me.move_input.z)
+	else:
+		step.presses &= ~PlayerInput.JUMP
+	if me.state == Dummy.State.DRIVING:
+		step.drive = Vector2(me.kart.steer, me.kart.throttle)
+	_sent.append(step)
+	if _sent.size() > STEPS_PER_MESSAGE:
+		_sent.pop_front()
+	var moves := PackedVector2Array()
+	var drives := PackedVector2Array()
+	var buttons := PackedInt32Array()
+	for sent in _sent:
+		moves.append(sent.move)
+		drives.append(sent.drive)
+		buttons.append(sent.held | sent.presses << 3)
+	_take_steps.rpc_id(1, _step, moves, drives, buttons, me.aim)
+
+
+@rpc("authority", "unreliable_ordered")
+func _take_update(message: PackedByteArray) -> void:
+	var update := _unpack_update(message)
+	_updates.append(update)
+	for id: int in update.dummies:
+		if id not in players:
+			var state: DummyState = update.dummies[id]
+			_add(id, state.slot)
+			if players[id].dummy == me:
+				me.place_at(state.place, state.yaw)
+	for id: int in players.keys():
+		if id not in update.dummies:
+			_remove(id)
+	for i in _karts.size():
+		var stats: KartStats = level.garage[update.karts[i].stats]
+		if _karts[i].stats != stats:
+			_karts[i].stats = stats
+	var mine: DummyState = update.dummies.get(multiplayer.get_unique_id())
+	if mine:
+		_compare_me(mine)
+		if mine.kart != NONE and mine.state == Dummy.State.DRIVING:
+			_compare_my_kart(mine.played_step, update.karts[mine.kart])
+
+
+func _unpack_update(message: PackedByteArray) -> Update:
+	var from := StreamPeerBuffer.new()
+	from.data_array = message
+	var update := Update.new()
+	update.step = from.get_u32()
+	for i in from.get_u8():
+		var id := from.get_32()
+		var state := DummyState.new()
+		state.slot = from.get_u8()
+		state.played_step = from.get_u32()
+		var flags := from.get_u8()
+		state.state = flags & 7
+		state.on_floor = flags & 8
+		state.is_holding = flags & 16
+		state.is_carried = flags & 32
+		state.kart = from.get_u8()
+		state.hanging_on = from.get_u8()
+		state.pull_progress = from.get_u8() / 100.0
+		state.place = _get_place(from)
+		state.yaw = from.get_half()
+		state.speed = _get_small(from)
+		update.dummies[id] = state
+	for i in from.get_u8():
+		var kart := KartState.new()
+		kart.place = _get_place(from)
+		kart.turn = _get_turn(from)
+		kart.speed = _get_small(from)
+		kart.spin = _get_small(from)
+		kart.stats = from.get_u8()
+		kart.steer = from.get_8() / 100.0
+		kart.throttle = from.get_8() / 100.0
+		var drift := from.get_u8()
+		kart.drift_side = (drift & 3) - 1
+		kart.boosting = drift & 4
+		kart.boost_level = drift >> 3
+		update.karts.append(kart)
+	for i in from.get_u8():
+		var prop := from.get_u8()
+		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_place(from))
+		_prop_places[prop].basis = Basis(_get_turn(from))
+	return update
+
+
+func _get_place(from: StreamPeerBuffer) -> Vector3:
+	return Vector3(from.get_float(), from.get_float(), from.get_float())
+
+
+func _get_small(from: StreamPeerBuffer) -> Vector3:
+	return Vector3(from.get_half(), from.get_half(), from.get_half())
+
+
+func _get_turn(from: StreamPeerBuffer) -> Quaternion:
+	return Quaternion(from.get_half(), from.get_half(), from.get_half(), from.get_half()).normalized()
+
+
+func _kart(index: int) -> Kart:
+	return _karts[index] if index < _karts.size() else null
+
+
+func _remember_step() -> void:
+	var limp := me.state == Dummy.State.LIMP
+	if limp and not _was_limp:
+		_limp_since = _step
+	_was_limp = limp
+	if limp or me.state in [Dummy.State.ON_FOOT, Dummy.State.GETTING_UP]:
+		_history[_step] = [me.global_position, limp]
+	_history.erase(_step - HISTORY_STEPS)
+	if me.state == Dummy.State.DRIVING:
+		_kart_history[_step] = [me.kart.global_position, me.kart.quaternion, me.kart.linear_velocity]
+	else:
+		_kart_history.clear()
+	_kart_history.erase(_step - HISTORY_STEPS)
+
+
+## Checks what the host says about my dummy after a step against what I had.
+func _compare_me(host: DummyState) -> void:
+	me.is_holding = host.is_holding
+	me.pull_progress = host.pull_progress
+	me.is_carried = host.is_carried
+	var in_kart := host.state in [Dummy.State.GETTING_IN, Dummy.State.DRIVING]
+	if in_kart or me.kart:
+		_correction = Vector3.ZERO
+		_history.clear()
+		me.obey(host.state, _kart(host.kart), host.place, host.yaw, host.speed)
+		return
+	me.hang_on_to(_kart(host.hanging_on))
+	if host.played_step not in _history or host.state == Dummy.State.GETTING_OUT:
+		return
+	var limp := host.state == Dummy.State.LIMP
+	var was_limp: bool = _history[host.played_step][1]
+	if limp == was_limp:
+		_correction = host.place - _history[host.played_step][0]
+	elif limp and me.state != Dummy.State.LIMP or not limp and me.state == Dummy.State.LIMP and host.played_step >= _limp_since:
+		_correction = Vector3.ZERO
+		me.obey(host.state, null, host.place, host.yaw, host.speed)
+
+
+func _compare_my_kart(step: int, host: KartState) -> void:
+	if step not in _kart_history:
+		return
+	var mine: Array = _kart_history[step]
+	_kart_correction = host.place - mine[0]
+	_turn_correction = host.turn * mine[1].inverse()
+	_speed_correction = host.speed - mine[2]
+
+
+## Slides my dummy or kart towards the host's version, a little each step.
+func _correct_me() -> void:
+	if me.state == Dummy.State.DRIVING:
+		_correct_my_kart()
+		return
+	var nudge := _correction
+	if nudge.length() < JUMP_DISTANCE:
+		nudge *= CORRECTION_PER_STEP
+	if nudge.length() < 0.0005 or me.kart or me.hanging_on:
+		return
+	me.shift(nudge)
+	_correction -= nudge
+	for past: Array in _history.values():
+		past[0] += nudge
+
+
+func _correct_my_kart() -> void:
+	var share := CORRECTION_PER_STEP if _kart_correction.length() < JUMP_DISTANCE else 1.0
+	var spring_share := share
+	if share < 1.0 and me.kart.wheels_on_ground > 0 and not me.kart.is_tipped():
+		spring_share = SPRING_CORRECTION_PER_STEP
+	var nudge := _kart_correction * Vector3(share, spring_share, share)
+	var heading := Quaternion(Vector3.UP, 2.0 * atan2(_turn_correction.y, _turn_correction.w))
+	var tilt := _turn_correction * heading.inverse()
+	var turn := Quaternion.IDENTITY.slerp(tilt, spring_share) * Quaternion.IDENTITY.slerp(heading, share)
+	var push := _speed_correction * share
+	if spring_share < share:
+		push.y = 0.0
+	me.kart.shift(nudge, turn, push)
+	_kart_correction -= nudge
+	_turn_correction = _turn_correction * turn.inverse()
+	_speed_correction -= push
+	for past: Array in _kart_history.values():
+		past[0] += nudge
+		past[1] = turn * past[1]
+		past[2] += push
+
+
+## Plays back everything else slightly late, blending between updates.
+func _show_everything() -> void:
+	if _updates.is_empty():
+		return
+	var target := _updates[-1].step - SHOW_LATE_BY
+	if absf(target - _showing) > 30.0:
+		_showing = target
+	else:
+		# Speeds up or slows down a touch to stay the right amount behind.
+		_showing += 1.0 + clampf((target - _showing) * 0.05, -0.3, 0.3)
+	while _updates.size() > 1 and _updates[1].step <= _showing:
+		_updates.pop_front()
+	var from := _updates[0]
+	var to := _updates[mini(1, _updates.size() - 1)]
+	var share := clampf((_showing - from.step) / maxf(to.step - from.step, 1.0), 0.0, 1.0)
+	for i in _karts.size():
+		_karts[i].is_puppet = me.state != Dummy.State.DRIVING or me.kart != _karts[i]
+		if _karts[i].is_puppet:
+			_show_kart(_karts[i], from.karts[i], to.karts[i], share)
+	for id: int in from.dummies:
+		if id in players and players[id].dummy != me:
+			_show_dummy(players[id].dummy, from.dummies[id], to.dummies.get(id, from.dummies[id]), share)
+	for i: int in _prop_places:
+		var prop := _props[i]
+		var place: Transform3D = _prop_places[i]
+		var is_far := prop.global_position.distance_to(place.origin) > JUMP_DISTANCE
+		prop.global_transform = place if is_far else prop.global_transform.interpolate_with(place, 0.3)
+
+
+func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float) -> void:
+	dummy.is_holding = from.is_holding
+	dummy.is_carried = from.is_carried
+	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
+	dummy.hang_on_to(_kart(from.hanging_on))
+	# Getting up moves a body's middle to its feet; that isn't real movement.
+	if from.state != to.state or from.place.distance_to(to.place) > JUMP_DISTANCE:
+		share = 0.0
+	dummy.follow(from.place.lerp(to.place, share), lerp_angle(from.yaw, to.yaw, share), from.speed.lerp(to.speed, share), from.on_floor)
+
+
+func _show_kart(kart: Kart, from: KartState, to: KartState, share: float) -> void:
+	if from.place.distance_to(to.place) > JUMP_DISTANCE:
+		share = 0.0
+	kart.steer = lerpf(from.steer, to.steer, share)
+	kart.throttle = from.throttle
+	kart.follow(from.place.lerp(to.place, share), from.turn.slerp(to.turn, share), from.speed.lerp(to.speed, share), from.spin)
+	kart.show_sparks(from.drift_side != 0, from.boosting, from.boost_level)
+
+#endregion

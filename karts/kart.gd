@@ -36,6 +36,13 @@ var drift_held := false
 var driver: Dummy
 ## Whoever is hanging on to the kart from outside.
 var grabbed_by: Dummy
+## Online: the host decides about crashes and rescues.
+var obeys_host := false
+## Online: only copying what the host says, not driven on this PC.
+var is_puppet := false:
+	set(value):
+		is_puppet = value
+		gravity_scale = 0.0 if value else 1.0
 var wheels_on_ground := 0
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
@@ -84,6 +91,28 @@ func flip_upright() -> void:
 	place_at(global_position + Vector3.UP, global_rotation.y)
 
 
+## Online: heads for where the host says the kart is. It still bumps into things
+## on the way, so hitting it feels solid.
+func follow(point: Vector3, turn: Quaternion, speed: Vector3, spin: Vector3) -> void:
+	var gap := point - global_position
+	if gap.length() > 4.0:
+		global_transform = Transform3D(Basis(turn), point)
+		reset_physics_interpolation()
+		gap = Vector3.ZERO
+	var turn_gap := turn * quaternion.inverse()
+	if turn_gap.w < 0.0:
+		turn_gap = -turn_gap
+	linear_velocity = speed + gap * 12.0
+	angular_velocity = spin + Vector3(turn_gap.x, turn_gap.y, turn_gap.z) * 24.0
+
+
+## Online: nudges the kart without disturbing how it drives.
+func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
+	global_transform = Transform3D(Basis(turn * quaternion).orthonormalized(), global_position + offset)
+	linear_velocity += push
+	_last_velocity += push
+
+
 func is_tipped() -> bool:
 	return global_basis.y.y < 0.4
 
@@ -121,6 +150,12 @@ func _apply_stats() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_puppet:
+		_last_velocity = linear_velocity
+		for wheel in _wheels:
+			wheel.force_raycast_update()
+		_move_wheel_visuals(delta)
+		return
 	_check_for_crash()
 	var ground_normal := _push_springs()
 	boost_left = maxf(boost_left - delta, 0.0)
@@ -143,7 +178,7 @@ func _check_for_crash() -> void:
 	var lost := _last_velocity - linear_velocity
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := Vector2(lost.x, lost.z).length()
-	if driver and hit > CRASH_SPEED_LOST:
+	if driver and not obeys_host and hit > CRASH_SPEED_LOST:
 		driver.kart_crashed(_last_velocity)
 	_last_velocity = linear_velocity
 
@@ -195,9 +230,13 @@ func _update_drift(delta: float) -> void:
 			# The boost charge carries over, so linking drifts pays off.
 			drift_side = -drift_side
 			_counter_steer_time = 0.0
+	show_sparks(drift_side != 0 and wheels_on_ground > 0, boost_left > 0.0, boost_level())
+
+
+func show_sparks(drifting: bool, boosting: bool, level: int) -> void:
 	for spark in _sparks:
-		spark.emitting = (drift_side != 0 and wheels_on_ground > 0) or boost_left > 0.0
-		spark.color = SPARK_COLORS[2 if boost_left > 0.0 else boost_level()]
+		spark.emitting = drifting or boosting
+		spark.color = SPARK_COLORS[2 if boosting else level]
 
 
 func _end_drift() -> void:
@@ -285,7 +324,7 @@ func _steady_in_air() -> void:
 
 ## Rescues a kart that has been lying on its side or roof for a while.
 func _right_itself(delta: float) -> void:
-	if is_tipped() and linear_velocity.length() < 3.0:
+	if is_tipped() and not obeys_host and linear_velocity.length() < 3.0:
 		_time_tipped += delta
 		if driver and _time_tipped > SECONDS_BEFORE_DRIVER_FALLS_OUT:
 			driver.go_limp(linear_velocity)

@@ -37,7 +37,7 @@ size = Vector3(0.5, 0.06, 0.5)
 height = 0.7
 radius = 0.13
 
-[node name="Cone" type="RigidBody3D"]
+[node name="Cone" type="RigidBody3D" groups=["props"]]
 collision_mask = 31
 mass = 3.0
 

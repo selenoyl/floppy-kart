@@ -24,7 +24,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Look around on foot | Mouse | Right stick |
 | Jump | Space | A |
 | Go limp, hold to stay down | Ctrl | B |
-| Grab, hold to carry or hang on | Right click | Right bumper |
+| Pick up, press again to drop. Hold to hang on to a kart | Right click | Right bumper |
 | Use item, or throw what you're carrying | Left click | X |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
@@ -39,8 +39,7 @@ One player picks **Host a game** and reads out the code in the top right corner.
 home network. Windows may ask to let the game through its firewall the first time; allow it on
 private networks.
 
-To try it alone, open the game twice. Online you can run, jump and go limp; karts, grabbing and
-throwing are next.
+To try it alone, open the game twice.
 
 ## Moves
 
@@ -67,3 +66,5 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
+    godot --headless --path . -s tests/online_kart_test.gd
+    godot --headless --path . -s tests/online_kart_test.gd -- lag

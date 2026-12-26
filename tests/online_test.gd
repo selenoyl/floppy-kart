@@ -10,9 +10,14 @@ var _game: Node
 var _args := OS.get_cmdline_user_args()
 var _is_guest := "guest" in _args
 var _lag := "lag" in _args
-var _port := 24600 + (10 if _lag else 0)
+var _port := _first_port() + (10 if _lag else 0)
 var _notes := {}
 var _notes_file := "user://online_test_%d.json" % _port
+
+
+## Tests running at the same time need different ports.
+func _first_port() -> int:
+	return 24600
 
 
 func _initialize() -> void:
@@ -66,7 +71,7 @@ func _be_host() -> void:
 	_game.get_node("StartMenu").host.emit()
 	await _wait(0.2)
 	_check("hosting gives a code", _game.online.code.length() == 8, _game.online.code)
-	var arguments := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tests/online_test.gd", "--", "guest"]
+	var arguments := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", get_script().resource_path, "--", "guest"]
 	if _lag:
 		arguments.append("lag")
 	var guest_process := OS.create_process(OS.get_executable_path(), arguments)
@@ -79,6 +84,10 @@ func _be_host() -> void:
 	var guest: Node = _dummy(_players().keys().max())
 	_check("different colours", me.paint != guest.paint)
 
+	await _host_plays(me, guest)
+
+
+func _host_plays(me: Node, guest: Node) -> void:
 	# The guest follows its own list of moves, which this waits for.
 	var start: Vector3 = guest.global_position
 	await _until(func() -> bool: return guest.global_position.distance_to(start) > 5.0, 10.0)
@@ -134,8 +143,11 @@ func _be_guest() -> void:
 	await _wait(1.0)
 	var me: Node = _game._level.get_node("Player")
 	var host: Node = _dummy(1)
-	var sync: Node = _game._level.get_node("PlayerSync")
+	var sync: Node = _game._level.get_node("WorldSync")
+	await _guest_plays(me, host, sync)
 
+
+func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	Input.action_press("move_forward")
 	var start: Vector3 = me.global_position
 	_notes.response_steps = 0
@@ -188,8 +200,12 @@ func _be_guest() -> void:
 
 
 func _players() -> Dictionary:
-	var sync := _game.get_node_or_null("Level/PlayerSync")
-	return sync.players if sync else {}
+	var sync := _game.get_node_or_null("Level/WorldSync")
+	var found := {}
+	if sync:
+		for id: int in sync.people():
+			found[id] = sync.players[id]
+	return found
 
 
 func _dummy(id: int) -> Node:

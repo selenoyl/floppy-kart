@@ -2,7 +2,7 @@ class_name Game
 extends Node
 ## Switches between the start menu and playing.
 
-const LEVEL := "res://levels/test_box.tscn"
+const LEVELS: Array[String] = ["res://levels/test_box.tscn"]
 const BACKDROP := preload("res://menu/backdrop.tscn")
 
 var _level: Node
@@ -16,7 +16,7 @@ var _backdrop: Node
 func _ready() -> void:
 	Settings.load_saved()
 	Settings.apply_screen()
-	_menu.play_alone.connect(_start_level.bind(false))
+	_menu.play_alone.connect(_start_level.bind(0, false))
 	_menu.host.connect(_host)
 	_menu.join.connect(_join)
 	_menu.cancel_joining.connect(_cancel_joining)
@@ -51,11 +51,11 @@ func back_to_menu(message := "") -> void:
 
 
 func _host() -> void:
-	var problem := online.host()
+	var problem := online.host(0)
 	if problem:
 		_menu.open(problem)
 	else:
-		_start_level(true)
+		_start_level(0, true)
 
 
 func _join(code: String) -> void:
@@ -71,12 +71,12 @@ func _cancel_joining() -> void:
 	_menu.open_join()
 
 
-func _start_level(with_others: bool) -> void:
+func _start_level(which: int, with_others: bool) -> void:
 	_menu.hide()
 	# Its karts and people would get mixed up with the level's.
 	_backdrop.free()
 	_backdrop = null
-	_level = load(LEVEL).instantiate()
+	_level = load(LEVELS[which]).instantiate()
 	_level.name = "Level"
 	# This node keeps running while paused, but the level must not.
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE

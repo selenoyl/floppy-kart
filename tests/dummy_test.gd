@@ -296,13 +296,32 @@ func _test_carry_and_throw(person: Node) -> void:
 		Input.action_release("move_forward")
 		var from: Vector3 = _player.global_position
 		if thing == person:
-			# Letting go a moment too early should still throw.
+			# No need to keep the button down while carrying.
 			Input.action_release("grab")
-			await _wait(0.2)
+			await _wait(1.5)
+			_check("keeps hold of " + what, _player.held == body)
 		_press("use_item")
 		await _wait(1.0)
 		_check("throws " + what, _player.held == null and body.global_position.z < from.z - 5.0, "%.1f m" % (from.z - body.global_position.z))
 		Input.action_release("grab")
+	_cone_to_drop()
+	await _wait(0.2)
+	Input.action_press("grab")
+	await _wait(0.4)
+	Input.action_release("grab")
+	await _wait(0.3)
+	_check("picks up with a quick press", _player.held != null)
+	Input.action_press("grab")
+	await _wait(0.6)
+	_check("a second press drops it", _player.held == null)
+	Input.action_release("grab")
+
+
+func _cone_to_drop() -> void:
+	var cone: Node3D = _box.get_node("Cones/Slalom0")
+	_player.place_at(Vector3(-40, 0.1, 50), 0.0)
+	cone.linear_velocity = Vector3.ZERO
+	cone.global_transform = Transform3D(Basis(), Vector3(-40, 0.1, 49.2))
 
 
 func _test_hang_on() -> void:

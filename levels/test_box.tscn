@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e9"]
 [ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e10"]
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e11"]
-[ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e12"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e12"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
 shader = ExtResource("e7")
@@ -408,89 +408,4 @@ far = 400.0
 script = ExtResource("e3")
 target = NodePath("../Player")
 
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="KartName" type="Label" parent="HUD"]
-anchor_left = 0.0
-anchor_right = 0.0
-anchor_top = 0.0
-anchor_bottom = 0.0
-offset_left = 24
-offset_top = 16
-offset_right = 600
-offset_bottom = 60
-text = "Kart"
-horizontal_alignment = 0
-theme_override_font_sizes/font_size = 32
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Speed" type="Label" parent="HUD"]
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -324
-offset_top = -84
-offset_right = -24
-offset_bottom = -20
-text = "0 km/h"
-horizontal_alignment = 2
-theme_override_font_sizes/font_size = 48
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Online" type="Label" parent="HUD"]
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_top = 0.0
-anchor_bottom = 0.0
-offset_left = -424
-offset_top = 16
-offset_right = -24
-offset_bottom = 100
-text = ""
-horizontal_alignment = 2
-theme_override_font_sizes/font_size = 28
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Prompt" type="Label" parent="HUD"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -400
-offset_top = -230
-offset_right = 400
-offset_bottom = -180
-text = ""
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 28
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Help" type="Label" parent="HUD"]
-anchor_left = 0.0
-anchor_right = 0.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24
-offset_top = -136
-offset_right = 900
-offset_bottom = -20
-text = "WASD or controller: drive, run     Space / A: jump, hop, hold in a turn to drift\nE / Y: get in or out     Ctrl / B: go limp     Right click / RB: grab     Left click / X: throw\nR / Back: flip kart upright     Tab / D-pad right: next kart     T: tuning sliders     Esc / Start: menu"
-horizontal_alignment = 0
-theme_override_font_sizes/font_size = 18
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Tuning" type="PanelContainer" parent="HUD"]
-visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -404.0
-offset_top = 16.0
-offset_right = -16.0
-grow_horizontal = 0
-script = ExtResource("e12")
+[node name="HUD" parent="." instance=ExtResource("e12")]

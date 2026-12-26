@@ -3,8 +3,8 @@ extends Node
 ## Opens and closes the connection between players. One player hosts and the
 ## others connect to them.
 
-## The connection to the host is up.
-signal joined
+## The connection to the host is up, and this is the level they are playing.
+signal joined(level: int)
 ## Could not join, or got cut off. Says why.
 signal lost(reason: String)
 
@@ -16,6 +16,8 @@ const SILENCE_LIMIT := 8000
 
 ## What friends type in to join. Only the host has one.
 var code := ""
+## Which level the host is playing.
+var level := 0
 ## Only tests change this.
 var port := PORT
 
@@ -24,7 +26,6 @@ var _joining_for := -1.0
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_lose.bind("Couldn't reach that game."))
 	multiplayer.server_disconnected.connect(_lose.bind("The host ended the game."))
 
@@ -42,13 +43,14 @@ func _exit_tree() -> void:
 
 
 ## Starts a game for others to join. Returns what went wrong, or "".
-func host() -> String:
+func host(chosen_level: int) -> String:
 	leave()
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_server(port, MOST_PLAYERS - 1) != OK:
 		return "Couldn't host. Is another game already hosting on this PC?"
 	multiplayer.multiplayer_peer = peer
 	code = JoinCode.from_address(_my_address())
+	level = chosen_level
 	return ""
 
 
@@ -78,15 +80,19 @@ func is_online() -> bool:
 	return multiplayer.multiplayer_peer is ENetMultiplayerPeer
 
 
-func _on_connected() -> void:
-	_joining_for = -1.0
-	joined.emit()
+@rpc("authority", "reliable")
+func _tell_level(host_level: int) -> void:
+	if _joining_for >= 0.0:
+		_joining_for = -1.0
+		joined.emit(host_level)
 
 
 func _on_peer_connected(id: int) -> void:
 	var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
 	if peer:
 		peer.set_timeout(0, SILENCE_LIMIT / 2, SILENCE_LIMIT)
+	if multiplayer.is_server():
+		_tell_level.rpc_id(id, level)
 
 
 func _lose(reason: String) -> void:

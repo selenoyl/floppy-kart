@@ -40,10 +40,8 @@ const HEAVIEST_CARRY := 50.0
 const CARRY_HEIGHT := 1.95
 const CARRY_SLOWDOWN := 0.75
 const THROW_SPEED := 12.0
-## Stops a held grab button from catching what was just thrown.
+## After being shaken off a kart.
 const SECONDS_BEFORE_GRABBING_AGAIN := 0.6
-## After letting go of grab, there is this long to still turn it into a throw.
-const SECONDS_TO_THROW_AFTER_RELEASE := 0.35
 const HAND_REACH := 0.65
 ## Being dragged further than this from the grip tears the hand loose.
 const GRIP_BREAKS_AT := 1.2
@@ -87,7 +85,8 @@ const CLIMB_ANGLES := {
 var move_input := Vector3.ZERO
 ## Where the dummy is looking, for throwing.
 var aim := Vector3.FORWARD
-## Reaching out to grab, or holding on to whatever was grabbed.
+## Reaching out to grab, or hanging on to a kart. Things picked up stay in hand
+## after letting go of the button; pressing it again drops them.
 var grab_held := false
 ## Staying limp on purpose.
 var limp_held := false
@@ -105,6 +104,8 @@ var kart: Kart
 var obeys_host := false
 ## Online: someone else's dummy, only copying what the host says.
 var is_puppet := false
+## Online: whether the host says something is in this dummy's hands.
+var is_holding := false
 
 var _parts := {}
 var _rest := {}
@@ -118,7 +119,9 @@ var _last_velocity := Vector3.ZERO
 var _limp_pose := {}
 var _held_person: Dummy
 var _grab_wait := 0.0
-var _released_time := 0.0
+var _grab_was_held := false
+## After a throw or drop, the button must come up before grabbing again.
+var _grab_used_up := false
 ## Where each hand grips the kart, in the kart's own space.
 var _grips := {}
 var _shaken := 0.0
@@ -199,20 +202,65 @@ func place_at(point: Vector3, yaw: float) -> void:
 	_reset_interpolation()
 
 
-## Online: copies what the host says someone else's dummy is doing.
-func follow(point: Vector3, yaw: float, speed: Vector3, on_floor: bool, limp: bool) -> void:
+## Online: changes to the state the host says this dummy is in.
+func obey(new_state: State, new_kart: Kart, point: Vector3, yaw: float, speed: Vector3) -> void:
+	if new_state in [State.GETTING_IN, State.DRIVING]:
+		if kart == new_kart:
+			return
+		if state == State.LIMP:
+			_swing_in(new_kart)
+		elif new_state == State.DRIVING:
+			get_in(new_kart)
+		else:
+			_leave_kart()
+			_start_climbing_in(new_kart)
+	elif new_state == State.LIMP:
+		go_limp(speed)
+	elif kart:
+		if new_state == State.GETTING_OUT:
+			_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), point))
+		else:
+			place_at(point, yaw)
+	elif state == State.LIMP:
+		get_up_at(point, yaw)
+
+
+## Online: moves someone else's dummy along with where the host has it.
+func follow(point: Vector3, yaw: float, speed: Vector3, on_floor: bool) -> void:
 	_puppet_on_floor = on_floor
-	if limp:
-		if state != State.LIMP:
-			go_limp(speed)
+	if state == State.LIMP:
+		if hanging_on:
+			return
 		var gap := point - torso.global_position
 		shift(gap if gap.length() > 3.0 else gap * 0.2)
 		torso.linear_velocity = torso.linear_velocity.lerp(speed, 0.3)
-	elif state == State.LIMP:
-		get_up_at(point, yaw)
-	else:
+	elif state in [State.ON_FOOT, State.GETTING_UP]:
 		velocity = speed
 		global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
+
+
+## Online: hangs on to a kart because the host says so. Null lets go.
+func hang_on_to(which: Kart) -> void:
+	if which == hanging_on:
+		return
+	let_go()
+	if which and state == State.LIMP:
+		_grip(which)
+
+
+## Online: where to tell other PCs this dummy is, or is climbing out to.
+func place_to_share() -> Transform3D:
+	return _climb_end if state == State.GETTING_OUT else global_transform
+
+
+## Lets go of everything before being removed from the game.
+func leave_world() -> void:
+	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if other._held_person == self:
+			other.let_go()
+	let_go()
+	_stop_clearing()
+	_leave_kart()
 
 
 ## Moves the dummy without disturbing what it is doing.
@@ -231,7 +279,8 @@ func jump() -> void:
 ## Flops on purpose, keeping whatever speed the dummy has.
 func flop() -> void:
 	if state == State.DRIVING:
-		_bail_out()
+		if not obeys_host:
+			_bail_out()
 	elif state in [State.ON_FOOT, State.GETTING_UP]:
 		go_limp(velocity)
 		_limp_seconds = 0.5
@@ -245,7 +294,7 @@ func use_item() -> void:
 	var thing := held
 	var person := _held_person
 	let_go()
-	_grab_wait = SECONDS_BEFORE_GRABBING_AGAIN
+	_grab_used_up = true
 	if person:
 		person.fling(throw)
 	else:
@@ -345,7 +394,7 @@ func fling(launch: Vector3) -> void:
 
 
 func _walk(delta: float) -> void:
-	var wanted := move_input.limit_length() * RUN_SPEED * (CARRY_SLOWDOWN if held else 1.0)
+	var wanted := move_input.limit_length() * RUN_SPEED * (CARRY_SLOWDOWN if held or is_holding else 1.0)
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
@@ -366,7 +415,7 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_stride += speed * delta * 2.1
 	var angles := _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
-	if held:
+	if held or is_holding:
 		_raise_arms(angles, 3.0)
 	elif grab_held:
 		_raise_arms(angles, 1.5)
@@ -382,17 +431,23 @@ func _raise_arms(angles: Dictionary, angle: float) -> void:
 
 ## Grabs, carries, hangs on, or lets go, depending on the grab button.
 func _update_grab(delta: float) -> void:
-	_released_time = 0.0 if grab_held else _released_time + delta
-	var letting_go := _released_time > (SECONDS_TO_THROW_AFTER_RELEASE if held else 0.0)
-	if letting_go or state not in [State.ON_FOOT, State.LIMP]:
-		if held or hanging_on:
-			let_go()
+	if obeys_host:
+		if hanging_on:
+			_pull_hands(false)
 		return
-	if held:
+	var just_pressed := grab_held and not _grab_was_held
+	_grab_was_held = grab_held
+	if not grab_held:
+		_grab_used_up = false
+	if state not in [State.ON_FOOT, State.LIMP] or held and just_pressed or hanging_on and not grab_held:
+		if held or hanging_on:
+			_grab_used_up = grab_held
+			let_go()
+	elif held:
 		_carry()
 	elif hanging_on:
 		_hang_on(delta)
-	elif _grab_wait == 0.0:
+	elif grab_held and not _grab_used_up and _grab_wait == 0.0:
 		_reach()
 
 
@@ -471,6 +526,10 @@ func _carry() -> void:
 func _grab_kart(which: Kart) -> void:
 	if state == State.ON_FOOT:
 		go_limp(velocity)
+	_grip(which)
+
+
+func _grip(which: Kart) -> void:
 	hanging_on = which
 	which.grabbed_by = self
 	for hand: String in ["ForearmL", "ForearmR"]:
@@ -479,16 +538,20 @@ func _grab_kart(which: Kart) -> void:
 
 
 ## Drags the hands along with the kart; the rest of the body follows.
-func _hang_on(delta: float) -> void:
+func _pull_hands(can_slip: bool) -> void:
 	for hand: String in _grips.keys():
 		var grip := hanging_on.to_global(_grips[hand])
 		var gap := grip - _hand(hand)
-		if gap.length() > GRIP_BREAKS_AT and _state_time > LUNGE_SECONDS:
+		if can_slip and gap.length() > GRIP_BREAKS_AT and _state_time > LUNGE_SECONDS:
 			_grips.erase(hand)
 			continue
 		var offset := grip - hanging_on.global_position
 		var kart_speed := hanging_on.linear_velocity + hanging_on.angular_velocity.cross(offset)
 		_parts[hand].linear_velocity = kart_speed + (gap * 15.0).limit_length(9.0)
+
+
+func _hang_on(delta: float) -> void:
+	_pull_hands(true)
 	if _grips.is_empty():
 		let_go()
 		return
@@ -716,8 +779,10 @@ func _has_room(point: Vector3) -> bool:
 func _leave_kart() -> void:
 	if kart == null:
 		return
-	kart.release_controls()
-	kart.driver = null
+	# Whoever stole it may be in the seat already.
+	if kart.driver == self:
+		kart.release_controls()
+		kart.driver = null
 	kart = null
 	kart_changed.emit(null)
 
