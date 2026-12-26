@@ -262,6 +262,9 @@ func _gather() -> void:
 		var shell := MeshInstance3D.new()
 		shell.mesh = Barrage.shell_mesh()
 		_things.add_child(shell)
+	if level is BreakRoom:
+		for look: Node3D in GolfCourse.hidden_looks():
+			_things.add_child(look)
 	if level is GolfTrack:
 		_things.add_child(BallRain.new_balls(1))
 	# Clothes all share one material, and jackets another.

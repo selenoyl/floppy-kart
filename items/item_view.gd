@@ -17,6 +17,8 @@ const GRIPS := {
 	Item.Kind.GLUE: Vector3(0, -0.2, 0), Item.Kind.MALFUNCTION: Vector3(0, -0.24, 0),
 }
 const SCALE := 0.62
+## Where a golf club's head is on the model.
+const PUTTER_HEAD := Vector3(0, -0.06, -0.93)
 ## Where shots leave each gun.
 const TIPS := {
 	Item.Kind.RIFLE: Vector3(0, 0.02, -0.78), Item.Kind.SNIPER: Vector3(0, 0.045, -1.28),
@@ -91,6 +93,8 @@ func _process(delta: float) -> void:
 			if _points > 0.0 and hand.distance_to(_points_at) > 0.1:
 				facing = Basis(Quaternion(facing.orthonormalized()).slerp(Quaternion(Basis.looking_at(_points_at - hand)), smoothstep(0.0, 1.0, _points)))
 		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * _scale(kind))
+		if kind == Item.Kind.CLUB:
+			_point_putter(hand, delta)
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
 		$Fizz.global_transform = $Hold.global_transform
@@ -109,6 +113,23 @@ func _process(delta: float) -> void:
 		_was_wrapped = _dummy.is_wrapped
 		$Pop.stream = preload("res://sounds/shield.wav") if _was_wrapped else preload("res://sounds/pop.wav")
 		$Pop.play()
+
+
+## A putter swings with its head close to the ground, past the ball.
+func _point_putter(hand: Vector3, delta: float) -> void:
+	var fists := _dummy.fists
+	var is_putting := fists.is_putt and fists.mode != Fists.Mode.IDLE
+	if is_putting:
+		if _dummy.pool_ball.is_finite():
+			_points_at = _dummy.pool_ball
+	_points = move_toward(_points, 1.0 if is_putting else 0.0, delta * 6.0)
+	if _points == 0.0 or hand.distance_to(_points_at) > 2.5:
+		return
+	var left := -_dummy.global_basis.x
+	var head := _points_at + left * (fists.putt_share() - 0.56) * 1.3 + Vector3.UP * (0.02 + absf(fists.putt_share() - 0.5) * 0.35)
+	var facing := Basis.looking_at(head - hand, left)
+	var there := Transform3D(facing, head - facing * PUTTER_HEAD)
+	$Hold.global_transform = $Hold.global_transform.interpolate_with(there, smoothstep(0.0, 1.0, _points))
 
 
 ## Puts a flash on the tip of the gun, where it stays however the gun moves.

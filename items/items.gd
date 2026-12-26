@@ -300,7 +300,7 @@ func _run_spots(delta: float) -> void:
 		if is_taken:
 			spot.away_for = 0.0
 			continue
-		if _count(spot.kind) >= _spots.filter(func(other: WeaponSpot) -> bool: return other.kind == spot.kind).size():
+		if not spot.is_endless and _count(spot.kind) >= _spots.filter(func(other: WeaponSpot) -> bool: return other.kind == spot.kind).size():
 			continue
 		spot.away_for += delta
 		if spot.away_for > spot.seconds:
@@ -313,7 +313,7 @@ func _run_spots(delta: float) -> void:
 
 ## How many of a weapon there are, held or lying about.
 func _count(kind: Item.Kind) -> int:
-	var held := get_tree().get_nodes_in_group("dummies").filter(func(dummy: Dummy) -> bool: return dummy.item == kind)
+	var held := get_tree().get_nodes_in_group("dummies").filter(func(dummy: Dummy) -> bool: return dummy.item == kind and not dummy.is_in_group("golfers"))
 	return held.size() + _things.filter(func(thing: Thing) -> bool: return thing.kind == kind).size()
 
 

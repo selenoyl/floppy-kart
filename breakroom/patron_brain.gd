@@ -85,6 +85,8 @@ func _fight(delta: float) -> void:
 		_shoot(delta)
 	else:
 		_brawler.fight(_foe, delta)
+		if Patio.is_outside(_foe.global_position) != Patio.is_outside(_dummy.global_position):
+			_dummy.move_input = (Patio.by_the_door(_dummy.global_position, _foe.global_position) - _dummy.global_position).slide(Vector3.UP).normalized()
 
 
 func _shoot(delta: float) -> void:
@@ -107,8 +109,9 @@ func _go_and_sit(delta: float) -> void:
 		_walked_for = 0.0
 		_dummy.global_rotation.y = lerp_angle(_dummy.global_rotation.y, _dummy.stool_yaw, 6.0 * delta)
 		return
-	var gap := (_dummy.stool - _dummy.global_position).slide(Vector3.UP)
-	_walked_for += delta
+	var gap := (Patio.by_the_door(_dummy.global_position, _dummy.stool) - _dummy.global_position).slide(Vector3.UP)
+	# It is a longer way from outside.
+	_walked_for += delta * (0.3 if Patio.is_outside(_dummy.global_position) else 1.0)
 	if _walked_for > SECONDS_BEFORE_SKIPPING_THE_WALK:
 		_walked_for = 0.0
 		_dummy.place_at(_dummy.stool, _dummy.stool_yaw)

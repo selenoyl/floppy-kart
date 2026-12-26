@@ -761,10 +761,17 @@ def block(n,size,at,m,par='Room',ry=0,cast=True):
     s.n(n,'StaticBody3D',par,transform=T(*at,ry=ry)); s.n('Shape','CollisionShape3D',f'{par}/{n}',shape=s.r('BoxShape3D',size=V(*size))); s.n('Mesh','MeshInstance3D',f'{par}/{n}',mesh=s.r('BoxMesh',material=m,size=V(*size)),**({} if cast else {'cast_shadow':0}))
 def look(n,size,at,m,par='Room',ry=0,rx=0): s.n(n,'MeshInstance3D',par,transform=T(*at,ry=ry,rx=rx),mesh=s.r('BoxMesh',material=m,size=V(*size)))
 block('Floor',(W+2,1,D+2),(0,-.5,0),tilem); block('Ceiling',(W+2,1,D+2),(0,H+.5,0),s.mat((.16,.12,.1),0,.9),cast=False)
-for n,x,z,sx,sz in(('North',0,-D/2-.5,W+2,1),('South',0,D/2+.5,W+2,1),('West',-W/2-.5,0,1,D)):
+# PATIO: the south wall is two pieces with a doorway between them, instead of one
+PX0,PX1,PH=9.5,12.5,2.8
+for n,x,z,sx,sz in(('North',0,-D/2-.5,W+2,1),('South',(PX0-W/2-1)/2,D/2+.5,PX0+W/2+1,1),('SouthEast',(PX1+W/2+1)/2,D/2+.5,W/2+1-PX1,1),('West',-W/2-.5,0,1,D)): # PATIO
     block(n,(sx,H,sz),(x,H/2,z),wall,cast=False)
     ix=.52 if x<0 else -.52 if x>0 else 0; iz=.52 if z<0 else -.52 if z>0 else 0
+    if sx>1: ix=0 # PATIO
     look(n+'Dado',(sx if sx>1 else .06,1.2,sz if sz>1 else .06),(x+ix,.6,z+iz),dado); look(n+'Rail',(sx if sx>1 else .12,.1,sz if sz>1 else .12),(x+ix,1.24,z+iz),trimm)
+# PATIO: over the doorway, and its frame
+block('PatioOver',(PX1-PX0,H-PH,1),((PX0+PX1)/2,(H+PH)/2,D/2+.5),wall,cast=False)
+for q_ in(-1,1): look('PatioPost'+'LR'[q_>0],(.16,PH+.16,1.16),((PX0+PX1)/2+q_*(PX1-PX0)/2,(PH+.16)/2,D/2+.5),trimm)
+look('PatioLintel',(PX1-PX0+.16,.16,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
 # the east wall has a way through at each race door
 DZ=(-8.6,-4.3,0,4.3,8.6); DW=3.0; DH=2.6; edges=[-D/2]+[q for z in DZ for q in(z-DW/2,z+DW/2)]+[D/2]
 for i in range(len(DZ)+1):
@@ -925,8 +932,14 @@ CX=4.3; look('CueShelf',(1.5,.06,.2),(CX,.42,10.83),top,'Junk'); look('CueRail',
 for x in(-.72,.72): look(f'CueSide{"LR"[x>0]}',(.07,1.25,.1),(CX+x,1.0,10.89),top,'Junk')
 sign('CueSign','Junk',(CX,2.25,11.0),'cues',1.4,180,False)
 for i in range(4): s.n(f'CueSpot{i}','Marker3D','Weapons',transform=T(CX-.45+i*.3,.66,10.81),script=ws,kind=20,is_rack='true')
+# an ad on the south wall
+look('AdFrame',(3.3,1.74,.08),(-9.5,2.6,D/2-.04),trimm); s.n('Ad','MeshInstance3D',transform=T(-9.5,2.6,D/2-.09,ry=180),cast_shadow=0,mesh=s.r('QuadMesh',material=s.r('StandardMaterial3D',albedo_texture=s.e('Texture2D','res://ads/brickwell.png'),roughness=.7),size='Vector2(3.12, 1.56)'))
+# PATIO: everything outside, made by gen_patio.py, the golfers and the clubs by the first tee
+s.n('Patio',None,inst=ic('res://patio/patio.tscn')); s.n('Golfers','Node3D')
+for i,(x,z,ry) in enumerate(((13.2,23.0,90),(12.6,33.6,90),(-5.0,40.2,0))): s.n(f'Golfer{i}',None,'Golfers',inst=ic(f'res://patio/golfer_{i}.tscn'),transform=T(x,.05,z,ry=ry)); s.nodes.append(f'[node name="Brain" type="Node" parent="Golfers/Golfer{i}"]\nscript = {s.e("Script","res://patio/golfer_brain.gd")}\n')
+for i in range(5): s.n(f'ClubSpot{i}','Marker3D','Weapons',transform=T(14.7+i*.32,.42,19.36),script=ws,kind=15,is_rack='true',is_endless='true',seconds=1.5)
 s.n('Entrance','Marker3D',transform=T(1.2,.1,6.4))
 s.n('Player',None,inst=dm,transform=T(1.2,.1,6.4)); pd=s.e('Script','res://dummies/player_input.gd'); cc=s.e('Script','res://levels/follow_camera.gd')
 s.nodes.append('[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]\n'+f'script = {pd}\ncamera = NodePath("../../FollowCamera")\n')
-s.nodes.append('[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]\n'+f'current = true\nfar = 80.0\nscript = {cc}\ntarget = NodePath("../Player")\n')
+s.nodes.append('[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]\n'+f'current = true\nfar = 170.0\nscript = {cc}\ntarget = NodePath("../Player")\n')
 s.n('HUD',None,inst=ic('res://levels/hud.tscn')); s.save('breakroom/break_room.tscn')

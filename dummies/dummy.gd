@@ -228,6 +228,8 @@ var sip := 0.0
 ## The ball about to be hit, and the pool table or golf course it is on.
 var pool_ball := Vector3.INF
 var ball_belongs_to: Node3D
+## How far the body turns to the right of where it aims, as golfers do for a putt.
+var stance := 0.0
 var _pelted := 0.0
 ## Using the item behind instead of in front.
 var aims_back := false
@@ -658,7 +660,7 @@ func _turn_to_aim(delta: float) -> void:
 
 ## How far to the left of the body the aim is.
 func _side_of_aim() -> float:
-	return wrapf(atan2(-aim.x, -aim.z) - global_rotation.y, -PI, PI)
+	return wrapf(atan2(-aim.x, -aim.z) - stance - global_rotation.y, -PI, PI)
 
 
 func _turn_head(delta: float) -> void:

@@ -41,6 +41,12 @@ func _in_lobby() -> void:
 	room.get_node("Jukebox").pick(3)
 	pool.shoot(guest, Vector2(1, 0.02).normalized(), 1.0)
 	await _until(pool.is_still, 20.0)
+	var golf: Node = room.get_node("Patio/Golf")
+	var ball: Object = golf._start(guest_slot(), 0)
+	if ball:
+		golf.putt(ball, Vector2(0.05, 1.0).normalized(), 0.3)
+		await _wait(4.0)
+		_notes.golf = [ball.strokes, ball.hole, ball.place]
 	room.coins.reward(guest, 7)
 	await _wait(1.0)
 	_notes.places = pool._places.duplicate()
@@ -68,6 +74,9 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 		furthest = maxf(furthest, _notes.places[i].distance_to(notes.places[i]))
 	_check("both agree where the balls are", furthest < 0.001, "%.3f m apart" % furthest)
 	_check("guest saw them roll", notes.steps > 20, "%d moves" % notes.steps)
+	var mine: Array = _notes.get("golf", [])
+	_check("both agree on the guest's golf ball", mine.size() == 3 and notes.golf.size() == 3 and mine[0] == 1 and notes.golf[0] == 1 and mine[1] == notes.golf[1] and mine[2].distance_to(notes.golf[2]) < 0.05, "%s and %s" % [mine, notes.golf])
+	_check("guest sees the golfers' balls too", notes.golf_balls == 4, "%d balls" % notes.golf_balls)
 	_check("both hear the same tune", notes.tune == 3, "%d" % notes.tune)
 	_check("they are still dressed in the race", notes.race_look == LATER_LOOK, "%x" % notes.race_look)
 	_game.back_to_menu()
@@ -78,7 +87,7 @@ func _be_guest() -> void:
 	_game.get_node("StartMenu").join.emit(load("res://online/join_code.gd").from_address("127.0.0.1"))
 	await _until(func() -> bool: return _game._room != null and _players().size() == 2, 20.0)
 	var room: Node = _game._room
-	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1, host_name = ""}
+	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1, golf = [], golf_balls = 0, host_name = ""}
 	var before := 0
 	while _game._level == null:
 		await physics_frame
@@ -97,6 +106,11 @@ func _be_guest() -> void:
 			before = pool._places.hash()
 			_notes.steps += 1
 		_notes.places = pool._places.duplicate()
+		var golf: Node = room.get_node("Patio/Golf")
+		var ball: Object = golf.ball_of(room.player)
+		if ball:
+			_notes.golf = [ball.strokes, ball.hole, ball.place]
+		_notes.golf_balls = golf.balls.size()
 		_notes.tune = room.get_node("Jukebox").tune
 	await _until(func() -> bool: return _players().size() == 2, 10.0)
 	await _wait(1.5)

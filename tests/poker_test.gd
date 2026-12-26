@@ -140,6 +140,8 @@ func _test_table() -> void:
 	var knows_others := false
 	for i in 60 * 150:
 		await physics_frame
+		# Going broke isn't what this is about.
+		table._game.seats[2].chips = maxi(table._game.seats[2].chips, 60)
 		if table.turn == 2 and i % 30 == 0:
 			table.move(CALL)
 		var is_over: bool = table.stage in [0, SHOWDOWN]

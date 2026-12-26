@@ -26,6 +26,8 @@ var mode := Mode.IDLE
 var time := 0.0
 ## 0 is a jab and 1 is the hardest haymaker.
 var charge := 0.0
+## This swing is for a golf ball.
+var is_putt := false
 
 var _dummy: Dummy
 ## 1 for the right hand, -1 for the left.
@@ -105,6 +107,11 @@ func pose(angles: Dictionary) -> void:
 	angles["ForearmR"] = Vector3(1.6, 0, 0)
 	if mode == Mode.IDLE:
 		return
+	if mode == Mode.WINDING:
+		is_putt = _dummy.item == Item.Kind.CLUB and _dummy.pool_ball.is_finite()
+	if is_putt and _dummy.has_arms():
+		_pose_putt(angles)
+		return
 	var arm := Vector3.ZERO
 	var elbow := 0.0
 	var twist := 0.0
@@ -138,6 +145,27 @@ func pose(angles: Dictionary) -> void:
 	angles["Torso"].y += twist * _hand
 	# Eyes stay on the target.
 	angles["Head"].y -= twist * _hand
+
+
+## Bent over the ball with both hands on the club, which swings from the right to
+## the left.
+func _pose_putt(angles: Dictionary) -> void:
+	var side := 0.55 - 1.1 * putt_share()
+	angles["ArmL"] = Vector3(0.75, 0, 0.3 + side * 0.6)
+	angles["ArmR"] = Vector3(0.75, 0, -0.3 + side * 0.6)
+	angles["ForearmL"] = Vector3(0.2, 0, 0.2)
+	angles["ForearmR"] = Vector3(0.2, 0, -0.2)
+	angles["Torso"] = Vector3(-0.38, -0.35 * side, 0)
+	angles["Head"] = Vector3(-0.35, 0.35 * side, 0)
+
+
+## Where a putt's swing is, from 0 all the way back to 1 all the way through. The
+## ball is at a half.
+func putt_share() -> float:
+	var back := 0.5 - 0.1 - 0.4 * charge
+	if mode == Mode.WINDING:
+		return lerpf(0.5, back, smoothstep(0.0, 0.2, time))
+	return lerpf(back, 0.6 + 0.4 * charge, smoothstep(0.0, 0.5, _share()))
 
 
 func _share() -> float:
