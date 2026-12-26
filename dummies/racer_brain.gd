@@ -25,6 +25,8 @@ var race: Race
 ## Share of the kart's top speed it aims for.
 var skill := 0.92
 
+var _until_item := -1.0
+var _item_patience := 0.0
 var _lane := 0.0
 var _lane_time := 0.0
 var _reaction := 0.0
@@ -88,6 +90,7 @@ func _drive(kart: Kart, delta: float) -> void:
 	kart.throttle = _wanted_speed() * (1.0 if absf(angle) < 0.5 else 0.5)
 	_make_mistakes(kart, delta)
 	_get_unstuck(kart, speed, delta)
+	_use_item(delta)
 
 
 ## Wanders between lanes, and moves over for karts in front.
@@ -108,6 +111,37 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 			var side := 1.0 if them.x < 0.0 else -1.0
 			_lane = clampf(them.x + side * (KART_WIDTH + 0.6), -WIDEST_LANE, WIDEST_LANE)
 			_lane_time = 1.0
+
+
+## Waits a little after getting an item, then for a good moment, but not forever.
+func _use_item(delta: float) -> void:
+	if _dummy.item == Item.Kind.NONE:
+		_until_item = randf_range(1.5, 6.0)
+		_item_patience = randf_range(8.0, 16.0)
+		return
+	_until_item -= delta
+	_item_patience -= delta
+	if _until_item > 0.0:
+		return
+	_dummy.aims_back = false
+	var ahead := level.items.kart_in_sight(_dummy)
+	var gap := ahead.global_position.distance_to(_dummy.global_position) if ahead else INF
+	var is_good := true
+	match _dummy.item:
+		Item.Kind.PLUNGER:
+			is_good = gap > 8.0 and ahead != null
+		Item.Kind.BLOWER:
+			is_good = gap < 9.0
+		Item.Kind.SODA:
+			_dummy.aims_back = true
+			var chaser := level.items.kart_in_sight(_dummy, 12.0)
+			_dummy.aims_back = false
+			if chaser and chaser.driver:
+				level.items.use(_dummy, true)
+				return
+			is_good = absf(_dummy.kart.steer) < 0.25
+	if is_good or _item_patience < 0.0:
+		level.items.use(_dummy)
 
 
 ## Eases off when far ahead of the players, and tries harder when behind.

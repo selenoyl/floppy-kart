@@ -1,0 +1,519 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+transparency = 1
+albedo_color = Color(0.7, 0.9, 1, 0.6)
+roughness = 0.1
+rim_enabled = true
+rim = 1.0
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.72, 0.53, 0.33, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = SubResource("s0")
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = SubResource("s1")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.52
+radial_segments = 12
+rings = 1
+
+[sub_resource type="SphereMesh" id="s4"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s5"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s6"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s7"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s8"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s9"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s10"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s11"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s12"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s13"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s14"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s15"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s16"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s17"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s18"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s19"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s20"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s21"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s22"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s23"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s24"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s25"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s26"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s27"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s28"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s29"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s30"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s31"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s32"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s33"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s34"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s35"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s36"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s37"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s38"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s39"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s40"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s41"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s42"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s43"]
+material = SubResource("s0")
+radius = 0.05
+height = 0.1
+radial_segments = 14
+rings = 7
+
+[node name="Wrap" type="Node3D"]
+
+[node name="Roll" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s2")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s3")
+
+[node name="Bump0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0, 0.2)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s4")
+
+[node name="Bump0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0.117557, 0.161803)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s5")
+
+[node name="Bump0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0.190211, 0.0618034)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s6")
+
+[node name="Bump0_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0.190211, -0.0618034)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s7")
+
+[node name="Bump0_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0.117557, -0.161803)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s8")
+
+[node name="Bump0_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 2.44929e-17, -0.2)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s9")
+
+[node name="Bump0_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, -0.117557, -0.161803)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s10")
+
+[node name="Bump0_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, -0.190211, -0.0618034)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s11")
+
+[node name="Bump0_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, -0.190211, 0.0618034)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s12")
+
+[node name="Bump0_9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, -0.117557, 0.161803)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s13")
+
+[node name="Bump1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.059104, 0.191067)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s14")
+
+[node name="Bump1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.160123, 0.119836)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s15")
+
+[node name="Bump1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.19998, 0.00283176)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s16")
+
+[node name="Bump1_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.163452, -0.115254)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s17")
+
+[node name="Bump1_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.0644904, -0.189317)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s18")
+
+[node name="Bump1_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, -0.059104, -0.191067)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s19")
+
+[node name="Bump1_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, -0.160123, -0.119836)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s20")
+
+[node name="Bump1_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, -0.19998, -0.00283176)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s21")
+
+[node name="Bump1_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, -0.163452, 0.115254)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s22")
+
+[node name="Bump1_9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, -0.0644904, 0.189317)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s23")
+
+[node name="Bump2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.112928, 0.165067)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s24")
+
+[node name="Bump2_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.188385, 0.0671644)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s25")
+
+[node name="Bump2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.191885, -0.0563928)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s26")
+
+[node name="Bump2_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.122091, -0.15841)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s27")
+
+[node name="Bump2_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.00566295, -0.19992)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s28")
+
+[node name="Bump2_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, -0.112928, -0.165067)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s29")
+
+[node name="Bump2_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, -0.188385, -0.0671644)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s30")
+
+[node name="Bump2_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, -0.191885, 0.0563928)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s31")
+
+[node name="Bump2_8" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, -0.122091, 0.15841)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s32")
+
+[node name="Bump2_9" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, -0.00566295, 0.19992)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s33")
+
+[node name="Bump3_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.156665, 0.124322)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s34")
+
+[node name="Bump3_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.19982, 0.008493)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s35")
+
+[node name="Bump3_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.16665, -0.11058)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s36")
+
+[node name="Bump3_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.069825, -0.187415)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s37")
+
+[node name="Bump3_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.0536703, -0.192664)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s38")
+
+[node name="Bump3_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.156665, -0.124322)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s39")
+
+[node name="Bump3_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.19982, -0.008493)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s40")
+
+[node name="Bump3_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.16665, 0.11058)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s41")
+
+[node name="Bump3_8" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, -0.069825, 0.187415)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s42")
+
+[node name="Bump3_9" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.0536703, 0.192664)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("s43")

@@ -2,38 +2,19 @@
 
 [ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e0"]
 
+[sub_resource type="StyleBoxFlat" id="s0"]
+bg_color = Color(0.09, 0.1, 0.13, 0.72)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.98, 0.78, 0.1, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [node name="HUD" type="CanvasLayer"]
-
-[node name="KartName" type="Label" parent="."]
-anchor_left = 0.0
-anchor_right = 0.0
-anchor_top = 0.0
-anchor_bottom = 0.0
-offset_left = 24
-offset_top = 16
-offset_right = 600
-offset_bottom = 60
-text = "Kart"
-horizontal_alignment = 0
-theme_override_font_sizes/font_size = 32
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Speed" type="Label" parent="."]
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -324
-offset_top = -84
-offset_right = -24
-offset_bottom = -20
-text = "0 km/h"
-horizontal_alignment = 2
-theme_override_font_sizes/font_size = 48
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 
 [node name="Online" type="Label" parent="."]
 anchor_left = 1.0
@@ -74,3 +55,23 @@ offset_top = 16.0
 offset_right = -16.0
 grow_horizontal = 0
 script = ExtResource("e0")
+
+[node name="Item" type="Panel" parent="."]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -164.0
+offset_right = 164.0
+offset_bottom = -24.0
+theme_override_styles/panel = SubResource("s0")
+
+[node name="Icon" type="TextureRect" parent="Item"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+expand_mode = 1
+stretch_mode = 5

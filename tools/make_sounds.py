@@ -123,7 +123,6 @@ save("skid", skid(), 0.6, loop=True)
 save("scrape", scrape(), 0.7, loop=True)
 save("crash", crash(), 0.95)
 save("boost", boost(), 0.8)
-save("hop", tone(0.14, 240, 520) * np.hanning(int(RATE * 0.14)), 0.5)
 save("squeak1", squeak(1.0), 0.6)
 save("squeak2", squeak(0.8), 0.6)
 save("squeak3", squeak(1.25), 0.6)
@@ -138,7 +137,23 @@ save("finish", notes([523, 659, 784, 1047, 784, 1047], 0.5, 0.13), 0.7)
 save("click", fade_out(tone(0.07, 620, 880), 45), 0.5)
 save("tick", fade_out(tone(0.03, 900), 110), 0.3)
 save("item", notes([784, 988, 1175], 0.22, 0.06), 0.55)
-save("splat", fade_out(noise(0.35, 120, 1800), 13) * (1 + 0.6 * np.sin(2 * np.pi * 38 * times(0.35))), 0.8)
-save("zap", fade_out(tone(0.4, 1600, 180, soft_square) + 0.5 * noise(0.4, 2000, 9000), 7), 0.7)
 save("bang", fade_out(noise(1.1, 30, 2500), 5) * 1.5 + fade_out(tone(1.1, 90, 28), 4), 0.98)
 save("shield", tone(0.5, 330, 990) * np.hanning(int(RATE * 0.5)) + 0.4 * tone(0.5, 495, 1485) * np.hanning(int(RATE * 0.5)), 0.6)
+
+
+def honk():
+    t = times(0.3)
+    pitch = 330 + 90 * np.sin(np.pi * t / 0.3)
+    buzz = np.tanh(4 * np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) + 0.5 * np.sin(6 * np.pi * np.cumsum(pitch) / RATE)
+    return buzz * np.minimum(t * 60, 1) * np.minimum((0.3 - t) * 25, 1)
+
+
+def blower():
+    t = times(1.0)
+    return noise(1.0, 250, 3500) + 0.5 * np.tanh(2 * np.sin(2 * np.pi * 118 * t)) + 0.25 * np.sin(2 * np.pi * 1180 * t)
+
+
+save("honk", honk(), 0.75)
+save("blower", blower(), 0.6, loop=True)
+save("plunk", fade_out(tone(0.2, 260, 640), 14) + 0.5 * fade_out(noise(0.2, 200, 1500), 40), 0.75)
+save("pop", sum(np.pad(fade_out(noise(0.05, 700, 6000), 90), (int(RATE * d), int(RATE * (0.2 - d)))) for d in (0, 0.04, 0.07, 0.12, 0.16)), 0.8)

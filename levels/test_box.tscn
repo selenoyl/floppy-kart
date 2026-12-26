@@ -12,7 +12,8 @@
 [ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e9"]
 [ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e10"]
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e11"]
-[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e13"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
 shader = ExtResource("e7")
@@ -408,4 +409,24 @@ far = 400.0
 script = ExtResource("e3")
 target = NodePath("../Player")
 
-[node name="HUD" parent="." instance=ExtResource("e12")]
+[node name="ItemCrates" type="Node3D" parent="."]
+
+[node name="Crate0" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 24)
+
+[node name="Crate1" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 24)
+
+[node name="Crate2" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 24)
+
+[node name="Crate3" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 24)
+
+[node name="Crate4" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 24)
+
+[node name="Crate5" parent="ItemCrates" instance=ExtResource("e12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 24)
+
+[node name="HUD" parent="." instance=ExtResource("e13")]

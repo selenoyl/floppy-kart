@@ -4,6 +4,9 @@
 [ext_resource type="Shader" path="res://dummies/chest_skin.gdshader" id="e1"]
 [ext_resource type="AudioStream" path="res://sounds/thud.wav" id="e2"]
 [ext_resource type="Script" path="res://dummies/dummy_sounds.gd" id="e3"]
+[ext_resource type="Script" path="res://items/item_view.gd" id="e4"]
+[ext_resource type="AudioStream" path="res://sounds/blower.wav" id="e5"]
+[ext_resource type="AudioStream" path="res://sounds/pop.wav" id="e6"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_color = Color(0.98, 0.78, 0.1, 1)
@@ -254,6 +257,51 @@ rings = 6
 [sub_resource type="BoxMesh" id="s43"]
 material = SubResource("s1")
 size = Vector3(0.14, 0.09, 0.27)
+
+[sub_resource type="StandardMaterial3D" id="s44"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s45"]
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+material = SubResource("s44")
+
+[sub_resource type="Curve" id="s46"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s47"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s48"]
+radius = 0.1
+height = 0.2
+radial_segments = 6
+rings = 3
+material = SubResource("s47")
+
+[sub_resource type="Curve" id="s49"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s50"]
+transparency = 1
+albedo_color = Color(0.75, 0.92, 1, 0.28)
+roughness = 0.05
+rim_enabled = true
+rim = 1.0
+cull_mode = 2
+
+[sub_resource type="SphereMesh" id="s51"]
+material = SubResource("s50")
+radius = 1.5
+height = 2.7
+radial_segments = 14
+rings = 7
 
 [node name="Dummy" type="CharacterBody3D" groups=["dummies"]]
 collision_layer = 4
@@ -632,3 +680,55 @@ max_distance = 45.0
 
 [node name="Sounds" type="Node" parent="."]
 script = ExtResource("e3")
+
+[node name="ItemView" type="Node3D" parent="Parts/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.22, 0.05)
+script = ExtResource("e4")
+
+[node name="Hold" type="Node3D" parent="Parts/Torso/ItemView"]
+
+[node name="Wind" type="CPUParticles3D" parent="Parts/Torso/ItemView"]
+emitting = false
+amount = 90
+lifetime = 0.55
+local_coords = false
+mesh = SubResource("s45")
+direction = Vector3(0, 1, 0)
+spread = 13.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 14.0
+initial_velocity_max = 22.0
+scale_amount_curve = SubResource("s46")
+color = Color(0.9, 0.96, 1, 1)
+
+[node name="Fizz" type="CPUParticles3D" parent="Parts/Torso/ItemView"]
+emitting = false
+amount = 60
+lifetime = 0.55
+local_coords = false
+mesh = SubResource("s48")
+direction = Vector3(0, 1, 0)
+spread = 16.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 11.0
+scale_amount_curve = SubResource("s49")
+color = Color(1, 0.93, 0.82, 1)
+
+[node name="Bubble" type="MeshInstance3D" parent="Parts/Torso/ItemView"]
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("s51")
+
+[node name="Blower" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
+volume_db = -5.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e5")
+
+[node name="Pop" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
+volume_db = -2.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e6")

@@ -76,12 +76,27 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/race_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/robot_race_test.gd -- 1
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
     godot --headless --path . -s tests/online_race_test.gd
     godot --headless --path . -s tests/online_race_test.gd -- lag
+
+## Items
+
+Drive through the floating crates to get one. Left click uses it; hold S as well to use it behind you.
+
+| Item | What it does | How it backfires |
+| --- | --- | --- |
+| Plunger | Tows you to the kart ahead, or to a wall | You go wherever they go |
+| Leaf blower | Blows karts, people and boxes away | Pushes you backwards |
+| Soda crate | A long boost. Behind you, it's a mine. On foot, it's a bomb | Hit a wall while boosting and it explodes |
+| Angry goose | Chases and pecks the nearest driver | That may be you |
+| Bubble wrap | Saves you from the next hit | You bounce |
+
+After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 
 ## Sounds and fonts
 

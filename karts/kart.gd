@@ -3,6 +3,9 @@ extends RigidBody3D
 ## Arcade kart: one rigid body held up by four raycast springs.
 ## Set throttle and steer from outside (player, AI or network).
 
+## Hit something hard enough to throw the driver out.
+signal crashed
+
 const SPRING_LENGTH := 0.45
 const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
@@ -94,6 +97,7 @@ var _wheel_spin := 0.0
 ## The part of the kart that people can touch, climb into and be hit by.
 @onready var shell: AnimatableBody3D = $Shell
 @onready var _sparks: Array[CPUParticles3D] = [$SparksLeft, $SparksRight]
+@onready var _halo: MeshInstance3D = $Halo
 @onready var _scrape_sparks: CPUParticles3D = $ScrapeSparks
 @onready var _wheels: Array[RayCast3D] = [$FrontLeft, $FrontRight, $BackLeft, $BackRight]
 
@@ -218,6 +222,7 @@ func _check_for_crash() -> void:
 	var hit := Vector2(lost.x, lost.z).length()
 	var limit := WALL_CRASH_SPEED_LOST if _scrape_left > SCRAPE_SECONDS - 0.03 else CRASH_SPEED_LOST
 	if driver and not obeys_host and hit > limit:
+		crashed.emit()
 		driver.kart_crashed(_last_velocity)
 	_last_velocity = linear_velocity
 
@@ -280,6 +285,7 @@ func _update_drift(delta: float) -> void:
 func show_effects(drifting: bool, boosting: bool, level: int) -> void:
 	is_sliding = drifting
 	is_boosting = boosting
+	_halo.visible = boosting
 	for spark in _sparks:
 		spark.emitting = drifting or boosting
 		spark.color = SPARK_COLORS[2 if boosting else level]

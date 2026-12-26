@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://items/item_crate.gd" id="e0"]
+[ext_resource type="Shader" path="res://items/crate.gdshader" id="e1"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e2"]
+[ext_resource type="AudioStream" path="res://sounds/item.wav" id="e3"]
+
+[sub_resource type="ShaderMaterial" id="s0"]
+shader = ExtResource("e1")
+
+[sub_resource type="BoxMesh" id="s1"]
+material = SubResource("s0")
+size = Vector3(1.05, 1.05, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s3"]
+radius = 0.09
+height = 0.18
+radial_segments = 6
+rings = 3
+material = SubResource("s2")
+
+[sub_resource type="Curve" id="s4"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="ItemCrate" type="Node3D" groups=["item_crates"]]
+script = ExtResource("e0")
+
+[node name="Box" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Box"]
+mesh = SubResource("s1")
+
+[node name="Mark0" type="Label3D" parent="Box"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.54)
+text = "!"
+font = ExtResource("e2")
+font_size = 150
+pixel_size = 0.005
+outline_size = 24
+outline_modulate = Color(0.05, 0.06, 0.08, 1)
+modulate = Color(1, 0.85, 0.2, 1)
+double_sided = false
+
+[node name="Mark1" type="Label3D" parent="Box"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.54, 0, 0)
+text = "!"
+font = ExtResource("e2")
+font_size = 150
+pixel_size = 0.005
+outline_size = 24
+outline_modulate = Color(0.05, 0.06, 0.08, 1)
+modulate = Color(1, 0.85, 0.2, 1)
+double_sided = false
+
+[node name="Mark2" type="Label3D" parent="Box"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.54)
+text = "!"
+font = ExtResource("e2")
+font_size = 150
+pixel_size = 0.005
+outline_size = 24
+outline_modulate = Color(0.05, 0.06, 0.08, 1)
+modulate = Color(1, 0.85, 0.2, 1)
+double_sided = false
+
+[node name="Mark3" type="Label3D" parent="Box"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.54, 0, 0)
+text = "!"
+font = ExtResource("e2")
+font_size = 150
+pixel_size = 0.005
+outline_size = 24
+outline_modulate = Color(0.05, 0.06, 0.08, 1)
+modulate = Color(1, 0.85, 0.2, 1)
+double_sided = false
+
+[node name="Burst" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 18
+lifetime = 0.5
+local_coords = false
+mesh = SubResource("s3")
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+scale_amount_curve = SubResource("s4")
+color = Color(1, 0.85, 0.3, 1)
+position = Vector3(0, 1, 0)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Pop" type="AudioStreamPlayer3D" parent="."]
+volume_db = -3.0
+unit_size = 6.0
+max_distance = 35.0
+stream = ExtResource("e3")

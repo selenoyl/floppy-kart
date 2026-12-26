@@ -21,6 +21,7 @@ var _is_hosting := false
 
 
 func _ready() -> void:
+	%Credit.text += "   v" + ProjectSettings.get_setting("application/config/version")
 	%PlayAlone.pressed.connect(_choose_where.bind(false))
 	%Host.pressed.connect(_choose_where.bind(true))
 	%LabTrack.pressed.connect(_pick_level.bind(0))

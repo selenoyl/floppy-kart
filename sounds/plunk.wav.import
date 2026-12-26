@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bgqxmfphlnogh"
-path="res://.godot/imported/hop.wav-f5c3561fdd02ce734f3b41093753c7cc.sample"
+uid="uid://cua5x2nss1xt7"
+path="res://.godot/imported/plunk.wav-ac0cd399f80aea9bd848f74db9d94061.sample"
 
 [deps]
 
-source_file="res://sounds/hop.wav"
-dest_files=["res://.godot/imported/hop.wav-f5c3561fdd02ce734f3b41093753c7cc.sample"]
+source_file="res://sounds/plunk.wav"
+dest_files=["res://.godot/imported/plunk.wav-ac0cd399f80aea9bd848f74db9d94061.sample"]
 
 [params]
 

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c1frevlkriaj"
-path="res://.godot/imported/splat.wav-5a11ba69bf283a196760a37105b04429.sample"
+uid="uid://dwf8r3hax4grv"
+path="res://.godot/imported/honk.wav-281fa591fb19e89681d16c3c3a19344a.sample"
 
 [deps]
 
-source_file="res://sounds/splat.wav"
-dest_files=["res://.godot/imported/splat.wav-5a11ba69bf283a196760a37105b04429.sample"]
+source_file="res://sounds/honk.wav"
+dest_files=["res://.godot/imported/honk.wav-281fa591fb19e89681d16c3c3a19344a.sample"]
 
 [params]
 

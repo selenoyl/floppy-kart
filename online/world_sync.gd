@@ -69,6 +69,9 @@ class DummyState:
 	var kart: int
 	var hanging_on: int
 	var pull_progress: float
+	var item: int
+	## Which item is running, one bit each.
+	var item_flags: int
 	var place: Vector3
 	var yaw: float
 	var speed: Vector3
@@ -193,6 +196,7 @@ func _add(id: int, slot: int) -> void:
 		player.dummy.is_puppet = not multiplayer.is_server()
 		player.dummy.obeys_host = player.dummy.is_puppet
 		player.dummy.position = level.spot(slot)
+		player.dummy.takes_items = true
 		add_child(player.dummy)
 	players[id] = player
 	players_changed.emit()
@@ -305,6 +309,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0))
+		out.put_u8(dummy.item | int(dummy.is_blowing) << 3 | int(dummy.is_fizzing) << 4 | int(dummy.is_wrapped) << 5 | int(dummy.aims_back) << 6)
 		_put_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
 		_put_small(out, dummy.velocity)
@@ -324,6 +329,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(i)
 		_put_place(out, _props[i].global_position)
 		_put_turn(out, _props[i].quaternion)
+	level.items.pack(out, _id_of)
 	return out.data_array
 
 
@@ -339,6 +345,13 @@ func _props_to_send() -> Array[int]:
 	if not chosen.is_empty():
 		_next_prop = (chosen[-1] + 1 if chosen.size() == PROPS_PER_UPDATE else _next_prop + 2) % _props.size()
 	return chosen
+
+
+func _id_of(dummy: Dummy) -> int:
+	for id: int in players:
+		if players[id].dummy == dummy:
+			return id
+	return 0
 
 
 func _put_place(out: StreamPeerBuffer, place: Vector3) -> void:
@@ -429,6 +442,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.kart = from.get_u8()
 		state.hanging_on = from.get_u8()
 		state.pull_progress = from.get_u8() / 100.0
+		var item := from.get_u8()
+		state.item = item & 7
+		state.item_flags = item >> 3
 		state.place = _get_place(from)
 		state.yaw = from.get_half()
 		state.speed = _get_small(from)
@@ -451,7 +467,12 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		var prop := from.get_u8()
 		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_place(from))
 		_prop_places[prop].basis = Basis(_get_turn(from))
+	level.items.unpack(from, _dummy_of)
 	return update
+
+
+func _dummy_of(id: int) -> Dummy:
+	return players[id].dummy if id in players else null
 
 
 func _get_place(from: StreamPeerBuffer) -> Vector3:
@@ -487,6 +508,7 @@ func _remember_step() -> void:
 
 ## Checks what the host says about my dummy after a step against what I had.
 func _compare_me(host: DummyState) -> void:
+	_show_items_of(me, host)
 	me.is_holding = host.is_holding
 	me.pull_progress = host.pull_progress
 	me.is_carried = host.is_carried
@@ -592,6 +614,7 @@ func _was_moved(from: Vector3, speed: Vector3, to: Vector3, seconds: float) -> b
 
 
 func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, gap: float) -> void:
+	_show_items_of(dummy, from)
 	dummy.is_holding = from.is_holding
 	dummy.is_carried = from.is_carried
 	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
@@ -600,6 +623,14 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 	if from.state != to.state or _was_moved(from.place, from.speed, to.place, gap):
 		share = 0.0
 	dummy.follow(from.place.lerp(to.place, share), lerp_angle(from.yaw, to.yaw, share), from.speed.lerp(to.speed, share), from.on_floor)
+
+
+func _show_items_of(dummy: Dummy, host: DummyState) -> void:
+	dummy.item = host.item as Item.Kind
+	dummy.is_blowing = host.item_flags & 1
+	dummy.is_fizzing = host.item_flags & 2
+	dummy.is_wrapped = host.item_flags & 4
+	dummy.aims_back = host.item_flags & 8
 
 
 func _show_kart(kart: Kart, from: KartState, to: KartState, share: float, gap: float, overdue: float) -> void:

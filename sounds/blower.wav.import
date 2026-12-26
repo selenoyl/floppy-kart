@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b54fwac816jp"
-path="res://.godot/imported/zap.wav-2577dd1e15a2a722ee94854b76c70b00.sample"
+uid="uid://cxg8a2w4gp6xs"
+path="res://.godot/imported/blower.wav-8f38add81f3d0bf8a51d21be1812ea96.sample"
 
 [deps]
 
-source_file="res://sounds/zap.wav"
-dest_files=["res://.godot/imported/zap.wav-2577dd1e15a2a722ee94854b76c70b00.sample"]
+source_file="res://sounds/blower.wav"
+dest_files=["res://.godot/imported/blower.wav-8f38add81f3d0bf8a51d21be1812ea96.sample"]
 
 [params]
 

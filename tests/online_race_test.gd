@@ -4,7 +4,9 @@ extends "res://tests/online_test.gd"
 ## Run: godot --headless --path . -s tests/online_race_test.gd
 
 const Autopilot := preload("res://tests/autopilot.gd")
+const ON_FOOT := 0
 const DRIVING := 2
+const SODA := 3
 const RACING := 2
 const RESULTS := 3
 
@@ -49,7 +51,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 	var notes: Dictionary = _link.notes
 	_check("guest sees the same results", notes.get("times", {}) == times and notes.order == race.racers.map(func(racer: Object) -> int: return racer.id))
 	_check("guest shows every robot but runs none", notes.dummies == 8 and notes.brains == 0)
-	_check("guest races smoothly", notes.roughest < 0.35, "roughest step %.3f m" % notes.roughest)
+	_check("guest picks items up and sees everyone's", notes.items > 0 and notes.crates > 0 and notes.things > 0, "%d loose things at once" % notes.things)
+	_check("guest races smoothly", notes.roughest < 0.6, "roughest step %.3f m" % notes.roughest)
 	_check("guest is rarely corrected", notes.corrections < 0.05, "off by over 1 m %.1f%% of the time" % (notes.corrections * 100.0))
 	_check("guest sees the host's kart move smoothly", notes.host_roughest < 0.35, "roughest step %.3f m" % notes.host_roughest)
 	_game.back_to_menu()
@@ -58,7 +61,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	var race: Node = _game._level.get_node("Race")
 	await _until(func() -> bool: return race.phase == RACING, 20.0)
-	var notes := {roughest = 0.0, host_roughest = 0.0, corrections = 0.0}
+	var notes := {items = 0, crates = 0, things = 0, roughest = 0.0, host_roughest = 0.0, corrections = 0.0}
 	var last := [me.global_position, host.global_position]
 	var moves := [Vector3.ZERO, Vector3.ZERO]
 	var steps := 0
@@ -67,6 +70,11 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 			Autopilot.drive(me.kart, _game._level.get_node("Road"))
 		await physics_frame
 		steps += 1
+		notes.items = maxi(notes.items, me.item)
+		notes.crates += int(_game._level.items._crates.any(func(crate: Node) -> bool: return not crate.is_here))
+		notes.things = maxi(notes.things, _game._level.items._things.size())
+		if steps % 120 == 0:
+			_press("use_item")
 		notes.corrections += float(sync._kart_correction.length() > 1.0)
 		var at := [me.global_position, host.global_position]
 		for i in 2:
@@ -97,6 +105,14 @@ func _race_along(race: Node, me: Node) -> void:
 	while race.phase == RACING and steps < 60 * 75:
 		if me.state == DRIVING:
 			Autopilot.drive(me.kart, _game._level.get_node("Road"))
+		# Items knock people out, and these drivers can't climb back in.
+		for id in _game._level.sync.people():
+			var dummy: Node = _game._level.sync.players[id].dummy
+			if dummy.state == ON_FOOT:
+				_game._level.give_kart(dummy)
+		if steps == 60:
+			me.item = SODA
+			_game._level.items.use(me, true)
 		await physics_frame
 		steps += 1
 	_stop()

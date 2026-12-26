@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://items/plunger.tscn" id="e0"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.85, 0.75, 0.5, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = SubResource("s0")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 1.0
+radial_segments = 12
+rings = 1
+
+[node name="Rope" type="Node3D"]
+
+[node name="Line" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Line"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.5)
+mesh = SubResource("s1")
+
+[node name="End" parent="." instance=ExtResource("e0")]

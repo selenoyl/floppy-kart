@@ -112,7 +112,7 @@ text = "RB"
 [node name="Cell18" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
-text = "Throw"
+text = "Use item, throw"
 
 [node name="Cell19" type="Label" parent="List"]
 layout_mode = 2
@@ -183,6 +183,21 @@ text = "Esc"
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "Start"
+
+[node name="Cell33" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Use item behind you"
+
+[node name="Cell34" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "S + left click"
+
+[node name="Cell35" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "LT + X"
 
 [node name="Back" type="Button" parent="."]
 layout_mode = 2

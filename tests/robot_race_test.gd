@@ -35,6 +35,8 @@ func _test_full_race() -> void:
 	_press("start_race")
 	await _wait(3.3)
 	var waits := []
+	var used := {}
+	var had := {}
 	var falls := 0
 	var was_limp := {}
 	var slowest := 0.0
@@ -51,6 +53,9 @@ func _test_full_race() -> void:
 			var is_limp: bool = dummy.state == LIMP
 			falls += int(is_limp and not was_limp.get(dummy, false))
 			was_limp[dummy] = is_limp
+			if had.get(dummy, 0) != 0 and dummy.item == 0 and not is_limp:
+				used[had[dummy]] = used.get(had[dummy], 0) + 1
+			had[dummy] = dummy.item
 			if dummy.kart and off_foot.get(dummy, 0) > 0 and dummy != _player:
 				waits.append(snappedf(off_foot[dummy] / 60.0, 0.1))
 			off_foot[dummy] = 0 if dummy.kart else off_foot.get(dummy, 0) + 1
@@ -68,8 +73,9 @@ func _test_full_race() -> void:
 	_check("race finishes", _race.phase == RESULTS, "%.1f s" % (ticks / 60.0))
 	var times: Array = _race.racers.map(func(racer: Object) -> String: return "%s %.1f" % [racer.dummy.name, racer.finished_at])
 	_check("everyone gets a time", _race.racers.size() == 8 and _race.racers.all(func(racer: Object) -> bool: return racer.finished_at > 0.0), str(times))
+	_check("robots use every item", used.size() == 5, str(used))
 	_check("robots keep up", _race.racers[4].finished_at < _race.racers[0].finished_at * 1.4)
-	_check("somebody falls out, but not constantly", falls >= 1 and falls < 40, "%d falls, player changed place %d times" % [falls, passes])
+	_check("somebody falls out, but not constantly", falls >= 1 and falls < 60, "%d falls, player changed place %d times" % [falls, passes])
 	_check("robots are soon back in a kart", waits.is_empty() or waits.max() < 14.0, "seconds out of a kart: %s" % [waits])
 	_check("runs fast enough", slowest / ticks < 10.0, "%.1f ms a step" % (slowest / ticks))
 

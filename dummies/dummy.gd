@@ -109,6 +109,19 @@ var is_puppet := false
 ## Online: whether the host says something is in this dummy's hands.
 var is_holding := false
 
+## The item in this dummy's pocket. Items runs what it does.
+var item := Item.Kind.NONE
+## Only racers pick items up.
+var takes_items := false
+var is_blowing := false
+var is_fizzing := false
+## Safe from the next thing that would throw this dummy out.
+var is_wrapped := false
+## Using the item behind instead of in front.
+var aims_back := false
+## Seconds left of whichever item is running.
+var item_left := 0.0
+
 var _parts := {}
 var _rest := {}
 var _pivots := {}
@@ -364,8 +377,31 @@ func get_in(new_kart: Kart) -> void:
 
 ## Called by the kart when it hits something hard.
 func kart_crashed(speed_before: Vector3) -> void:
-	if state == State.DRIVING and _state_time > SAFE_SECONDS_IN_KART:
+	if state != State.DRIVING or _state_time < SAFE_SECONDS_IN_KART:
+		return
+	if is_wrapped:
+		# Bouncy, but still in the seat.
+		is_wrapped = false
+		kart.shift(Vector3.ZERO, Quaternion.IDENTITY, kart.linear_velocity * 0.6 + Vector3.UP * 4.0)
+	else:
 		go_limp(speed_before * 0.85 + Vector3.UP * 5.0)
+
+
+## Hit by an explosion or something like it, in or out of a kart.
+func knock_out(launch: Vector3) -> void:
+	if state == State.LIMP:
+		fling(launch)
+	elif is_wrapped:
+		is_wrapped = false
+	elif kart == null or _state_time > SAFE_SECONDS_IN_KART:
+		go_limp(launch)
+
+
+func empty_pockets() -> void:
+	item = Item.Kind.NONE
+	is_blowing = false
+	is_fizzing = false
+	is_wrapped = false
 
 
 ## Turns into a ragdoll flying at the given velocity.

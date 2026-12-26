@@ -32,6 +32,23 @@ mouse_filter = 2
 texture = SubResource("gt")
 expand_mode = 1
 
+[node name="Credit" type="Label" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -424.0
+offset_top = -46.0
+offset_right = -24.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_constants/outline_size = 4
+text = "By Ryan Raikes"
+horizontal_alignment = 2
+
 [node name="Column" type="VBoxContainer" parent="Screen"]
 layout_mode = 1
 anchors_preset = 4

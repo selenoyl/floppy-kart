@@ -18,11 +18,12 @@
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e15"]
 [ext_resource type="Shader" path="res://levels/panels.gdshader" id="e16"]
 [ext_resource type="Shader" path="res://levels/kerb.gdshader" id="e17"]
-[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e18"]
-[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e19"]
-[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e20"]
-[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e21"]
-[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e22"]
+[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e18"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e19"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e20"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e21"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e22"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e23"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -725,6 +726,92 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.451, 0.52, 165.575)
 
 [node name="Cone82" parent="Props" instance=ExtResource("e7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.819, 0.52, 153.866)
+
+[node name="ItemCrates" type="Node3D" parent="."]
+
+[node name="Crate0" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.207, 0.5, -167.781)
+
+[node name="Crate1" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.691, 0.5, -170.386)
+
+[node name="Crate2" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119.176, 0.5, -172.992)
+
+[node name="Crate3" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.66, 0.5, -175.597)
+
+[node name="Crate4" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.81933, 11.8541, -83.1146)
+
+[node name="Crate5" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9722, 11.8541, -80.2293)
+
+[node name="Crate6" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1251, 11.8541, -77.344)
+
+[node name="Crate7" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.2781, 11.8541, -74.4587)
+
+[node name="Crate8" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120.18, 0.5, -53.4749)
+
+[node name="Crate9" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -116.726, 0.5, -54.4902)
+
+[node name="Crate10" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -113.272, 0.5, -55.5056)
+
+[node name="Crate11" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.819, 0.5, -56.521)
+
+[node name="Crate12" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201.02, 1.0426, -6.86032)
+
+[node name="Crate13" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.618, 1.0426, -6.9669)
+
+[node name="Crate14" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.216, 1.0426, -7.07348)
+
+[node name="Crate15" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.815, 1.0426, -7.18006)
+
+[node name="Crate16" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3409, 8.43078, 172.081)
+
+[node name="Crate17" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.93705, 8.43078, 170.909)
+
+[node name="Crate18" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.53322, 8.43078, 169.737)
+
+[node name="Crate19" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12939, 8.43078, 168.565)
+
+[node name="Crate20" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.4108, 0.5, 117.479)
+
+[node name="Crate21" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.1756, 0.5, 120.616)
+
+[node name="Crate22" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.9405, 0.5, 123.754)
+
+[node name="Crate23" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.7053, 0.5, 126.892)
+
+[node name="Crate24" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120.617, 0.5, 215.192)
+
+[node name="Crate25" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119.123, 0.5, 218.467)
+
+[node name="Crate26" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.629, 0.5, 221.742)
+
+[node name="Crate27" parent="ItemCrates" instance=ExtResource("e18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.134, 0.5, 225.017)
 
 [node name="BoostPads" type="Node3D" parent="."]
 
@@ -2906,9 +2993,9 @@ anchor_right = 0.0
 anchor_top = 0.0
 anchor_bottom = 0.0
 offset_left = 24
-offset_top = 60
+offset_top = 16
 offset_right = 400
-offset_bottom = 130
+offset_bottom = 86
 horizontal_alignment = 0
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 56
@@ -2976,22 +3063,22 @@ theme_override_constants/outline_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 
 [node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e18")
+script = ExtResource("e19")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e19")
+stream = ExtResource("e20")
 
 [node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e20")
+stream = ExtResource("e21")
 
 [node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e21")
+stream = ExtResource("e22")
 
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e22")
+stream = ExtResource("e23")

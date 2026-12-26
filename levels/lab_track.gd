@@ -50,6 +50,7 @@ func _ready() -> void:
 	for i in _karts.size():
 		_line_up(i)
 	super()
+	items.road = _road
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -96,6 +97,11 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 		_race.start_in(SECONDS_AFTER_JOINING)
 
 
+func place_share(dummy: Dummy) -> float:
+	var racer := _race.racer_for(dummy)
+	return (racer.place - 1.0) / maxf(_race.racers.size() - 1.0, 1.0) if racer else 0.5
+
+
 ## Puts a kart and its driver back on the road. Only robots get this.
 func give_kart(dummy: Dummy) -> void:
 	var kart := dummy.kart if dummy.kart else dummy.nearest_kart(INF)
@@ -135,6 +141,7 @@ func _start_race() -> void:
 		prop.linear_velocity = Vector3.ZERO
 		prop.angular_velocity = Vector3.ZERO
 		prop.reset_physics_interpolation()
+	items.clear()
 	_fill_grid()
 	var entrants: Array[Race.Racer] = []
 	if sync:
@@ -175,6 +182,7 @@ func _add_robot(slot: int) -> void:
 	var dummy: Dummy = WorldSync.DUMMY.instantiate()
 	dummy.name = "Robot%d" % slot
 	dummy.paint = WorldSync.PAINTS[slot]
+	dummy.takes_items = true
 	dummy.position = spot(slot)
 	var brain := RacerBrain.new()
 	brain.name = "Brain"

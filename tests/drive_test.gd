@@ -56,7 +56,7 @@ func _test_kart(stats: Resource) -> void:
 
 func _test_once() -> void:
 	await _restart(Vector3(0, 1, 10))
-	var old: String = _box.get_node("HUD/KartName").text
+	var old: Resource = _kart.stats
 	_press("next_kart")
 	await _wait(0.2)
-	_check("next kart button", _box.get_node("HUD/KartName").text != old)
+	_check("next kart button", _kart.stats != old)

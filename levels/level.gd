@@ -4,7 +4,6 @@ extends Node3D
 ## on-screen text and online play.
 
 const MOST_KARTS := 8
-const SECONDS_TO_SHOW_NAME := 2.5
 const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
@@ -12,16 +11,15 @@ const KART := preload("res://karts/kart.tscn")
 ## Set before adding the level to play with others.
 var online: Online
 var sync: WorldSync
-
-var _name_seconds := 0.0
+var items: Items
 
 @onready var player: Dummy = $Player
 @onready var _input: PlayerInput = $Player/PlayerInput
 @onready var _tuning: TuningPanel = $HUD/Tuning
-@onready var _name_label: Label = $HUD/KartName
 ## How far the player is with dragging a driver out.
 @onready var _progress: Label = $HUD/Progress
-@onready var _speed_label: Label = $HUD/Speed
+@onready var _item_slot: Panel = $HUD/Item
+@onready var _item_icon: TextureRect = $HUD/Item/Icon
 @onready var _online_label: Label = $HUD/Online
 
 
@@ -31,6 +29,10 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	items = Items.new()
+	items.name = "Items"
+	add_child(items)
+	player.takes_items = true
 	player.kart_changed.connect(_on_kart_changed)
 	if online:
 		player.position = spot(0)
@@ -39,13 +41,23 @@ func _ready() -> void:
 		player.get_in(first_kart())
 
 
-func _process(delta: float) -> void:
-	var kart := player.kart
-	_speed_label.text = "%d km/h" % roundi(absf(kart.forward_speed()) * 3.6) if kart else ""
-	_name_seconds -= delta
-	_name_label.visible = _name_seconds > 0.0
+func _process(_delta: float) -> void:
+	_show_item()
 	var is_dragging := player.hanging_on != null and player.hanging_on.driver != null
 	_progress.text = "%d%%" % roundi(player.pull_progress * 100.0) if is_dragging else ""
+
+
+func _show_item() -> void:
+	var kind := player.item
+	if player.is_blowing:
+		kind = Item.Kind.BLOWER
+	elif player.is_fizzing:
+		kind = Item.Kind.SODA
+	elif player.is_wrapped and kind == Item.Kind.NONE:
+		kind = Item.Kind.WRAP
+	_item_slot.visible = kind != Item.Kind.NONE
+	_item_slot.modulate.a = 1.0 if kind == player.item else 0.55
+	_item_icon.texture = Item.ICONS[kind]
 
 
 func _physics_process(_delta: float) -> void:
@@ -74,6 +86,11 @@ func make_room(_slot: int) -> void:
 	pass
 
 
+## 0 for whoever is winning, 1 for whoever is last. Losers get better items.
+func place_share(_dummy: Dummy) -> float:
+	return 0.5
+
+
 ## Puts a dummy who can't find a kart back into one.
 func give_kart(_dummy: Dummy) -> void:
 	pass
@@ -95,7 +112,10 @@ func press(dummy: Dummy, presses: int) -> void:
 	if presses & PlayerInput.INTERACT:
 		dummy.interact()
 	if presses & PlayerInput.USE:
-		dummy.use_item()
+		if dummy.held:
+			dummy.use_item()
+		else:
+			items.use(dummy, dummy.kart != null and dummy.kart.throttle < -0.1)
 	if presses & PlayerInput.RESET:
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart:
@@ -150,5 +170,3 @@ func _on_kart_changed(kart: Kart) -> void:
 	if kart:
 		_tuning.kart = kart
 		_tuning.show_stats()
-		_name_label.text = kart.stats.display_name
-		_name_seconds = SECONDS_TO_SHOW_NAME

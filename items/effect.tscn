@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://items/effect.gd" id="e0"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s1"]
+radius = 0.375
+height = 0.75
+radial_segments = 6
+rings = 3
+material = SubResource("s0")
+
+[sub_resource type="Curve" id="s2"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s3"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s4"]
+radius = 0.16
+height = 0.32
+radial_segments = 6
+rings = 3
+material = SubResource("s3")
+
+[sub_resource type="Curve" id="s5"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s6"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s7"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 3
+material = SubResource("s6")
+
+[sub_resource type="Curve" id="s8"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s9"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(1.6, 1.4, 1, 0.8)
+
+[sub_resource type="SphereMesh" id="s10"]
+material = SubResource("s9")
+radius = 1.0
+height = 2.0
+
+[node name="Effect" type="Node3D"]
+script = ExtResource("e0")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+volume_db = 0.0
+unit_size = 12.0
+max_distance = 140.0
+
+[node name="Foam" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 110
+lifetime = 0.9
+local_coords = false
+mesh = SubResource("s1")
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 15.0
+scale_amount_curve = SubResource("s2")
+color = Color(1, 0.94, 0.84, 1)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Cans" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 30
+lifetime = 1.2
+local_coords = false
+mesh = SubResource("s4")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 16.0
+scale_amount_curve = SubResource("s5")
+color = Color(0.85, 0.1, 0.1, 1)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Feathers" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 18
+lifetime = 0.9
+local_coords = false
+mesh = SubResource("s7")
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+scale_amount_curve = SubResource("s8")
+color = Color(0.97, 0.97, 0.95, 1)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s10")
