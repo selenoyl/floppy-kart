@@ -71,7 +71,7 @@ func _find_keys() -> void:
 ## Several keys in a row are one stick or two triggers.
 static func _on_pad(key: String, many: int, which: int) -> String:
 	if many == 4:
-		return ["", "LEFT", "STICK", ""][which]
+		return ["", "L", "S", ""][which]
 	if key in ["W", "S"]:
 		return "RT" if key == "W" else "LT"
 	if key in ["A", "D"]:

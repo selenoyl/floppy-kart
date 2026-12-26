@@ -9,8 +9,8 @@ const BACK := &"back_button"
 const KEYS := ["1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM_.!"]
 ## The keys and mouse buttons as they are called on a controller.
 const CALLED := {
-	"LEFT CLICK": "X", "RIGHT CLICK": "RB", "SPACE": "A", "CTRL": "B", "MOUSE": "RIGHT STICK",
-	"E": "Y", "Q": "D-PAD DOWN",
+	"LEFT CLICK": "X", "RIGHT CLICK": "RB", "SPACE": "A", "CTRL": "B", "MOUSE": "RS",
+	"E": "Y", "Q": "▼",
 }
 
 ## Whether the controller was touched last, rather than the keyboard or mouse.
