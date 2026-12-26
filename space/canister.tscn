@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/loose_thing.gd" id="e0"]
+[ext_resource type="AudioStream" path="res://sounds/clang.wav" id="e1"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.8, 0.36, 0.08, 1)
+metallic = 0.1
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.85, 0.84, 0.8, 1)
+metallic = 0
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = SubResource("s0")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.84
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = SubResource("s2")
+top_radius = 0.368
+bottom_radius = 0.368
+height = 0.16
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = SubResource("s1")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.1
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s6"]
+material = SubResource("s0")
+top_radius = 0.16
+bottom_radius = 0.36
+height = 0.14
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s7"]
+material = SubResource("s1")
+top_radius = 0.09
+bottom_radius = 0.12
+height = 0.16
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="s8"]
+height = 1.12
+radius = 0.38
+
+[node name="Canister" type="RigidBody3D" groups=["props"]]
+script = ExtResource("e0")
+collision_layer = 32
+collision_mask = 63
+mass = 5.0
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("s3")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("s4")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("s5")
+
+[node name="Shoulder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99, 0)
+mesh = SubResource("s6")
+
+[node name="Valve" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+mesh = SubResource("s7")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+shape = SubResource("s8")
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+volume_db = -8.0
+unit_size = 6.0
+max_distance = 40.0
+stream = ExtResource("e1")
