@@ -23,6 +23,8 @@ const MOST_THIRST := 38.0
 const SIP_SECONDS := 2.6
 ## Metres between a shopper and the wheels they look at.
 const WHEEL_ASIDE := 0.8
+## A tuxedo, a pencil mustache and slicked back hair.
+const DEALER_LOOK := 8 << 20 | 1 << 16 | 9 << 4
 
 var _patrons: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
@@ -66,10 +68,11 @@ func _ready() -> void:
 		_mugs.append(mug)
 	# She only pours. Nobody asks her to race.
 	$Bartender/Brain.free()
+	$Dealer.look = DEALER_LOOK
 	super()
 	_shop.place = $Wardrobe
 	_show_locks()
-	_pages = [_shop, $Jukebox.page, $Poker.page]
+	_pages = [_shop, $Jukebox.page, $Poker.page, $Blackjack.page]
 	for machine: Slots.Machine in $Slots.machines:
 		_pages.append(machine.page)
 	for page in _pages:
@@ -105,8 +108,10 @@ func coin_spots() -> Array:
 
 func player_arrived(id: int, _dummy: Dummy, _slot: int) -> void:
 	$Pool.show_to(id)
+	$Pool2.show_to(id)
 	$Jukebox.show_to(id)
 	$Poker.show_to(id)
+	$Blackjack.show_to(id)
 
 
 ## The ones who sit at the poker table. They come last.

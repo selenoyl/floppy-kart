@@ -22,12 +22,10 @@ const TURN_SECONDS := 25.0
 const AWAY_TURN_SECONDS := 2.5
 ## After this long they are dealt out for good.
 const MOST_SECONDS_AWAY := 25.0
-const CARD := Vector2(0.17, 0.238)
 ## The ones in the middle are for everybody to read.
 const BOARD_SCALE := 1.6
 const BOARD_GAP := 0.3
-const CARD_CELL := Vector2(1.0 / 13.0, 1.0 / 5.0)
-const BACK := 52
+const BACK := CardLooks.BACK
 ## From the stool, with the table ahead.
 const EYES_AT := Vector3(0, 2.9, -0.3)
 const LOOKS_AT := Vector3(0, 0.88, 1.75)
@@ -517,29 +515,19 @@ func _exit_tree() -> void:
 #region Looks
 
 func _build() -> void:
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(1.0, 0.76, 0.2)
-	gold.metallic = 0.5
-	gold.roughness = 0.35
-	var coin := CylinderMesh.new()
-	coin.top_radius = 0.06
-	coin.bottom_radius = 0.06
-	coin.height = 1.0
-	coin.radial_segments = 14
-	coin.rings = 1
-	coin.material = gold
+	var coin := CardLooks.new_coin()
 	for i in PokerGame.SEATS:
 		var side := Basis(Vector3.UP, turn_of(i))
 		for j in 2:
-			_cards.append(_new_card(Transform3D(side * Basis(Vector3.UP, 0.12 - 0.24 * j), side * Vector3(j * 0.15 - 0.075, TOP + 0.012 + j * 0.002, 1.02))))
-		_stacks.append(_new_stack(coin, side * Vector3(0.3, TOP, 1.05)))
-		_bets.append(_new_stack(coin, side * Vector3(0.0, TOP, 0.72)))
-		_labels.append(_new_label(side * Vector3(0, 1.25, 1.5), 32))
+			_cards.append(CardLooks.new_card(self, Transform3D(side * Basis(Vector3.UP, 0.12 - 0.24 * j), side * Vector3(j * 0.15 - 0.075, TOP + 0.012 + j * 0.002, 1.02))))
+		_stacks.append(CardLooks.new_stack(self, coin, side * Vector3(0.3, TOP, 1.05)))
+		_bets.append(CardLooks.new_stack(self, coin, side * Vector3(0.0, TOP, 0.72)))
+		_labels.append(CardLooks.new_label(self, side * Vector3(0, 1.25, 1.5), 32))
 	for i in 5:
-		_board_cards.append(_new_card(Transform3D.IDENTITY))
-	_pot = _new_stack(coin, Vector3(0, TOP, -0.3))
+		_board_cards.append(CardLooks.new_card(self, Transform3D.IDENTITY))
+	_pot = CardLooks.new_stack(self, coin, Vector3(0, TOP, -0.3))
 	_pot.scale *= Vector3(1.5, 1.0, 1.5)
-	_pot_label = _new_label(Vector3(0, TOP, -0.42), 32)
+	_pot_label = CardLooks.new_label(self, Vector3(0, TOP, -0.42), 32)
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.07
 	disc.bottom_radius = 0.07
@@ -552,83 +540,18 @@ func _build() -> void:
 	add_child(_button)
 
 
-func _new_card(at: Transform3D) -> MeshInstance3D:
-	var card := MeshInstance3D.new()
-	var sheet := PlaneMesh.new()
-	sheet.size = CARD
-	var face := StandardMaterial3D.new()
-	face.albedo_texture = preload("res://poker/cards.png")
-	face.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	face.uv1_scale = Vector3(CARD_CELL.x, CARD_CELL.y, 1.0)
-	# Any whiter and they glow.
-	face.albedo_color = Color(0.56, 0.56, 0.55)
-	face.roughness = 0.8
-	sheet.material = face
-	card.mesh = sheet
-	card.transform = at
-	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	card.hide()
-	add_child(card)
-	return card
-
-
-func _new_stack(coin: Mesh, at: Vector3) -> MeshInstance3D:
-	var stack := MeshInstance3D.new()
-	stack.mesh = coin
-	stack.position = at
-	stack.hide()
-	add_child(stack)
-	return stack
-
-
-func _new_label(at: Vector3, size: int) -> Label3D:
-	var label := Label3D.new()
-	label.font = preload("res://menu/fonts/lilita_one.woff2")
-	label.font_size = size
-	label.outline_size = 10
-	label.outline_modulate = Color(0.04, 0.045, 0.06, 0.9)
-	label.pixel_size = 0.00125
-	label.fixed_size = true
-	label.no_depth_test = true
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = at
-	add_child(label)
-	return label
-
-
-static func cell_of(card: int) -> Vector2:
-	return Vector2(card >> 2, card & 3)
-
-
-func _turn_up(card: MeshInstance3D, what: Variant) -> void:
-	card.visible = what != null
-	if card.visible:
-		var cell := cell_of(what)
-		if what == BACK:
-			cell = Vector2(0, 4)
-		card.mesh.material.uv1_offset = Vector3(cell.x * CARD_CELL.x, cell.y * CARD_CELL.y, 0.0)
-
-
-func _pile(stack: MeshInstance3D, coins: int) -> void:
-	stack.visible = coins > 0
-	if coins > 0:
-		var high := 0.02 + 0.022 * sqrt(coins)
-		stack.scale.y = high
-		stack.position.y = TOP + high / 2.0
-
-
 func _draw_table() -> void:
 	# Read from wherever this player sits.
 	var side := Basis(Vector3.UP, turn_of(maxi(my_seat(), 0)))
 	for i in 5:
 		_board_cards[i].transform = Transform3D(side.scaled(Vector3.ONE * BOARD_SCALE), side * Vector3((i - 2) * BOARD_GAP, TOP + 0.012, 0.0))
-		_turn_up(_board_cards[i], board[i] if i < board.size() else null)
+		CardLooks.turn_up(_board_cards[i], board[i] if i < board.size() else null)
 	for i in places.size():
 		var place := places[i]
 		for j in 2:
-			_turn_up(_cards[i * 2 + j], place.cards[j] if place.cards else null)
-		_pile(_stacks[i], place.chips if place.owner != NOBODY else 0)
-		_pile(_bets[i], place.bet if stage != PokerGame.Stage.SHOWDOWN else 0)
+			CardLooks.turn_up(_cards[i * 2 + j], place.cards[j] if place.cards else null)
+		CardLooks.pile(_stacks[i], TOP, place.chips if place.owner != NOBODY else 0)
+		CardLooks.pile(_bets[i], TOP, place.bet if stage != PokerGame.Stage.SHOWDOWN else 0)
 		var text := "" if place.owner == NOBODY else "%s   %d" % [name_of(i), place.chips]
 		if place.said and text:
 			text += "\n%s" % place.said
@@ -640,7 +563,7 @@ func _draw_table() -> void:
 	if stage == PokerGame.Stage.SHOWDOWN:
 		in_middle = 0
 	_pot.position = side * Vector3(0, 0, -0.42)
-	_pile(_pot, in_middle)
+	CardLooks.pile(_pot, TOP, in_middle)
 	_pot_label.position = side * Vector3(0.42, TOP + 0.03, -0.42)
 	_pot_label.text = "Pot %d" % pot if pot > 0 and stage != PokerGame.Stage.SHOWDOWN else ""
 	_button.visible = stage != PokerGame.Stage.WAITING

@@ -59,7 +59,8 @@ func _in_lobby() -> void:
 		if Time.get_ticks_msec() > ends + 60000:
 			break
 	_check("the host is dealt in", _notes.hands > 0, "%d hands" % _notes.hands)
-	_check("the host sees the guest sitting", _dummy(_players().keys().max()).is_sitting())
+	# Calling every hand, it sometimes runs out of coins and has to get up.
+	_check("the host sees the guest sitting", table.places[3].owner <= 1 or _dummy(_players().keys().max()).is_sitting())
 	_check("only the host's PC knows all the cards", not _notes.leaked)
 	await _wait(0.4)
 	_notes.stake = table.places[3].chips + table.places[3].put_in

@@ -46,41 +46,6 @@ func _ready() -> void:
 	_build_playing(screen)
 
 
-func _new_box(screen: Control, box: PanelContainer) -> MarginContainer:
-	var paint := StyleBoxFlat.new()
-	paint.bg_color = PANEL
-	paint.set_corner_radius_all(14)
-	box.add_theme_stylebox_override("panel", paint)
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.offset_bottom = -18.0
-	# Clear of the coins in the corner.
-	box.offset_left = -72.0
-	box.offset_right = -72.0
-	screen.add_child(box)
-	var edge := MarginContainer.new()
-	for side: String in ["left", "right", "top", "bottom"]:
-		edge.add_theme_constant_override("margin_" + side, 14)
-	box.add_child(edge)
-	return edge
-
-
-func _new_button(text: String, does: Callable, wide := 0.0) -> Button:
-	var button := Button.new()
-	return _set_up(button, text, does, wide)
-
-
-func _set_up(button: Button, text: String, does: Callable, wide := 0.0) -> Button:
-	button.text = text
-	button.custom_minimum_size.x = wide
-	button.pressed.connect(does)
-	button.mouse_entered.connect(func() -> void:
-		if not button.disabled:
-			button.grab_focus())
-	return button
-
-
 func _build_sitting_down(screen: Control) -> void:
 	var box := PanelContainer.new()
 	box.name = "SitDown"
@@ -210,7 +175,7 @@ func refresh() -> void:
 	var place := _table.places[seat]
 	for i in 2:
 		var card: int = place.cards[i] if place.cards else PokerTable.BACK
-		var cell := Vector2(0, 4) if card == PokerTable.BACK else PokerTable.cell_of(card)
+		var cell := Vector2(0, 4) if card == PokerTable.BACK else CardLooks.cell_of(card)
 		_cards[i].texture.region = Rect2(cell * CARD_SIZE, CARD_SIZE)
 		_cards[i].modulate.a = 1.0 if place.cards else 0.25
 	_hand.text = _sum_up(seat)
