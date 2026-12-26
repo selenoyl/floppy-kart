@@ -1,0 +1,197 @@
+extends Level
+## The first race: a lap around the lab the dummies are escaping from.
+
+const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
+const GRID_ROW := 5.5
+const GO_SECONDS := 1.0
+
+var _karts: Array[Kart] = []
+var _prop_starts := {}
+
+@onready var _road: TrackRoad = $Road
+@onready var _race: Race = $Race
+@onready var _place_label: Label = $RaceText/Place
+@onready var _lap_label: Label = $RaceText/Lap
+@onready var _big_label: Label = $RaceText/Big
+@onready var _results: Label = $RaceText/Results
+@onready var _hint: Label = $RaceText/Hint
+
+
+func _enter_tree() -> void:
+	for i in (MOST_KARTS if online else 1):
+		var kart: Kart = KART.instantiate()
+		kart.name = "Kart%d" % i
+		kart.stats = garage[i % garage.size()]
+		$Karts.add_child(kart)
+		_karts.append(kart)
+
+
+func _ready() -> void:
+	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
+		if is_ancestor_of(prop):
+			_prop_starts[prop] = prop.global_transform
+	for i in _karts.size():
+		_line_up(i)
+	super()
+	if multiplayer.is_server() and player.kart == null:
+		player.get_in(first_kart())
+
+
+func first_kart() -> Kart:
+	return _karts[0]
+
+
+func spot(slot: int) -> Vector3:
+	var beside := 2.4 if slot % 2 else -2.4
+	return _road.place_on(_grid_distance(slot), _grid_side(slot) + beside * 0.6, 0.1).origin
+
+
+func player_arrived(_id: int, dummy: Dummy, slot: int) -> void:
+	if _karts[slot].driver == null:
+		_line_up(slot)
+		dummy.get_in(_karts[slot])
+	if _race.phase == Race.Phase.COUNTDOWN or _race.phase == Race.Phase.RACING:
+		_race.racers.append(_racer(_id, slot, dummy))
+
+
+func press(dummy: Dummy, presses: int) -> void:
+	if _race.phase == Race.Phase.COUNTDOWN:
+		presses = 0
+	elif _race.phase == Race.Phase.RACING:
+		presses &= ~PlayerInput.NEXT_KART
+	super(dummy, presses)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var can_start := _race.phase in [Race.Phase.WAITING, Race.Phase.RESULTS]
+	if event.is_action_pressed("start_race") and can_start and multiplayer.is_server():
+		_start_race()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	var is_held := _race.phase == Race.Phase.COUNTDOWN
+	for kart in _karts:
+		kart.is_held = is_held
+	_show_race()
+
+
+func _start_race() -> void:
+	for prop: RigidBody3D in _prop_starts:
+		prop.global_transform = _prop_starts[prop]
+		prop.linear_velocity = Vector3.ZERO
+		prop.angular_velocity = Vector3.ZERO
+		prop.reset_physics_interpolation()
+	var entrants: Array[Race.Racer] = []
+	if sync:
+		for id: int in sync.people():
+			entrants.append(_racer(id, sync.players[id].slot, sync.players[id].dummy))
+	else:
+		entrants.append(_racer(1, 0, player))
+	for racer in entrants:
+		racer.dummy.place_at(spot(racer.slot), 0.0)
+	for i in _karts.size():
+		_line_up(i)
+	for racer in entrants:
+		racer.dummy.get_in(_karts[racer.slot])
+	_race.start(entrants)
+
+
+func _racer(id: int, slot: int, dummy: Dummy) -> Race.Racer:
+	var racer := Race.Racer.new()
+	racer.id = id
+	racer.slot = slot
+	racer.dummy = dummy
+	return racer
+
+
+## Puts a kart in its place on the starting grid.
+func _line_up(slot: int) -> void:
+	var place := _road.place_on(_grid_distance(slot), _grid_side(slot), 0.65)
+	_karts[slot].place_at(place.origin, place.basis.get_euler().y)
+
+
+func _grid_distance(slot: int) -> float:
+	return -4.0 - slot * GRID_ROW * 0.5
+
+
+func _grid_side(slot: int) -> float:
+	return 2.6 if slot % 2 else -2.6
+
+
+func _rescue_kart(kart: Kart) -> void:
+	var place := _road.place_on(_road.distance_along(kart.global_position), 0.0, 1.0)
+	kart.place_at(place.origin, place.basis.get_euler().y)
+
+
+func _rescue_dummy(dummy: Dummy) -> void:
+	var place := _road.place_on(_race.rescue_distance(dummy), 0.0, 0.5)
+	dummy.place_at(place.origin, place.basis.get_euler().y)
+
+
+## Back to the middle of the road, in the kart if there is one.
+func _reset(dummy: Dummy) -> void:
+	var place := _road.place_on(_race.rescue_distance(dummy), 0.0, 1.0)
+	if dummy.kart:
+		dummy.kart.place_at(place.origin, place.basis.get_euler().y)
+	elif not _road.has_on_it(dummy.global_position):
+		_rescue_dummy(dummy)
+	else:
+		super(dummy)
+
+
+func _show_race() -> void:
+	var mine := _race.racer_for(player)
+	var is_racing := _race.phase == Race.Phase.RACING and mine != null
+	_place_label.text = "%s / %d" % [PLACES[mine.place - 1], _race.racers.size()] if is_racing and _race.racers.size() > 1 else ""
+	_lap_label.text = "Lap %d / %d     %s" % [clampi(mine.lap, 1, _race.laps), _race.laps, _time_text(_race.clock)] if is_racing else ""
+	_big_label.text = _big_text(mine)
+	_results.visible = _race.phase == Race.Phase.RESULTS
+	if _results.visible:
+		_results.text = _results_text()
+	_hint.text = _hint_text(is_racing)
+
+
+func _big_text(mine: Race.Racer) -> String:
+	match _race.phase:
+		Race.Phase.COUNTDOWN:
+			return str(ceili(_race.clock))
+		Race.Phase.RACING:
+			if _race.clock < GO_SECONDS:
+				return "GO!"
+			if mine and mine.finished_at >= 0.0:
+				return "Finished %s!" % PLACES[mine.place - 1] if _race.racers.size() > 1 else "Finished!"
+			if _is_going_backwards():
+				return "Wrong way!"
+	return ""
+
+
+func _hint_text(is_racing: bool) -> String:
+	if is_racing:
+		return "" if _road.has_on_it(player.global_position) else "R: back to the track"
+	if _race.phase == Race.Phase.COUNTDOWN:
+		return ""
+	if not multiplayer.is_server():
+		return "Waiting for the host to start the race"
+	return "Enter: race again" if _race.phase == Race.Phase.RESULTS else "Enter: start the race     Tab: change kart"
+
+
+func _results_text() -> String:
+	var lines: Array[String] = []
+	for racer in _race.racers:
+		var who := "You" if racer.dummy == player else "Player %d" % (racer.slot + 1)
+		var time := _time_text(racer.finished_at) if racer.finished_at >= 0.0 else "Did not finish"
+		lines.append("%s   %s   %s" % [PLACES[racer.place - 1], who, time])
+	return "\n".join(lines)
+
+
+func _time_text(seconds: float) -> String:
+	return "%d:%05.2f" % [int(seconds / 60.0), fmod(seconds, 60.0)]
+
+
+func _is_going_backwards() -> bool:
+	var kart := player.kart
+	if kart == null or kart.linear_velocity.length() < 5.0:
+		return false
+	var ahead := -_road.place_on(_road.distance_along(kart.global_position)).basis.z
+	return kart.linear_velocity.normalized().dot(ahead) < -0.5

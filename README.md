@@ -30,7 +30,13 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |
 | Tuning sliders | T | |
+| Start the race | Enter | D-pad up |
 | Menu | Esc | Start |
+
+## Race
+
+Pick **Race: the Lab**, then press Enter to start. It's 3 laps. R puts you back on the track.
+To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
 
 ## Play together
 
@@ -64,7 +70,10 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/stunt_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/race_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
+    godot --headless --path . -s tests/online_race_test.gd
+    godot --headless --path . -s tests/online_race_test.gd -- lag

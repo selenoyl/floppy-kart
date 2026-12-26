@@ -74,6 +74,29 @@ layout_mode = 2
 text = "Quit"
 alignment = 0
 
+[node name="Where" type="VBoxContainer" parent="Screen/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="LabTrack" type="Button" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Race: the Lab"
+alignment = 0
+
+[node name="TestBox" type="Button" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Goof around: the test box"
+alignment = 0
+
+[node name="WhereBack" type="Button" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"
+alignment = 0
+
 [node name="Join" type="VBoxContainer" parent="Screen/Column"]
 unique_name_in_owner = true
 visible = false

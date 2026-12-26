@@ -24,12 +24,12 @@ var sync: WorldSync
 func _enter_tree() -> void:
 	if online:
 		_add_karts_for_everyone()
-		$Player.position = spot(0)
 
 
 func _ready() -> void:
 	player.kart_changed.connect(_on_kart_changed)
 	if online:
+		player.position = spot(0)
 		_start_online()
 	else:
 		player.get_in(first_kart())

@@ -31,11 +31,13 @@ const BAIL_OUT_SPEED := 7.0
 const SAFE_SECONDS_IN_KART := 3.0
 const HIP_HEIGHT := 0.6
 const SEATED_HIP_HEIGHT := 0.09
-const CONES_AND_WORLD := 1
+const WORLD := 1
 const KARTS := 2
 const PEOPLE := 4
 const PARTS := 8
 const KART_SHELLS := 16
+## Light loose things, like cones. Karts plough through these without slowing.
+const PROPS := 32
 const HEAVIEST_CARRY := 50.0
 const CARRY_HEIGHT := 1.95
 const CARRY_SLOWDOWN := 0.75
@@ -56,7 +58,7 @@ const SHAKE_OFF_TURN := 1.0
 const SHAKE_OFF_SECONDS := 0.7
 ## Violent hits can pull joints apart; past this gap they snap back.
 const MOST_JOINT_GAP := 0.08
-const PART_HITS := CONES_AND_WORLD | PEOPLE | PARTS | KART_SHELLS
+const PART_HITS := WORLD | PROPS | PEOPLE | PARTS | KART_SHELLS
 
 ## Which part each part hangs from. Legs hang from the root so that leaning the
 ## torso does not swing them.
@@ -461,7 +463,7 @@ func _reach() -> void:
 		sphere.radius = HAND_REACH
 		query.shape = sphere
 		query.transform = Transform3D(Basis.IDENTITY, from)
-		query.collision_mask = CONES_AND_WORLD | PEOPLE | PARTS | KARTS
+		query.collision_mask = WORLD | PROPS | PEOPLE | PARTS | KARTS
 		for hit in state_space.intersect_shape(query, 16):
 			var body := hit.collider as RigidBody3D
 			var person := hit.collider as Dummy
@@ -758,7 +760,7 @@ func _start_climbing_out(to: Transform3D) -> void:
 
 func _floor_below(point: Vector3) -> Vector3:
 	var ray := PhysicsRayQueryParameters3D.create(
-			point + Vector3.UP * 0.5, point + Vector3.DOWN * 2.0, CONES_AND_WORLD | KART_SHELLS)
+			point + Vector3.UP * 0.5, point + Vector3.DOWN * 2.0, WORLD | PROPS | KART_SHELLS)
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.position if hit else point
 
@@ -771,7 +773,7 @@ func _has_room(point: Vector3) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _capsule.shape
 	query.transform = Transform3D(Basis.IDENTITY, point + _capsule.position)
-	query.collision_mask = CONES_AND_WORLD | KART_SHELLS | PEOPLE
+	query.collision_mask = WORLD | PROPS | KART_SHELLS | PEOPLE
 	query.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
@@ -891,7 +893,7 @@ func _place_to_stand() -> Vector3:
 		for step in (8 if ring > 0.0 else 1):
 			var spot := middle + Basis(Vector3.UP, step * TAU / 8.0) * Vector3(ring, 0.0, 0.0)
 			var ray := PhysicsRayQueryParameters3D.create(
-					spot + Vector3.UP * 0.3, spot + Vector3.DOWN * 1.2, CONES_AND_WORLD | KART_SHELLS)
+					spot + Vector3.UP * 0.3, spot + Vector3.DOWN * 1.2, WORLD | PROPS | KART_SHELLS)
 			var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 			if hit and _has_room(hit.position + Vector3.UP * 0.05):
 				return hit.position

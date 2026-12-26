@@ -15,6 +15,11 @@ var _notes := {}
 var _notes_file := "user://online_test_%d.json" % _port
 
 
+## Which level to play, numbered as in Game.LEVELS.
+func _level() -> int:
+	return 1
+
+
 ## Tests running at the same time need different ports.
 func _first_port() -> int:
 	return 24600
@@ -68,7 +73,7 @@ func _be_host() -> void:
 		relay.start(_port + 1, _port)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_notes_file))
 	_game.online.port = _port
-	_game.get_node("StartMenu").host.emit()
+	_game.get_node("StartMenu").host.emit(_level())
 	await _wait(0.2)
 	_check("hosting gives a code", _game.online.code.length() == 8, _game.online.code)
 	var arguments := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", get_script().resource_path, "--", "guest"]

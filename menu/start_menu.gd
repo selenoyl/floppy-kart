@@ -2,12 +2,16 @@ class_name StartMenu
 extends CanvasLayer
 ## The first thing you see: play alone, host, join, settings or quit.
 
-signal play_alone
-signal host
+## Levels are numbered as in Game.LEVELS.
+signal play_alone(level: int)
+signal host(level: int)
 signal join(code: String)
 signal cancel_joining
 
+var _is_hosting := false
+
 @onready var _main: Control = %Main
+@onready var _where: Control = %Where
 @onready var _join: Control = %Join
 @onready var _waiting: Control = %Waiting
 @onready var _settings: SettingsPage = %Settings
@@ -16,8 +20,11 @@ signal cancel_joining
 
 
 func _ready() -> void:
-	%PlayAlone.pressed.connect(play_alone.emit)
-	%Host.pressed.connect(host.emit)
+	%PlayAlone.pressed.connect(_choose_where.bind(false))
+	%Host.pressed.connect(_choose_where.bind(true))
+	%LabTrack.pressed.connect(_pick_level.bind(0))
+	%TestBox.pressed.connect(_pick_level.bind(1))
+	%WhereBack.pressed.connect(open)
 	%JoinPage.pressed.connect(open_join)
 	%OpenSettings.pressed.connect(_open_settings)
 	%Quit.pressed.connect(get_tree().quit)
@@ -44,6 +51,19 @@ func show_waiting() -> void:
 	%Cancel.grab_focus()
 
 
+func _choose_where(is_hosting: bool) -> void:
+	_is_hosting = is_hosting
+	_show_page(_where, "")
+	%LabTrack.grab_focus()
+
+
+func _pick_level(level: int) -> void:
+	if _is_hosting:
+		host.emit(level)
+	else:
+		play_alone.emit(level)
+
+
 func _open_settings() -> void:
 	_show_page(_settings, "")
 	_settings.open()
@@ -51,7 +71,7 @@ func _open_settings() -> void:
 
 func _show_page(page: Control, message: String) -> void:
 	show()
-	for other: Control in [_main, _join, _waiting, _settings]:
+	for other: Control in [_main, _where, _join, _waiting, _settings]:
 		other.visible = other == page
 	_message.text = message
 	_message.visible = message != ""

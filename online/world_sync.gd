@@ -19,6 +19,8 @@ const STEPS_BETWEEN_UPDATES := 2
 const STEPS_PER_MESSAGE := 5
 const MOST_WAITING_STEPS := 8
 const SHOW_LATE_BY := 6.0
+## When updates stop coming, karts roll on at the last known speed this long.
+const MOST_STEPS_TO_GUESS := 12.0
 const HISTORY_STEPS := 180
 ## Further off than this, jump there instead of sliding.
 const JUMP_DISTANCE := 3.0
@@ -139,8 +141,8 @@ func _ready() -> void:
 	for prop in _props:
 		prop.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		prop.freeze = true
-		# My kart would hit these like walls. The host works out the bump.
-		prop.collision_layer = 0
+		# A frozen thing that touches karts would stop mine dead.
+		prop.collision_mask = 0
 	_hello.rpc_id(1, VERSION)
 
 
@@ -551,13 +553,15 @@ func _show_everything() -> void:
 	var from := _updates[0]
 	var to := _updates[mini(1, _updates.size() - 1)]
 	var share := clampf((_showing - from.step) / maxf(to.step - from.step, 1.0), 0.0, 1.0)
+	var gap := (to.step - from.step) / float(Engine.physics_ticks_per_second)
+	var overdue := clampf(_showing - to.step, 0.0, MOST_STEPS_TO_GUESS) / Engine.physics_ticks_per_second
 	for i in _karts.size():
 		_karts[i].is_puppet = me.state != Dummy.State.DRIVING or me.kart != _karts[i]
 		if _karts[i].is_puppet:
-			_show_kart(_karts[i], from.karts[i], to.karts[i], share)
+			_show_kart(_karts[i], from.karts[i], to.karts[i], share, gap, overdue)
 	for id: int in from.dummies:
 		if id in players and players[id].dummy != me:
-			_show_dummy(players[id].dummy, from.dummies[id], to.dummies.get(id, from.dummies[id]), share)
+			_show_dummy(players[id].dummy, from.dummies[id], to.dummies.get(id, from.dummies[id]), share, gap)
 	for i: int in _prop_places:
 		var prop := _props[i]
 		var place: Transform3D = _prop_places[i]
@@ -565,23 +569,28 @@ func _show_everything() -> void:
 		prop.global_transform = place if is_far else prop.global_transform.interpolate_with(place, 0.3)
 
 
-func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float) -> void:
+## Whether something was put somewhere else, rather than moving there itself.
+func _was_moved(from: Vector3, speed: Vector3, to: Vector3, seconds: float) -> bool:
+	return to.distance_to(from + speed * seconds) > JUMP_DISTANCE
+
+
+func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, gap: float) -> void:
 	dummy.is_holding = from.is_holding
 	dummy.is_carried = from.is_carried
 	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
 	dummy.hang_on_to(_kart(from.hanging_on))
 	# Getting up moves a body's middle to its feet; that isn't real movement.
-	if from.state != to.state or from.place.distance_to(to.place) > JUMP_DISTANCE:
+	if from.state != to.state or _was_moved(from.place, from.speed, to.place, gap):
 		share = 0.0
 	dummy.follow(from.place.lerp(to.place, share), lerp_angle(from.yaw, to.yaw, share), from.speed.lerp(to.speed, share), from.on_floor)
 
 
-func _show_kart(kart: Kart, from: KartState, to: KartState, share: float) -> void:
-	if from.place.distance_to(to.place) > JUMP_DISTANCE:
+func _show_kart(kart: Kart, from: KartState, to: KartState, share: float, gap: float, overdue: float) -> void:
+	if _was_moved(from.place, from.speed, to.place, gap):
 		share = 0.0
 	kart.steer = lerpf(from.steer, to.steer, share)
 	kart.throttle = from.throttle
-	kart.follow(from.place.lerp(to.place, share), from.turn.slerp(to.turn, share), from.speed.lerp(to.speed, share), from.spin)
+	kart.follow(from.place.lerp(to.place, share) + to.speed * overdue, from.turn.slerp(to.turn, share), from.speed.lerp(to.speed, share), from.spin)
 	kart.show_sparks(from.drift_side != 0, from.boosting, from.boost_level)
 
 #endregion

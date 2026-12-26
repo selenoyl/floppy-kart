@@ -43,6 +43,8 @@ var is_puppet := false:
 	set(value):
 		is_puppet = value
 		gravity_scale = 0.0 if value else 1.0
+## True while waiting for a race to start: the engine does nothing.
+var is_held := false
 var wheels_on_ground := 0
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
@@ -255,6 +257,8 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	if boost_left > 0.0:
 		target = stats.top_speed * stats.boost_power
 		rate = stats.acceleration * BOOST_ACCELERATION
+	elif is_held:
+		pass
 	elif throttle > 0.0:
 		target = stats.top_speed * throttle
 		if speed < -0.5:

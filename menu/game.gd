@@ -2,7 +2,7 @@ class_name Game
 extends Node
 ## Switches between the start menu and playing.
 
-const LEVELS: Array[String] = ["res://levels/test_box.tscn"]
+const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test_box.tscn"]
 const BACKDROP := preload("res://menu/backdrop.tscn")
 
 var _level: Node
@@ -16,7 +16,7 @@ var _backdrop: Node
 func _ready() -> void:
 	Settings.load_saved()
 	Settings.apply_screen()
-	_menu.play_alone.connect(_start_level.bind(0, false))
+	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
 	_menu.join.connect(_join)
 	_menu.cancel_joining.connect(_cancel_joining)
@@ -50,12 +50,12 @@ func back_to_menu(message := "") -> void:
 	_menu.open(message)
 
 
-func _host() -> void:
-	var problem := online.host(0)
+func _host(which: int) -> void:
+	var problem := online.host(which)
 	if problem:
 		_menu.open(problem)
 	else:
-		_start_level(0, true)
+		_start_level(which, true)
 
 
 func _join(code: String) -> void:

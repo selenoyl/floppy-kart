@@ -1,0 +1,103 @@
+extends "res://tests/online_test.gd"
+## Two copies of the game race a lap of the Lab track against each other, each
+## with a robot driver. Add "-- lag" to test over a poor connection.
+## Run: godot --headless --path . -s tests/online_race_test.gd
+
+const Autopilot := preload("res://tests/autopilot.gd")
+const DRIVING := 2
+const RACING := 2
+const RESULTS := 3
+
+var _link: Node
+
+
+func _level() -> int:
+	return 0
+
+
+func _first_port() -> int:
+	return 24900 + 40 * int(OS.get_environment("N"))
+
+
+func _initialize() -> void:
+	_link = load("res://tests/test_link.gd").new()
+	_link.name = "Link"
+	root.add_child(_link)
+	super()
+
+
+func _test_codes() -> void:
+	pass
+
+
+func _host_plays(me: Node, guest: Node) -> void:
+	var race: Node = _game._level.get_node("Race")
+	await _wait(1.0)
+	_check("guest starts in a kart", guest.state == DRIVING and guest.kart != null and guest.kart != me.kart)
+	race.laps = 1
+	_press("start_race")
+	await _wait(0.5)
+	_check("two racers", race.racers.size() == 2)
+	await _race_along(race, me)
+	_check("race ends", race.phase == RESULTS)
+	var times := {}
+	for racer in race.racers:
+		times[racer.id] = racer.finished_at
+	_check("both finish", times.values().min() > 0.0, str(times.values()))
+	await _until(func() -> bool: return _link.notes.has("reports"), 10.0)
+	var notes: Dictionary = _link.notes
+	_check("guest sees the same results", notes.get("times", {}) == times and notes.order == race.racers.map(func(racer: Object) -> int: return racer.id))
+	_check("guest races smoothly", notes.roughest < 0.35, "roughest step %.3f m" % notes.roughest)
+	_check("guest is rarely corrected", notes.corrections < 0.05, "off by over 1 m %.1f%% of the time" % (notes.corrections * 100.0))
+	_check("guest sees the host's kart move smoothly", notes.host_roughest < 0.35, "roughest step %.3f m" % notes.host_roughest)
+	_game.back_to_menu()
+
+
+func _guest_plays(me: Node, host: Node, sync: Node) -> void:
+	var race: Node = _game._level.get_node("Race")
+	await _until(func() -> bool: return race.phase == RACING, 20.0)
+	var notes := {roughest = 0.0, host_roughest = 0.0, corrections = 0.0}
+	var last := [me.global_position, host.global_position]
+	var moves := [Vector3.ZERO, Vector3.ZERO]
+	var steps := 0
+	while race.phase == RACING and steps < 60 * 70:
+		if me.state == DRIVING:
+			Autopilot.drive(me.kart, _game._level.get_node("Road"))
+		await physics_frame
+		steps += 1
+		notes.corrections += float(sync._kart_correction.length() > 1.0)
+		var at := [me.global_position, host.global_position]
+		for i in 2:
+			var move: Vector3 = at[i] - last[i]
+			if steps > 30 and [me, host][i].state == DRIVING:
+				var key: String = ["roughest", "host_roughest"][i]
+				notes[key] = maxf(notes[key], move.distance_to(moves[i]))
+			moves[i] = move
+			last[i] = at[i]
+	_stop()
+	notes.corrections /= steps
+	notes.times = {}
+	notes.order = []
+	for racer in race.racers:
+		notes.times[racer.id] = racer.finished_at
+		notes.order.append(racer.id)
+	_link.report.rpc_id(1, notes)
+	await _until(func() -> bool: return _game._level == null, 10.0)
+
+
+func _race_along(race: Node, me: Node) -> void:
+	await _until(func() -> bool: return race.phase == RACING, 6.0)
+	# Give the guest a head start, so they don't fight for the same line.
+	await _wait(1.5)
+	var steps := 0
+	while race.phase == RACING and steps < 60 * 70:
+		if me.state == DRIVING:
+			Autopilot.drive(me.kart, _game._level.get_node("Road"))
+		await physics_frame
+		steps += 1
+	_stop()
+
+
+func _stop() -> void:
+	for action in ["accelerate", "steer_left", "steer_right"]:
+		Input.action_release(action)
