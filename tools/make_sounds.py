@@ -238,3 +238,7 @@ def cantina():
 
 
 save("cantina", cantina(), 0.7, loop=True)
+save("coin", np.concatenate([fade_out(tone(0.055, 1318), 8), fade_out(tone(0.4, 1976), 11) + 0.35 * fade_out(tone(0.4, 3952), 16)]), 0.55)
+save("buy", sum(np.pad(fade_out(tone(0.45, f) + 0.4 * tone(0.45, f * 2), 10), (int(RATE * d), int(RATE * 0.3) - int(RATE * d))) for d, f in ((0.0, 1047), (0.08, 1319), (0.16, 1568), (0.24, 2093))) + np.pad(fade_out(noise(0.12, 2500, 8000), 40) * 0.5, (0, int(RATE * 0.75) - int(RATE * 0.12))), 0.6)
+save("nope", notes([220, 175], 0.16, 0.11), 0.4)
+save("pool", fade_out(tone(0.09, 2300), 60) + 0.6 * fade_out(tone(0.09, 3700), 80) + 0.4 * fade_out(noise(0.09, 1500, 7000), 90), 0.6)

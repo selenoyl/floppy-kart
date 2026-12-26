@@ -86,14 +86,34 @@ someone starts a fight. Walk over a weapon to take it and press Q to drop it. We
 | Rubber chicken | Squeaks. Reaches further than a fist |
 | Nut blunderbuss | Blows away everyone in front of it, and kicks |
 | Tennis ball gun | Hold left click. Enough balls in a row knock people over |
+| Pool cue | Longest reach of them all. Also plays pool |
+
+Stand at the **pool table** with a cue, look where the white ball should go, hold left click and let go.
+Every ball sunk pays 5 coins, clearing the table 25 more, and sinking the white one costs 5. Leave the
+black one for last.
+
+The races are through the shutters. They open for whoever can start a race, which online is the host, and
+the race starts once that player has walked through.
 
 `items/weapon.gd` has their numbers. `breakroom/patron_brain.gd` runs the regulars.
+
+## Coins
+
+They lie about on the tracks: silver is worth 1, gold 10 and red 50. Finishing a race pays too. Getting
+knocked out spills some of them, and getting blown to pieces spills most, for anyone to pick up. Going
+limp on purpose doesn't.
+
+Step onto the mat at the **Wardrobe** in the Break Room to spend them on hats, hair, eyes, mouths, whiskers,
+jackets and kart upgrades. Point at something to try it on. Everyone online sees what you wear.
+
+`outfits/outfit.gd` lists the clothes and prices, and `tools/make_outfits.gd` makes them.
+`karts/upgrades.gd` has the upgrades.
 
 ## Play together
 
 One player picks **Host game**, which opens the Break Room, and reads out the join code in the corner.
 Everyone else picks **Join game** and types it in. Esc shows the code and the race settings. The host
-chooses the track and the number of AI racers there and presses **Start**, or just stands in one of the
+chooses the track and the number of AI racers there and presses **Start**, or just walks through one of the
 race doors. After the results, everyone goes back to the Break Room with their points. The host can also take everyone back from the pause menu. Friends can
 join in the middle of a race too.
 
@@ -117,6 +137,8 @@ To try it alone, open the game twice.
 
 Getting out at speed means bailing out.
 
+Take enough punches and an arm or a leg comes off for a while. Take more and all of you does.
+
 To steal a kart, grab it with right click and hang on for 2 seconds. Hard turns shake people off.
 
 Hold a drift until the sparks turn blue or orange, then let go for a boost. Orange lasts longer.
@@ -134,6 +156,8 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
 ## Test
 
     godot --headless --fixed-fps 60 --path . -s tests/drive_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/coin_test.gd
+    godot --headless --path . -s tests/online_room_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/stunt_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd

@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://dummies/dummy.gd" id="e0"]
 [ext_resource type="Shader" path="res://dummies/chest_skin.gdshader" id="e1"]
-[ext_resource type="AudioStream" path="res://sounds/thud.wav" id="e2"]
-[ext_resource type="Script" path="res://dummies/dummy_sounds.gd" id="e3"]
-[ext_resource type="Script" path="res://items/item_view.gd" id="e4"]
-[ext_resource type="AudioStream" path="res://sounds/blower.wav" id="e5"]
-[ext_resource type="AudioStream" path="res://sounds/pop.wav" id="e6"]
-[ext_resource type="Script" path="res://dummies/dizzy.gd" id="e7"]
+[ext_resource type="Shader" path="res://dummies/ear_skin.gdshader" id="e2"]
+[ext_resource type="AudioStream" path="res://sounds/thud.wav" id="e3"]
+[ext_resource type="Script" path="res://dummies/dummy_sounds.gd" id="e4"]
+[ext_resource type="Script" path="res://items/item_view.gd" id="e5"]
+[ext_resource type="AudioStream" path="res://sounds/blower.wav" id="e6"]
+[ext_resource type="AudioStream" path="res://sounds/pop.wav" id="e7"]
+[ext_resource type="Script" path="res://dummies/dizzy.gd" id="e8"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_color = Color(0.98, 0.78, 0.1, 1)
@@ -97,203 +98,206 @@ rings = 6
 material = SubResource("s1")
 size = Vector3(0.1, 0.02, 0.02)
 
-[sub_resource type="SphereMesh" id="s17"]
-material = SubResource("s1")
-radius = 0.055
-height = 0.11
-radial_segments = 12
-rings = 6
+[sub_resource type="ShaderMaterial" id="s17"]
+shader = ExtResource("e2")
 
 [sub_resource type="SphereMesh" id="s18"]
-material = SubResource("s1")
+material = SubResource("s17")
 radius = 0.055
 height = 0.11
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s19"]
+[sub_resource type="SphereMesh" id="s19"]
+material = SubResource("s17")
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="s20"]
 radius = 0.07
 height = 0.32
 
-[sub_resource type="CapsuleMesh" id="s20"]
+[sub_resource type="CapsuleMesh" id="s21"]
 material = SubResource("s0")
 radius = 0.07
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s21"]
+[sub_resource type="SphereMesh" id="s22"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s22"]
+[sub_resource type="CapsuleShape3D" id="s23"]
 radius = 0.07
 height = 0.32
 
-[sub_resource type="CapsuleMesh" id="s23"]
+[sub_resource type="CapsuleMesh" id="s24"]
 material = SubResource("s0")
 radius = 0.065
 height = 0.32
 radial_segments = 12
 rings = 3
-
-[sub_resource type="SphereMesh" id="s24"]
-material = SubResource("s1")
-radius = 0.075
-height = 0.15
-radial_segments = 12
-rings = 6
 
 [sub_resource type="SphereMesh" id="s25"]
 material = SubResource("s1")
+radius = 0.075
+height = 0.15
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s26"]
+material = SubResource("s1")
 radius = 0.09
 height = 0.18
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s26"]
+[sub_resource type="CapsuleShape3D" id="s27"]
 radius = 0.085
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s27"]
+[sub_resource type="CapsuleMesh" id="s28"]
 material = SubResource("s0")
 radius = 0.085
 height = 0.34
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CapsuleShape3D" id="s28"]
+[sub_resource type="CapsuleShape3D" id="s29"]
 radius = 0.08
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s29"]
+[sub_resource type="CapsuleMesh" id="s30"]
 material = SubResource("s0")
 radius = 0.075
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s30"]
+[sub_resource type="SphereMesh" id="s31"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxMesh" id="s31"]
+[sub_resource type="BoxMesh" id="s32"]
 material = SubResource("s1")
 size = Vector3(0.14, 0.09, 0.27)
 
-[sub_resource type="CapsuleShape3D" id="s32"]
+[sub_resource type="CapsuleShape3D" id="s33"]
 radius = 0.07
 height = 0.32
 
-[sub_resource type="CapsuleMesh" id="s33"]
+[sub_resource type="CapsuleMesh" id="s34"]
 material = SubResource("s0")
 radius = 0.07
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s34"]
+[sub_resource type="SphereMesh" id="s35"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s35"]
+[sub_resource type="CapsuleShape3D" id="s36"]
 radius = 0.07
 height = 0.32
 
-[sub_resource type="CapsuleMesh" id="s36"]
+[sub_resource type="CapsuleMesh" id="s37"]
 material = SubResource("s0")
 radius = 0.065
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s37"]
+[sub_resource type="SphereMesh" id="s38"]
 material = SubResource("s1")
 radius = 0.075
 height = 0.15
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s38"]
+[sub_resource type="SphereMesh" id="s39"]
 material = SubResource("s1")
 radius = 0.09
 height = 0.18
 radial_segments = 12
 rings = 6
 
-[sub_resource type="CapsuleShape3D" id="s39"]
+[sub_resource type="CapsuleShape3D" id="s40"]
 radius = 0.085
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s40"]
+[sub_resource type="CapsuleMesh" id="s41"]
 material = SubResource("s0")
 radius = 0.085
 height = 0.34
 radial_segments = 12
 rings = 3
 
-[sub_resource type="CapsuleShape3D" id="s41"]
+[sub_resource type="CapsuleShape3D" id="s42"]
 radius = 0.08
 height = 0.34
 
-[sub_resource type="CapsuleMesh" id="s42"]
+[sub_resource type="CapsuleMesh" id="s43"]
 material = SubResource("s0")
 radius = 0.075
 height = 0.32
 radial_segments = 12
 rings = 3
 
-[sub_resource type="SphereMesh" id="s43"]
+[sub_resource type="SphereMesh" id="s44"]
 material = SubResource("s1")
 radius = 0.085
 height = 0.17
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxMesh" id="s44"]
+[sub_resource type="BoxMesh" id="s45"]
 material = SubResource("s1")
 size = Vector3(0.14, 0.09, 0.27)
 
-[sub_resource type="StandardMaterial3D" id="s45"]
+[sub_resource type="StandardMaterial3D" id="s46"]
 shading_mode = 0
 vertex_color_use_as_albedo = true
 
-[sub_resource type="SphereMesh" id="s46"]
+[sub_resource type="SphereMesh" id="s47"]
 radius = 0.15
 height = 0.3
 radial_segments = 6
 rings = 3
-material = SubResource("s45")
+material = SubResource("s46")
 
-[sub_resource type="Curve" id="s47"]
+[sub_resource type="Curve" id="s48"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="StandardMaterial3D" id="s48"]
+[sub_resource type="StandardMaterial3D" id="s49"]
 shading_mode = 0
 vertex_color_use_as_albedo = true
 
-[sub_resource type="SphereMesh" id="s49"]
+[sub_resource type="SphereMesh" id="s50"]
 radius = 0.1
 height = 0.2
 radial_segments = 6
 rings = 3
-material = SubResource("s48")
+material = SubResource("s49")
 
-[sub_resource type="Curve" id="s50"]
+[sub_resource type="Curve" id="s51"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="StandardMaterial3D" id="s51"]
+[sub_resource type="StandardMaterial3D" id="s52"]
 transparency = 1
 albedo_color = Color(0.75, 0.92, 1, 0.28)
 roughness = 0.05
@@ -301,79 +305,79 @@ rim_enabled = true
 rim = 1.0
 cull_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="s52"]
+[sub_resource type="StandardMaterial3D" id="s53"]
 albedo_color = Color(1, 0.96, 0.86, 1)
 metallic = 0
 roughness = 0.6
 
-[sub_resource type="SphereMesh" id="s53"]
-material = SubResource("s52")
+[sub_resource type="SphereMesh" id="s54"]
+material = SubResource("s53")
 radius = 0.13
 height = 0.221
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s54"]
-material = SubResource("s52")
+[sub_resource type="SphereMesh" id="s55"]
+material = SubResource("s53")
 radius = 0.08
 height = 0.136
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s55"]
-material = SubResource("s52")
+[sub_resource type="SphereMesh" id="s56"]
+material = SubResource("s53")
 radius = 0.09
 height = 0.153
 radial_segments = 12
 rings = 6
 
-[sub_resource type="SphereMesh" id="s56"]
-material = SubResource("s52")
+[sub_resource type="SphereMesh" id="s57"]
+material = SubResource("s53")
 radius = 0.08
 height = 0.136
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="s57"]
-material = SubResource("s52")
-radius = 0.06
-height = 0.102
 radial_segments = 12
 rings = 6
 
 [sub_resource type="SphereMesh" id="s58"]
-material = SubResource("s52")
-radius = 0.08
-height = 0.136
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="s59"]
-material = SubResource("s52")
+material = SubResource("s53")
 radius = 0.06
 height = 0.102
 radial_segments = 12
 rings = 6
 
+[sub_resource type="SphereMesh" id="s59"]
+material = SubResource("s53")
+radius = 0.08
+height = 0.136
+radial_segments = 12
+rings = 6
+
 [sub_resource type="SphereMesh" id="s60"]
-material = SubResource("s51")
+material = SubResource("s53")
+radius = 0.06
+height = 0.102
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s61"]
+material = SubResource("s52")
 radius = 1.5
 height = 2.7
 radial_segments = 14
 rings = 7
 
-[sub_resource type="StandardMaterial3D" id="s61"]
+[sub_resource type="StandardMaterial3D" id="s62"]
 shading_mode = 0
 vertex_color_use_as_albedo = true
 
-[sub_resource type="SphereMesh" id="s62"]
+[sub_resource type="SphereMesh" id="s63"]
 radius = 0.15
 height = 0.3
 radial_segments = 6
 rings = 3
-material = SubResource("s61")
+material = SubResource("s62")
 
-[sub_resource type="Curve" id="s63"]
+[sub_resource type="Curve" id="s64"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -472,11 +476,11 @@ mesh = SubResource("s16")
 
 [node name="EarL" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0, 0)
-mesh = SubResource("s17")
+mesh = SubResource("s18")
 
 [node name="EarR" type="MeshInstance3D" parent="Parts/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0, 0)
-mesh = SubResource("s18")
+mesh = SubResource("s19")
 
 [node name="ArmL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -493,15 +497,15 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ArmL"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s20")
+mesh = SubResource("s21")
 
 [node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s21")
+mesh = SubResource("s22")
 
 [node name="ForearmL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -518,19 +522,19 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ForearmL"]
-shape = SubResource("s22")
+shape = SubResource("s23")
 
 [node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s23")
+mesh = SubResource("s24")
 
 [node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("s24")
+mesh = SubResource("s25")
 
 [node name="Hand" type="MeshInstance3D" parent="Parts/ForearmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("s25")
+mesh = SubResource("s26")
 
 [node name="ThighL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -547,11 +551,11 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ThighL"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s27")
+mesh = SubResource("s28")
 
 [node name="ShinL" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -568,19 +572,19 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ShinL"]
-shape = SubResource("s28")
+shape = SubResource("s29")
 
 [node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s29")
+mesh = SubResource("s30")
 
 [node name="Knee" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s30")
+mesh = SubResource("s31")
 
 [node name="Foot" type="MeshInstance3D" parent="Parts/ShinL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
-mesh = SubResource("s31")
+mesh = SubResource("s32")
 
 [node name="ArmR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -597,15 +601,15 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ArmR"]
-shape = SubResource("s32")
+shape = SubResource("s33")
 
 [node name="PaintArm" type="MeshInstance3D" parent="Parts/ArmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s33")
+mesh = SubResource("s34")
 
 [node name="Shoulder" type="MeshInstance3D" parent="Parts/ArmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s34")
+mesh = SubResource("s35")
 
 [node name="ForearmR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -622,19 +626,19 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ForearmR"]
-shape = SubResource("s35")
+shape = SubResource("s36")
 
 [node name="PaintForearm" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s36")
+mesh = SubResource("s37")
 
 [node name="Elbow" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("s37")
+mesh = SubResource("s38")
 
 [node name="Hand" type="MeshInstance3D" parent="Parts/ForearmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("s38")
+mesh = SubResource("s39")
 
 [node name="ThighR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -651,11 +655,11 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ThighR"]
-shape = SubResource("s39")
+shape = SubResource("s40")
 
 [node name="PaintThigh" type="MeshInstance3D" parent="Parts/ThighR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s40")
+mesh = SubResource("s41")
 
 [node name="ShinR" type="RigidBody3D" parent="Parts"]
 top_level = true
@@ -672,19 +676,19 @@ linear_damp = 0.1
 angular_damp = 1.4
 
 [node name="Shape" type="CollisionShape3D" parent="Parts/ShinR"]
-shape = SubResource("s41")
+shape = SubResource("s42")
 
 [node name="PaintShin" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s42")
+mesh = SubResource("s43")
 
 [node name="Knee" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-mesh = SubResource("s43")
+mesh = SubResource("s44")
 
 [node name="Foot" type="MeshInstance3D" parent="Parts/ShinR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.05)
-mesh = SubResource("s44")
+mesh = SubResource("s45")
 
 [node name="Torso" type="ConeTwistJoint3D" parent="Joints"]
 top_level = true
@@ -775,7 +779,7 @@ max_distance = 45.0
 volume_db = -4.0
 unit_size = 6.0
 max_distance = 45.0
-stream = ExtResource("e2")
+stream = ExtResource("e3")
 
 [node name="Hands" type="AudioStreamPlayer3D" parent="Parts/Torso"]
 volume_db = -4.0
@@ -783,11 +787,11 @@ unit_size = 6.0
 max_distance = 45.0
 
 [node name="Sounds" type="Node" parent="."]
-script = ExtResource("e3")
+script = ExtResource("e4")
 
 [node name="ItemView" type="Node3D" parent="Parts/Torso"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.22, 0.05)
-script = ExtResource("e4")
+script = ExtResource("e5")
 
 [node name="Hold" type="Node3D" parent="Parts/Torso/ItemView"]
 
@@ -797,13 +801,13 @@ cast_shadow = 0
 amount = 90
 lifetime = 0.55
 local_coords = true
-mesh = SubResource("s46")
+mesh = SubResource("s47")
 direction = Vector3(0, 0, -1)
 spread = 13.0
 gravity = Vector3(0, 0, 0)
 initial_velocity_min = 14.0
 initial_velocity_max = 22.0
-scale_amount_curve = SubResource("s47")
+scale_amount_curve = SubResource("s48")
 color = Color(0.9, 0.96, 1, 1)
 
 [node name="Fizz" type="CPUParticles3D" parent="Parts/Torso/ItemView"]
@@ -812,13 +816,13 @@ cast_shadow = 0
 amount = 60
 lifetime = 0.55
 local_coords = false
-mesh = SubResource("s49")
+mesh = SubResource("s50")
 direction = Vector3(0, 0.2, 1)
 spread = 16.0
 gravity = Vector3(0, -6, 0)
 initial_velocity_min = 6.0
 initial_velocity_max = 11.0
-scale_amount_curve = SubResource("s50")
+scale_amount_curve = SubResource("s51")
 color = Color(1, 0.93, 0.82, 1)
 
 [node name="Cream" type="Node3D" parent="Parts/Torso/ItemView"]
@@ -826,49 +830,49 @@ visible = false
 
 [node name="Blob0" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.15)
-mesh = SubResource("s53")
+mesh = SubResource("s54")
 
 [node name="Blob1" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.08, -0.13)
-mesh = SubResource("s54")
+mesh = SubResource("s55")
 
 [node name="Blob2" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.05, -0.13)
-mesh = SubResource("s55")
+mesh = SubResource("s56")
 
 [node name="Blob3" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.09, -0.14)
-mesh = SubResource("s56")
+mesh = SubResource("s57")
 
 [node name="Blob4" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.12, -0.13)
-mesh = SubResource("s57")
+mesh = SubResource("s58")
 
 [node name="Blob5" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.1)
-mesh = SubResource("s58")
+mesh = SubResource("s59")
 
 [node name="Blob6" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.04, -0.1)
-mesh = SubResource("s59")
+mesh = SubResource("s60")
 
 [node name="Bubble" type="MeshInstance3D" parent="Parts/Torso/ItemView"]
 top_level = true
 visible = false
 cast_shadow = 0
-mesh = SubResource("s60")
+mesh = SubResource("s61")
 
 [node name="Blower" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
 volume_db = -5.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e5")
+stream = ExtResource("e6")
 
 [node name="Pop" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
 volume_db = -2.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e6")
+stream = ExtResource("e7")
 
 [node name="Puff" type="CPUParticles3D" parent="."]
 emitting = false
@@ -876,13 +880,13 @@ cast_shadow = 0
 amount = 9
 lifetime = 0.5
 local_coords = false
-mesh = SubResource("s62")
+mesh = SubResource("s63")
 direction = Vector3(0, 1, 0)
 spread = 85.0
 gravity = Vector3(0, 1, 0)
 initial_velocity_min = 1.2
 initial_velocity_max = 3.2
-scale_amount_curve = SubResource("s63")
+scale_amount_curve = SubResource("s64")
 color = Color(0.86, 0.82, 0.74, 1)
 one_shot = true
 explosiveness = 1.0
@@ -890,4 +894,4 @@ top_level = true
 
 [node name="Dizzy" type="Node3D" parent="."]
 top_level = true
-script = ExtResource("e7")
+script = ExtResource("e8")

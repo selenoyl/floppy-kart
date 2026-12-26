@@ -16,6 +16,7 @@ const KART := preload("res://karts/kart.tscn")
 var online: Online
 var sync: WorldSync
 var items: Items
+var coins: Coins
 ## People beside the track, if there are any.
 var crowd: Crowd
 
@@ -40,6 +41,11 @@ func _ready() -> void:
 	items = Items.new()
 	items.name = "Items"
 	add_child(items)
+	coins = Coins.new()
+	coins.name = "Coins"
+	add_child(coins)
+	_add_counter()
+	player.look = Wallet.look
 	player.takes_items = true
 	player.kart_changed.connect(_on_kart_changed)
 	if online:
@@ -95,6 +101,28 @@ func _physics_process(_delta: float) -> void:
 ## The kart the player starts in when alone.
 func first_kart() -> Kart:
 	return $Kart
+
+
+## Where coins lie, each with what it is worth.
+func coin_spots() -> Array:
+	return []
+
+
+func _add_counter() -> void:
+	var counter := CoinCounter.new()
+	counter.name = "CoinCounter"
+	$HUD.add_child(counter)
+	counter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	counter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	counter.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	coins.changed.connect(counter.on_change)
+
+
+## Puts new clothes on the player, for everyone to see.
+func change_look(look: int) -> void:
+	player.look = look
+	if sync:
+		sync.change_look(look)
 
 
 ## Where a player starts on foot when online. Slots count from 0.

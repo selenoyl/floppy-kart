@@ -10,6 +10,14 @@ func spot(slot: int) -> Vector3:
 	return START + Vector3(side * ((slot + 1) / 2) * 1.5, -0.9, 8)
 
 
+func coin_spots() -> Array:
+	var found := []
+	for i in 24:
+		var angle := i * TAU / 24.0
+		found.append([Vector3(cos(angle) * 24.0, 0.9, 4.0 + sin(angle) * 14.0), Coins.GOLD if i % 6 == 0 else Coins.SILVER])
+	return found
+
+
 func _add_karts_for_everyone() -> void:
 	for i in 5:
 		var kart: Kart = KART.instantiate()

@@ -78,7 +78,17 @@ const STAGGER_SECONDS := 0.45
 const JAB_PUSH := 6.5
 const JAB_LIFT := 2.4
 ## A jab hurts 1, a haymaker 2 to 3.5. This much at once and a dummy comes apart.
-const MOST_HURT := 6.0
+const MOST_HURT := 7.5
+## An arm or a leg comes off when it has been hurt this much.
+const LIMBS_OFF_AT: Array[float] = [2.8, 4.6, 6.2]
+const SECONDS_WITHOUT_LIMBS := 14.0
+const ARM_L := 1
+const ARM_R := 2
+const LEG_L := 4
+const LEG_R := 8
+const LIMBS := {ARM_L: ["ArmL", "ForearmL"], ARM_R: ["ArmR", "ForearmR"], LEG_L: ["ThighL", "ShinL"], LEG_R: ["ThighR", "ShinR"]}
+const HOP_SPEED := 0.68
+const HOP_HEIGHT := 0.24
 const MOST_PELTED := 6.0
 const HEALS_PER_SECOND := 0.35
 const SECONDS_IN_PIECES := 2.3
@@ -126,6 +136,16 @@ const CLIMB_ANGLES := {
 @export var hit_cost := 38.0
 ## Nothing knocks this one over. Karts come off worse.
 @export var is_unmovable := false
+
+## Went limp on purpose, so nothing falls out of its pockets.
+var flopped := false
+## What it wears and how good its kart is, as one number. See Outfit and Upgrades.
+var look := 0:
+	set(new_look):
+		if new_look != look:
+			look = new_look
+			if is_node_ready():
+				Outfit.dress(self, look)
 ## Some are too old to sway about much. From 0 to 1.
 @export var bendiness := 1.0
 
@@ -195,6 +215,8 @@ var pied_left := 0.0
 var stool := Vector3.INF
 ## From 0 to 1, how high the mug is.
 var sip := 0.0
+## The white ball, while this one could take a shot at it.
+var pool_ball := Vector3.INF
 var _pelted := 0.0
 ## Using the item behind instead of in front.
 var aims_back := false
@@ -221,6 +243,22 @@ var _lifting: Dummy
 ## Can't walk properly for this long after being punched.
 var _stagger := 0.0
 var _hurt := 0.0
+## Which arms and legs are missing. They fly off, and pop back on later.
+var lost := 0:
+	set(new_lost):
+		for limb: int in LIMBS:
+			if (new_lost ^ lost) & limb == 0:
+				continue
+			var is_off := new_lost & limb != 0
+			if is_off and is_inside_tree() and not is_in_pieces:
+				LooseLimb.throw(self, LIMBS[limb], velocity * 0.5 + _random_vector(3.0) + Vector3.UP * 5.5)
+			for part: String in LIMBS[limb]:
+				_parts[part].visible = not is_off
+				if state == State.LIMP:
+					_parts[part].collision_layer = 0 if is_off else PARTS
+					_parts[part].collision_mask = 0 if is_off else PART_HITS
+		lost = new_lost
+var _limbs_back_in := 0.0
 var _get_up_seconds := GET_UP_SECONDS
 var _grab_wait := 0.0
 var _grab_was_held := false
@@ -253,6 +291,8 @@ func _ready() -> void:
 	for joint: Node3D in $Joints.get_children():
 		_pivots[joint.name] = joint.position
 	_apply_paint()
+	if look:
+		Outfit.dress(self, look)
 	_pose(_standing_angles(), global_transform)
 	_reset_interpolation()
 
@@ -276,6 +316,10 @@ func _physics_process(delta: float) -> void:
 	_stagger = maxf(_stagger - delta, 0.0)
 	_hurt = maxf(_hurt - HEALS_PER_SECOND * delta, 0.0)
 	_pelted = maxf(_pelted - delta, 0.0)
+	if lost and not obeys_host:
+		_limbs_back_in -= delta
+		if _limbs_back_in <= 0.0 and state != State.LIMP:
+			lost = 0
 	_update_grab(delta)
 	if state == State.ON_FOOT:
 		fists.run(delta)
@@ -398,6 +442,7 @@ func flop() -> void:
 	elif state in [State.ON_FOOT, State.GETTING_UP]:
 		go_limp(velocity)
 		_limp_seconds = 0.5
+		flopped = true
 
 
 ## Uses what is in the dummy's hands. For now that means throwing it.
@@ -515,11 +560,12 @@ func go_limp(launch: Vector3) -> void:
 	let_go()
 	_limp_seconds = MIN_LIMP_SECONDS
 	state = State.LIMP
+	flopped = false
 	_state_time = 0.0
 	_capsule.disabled = true
 	for part: RigidBody3D in _parts.values():
-		part.collision_layer = PARTS
-		part.collision_mask = PART_HITS
+		part.collision_layer = PARTS if part.visible else 0
+		part.collision_mask = PART_HITS if part.visible else 0
 		part.freeze = false
 	fling(launch)
 
@@ -560,6 +606,8 @@ func _slowdown() -> float:
 		return GRIPPED_SLOWDOWN
 	if held or is_holding or _lifting:
 		return CARRY_SLOWDOWN
+	if is_hopping():
+		return HOP_SPEED
 	return WINDING_SLOWDOWN if fists.mode == Fists.Mode.WINDING else 1.0
 
 
@@ -613,11 +661,31 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 		angles["ForearmR"] = Vector3(0.3, 0, 0)
 	else:
 		fists.pose(angles)
+	var hop := 0.0
+	if is_hopping() and on_floor:
+		hop = _hop(angles, minf(speed / RUN_SPEED, 1.0))
 	_squash(on_floor, delta)
 	var is_punching := fists.mode != Fists.Mode.IDLE
 	angles = _bendy.follow(angles, delta, is_punching)
 	var lower := _bendy.bend_knees(angles)
-	_pose(angles, global_transform.translated(Vector3.DOWN * lower), false)
+	_pose(angles, global_transform.translated(Vector3.UP * (hop - lower)), false)
+
+
+## Bounces along on the leg that is left, arms out for balance. Returns how far
+## off the ground.
+func _hop(angles: Dictionary, effort: float) -> float:
+	var up := absf(sin(_stride * 0.6)) * effort
+	var side := -1.0 if lost & LEG_R else 1.0
+	var leg := "L" if lost & LEG_R else "R"
+	angles["Thigh" + leg] = Vector3(0.75 * (1.0 - up) * effort, 0, side * -0.06)
+	angles["Shin" + leg] = Vector3(-1.2 * (1.0 - up) * effort, 0, 0)
+	angles["Torso"] += Vector3(-0.12 * effort, 0, side * -0.12 + sin(_sway * 2.6) * 0.07)
+	if fists.mode == Fists.Mode.IDLE and not (held or is_holding):
+		var flap := (0.5 - up) * 0.7 * effort
+		angles["ArmL"] = Vector3(0.2, 0, -1.25 + flap)
+		if not has_item_in_hand():
+			angles["ArmR"] = Vector3(0.2, 0, 1.25 - flap)
+	return up * HOP_HEIGHT - 0.05 * (1.0 - up) * effort
 
 
 ## Lets the knees give when landing.
@@ -710,7 +778,7 @@ func _update_grab(delta: float) -> void:
 		_hang_on(delta)
 	elif _lifting:
 		_lift(delta)
-	elif grab_held and not _grab_used_up and _grab_wait == 0.0:
+	elif grab_held and not _grab_used_up and _grab_wait == 0.0 and has_arms():
 		_reach()
 
 
@@ -793,6 +861,7 @@ func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
 	let_go()
 	fists.stop()
 	var is_knockout := charge >= Fists.KNOCKS_OUT_FROM
+	var hurt_before := _hurt
 	_hurt += 2.0 + 1.5 * charge if is_knockout else 1.0 + charge
 	if _hurt >= MOST_HURT and not is_wrapped and not is_in_pieces:
 		_hurt = 0.0
@@ -805,15 +874,60 @@ func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
 		torso.linear_velocity += way * 3.0
 	else:
 		reel(way, charge)
+	if not is_in_pieces:
+		_lose_limbs(hurt_before)
 	wronged.emit(by)
 	punched.emit(by)
 	return true
+
+
+## Hurts without a punch, which may cost an arm or a leg.
+func wound(amount: float) -> void:
+	var before := _hurt
+	_hurt = minf(_hurt + amount, MOST_HURT - 0.1)
+	_lose_limbs(before)
+
+
+func _lose_limbs(hurt_before: float) -> void:
+	if is_wrapped or is_unmovable:
+		return
+	for limit in LIMBS_OFF_AT:
+		if hurt_before < limit and _hurt >= limit:
+			_lose_one()
+
+
+## Never both legs, or there would be nothing left to hop on.
+func _lose_one() -> void:
+	var left: Array[int] = []
+	for limb: int in LIMBS:
+		if not lost & limb and not (limb & (LEG_L | LEG_R) and lost & (LEG_L | LEG_R)):
+			left.append(limb)
+	if left.is_empty():
+		return
+	var limb: int = left.pick_random()
+	_limbs_back_in = SECONDS_WITHOUT_LIMBS
+	get_tree().call_group("items", "happen", Items.Event.LEG if limb & (LEG_L | LEG_R) else Items.Event.ARM, _parts[LIMBS[limb][0]].global_position)
+	lost |= limb
+	if limb == ARM_R or lost & (ARM_L | ARM_R) == ARM_L | ARM_R:
+		let_go()
+		get_tree().call_group("items", "drop_from", self)
+
+
+## Whether this one has to get about on one leg.
+func is_hopping() -> bool:
+	return lost & (LEG_L | LEG_R) != 0
+
+
+func has_arms() -> bool:
+	return lost & (ARM_L | ARM_R) != ARM_L | ARM_R
 
 
 ## Every part of a limp dummy flies off by itself.
 func come_apart() -> void:
 	if state != State.LIMP or is_in_pieces:
 		return
+	# All of them come off now, so there have to be some.
+	lost = 0
 	is_in_pieces = true
 	_limp_seconds = SECONDS_IN_PIECES
 	for joint: Joint3D in $Joints.get_children():
@@ -1212,6 +1326,7 @@ func _floor_below(point: Vector3) -> Vector3:
 
 func _bail_out() -> void:
 	go_limp(kart.linear_velocity - kart.global_basis.x * 4.0 + Vector3.UP * 3.0)
+	flopped = true
 
 
 func _has_room(point: Vector3) -> bool:

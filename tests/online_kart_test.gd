@@ -122,7 +122,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	var reeled_to: Vector3 = guest.global_position
 	me.place_at(reeled_to + Vector3(0, 0, 1.05), 0.0)
 	await _wait(0.3)
-	guest._hurt = 5.9
+	guest._hurt = 7.4
 	me.fists._try_to_hit()
 	await _wait(0.1)
 	_check("one whack too many and the guest comes apart", guest.is_in_pieces)

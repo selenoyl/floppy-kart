@@ -12,6 +12,7 @@ const GRIPS := {
 	Item.Kind.PIE: Vector3(0, -0.1, 0),
 	Item.Kind.CLUB: Vector3(0, 0, 0.05), Item.Kind.LID: Vector3(0, 0, 0.06), Item.Kind.CHICKEN: Vector3(0, 0, 0.2),
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
+	Item.Kind.CUE: Vector3(0, 0, 0.1),
 }
 const SCALE := 0.62
 
@@ -55,9 +56,11 @@ func _process(_delta: float) -> void:
 		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
 			facing = facing.rotated(facing.y, PI)
 		var hand := _dummy.hand_drawn_at()
-		if kind in [Item.Kind.CLUB, Item.Kind.CHICKEN]:
+		if kind in [Item.Kind.CLUB, Item.Kind.CHICKEN, Item.Kind.CUE]:
 			# Sticks out along the arm, so that it goes where the swing goes.
 			facing = _dummy.forearm_drawn_at().basis.orthonormalized() * Basis(Vector3.RIGHT, -PI / 2.0 + 0.6)
+		if kind == Item.Kind.CUE and _dummy.pool_ball.is_finite():
+			facing = Basis.looking_at(_dummy.pool_ball + Vector3.UP * 0.05 - hand)
 		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * _scale(kind))
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)

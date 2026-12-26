@@ -4,8 +4,8 @@ class_name Weapon
 ## swing, and the rest are guns.
 
 ## How much further than a fist each reaches, and how much wider.
-const REACH := {Item.Kind.CLUB: 0.55, Item.Kind.CHICKEN: 0.4, Item.Kind.LID: 0.15}
-const WIDER := {Item.Kind.CLUB: 0.3, Item.Kind.CHICKEN: 0.15, Item.Kind.LID: 0.25}
+const REACH := {Item.Kind.CLUB: 0.55, Item.Kind.CHICKEN: 0.4, Item.Kind.LID: 0.15, Item.Kind.CUE: 0.7}
+const WIDER := {Item.Kind.CLUB: 0.3, Item.Kind.CHICKEN: 0.15, Item.Kind.LID: 0.25, Item.Kind.CUE: 0.1}
 ## A swing of the club sends people flying at this speed, plus this much more
 ## for a full charge.
 const DRIVE := Vector2(11.0, 8.0)

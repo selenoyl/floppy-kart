@@ -35,6 +35,7 @@ func _run() -> void:
 	await _swing(me, 1.2)
 	var from: Vector3 = foe.torso.global_position
 	await _wait(0.7)
+	foe.lost = 0
 	_check("a charged club sends someone flying", foe.state == 4 and foe.torso.global_position.distance_to(from) > 4.0, "%.1f m" % foe.torso.global_position.distance_to(from))
 	_check("the club stays in hand", me.item == Kinds.club)
 
@@ -88,14 +89,22 @@ func _run() -> void:
 		patron.get_node("Brain")._calm_for = -100.0
 	await _wait(12.0)
 	sitting = patrons.filter(func(p: Node) -> bool: return p.is_sitting()).size()
+	for p: Node in patrons:
+		if not p.is_sitting():
+			print("      not sitting: state %d, lost %d, %.2f m off, on floor %s, height %.2f" % [p.state, p.lost, p.global_position.distance_to(p.stool), p.is_on_floor(), p.global_position.y])
 	_check("they sit back down", sitting >= patrons.size() - 1, "%d" % sitting)
 
 	var taken := []
 	_room.door_taken.connect(func(which: int) -> void: taken.append(which))
 	await _stand(me)
-	me.global_position = _room.get_node("Doors/LabTrack").global_position
-	await _wait(2.0)
-	_check("standing in a door picks that race", taken == [0], str(taken))
+	var input: Node = me.get_node("PlayerInput")
+	input.process_mode = Node.PROCESS_MODE_DISABLED
+	me.place_at(_room.get_node("Doors/LabTrack").global_position + Vector3(-1.0, 0, 0), -PI / 2)
+	await _wait(1.0)
+	_check("standing in front of a door only opens it", taken == [] and _room.get_node("Doors/LabTrack/Shutter").position.y > 2.0, str(taken))
+	me.move_input = Vector3.RIGHT
+	await _wait(1.5)
+	_check("walking through it picks that race", taken == [0], "%s at %.1f" % [taken, me.global_position.x])
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures else 0)
 

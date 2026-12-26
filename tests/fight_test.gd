@@ -136,7 +136,7 @@ func _test_coming_apart() -> void:
 	_check("five quick jabs are not enough", _victim.state == ON_FOOT and not _victim.is_in_pieces)
 	await _wait(0.6)
 	_player.place_at(_victim.global_position + Vector3.BACK * 1.1, 0.0)
-	_victim._hurt = 5.5
+	_victim._hurt = 7.0
 	await _punch(0.05)
 	_check("one more and they come apart", _victim.state == LIMP and _victim.is_in_pieces)
 	await _wait(0.7)
@@ -151,9 +151,9 @@ func _test_coming_apart() -> void:
 		widest = maxf(widest, _spread(_victim))
 	_check("and stay that way", widest < 1.25, "%.2f m" % widest)
 	await _until_state(_victim, ON_FOOT, 9.0)
-	_victim._hurt = 5.5
+	_victim._hurt = 7.0
 	await _wait(2.0)
-	_check("whacks wear off", _victim._hurt < 5.0)
+	_check("whacks wear off", _victim._hurt < 6.5)
 	_victim._hurt = 0.0
 
 

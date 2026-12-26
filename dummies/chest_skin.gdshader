@@ -1,5 +1,5 @@
 shader_type spatial;
-// Body paint with a crash test checkerboard printed on the chest.
+// Body paint with a crash test checkerboard printed on the chest and the back.
 
 uniform vec3 paint : source_color = vec3(0.98, 0.78, 0.1);
 uniform vec3 dark : source_color = vec3(0.12, 0.12, 0.13);
@@ -15,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	// Measured around the body, so the squares follow its curve.
-	vec2 p = vec2(atan(skin.x, -skin.z) * body_radius, skin.y - marker_height);
+	vec2 p = vec2(atan(skin.x, abs(skin.z)) * body_radius, skin.y - marker_height);
 	vec2 soft = fwidth(skin.xy) + 0.0005;
 	vec2 inside = 1.0 - smoothstep(vec2(square_size) - soft, vec2(square_size) + soft, abs(p));
 	vec2 side = smoothstep(-soft, soft, p);

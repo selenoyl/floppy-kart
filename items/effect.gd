@@ -11,7 +11,8 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/thud.wav"), preload("res://sounds/strike.wav"), preload("res://sounds/haymaker.wav"),
 	preload("res://sounds/splat.wav"), preload("res://sounds/boing.wav"), preload("res://sounds/fixed.wav"),
 	preload("res://sounds/clang.wav"), preload("res://sounds/fore.wav"), preload("res://sounds/squawk.wav"),
-	preload("res://sounds/blast.wav"),
+	preload("res://sounds/blast.wav"), preload("res://sounds/plunk.wav"), preload("res://sounds/nope.wav"), preload("res://sounds/nope.wav"),
+	preload("res://sounds/pop.wav"), preload("res://sounds/pop.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -28,6 +29,11 @@ const WORDS := {
 	Items.Event.GLOVE: ["SOCKO!", "SPECIAL DELIVERY!", "PA-DOW!"],
 	Items.Event.SPLAT: ["SPLAT!", "DESSERT!", "CREAMED!"],
 	Items.Event.SPROING: ["SPROING!"],
+	Items.Event.ARM: ["I NEED THAT!", "DISARMED!", "NEED A HAND?", "MY ARM!"],
+	Items.Event.LEG: ["HOP TO IT!", "MY LEG!", "ONE LEFT!", "LEGLESS!"],
+	Items.Event.POT: ["PLOP!", "SUNK!", "NICE SHOT!", "SHARK!"],
+	Items.Event.SCRATCH: ["SCRATCH!", "WRONG BALL!"],
+	Items.Event.TOO_SOON: ["TOO SOON!", "NOT THE BLACK ONE!"],
 	Items.Event.CLANG: ["CLANG!", "DENIED!", "BLOCKED!", "TRY AGAIN!"],
 	Items.Event.FORE: ["FORE!", "HOLE IN ONE!", "NICE DRIVE!", "INTO THE ROUGH!"],
 	Items.Event.SQUAWK: ["SQUEAK!", "BAWK!", "HONK?"],

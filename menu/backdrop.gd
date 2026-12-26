@@ -13,6 +13,7 @@ var _members := {}
 
 
 func _ready() -> void:
+	$Driver.look = Wallet.look
 	$Driver.get_in($Kart)
 
 

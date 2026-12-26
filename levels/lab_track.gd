@@ -15,6 +15,13 @@ const SECONDS_BETWEEN_RACES := 15.0
 const COASTING := 0.6
 const COASTING_LANE := 4.0
 
+## For 1st place, 2nd and so on.
+const PRIZES: Array[int] = [80, 60, 45, 35, 25, 20, 15, 10]
+const COINS_IN_A_ROW := 5
+const COIN_GAP := 3.0
+const COIN_ROWS_EVERY := 58.0
+const COIN_HEIGHT := 0.9
+
 ## Turn off to race only against other players.
 @export var has_robots := true
 @export var starts_by_itself := true
@@ -26,6 +33,7 @@ var _robots := {}
 var _taken_over: Race.Racer
 var _taken_kart: Kart
 var _prop_starts := {}
+var _has_won_prize := false
 
 @onready var _road: TrackRoad = $Road
 @onready var _race: Race = $Race
@@ -54,6 +62,7 @@ func _ready() -> void:
 	if online:
 		_race.points_so_far = online.points
 	_race.laps = online.laps if online else Settings.laps
+	_race.changed.connect(_give_prize)
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -74,6 +83,44 @@ func first_kart() -> Kart:
 func spot(slot: int) -> Vector3:
 	var beside := 2.4 if slot % 2 else -2.4
 	return _road.place_on(_grid_distance(slot), _grid_side(slot) + beside * 0.6, 0.1).origin
+
+
+## Rows of silver along the road, swinging from side to side, and gold where it
+## takes some nerve: over the big jump, round the corkscrew and by the walls.
+func coin_spots() -> Array:
+	var found := []
+	var row := 0
+	var distance := 45.0
+	while distance < _road.length - 30.0:
+		var end := distance + COINS_IN_A_ROW * COIN_GAP
+		if not _road.is_near_jump(end, 30.0) and not _road.is_in_corkscrew(distance) and not _road.is_in_corkscrew(end):
+			for i in COINS_IN_A_ROW:
+				var side := sin(row * 1.9 + i * 0.22) * 4.6
+				found.append([_road.place_on(distance + i * COIN_GAP, side, COIN_HEIGHT).origin, Coins.SILVER])
+			if row % 4 == 2:
+				var edge := (_road.edge - 1.4) * (1.0 if row % 8 == 2 else -1.0)
+				found.append([_road.place_on(distance + 28.0, edge, COIN_HEIGHT).origin, Coins.GOLD])
+		row += 1
+		distance += COIN_ROWS_EVERY
+	for i in 4:
+		found.append([_road.place_on(lerpf(_road.corkscrew_from, _road.corkscrew_to, (i + 0.5) / 4.0), 0.0, COIN_HEIGHT).origin, Coins.GOLD])
+	if _road.has_jump():
+		for i in 5:
+			var share := i / 4.0
+			var place := _road.place_on(lerpf(_road.jump_from, _road.jump_to, share)).origin
+			place.y = lerpf(_road.place_on(_road.jump_from - 0.5).origin.y, _road.place_on(_road.jump_to + 0.5).origin.y, share) + 1.2 + sin(share * PI) * 1.8
+			found.append([place, Coins.RED if i == 2 else Coins.GOLD])
+	return found
+
+
+func _give_prize() -> void:
+	if _race.phase != Race.Phase.RESULTS:
+		_has_won_prize = false
+	elif not _has_won_prize:
+		var racer := _race.racer_for(player)
+		if racer:
+			_has_won_prize = true
+			coins.win(PRIZES[racer.place - 1])
 
 
 func make_room(slot: int) -> void:
@@ -215,6 +262,7 @@ func _add_robot(slot: int) -> void:
 	dummy.name = "Robot%d" % slot
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
+	dummy.look = Outfit.random(0.3)
 	dummy.position = spot(slot)
 	var brain := RacerBrain.new()
 	brain.name = "Brain"

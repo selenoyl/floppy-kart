@@ -41,6 +41,11 @@ func _init(dummy: Dummy) -> void:
 func wind_up() -> void:
 	if mode == Mode.IDLE and _dummy.has_free_hands():
 		_hand = 1.0 if _dummy.has_item_in_hand() else -_hand
+		# With one arm off, the other does all the work.
+		if _dummy.lost & Dummy.ARM_R:
+			_hand = -1.0
+		elif _dummy.lost & Dummy.ARM_L:
+			_hand = 1.0
 		charge = 0.0
 		_go_to(Mode.WINDING)
 
@@ -63,7 +68,11 @@ func run(delta: float) -> void:
 		elif not _dummy.swing_held and time > 0.06:
 			_has_hit = false
 			_go_to(Mode.SWINGING)
-			_dummy.velocity += -_dummy.global_basis.z * (1.5 + 3.5 * charge)
+			if _dummy.pool_ball.is_finite():
+				# That one was for the white ball.
+				_has_hit = true
+			else:
+				_dummy.velocity += -_dummy.global_basis.z * (1.5 + 3.5 * charge)
 	elif mode == Mode.SWINGING:
 		var share := _share()
 		if share >= 1.0:
@@ -105,6 +114,11 @@ func pose(angles: Dictionary) -> void:
 		arm = Vector3(-0.5, 0, 1.3) * back + Vector3(0.8, 0, 0) * (1.0 - back) + Vector3.ONE * shake
 		elbow = 1.5
 		twist = -0.8 * back
+		if _dummy.pool_ball.is_finite():
+			# Drawing the cue back.
+			arm = Vector3(1.0 - 1.1 * charge, 0, 0.25)
+			elbow = 1.35
+			twist = 0.0
 	else:
 		var share := _share()
 		# Out fast, and back slower.
@@ -113,6 +127,11 @@ func pose(angles: Dictionary) -> void:
 		arm = Vector3(0.6, 0, 0.9 if is_haymaker else 0.1).lerp(Vector3(1.6, 0, -0.1), out)
 		elbow = lerpf(1.5, 0.05, out)
 		twist = lerpf(-0.3, 1.0 if is_haymaker else 0.5, out)
+	if not _dummy.has_arms():
+		# Heads will do.
+		angles["Torso"].x += 0.5 * back if mode == Mode.WINDING else -1.1 * sin(_share() * PI)
+		angles["Head"].x += 0.3 * back if mode == Mode.WINDING else -0.4 * sin(_share() * PI)
+		return
 	var side := "R" if _hand > 0.0 else "L"
 	angles["Arm" + side] = Vector3(arm.x, 0, arm.z * _hand)
 	angles["Forearm" + side] = Vector3(elbow, 0, 0)

@@ -239,7 +239,7 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 func dent(amount: float) -> void:
 	if obeys_host or is_puppet:
 		return
-	dents += amount
+	dents += amount * (1.0 - Upgrades.TOUGHNESS * _upgrade(Upgrades.Kind.BUMPER))
 	if dents >= 1.0:
 		dents = 0.0
 		pop_wheel()
@@ -291,7 +291,7 @@ func release_controls() -> void:
 
 
 func boost(kind: Boost, seconds: float) -> void:
-	_boosts[kind] = maxf(_boosts[kind], seconds)
+	_boosts[kind] = maxf(_boosts[kind], seconds * (1.0 + Upgrades.BOOST_TIME * _upgrade(Upgrades.Kind.BOOST)))
 	if boost_stack() > 1:
 		for i in _boosts.size():
 			if _boosts[i] > 0.0:
@@ -556,26 +556,29 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	var speed := linear_velocity.dot(forward)
 	if drift_side != 0:
 		speed = linear_velocity.slide(normal).length()
+	var engine := _upgrade(Upgrades.Kind.ENGINE)
+	var top_speed := stats.top_speed * (1.0 + Upgrades.TOP_SPEED * engine)
+	var acceleration := stats.acceleration * (1.0 + Upgrades.ACCELERATION * engine)
 	var target := 0.0
 	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
 	if _slip_left > 0.0:
 		pass
 	elif boost_left > 0.0:
-		target = stats.top_speed * stats.boost_power * STACK_POWER[boost_stack()]
+		target = top_speed * stats.boost_power * STACK_POWER[boost_stack()]
 		if _sticky_left > 0.0:
 			target = minf(target, FASTEST_STICKING)
-		rate = stats.acceleration * BOOST_ACCELERATION
+		rate = acceleration * BOOST_ACCELERATION
 	elif is_held:
 		pass
 	elif throttle > 0.0:
-		target = stats.top_speed * throttle
+		target = top_speed * throttle
 		if speed < -0.5:
 			rate = stats.braking
 		elif speed < target:
-			rate = stats.acceleration
+			rate = acceleration
 	elif throttle < 0.0:
 		target = stats.reverse_speed * throttle
-		rate = stats.braking if speed > 0.5 else stats.acceleration
+		rate = stats.braking if speed > 0.5 else acceleration
 	if wheels_off:
 		target *= 1.0 - SPEED_PER_WHEEL_OFF * wheels_lost()
 	var change := move_toward(speed, target, rate * delta) - speed
@@ -588,7 +591,8 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 func _hold_sideways(normal: Vector3, traction: float) -> void:
 	var right := global_basis.x.slide(normal).normalized()
 	var slide := linear_velocity.dot(right)
-	var push := clampf(-slide * SIDE_GRIP_RESPONSE, -stats.grip, stats.grip)
+	var grip := stats.grip * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TYRES))
+	var push := clampf(-slide * SIDE_GRIP_RESPONSE, -grip, grip)
 	apply_force(right * push * mass * traction, _lean_point())
 
 
@@ -709,7 +713,13 @@ func _turn_from_wall(normal: Vector3, traction: float) -> void:
 
 func _turn_rate_at(speed: float) -> float:
 	var speed_share := clampf(absf(speed) / stats.top_speed, 0.0, 1.0)
-	return stats.turn_rate * lerpf(1.0, stats.high_speed_turn, speed_share)
+	var better := 1.0 + Upgrades.TURNING * _upgrade(Upgrades.Kind.TYRES)
+	return stats.turn_rate * better * lerpf(1.0, stats.high_speed_turn, speed_share)
+
+
+## How far the driver has upgraded something.
+func _upgrade(kind: Upgrades.Kind) -> int:
+	return Upgrades.level(driver.look, kind) if driver else 0
 
 
 func _spin_towards(target: float, normal: Vector3, traction: float) -> void:

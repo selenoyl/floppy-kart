@@ -11,6 +11,7 @@ const WIDEST_FOV := 125.0
 const STICK_SPEED := 3.0
 ## How long the view takes to glide between a kart and walking.
 const BLEND_SECONDS := 0.55
+const POOL_PITCH := -0.6
 
 @export var target: Dummy
 @export var kart_distance := 5.5
@@ -96,7 +97,12 @@ func _process(delta: float) -> void:
 		_up = Vector3.UP
 		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
 		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
-		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
+		if target.pool_ball.is_finite():
+			# Leans over the table.
+			offset = Basis.from_euler(Vector3(minf(_pitch, POOL_PITCH), yaw, 0)) * Vector3(0, 0, foot_distance * 0.8)
+			_focus = _focus.lerp(target.pool_ball, 1.0 - exp(-6.0 * delta))
+		else:
+			_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
 	global_position = clear_of_walls(_focus, _focus + offset)

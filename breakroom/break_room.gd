@@ -6,15 +6,23 @@ extends Level
 ## The host, or a player alone, stood in a race door long enough.
 signal door_taken(which: int)
 
-const DOOR_SECONDS := 1.2
-const DOOR_REACH := 1.5
+## A shutter rolls up when the host is this close to it.
+const DOOR_REACH := 3.2
+const DOOR_SPEED := 4.5
+const DOOR_HEIGHT := 2.55
+## How far behind the wall the race starts.
+const THROUGH := 2.6
+const WARDROBE_REACH := 0.9
+const WARDROBE_SECONDS := 0.5
 ## Regulars this close to a fight may join in.
 const HEARD_FROM := 9.0
 const SIP_SECONDS := 5.5
 
 var _patrons: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
-var _in_door := 0.0
+var _has_left := false
+var _in_wardrobe := 0.0
+var _shop := ShopPage.new()
 var _incidents := 0
 var _was_down := {}
 
@@ -28,6 +36,7 @@ func _ready() -> void:
 	for i in stools.size():
 		var patron: Dummy = $Patrons.get_child(i)
 		patron.stool = stools[i].global_position
+		patron.look = Outfit.random(0.35, 40 + i)
 		_patrons.append(patron)
 		var mug: Node3D = preload("res://breakroom/held_mug.tscn").instantiate()
 		add_child(mug)
@@ -35,6 +44,11 @@ func _ready() -> void:
 	# She only pours. Nobody asks her to race.
 	$Bartender/Brain.free()
 	super()
+	add_child(_shop)
+	_shop.closed.connect(_leave_wardrobe)
+	_shop.tried_on.connect(func(look: int) -> void: player.look = look)
+	_shop.chosen.connect(change_look)
+	_shop.turned.connect(func(by: float) -> void: $FollowCamera.yaw += by)
 
 
 func first_kart() -> Kart:
@@ -47,9 +61,23 @@ func spot(slot: int) -> Vector3:
 	return $Entrance.global_position + Vector3((slot % 4) * 1.4 - 2.1, 0.0, (slot / 4) * 1.4)
 
 
+## A few to get someone started, and one that takes some reaching.
+func coin_spots() -> Array:
+	return [
+		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-13.8, 0.7, -10.2), Coins.SILVER],
+		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-6.0, 0.6, 5.6), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
+	]
+
+
+func player_arrived(id: int, _dummy: Dummy, _slot: int) -> void:
+	$Pool.show_to(id)
+
+
 func _process(delta: float) -> void:
 	super(delta)
 	_drink()
+	_move_shutters(delta)
+	_watch_wardrobe(delta)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var is_down := dummy.state == Dummy.State.LIMP
 		if is_down and not _was_down.get(dummy, false):
@@ -60,8 +88,67 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if multiplayer.is_server():
-		_watch_doors(delta)
+	if not multiplayer.is_server() or _has_left:
+		return
+	for i in _doors.size():
+		if _doors[i].to_local(player.torso.global_position).z < -THROUGH and _is_in_tunnel(player, _doors[i]):
+			_has_left = true
+			door_taken.emit(i)
+
+
+## The one who can start races.
+func _leader() -> Dummy:
+	if sync == null or multiplayer.is_server():
+		return player
+	return sync.players[1].dummy if 1 in sync.players else null
+
+
+func _is_in_tunnel(dummy: Dummy, door: Node3D) -> bool:
+	var local := door.to_local(dummy.torso.global_position)
+	return absf(local.x) < 1.6 and local.z < -0.4 and local.z > -7.0
+
+
+## They stay up while somebody is underneath or behind.
+func _move_shutters(delta: float) -> void:
+	var leader := _leader()
+	for door in _doors:
+		var is_open := leader != null and leader.torso.global_position.distance_to(door.global_position) < DOOR_REACH
+		for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+			is_open = is_open or _is_in_tunnel(dummy, door)
+		var shutter: Node3D = door.get_node("Shutter")
+		shutter.position.y = move_toward(shutter.position.y, DOOR_HEIGHT if is_open else 0.0, DOOR_SPEED * delta)
+		door.get_node("Block/Shape").set_deferred("disabled", shutter.position.y > DOOR_HEIGHT * 0.6)
+
+
+## Standing on the mat in front of the mirror opens the shop.
+func _watch_wardrobe(delta: float) -> void:
+	var gap := player.global_position.distance_to($Wardrobe.global_position)
+	if _shop.visible:
+		if player.state != Dummy.State.ON_FOOT or gap > WARDROBE_REACH * 2.5:
+			_shop.close()
+	elif gap > WARDROBE_REACH or player.state != Dummy.State.ON_FOOT:
+		_in_wardrobe = 0.0
+	elif _in_wardrobe >= 0.0 and _input.is_listening:
+		_in_wardrobe += delta
+		if _in_wardrobe > WARDROBE_SECONDS:
+			# Not again until they have stepped off it.
+			_in_wardrobe = -1.0
+			_enter_wardrobe()
+
+
+func _enter_wardrobe() -> void:
+	set_listening(false)
+	$FollowCamera.yaw = -PI / 2.0
+	player.global_rotation = Vector3(0, -PI / 2.0, 0)
+	$Wardrobe/Camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_shop.open()
+
+
+func _leave_wardrobe() -> void:
+	$FollowCamera.make_current()
+	set_listening(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## Everyone's own PC does this, since nothing depends on it.
@@ -75,20 +162,6 @@ func _drink() -> void:
 		if _mugs[i].visible:
 			var facing := Basis(Vector3.UP, patron.global_rotation.y) * Basis(Vector3.RIGHT, 1.1 * patron.sip)
 			_mugs[i].global_transform = Transform3D(facing, patron.hand_drawn_at() + facing * Vector3(-0.06, 0.02, -0.1))
-
-
-func _watch_doors(delta: float) -> void:
-	var which := -1
-	for i in _doors.size():
-		if player.state == Dummy.State.ON_FOOT and player.global_position.distance_to(_doors[i].global_position) < DOOR_REACH:
-			which = i
-	_in_door = _in_door + delta if which >= 0 else 0.0
-	for i in _doors.size():
-		# The shutter rolls up while someone waits.
-		_doors[i].get_node("Shutter").position.y = 2.6 * smoothstep(0.0, DOOR_SECONDS, _in_door if i == which else 0.0)
-	if _in_door > DOOR_SECONDS:
-		_in_door = -INF
-		door_taken.emit(which)
 
 
 ## Whoever sees a punch nearby may feel like throwing one too.

@@ -57,6 +57,10 @@ func _gather() -> void:
 	wheel.set_script(null)
 	wheel.freeze = true
 	_things.add_child(wheel)
+	# Clothes all share one material.
+	var hat := MeshInstance3D.new()
+	hat.mesh = load("res://outfits/%s.res" % Outfit.thing_name(Outfit.Slot.HAT, 1).to_snake_case())
+	_things.add_child(hat)
 	var karts := get_tree().get_nodes_in_group("karts")
 	if karts:
 		_things.add_child(karts[0].get_node("Effects").duplicate(0))

@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 10
+const VERSION := 11
 ## Keeps an update small enough to travel in one piece.
 const MOST_PEOPLE_SENT := 22
 const STEPS_BETWEEN_UPDATES := 2
@@ -80,6 +80,7 @@ class DummyState:
 	var item: int
 	## Which item is running, one bit each.
 	var item_flags: int
+	var lost: int
 	var is_pied: bool
 	var place: Vector3
 	var yaw: float
@@ -111,6 +112,8 @@ class Update:
 var players := {}
 
 var _next_robot := -100
+## What everyone wears, by id.
+var _looks := {}
 var _karts: Array[Kart] = []
 var _props: Array[RigidBody3D] = []
 var _next_prop := 0
@@ -162,6 +165,7 @@ func _ready() -> void:
 		# A frozen thing that touches karts would stop mine dead.
 		prop.collision_mask = 0
 	_hello.rpc_id(1, VERSION)
+	_wear.rpc_id(1, me.look)
 
 
 ## The people playing, without bystanders.
@@ -203,6 +207,7 @@ func _add(id: int, slot: int) -> void:
 		player.dummy.position = level.spot(slot)
 		player.dummy.takes_items = true
 		player.dummy.follows_aim = true
+		player.dummy.look = _looks.get(id, 0)
 		add_child(player.dummy)
 	players[id] = player
 	players_changed.emit()
@@ -216,11 +221,32 @@ func add_robot(dummy: Dummy, slot: int) -> int:
 	robot.slot = slot
 	_next_robot -= 1
 	players[_next_robot] = robot
+	_looks[_next_robot] = dummy.look
+	_tell_looks()
 	return _next_robot
 
 
 func remove_robot(id: int) -> void:
 	players.erase(id)
+	_looks.erase(id)
+
+
+## My player changed clothes, or bought something for the kart.
+func change_look(look: int) -> void:
+	me.look = look
+	if multiplayer.is_server():
+		_tell_looks()
+	else:
+		_wear.rpc_id(1, look)
+
+
+## Host only.
+func _tell_looks() -> void:
+	# Not what they are only trying on.
+	_looks[1] = Wallet.look
+	for id: int in people():
+		if id != 1:
+			_wear_all.rpc_id(id, _looks)
 
 
 func _remove(id: int) -> void:
@@ -229,6 +255,7 @@ func _remove(id: int) -> void:
 		dummy.leave_world()
 		dummy.queue_free()
 		players.erase(id)
+		_looks.erase(id)
 		players_changed.emit()
 
 
@@ -249,6 +276,26 @@ func _hello(version: int) -> void:
 		level.make_room(slot)
 		_add(id, slot)
 		level.player_arrived(id, players[id].dummy, slot)
+		level.coins.show_to(id)
+
+
+# These two come last in the alphabet on purpose. Godot numbers calls by name,
+# and an older game must still be able to say hello to be turned away nicely.
+@rpc("any_peer", "reliable")
+func _wear(look: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and id in players:
+		players[id].dummy.look = look
+		_looks[id] = look
+		_tell_looks()
+
+
+@rpc("authority", "reliable")
+func _wear_all(looks: Dictionary) -> void:
+	_looks = looks
+	for id: int in looks:
+		if id in players and players[id].dummy != me:
+			players[id].dummy.look = looks[id]
 
 
 @rpc("any_peer", "unreliable_ordered")
@@ -319,7 +366,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
 		out.put_u8(dummy.item)
-		out.put_u8(int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
+		out.put_u8(dummy.lost | int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
 		out.put_8(roundi(dummy.look_wanted.x * 100.0))
@@ -487,7 +534,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.pull_progress = (progress & 127) / 100.0
 		state.is_pied = progress & 128
 		state.item = from.get_u8()
-		state.item_flags = from.get_u8() >> 4
+		var item_byte := from.get_u8()
+		state.item_flags = item_byte >> 4
+		state.lost = item_byte & 15
 		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
 		state.look.x = from.get_8() / 100.0
@@ -718,6 +767,7 @@ func _show_items_of(dummy: Dummy, host: DummyState) -> void:
 	dummy.is_fizzing = host.item_flags & 2
 	dummy.is_wrapped = host.item_flags & 4
 	dummy.aims_back = host.item_flags & 8
+	dummy.lost = host.lost
 	dummy.is_pied = host.is_pied
 
 

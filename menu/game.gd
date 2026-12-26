@@ -20,6 +20,7 @@ var _backdrop: Node
 
 func _ready() -> void:
 	Settings.load_saved()
+	Wallet.load_saved()
 	Settings.apply_screen()
 	Settings.apply_sound()
 	_add_clicks()

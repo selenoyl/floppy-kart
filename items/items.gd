@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG }
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
@@ -251,7 +251,7 @@ func weapon_near(point: Vector3, reach: float) -> Node3D:
 
 func _who_touches(point: Vector3, reach: float) -> Dummy:
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		var can_take := dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and dummy.takes_items
+		var can_take := dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and dummy.takes_items and not dummy.lost & Dummy.ARM_R
 		if can_take and dummy.item == Item.Kind.NONE and not dummy.is_blowing:
 			var at := dummy.kart.global_position if dummy.kart else dummy.global_position
 			if (at - point).slide(Vector3.UP).length() < reach and absf(at.y - point.y) < 2.0:
@@ -292,6 +292,11 @@ func _drop(dummy: Dummy) -> void:
 
 
 ## Throws away what a dummy has, far enough that it doesn't pick it up again.
+func drop_from(dummy: Dummy) -> void:
+	if is_host and dummy.item != Item.Kind.NONE:
+		_drop(dummy)
+
+
 func drop(dummy: Dummy) -> void:
 	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
 		return
@@ -1009,6 +1014,7 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 			happen(Event.UNMOVED, other.torso.global_position + Vector3.UP * 0.7)
 		else:
 			other.knock_out(way * BLAST_SPEED * (1.0 + near) + Vector3.UP * (3.0 + 3.0 * near))
+			other.wound(1.5 + 2.0 * near)
 			other.punched.emit(dummy)
 			get_tree().call_group("crowd", "see_punch", dummy, other)
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
