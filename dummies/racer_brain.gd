@@ -15,8 +15,10 @@ const REVERSE_SECONDS := 1.0
 const SECONDS_BEFORE_SODA := 3.0
 const FUSE_SECONDS := 1.1
 ## With no kart in reach for this long, it blows itself towards one.
-const MOST_SECONDS_ON_FOOT := 7.0
+const MOST_SECONDS_ON_FOOT := 5.0
 const LONGEST_FLIGHT := 110.0
+## Karts further than this are delivered instead, if nobody would see one go.
+const DELIVER_FROM := 50.0
 ## A replacement kart lands this far ahead, from this high up.
 const DELIVERY_DISTANCE := 8.0
 const DELIVERY_HEIGHT := 11.0
@@ -364,10 +366,12 @@ func _run_to(kart: Kart, delta: float) -> void:
 	if kart.driver:
 		_dummy.grab_held = way.length() < GRAB_REACH
 		_grab_time = 0.0
-	elif way.length() < Dummy.REACH * 0.8:
+	elif kart.global_position.distance_to(_dummy.global_position) < Dummy.REACH * 0.8:
 		_dummy.interact()
-		return
-	_dummy.move_input = way.normalized()
+		if _dummy.state != Dummy.State.ON_FOOT:
+			return
+	if way.length() > 0.3:
+		_dummy.move_input = way.normalized()
 	_no_closer_time += delta
 	if way.length() < _closest_yet - 0.5:
 		_closest_yet = way.length()
@@ -379,14 +383,15 @@ func _run_to(kart: Kart, delta: float) -> void:
 ## Lands near the closest empty kart, or on the road if there isn't one. If that
 ## kart is a long way off and nobody is looking at it, it drops in from above.
 func _fly_to_kart() -> void:
-	if not _dummy.is_on_floor():
+	# Unless it has been wedged between things for a long time.
+	if not _dummy.is_on_floor() and _foot_time < MOST_SECONDS_ON_FOOT * 3.0:
 		return
 	_foot_time = 0.0
 	_no_closer_time = 0.0
 	_closest_yet = INF
 	var here := _dummy.global_position
 	var empty := _closest_empty()
-	var is_far := empty != null and empty.global_position.distance_to(here) > LONGEST_FLIGHT * 0.8
+	var is_far := empty != null and empty.global_position.distance_to(here) > DELIVER_FROM
 	if empty and not (is_far and not level.crowd.is_watched(empty.global_position)):
 		_blast_off(empty.global_position)
 	elif road.has_on_it(here):

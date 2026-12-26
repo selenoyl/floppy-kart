@@ -25,8 +25,8 @@
 [ext_resource type="Shader" path="res://levels/leds.gdshader" id="e22"]
 [ext_resource type="Shader" path="res://levels/screen.gdshader" id="e23"]
 [ext_resource type="Script" path="res://people/crowd.gd" id="e24"]
-[ext_resource type="PackedScene" path="res://people/cardboard.tscn" id="e25"]
-[ext_resource type="PackedScene" path="res://people/clipbot.tscn" id="e26"]
+[ext_resource type="PackedScene" path="res://people/bystander.tscn" id="e25"]
+[ext_resource type="PackedScene" path="res://people/inspector.tscn" id="e26"]
 [ext_resource type="PackedScene" path="res://people/subject_zero.tscn" id="e27"]
 [ext_resource type="Script" path="res://levels/race_camera.gd" id="e28"]
 [ext_resource type="Script" path="res://levels/rocket_start.gd" id="e29"]
@@ -4862,19 +4862,19 @@ cast_shadow = 0
 
 [node name="Person0" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.00042, 0, 1, 0, 1, 0, -1, 0, 0.00042, 158.7, 0.66, 0.4049)
-paint = Color(0.85, 0.3, 0.25, 1)
+paint = Color(0.6, 0.62, 0.65, 1)
 
 [node name="Person1" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.00174, 0, -1, 0, 1, 0, 1, 0, -0.00174, 141.302, 0.66, -1.2139)
-paint = Color(0.3, 0.5, 0.8, 1)
+paint = Color(0.82, 0.74, 0.58, 1)
 
 [node name="Person2" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.00503, 0, 0.99999, 0, 1, 0, -0.99999, 0, 0.00503, 158.708, 0.66, -2.75501)
-paint = Color(0.35, 0.65, 0.35, 1)
+paint = Color(0.45, 0.62, 0.6, 1)
 
 [node name="Person3" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.00806, 0, -0.99997, 0, 1, 0, 0.99997, 0, -0.00806, 141.319, 0.66, -4.46884)
-paint = Color(0.95, 0.75, 0.2, 1)
+paint = Color(0.66, 0.5, 0.42, 1)
 
 [node name="Stripe1_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 86.4355, 0.45599, -184.146)
@@ -4918,11 +4918,11 @@ cast_shadow = 0
 
 [node name="Person4" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.93901, 0, 0.34388, 0, 1, 0, -0.34388, 0, -0.93901, 92.2374, 0.61002, -198.002)
-paint = Color(0.95, 0.75, 0.2, 1)
+paint = Color(0.66, 0.5, 0.42, 1)
 
 [node name="Person5" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.94523, 0, -0.32642, 0, 1, 0, 0.32642, 0, 0.94523, 84.8959, 0.59775, -182.139)
-paint = Color(0.55, 0.4, 0.7, 1)
+paint = Color(0.55, 0.6, 0.45, 1)
 
 [node name="Stripe2_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -27.7358, 7.41634, -135.115)
@@ -4966,11 +4966,11 @@ cast_shadow = 0
 
 [node name="Person6" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.23393, 0, -0.97225, 0, 1, 0, 0.97225, 0, -0.23393, -42.1332, 7.49302, -139.399)
-paint = Color(0.3, 0.65, 0.7, 1)
+paint = Color(0.72, 0.58, 0.62, 1)
 
 [node name="Person7" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.21258, 0, 0.97714, 0, 1, 0, -0.97714, 0, 0.21258, -25.5341, 7.63561, -133.962)
-paint = Color(0.9, 0.9, 0.88, 1)
+paint = Color(0.4, 0.42, 0.45, 1)
 
 [node name="Stripe3_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -6.26821, 1.57041, 5.46619)
@@ -5014,15 +5014,15 @@ cast_shadow = 0
 
 [node name="Person8" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.79335, 0, 0.60877, 0, 1, 0, -0.60877, 0, -0.79335, 4.16098, 1.59172, -5.43465)
-paint = Color(0.3, 0.5, 0.8, 1)
+paint = Color(0.82, 0.74, 0.58, 1)
 
 [node name="Person9" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.78918, 0, -0.61416, 0, 1, 0, 0.61416, 0, 0.78918, -7.74219, 1.71841, 7.36022)
-paint = Color(0.35, 0.65, 0.35, 1)
+paint = Color(0.45, 0.62, 0.6, 1)
 
 [node name="Person10" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.78588, 0, 0.61838, 0, 1, 0, -0.61838, 0, -0.78588, 1.7243, 1.84814, -7.32465)
-paint = Color(0.95, 0.75, 0.2, 1)
+paint = Color(0.66, 0.5, 0.42, 1)
 
 [node name="Stripe4_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -108.192, 0.27061, -29.0783)
@@ -5066,15 +5066,15 @@ cast_shadow = 0
 
 [node name="Person11" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.65187, 0, 0.75833, 0, 1, 0, -0.75833, 0, -0.65187, -95.7062, 0.40179, -37.5313)
-paint = Color(0.55, 0.4, 0.7, 1)
+paint = Color(0.55, 0.6, 0.45, 1)
 
 [node name="Person12" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.63622, 0, -0.77151, 0, 1, 0, 0.77151, 0, 0.63622, -110.043, 0.41861, -27.5513)
-paint = Color(0.9, 0.55, 0.25, 1)
+paint = Color(0.5, 0.52, 0.66, 1)
 
 [node name="Person13" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.62025, 0, 0.7844, 0, 1, 0, -0.7844, 0, -0.62025, -97.5055, 0.43674, -39.7325)
-paint = Color(0.3, 0.65, 0.7, 1)
+paint = Color(0.72, 0.58, 0.62, 1)
 
 [node name="Stripe5_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -171.483, 0.512, -178.394)
@@ -5118,11 +5118,11 @@ cast_shadow = 0
 
 [node name="Person14" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.99786, 0, -0.06537, 0, 1, 0, 0.06537, 0, -0.99786, -171.894, 0.66, -193.422)
-paint = Color(0.9, 0.9, 0.88, 1)
+paint = Color(0.4, 0.42, 0.45, 1)
 
 [node name="Person15" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.99041, 0, 0.13818, 0, 1, 0, -0.13818, 0, 0.99041, -171.714, 0.66, -175.95)
-paint = Color(0.85, 0.3, 0.25, 1)
+paint = Color(0.6, 0.62, 0.65, 1)
 
 [node name="Stripe6_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -45.9312, 8.37861, 61.4485)
@@ -5166,11 +5166,11 @@ cast_shadow = 0
 
 [node name="Person16" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.89152, 0, -0.45298, 0, 1, 0, 0.45298, 0, 0.89152, -53.4391, 8.51526, 74.459)
-paint = Color(0.35, 0.65, 0.35, 1)
+paint = Color(0.45, 0.62, 0.6, 1)
 
 [node name="Person17" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.88584, 0, 0.464, 0, 1, 0, -0.464, 0, -0.88584, -44.0364, 8.53788, 59.7232)
-paint = Color(0.95, 0.75, 0.2, 1)
+paint = Color(0.66, 0.5, 0.42, 1)
 
 [node name="Stripe7_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -71.8296, 2.7008, 220.913)
@@ -5214,11 +5214,11 @@ cast_shadow = 0
 
 [node name="Person18" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.99917, 0, -0.04086, 0, 1, 0, 0.04086, 0, -0.99917, -71.6445, 2.89667, 205.893)
-paint = Color(0.9, 0.55, 0.25, 1)
+paint = Color(0.5, 0.52, 0.66, 1)
 
 [node name="Person19" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.99932, 0, 0.03695, 0, 1, 0, -0.03695, 0, 0.99932, -72.5635, 2.80118, 223.344)
-paint = Color(0.3, 0.65, 0.7, 1)
+paint = Color(0.72, 0.58, 0.62, 1)
 
 [node name="Stripe8_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -184.318, 0.49476, 172.98)
@@ -5262,15 +5262,15 @@ cast_shadow = 0
 
 [node name="Person20" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.33471, 0, 0.94232, 0, 1, 0, -0.94232, 0, -0.33471, -169.606, 0.63714, 169.683)
-paint = Color(0.85, 0.3, 0.25, 1)
+paint = Color(0.6, 0.62, 0.65, 1)
 
 [node name="Person21" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.30191, 0, -0.95334, 0, 1, 0, 0.95334, 0, 0.30191, -186.606, 0.64276, 173.704)
-paint = Color(0.3, 0.5, 0.8, 1)
+paint = Color(0.82, 0.74, 0.58, 1)
 
 [node name="Person22" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.26767, 0, 0.96351, 0, 1, 0, -0.96351, 0, -0.26767, -170.378, 0.64777, 167.213)
-paint = Color(0.35, 0.65, 0.35, 1)
+paint = Color(0.45, 0.62, 0.6, 1)
 
 [node name="Stripe9_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 100.474, 0.512, 191.288)
@@ -5314,11 +5314,11 @@ cast_shadow = 0
 
 [node name="Person23" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(0.10783, 0, -0.99417, 0, 1, 0, 0.99417, 0, 0.10783, 85.5165, 0.66, 192.467)
-paint = Color(0.95, 0.75, 0.2, 1)
+paint = Color(0.66, 0.5, 0.42, 1)
 
 [node name="Person24" parent="Crowd" instance=ExtResource("e25")]
 transform = Transform3D(-0.16425, 0, 0.98642, 0, 1, 0, -0.98642, 0, -0.16425, 102.973, 0.66, 191.683)
-paint = Color(0.55, 0.4, 0.7, 1)
+paint = Color(0.55, 0.6, 0.45, 1)
 
 [node name="Stripe10_0" type="MeshInstance3D" parent="Crossings"]
 transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 14.9776, 0.512, 132.648)

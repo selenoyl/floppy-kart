@@ -17,6 +17,14 @@ const GROUND_ACCELERATION := 26.0
 const AIR_ACCELERATION := 9.0
 const JUMP_SPEED := 7.5
 const TURN_RESPONSE := 12.0
+## How far the head turns, in radians, and where the body starts to follow.
+const MOST_LOOK := 1.25
+const MOST_NOD := 0.7
+const BODY_FOLLOWS_AT := 1.0
+const TOO_FAR_BEHIND := 2.0
+const LOOK_RESPONSE := 14.0
+## The camera looks down a little when the view is level.
+const CAMERA_TILT := 0.25
 ## A kart closing in faster than this knocks the dummy down.
 const KNOCKDOWN_SPEED := 5.0
 ## Landing faster than this knocks the dummy down.
@@ -109,6 +117,11 @@ var pace := 1.0
 var move_input := Vector3.ZERO
 ## Where the dummy is looking, for throwing.
 var aim := Vector3.FORWARD
+## Whether the head turns to where it aims while on foot, as players' do.
+var follows_aim := false
+## How far the head should be turned up and to the left, and how far it is.
+var look_wanted := Vector2.ZERO
+var _look := Vector2.ZERO
 ## Reaching out to grab, or hanging on to a kart. Things picked up stay in hand
 ## after letting go of the button; pressing it again drops them.
 var grab_held := false
@@ -469,14 +482,44 @@ func _walk(delta: float) -> void:
 	if move_input.length() > 0.1:
 		var facing := atan2(-move_input.x, -move_input.z)
 		global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
+	elif follows_aim:
+		_turn_to_aim(delta)
 	_pose_on_foot(is_on_floor(), delta)
+
+
+## The body comes along once the head can't turn any further, and sooner with
+## something to point.
+func _turn_to_aim(delta: float) -> void:
+	var side := _side_of_aim()
+	var most := 0.25 if has_item_in_hand() or grab_held else BODY_FOLLOWS_AT
+	if absf(side) > most:
+		var turn := (side - signf(side) * most) * (1.0 - exp(-TURN_RESPONSE * delta))
+		global_rotation = Vector3(0.0, global_rotation.y + turn, 0.0)
+
+
+## How far to the left of the body the aim is.
+func _side_of_aim() -> float:
+	return wrapf(atan2(-aim.x, -aim.z) - global_rotation.y, -PI, PI)
+
+
+func _turn_head(delta: float) -> void:
+	if follows_aim and not is_puppet:
+		var side := _side_of_aim()
+		# Running towards the camera, looking ahead beats breaking its neck.
+		if absf(side) > TOO_FAR_BEHIND:
+			look_wanted = Vector2.ZERO
+		else:
+			look_wanted = Vector2(clampf(asin(clampf(aim.y, -1.0, 1.0)) + CAMERA_TILT, -MOST_NOD, MOST_NOD), clampf(side, -MOST_LOOK, MOST_LOOK))
+	_look = _look.lerp(look_wanted, 1.0 - exp(-LOOK_RESPONSE * delta))
 
 
 func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	_wobble(velocity, delta)
+	_turn_head(delta)
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_stride += speed * delta * 2.1
 	var angles := _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
+	angles["Head"] += Vector3(_look.x, _look.y, 0.0)
 	if held or is_holding:
 		_raise_arms(angles, 3.0)
 	elif grab_held:
@@ -709,7 +752,8 @@ func _check_for_karts() -> void:
 			continue
 		var closing := other.linear_velocity - velocity
 		var towards_me := (middle - other.global_position).slide(Vector3.UP).normalized()
-		if closing.dot(towards_me) > KNOCKDOWN_SPEED:
+		# The kart has to come at me. Running into a parked one does nothing.
+		if minf(closing.dot(towards_me), other.linear_velocity.dot(towards_me)) > KNOCKDOWN_SPEED:
 			if is_unmovable:
 				_stop_kart(other)
 				return

@@ -24,7 +24,15 @@ func _ready() -> void:
 	_menu.cancel_joining.connect(_cancel_joining)
 	_pause.closed.connect(_resume)
 	_pause.leave.connect(back_to_menu)
-	online.joined.connect(_start_level.bind(true))
+	_menu.start.connect(online.start_game)
+	_menu.leave_lobby.connect(back_to_menu)
+	_menu.lobby_edited.connect(_edit_lobby)
+	_pause.to_lobby.connect(online.return_to_lobby)
+	online.started.connect(_start_level.bind(true))
+	online.joined_lobby.connect(_open_lobby)
+	online.lobby_changed.connect(_show_lobby)
+	# The level is still busy when it says it is over.
+	online.back_in_lobby.connect(_open_lobby, CONNECT_DEFERRED)
 	online.lost.connect(back_to_menu, CONNECT_DEFERRED)
 	back_to_menu()
 
@@ -55,24 +63,53 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Leaves any game and shows the start menu, with an explanation if needed.
 func back_to_menu(message := "") -> void:
 	online.leave()
+	_close_level()
+	_menu.open(message)
+
+
+func _close_level() -> void:
 	get_tree().paused = false
 	_pause.hide()
 	if _level:
 		_level.free()
 		_level = null
-	if _backdrop == null:
-		_backdrop = BACKDROP.instantiate()
-		add_child(_backdrop)
+	if _backdrop:
+		_backdrop.free()
+	_backdrop = BACKDROP.instantiate()
+	add_child(_backdrop)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_menu.open(message)
 
 
-func _host(which: int) -> void:
-	var problem := online.host(which)
+func _host() -> void:
+	var problem := online.host()
 	if problem:
 		_menu.open(problem)
 	else:
-		_start_level(which, true)
+		online.robots = Settings.robots
+		_open_lobby()
+
+
+func _open_lobby() -> void:
+	if not online.is_online():
+		return
+	_close_level()
+	_menu.open_lobby(online)
+	_show_lobby()
+
+
+func _show_lobby() -> void:
+	if _level == null and _menu.is_in_lobby():
+		_menu.show_lobby(online)
+		_backdrop.show_members(online.members.values())
+
+
+## Host only: the arrows in the lobby.
+func _edit_lobby(level_step: int, robots_step: int) -> void:
+	online.level = posmod(online.level + level_step, LEVELS.size())
+	Settings.robots = clampi(Settings.robots + robots_step, 0, Settings.MOST_ROBOTS)
+	Settings.save()
+	online.robots = Settings.robots
+	online.update_lobby()
 
 
 func _join(code: String) -> void:
@@ -89,7 +126,7 @@ func _cancel_joining() -> void:
 
 
 func _start_level(which: int, with_others: bool) -> void:
-	_menu.hide()
+	_menu.close()
 	# Its karts and people would get mixed up with the level's.
 	_backdrop.free()
 	_backdrop = null

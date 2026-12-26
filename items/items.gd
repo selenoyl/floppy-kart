@@ -172,6 +172,19 @@ func _drop(dummy: Dummy) -> void:
 	dummy.item = Item.Kind.NONE
 
 
+## Throws away what a dummy has, far enough that it doesn't pick it up again.
+func drop(dummy: Dummy) -> void:
+	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
+		return
+	_drop(dummy)
+	var thing: Thing = _things.back()
+	if dummy.kart:
+		# Over the back.
+		thing.speed = dummy.kart.linear_velocity * 0.3 + dummy.kart.global_basis.z * 6.0 + Vector3.UP * 5.0
+	else:
+		thing.speed = dummy.velocity + way_of(dummy) * 6.0 + Vector3.UP * 4.0
+
+
 func _add_thing(kind: Item.Kind, at: Vector3) -> Thing:
 	var thing := Thing.new()
 	_next_id = (_next_id + 1) % 256
@@ -250,7 +263,8 @@ func _start_of(dummy: Dummy) -> Vector3:
 ## facing on foot.
 static func way_of(dummy: Dummy) -> Vector3:
 	if dummy.kart == null:
-		return -dummy.global_basis.z
+		# Where they look, even if the body hasn't quite turned that way.
+		return (-dummy.global_basis.z).rotated(Vector3.UP, dummy.look_wanted.y)
 	return dummy.kart.global_basis.z if dummy.aims_back else -dummy.kart.global_basis.z
 
 
@@ -549,8 +563,10 @@ func _feel_peck(kart: Kart, where: Vector3) -> void:
 ## Something everyone should see and hear. Host only.
 func happen(what: Event, where: Vector3, kart := -1) -> void:
 	_show_event(what, where, kart)
-	if not multiplayer.get_peers().is_empty():
-		_show_event.rpc(what, where, kart)
+	if _level.sync:
+		for id: int in _level.sync.people():
+			if id != 1:
+				_show_event.rpc_id(id, what, where, kart)
 
 
 @rpc("authority", "reliable")

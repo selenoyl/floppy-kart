@@ -57,8 +57,8 @@ var racers: Array[Racer] = []
 ## Seconds until the next race starts by itself, or -1 if it won't.
 var starts_in := -1.0
 
-## Host only: everyone's points, by id.
-var _points := {}
+## Host only: everyone's points, by id. Robots go by -1 minus their slot.
+var points_so_far := {}
 var _until_update := 0.0
 var _first_finish := -1.0
 var _players_done_at := -1.0
@@ -106,7 +106,7 @@ func start(entrants: Array[Racer]) -> void:
 	_players_done_at = -1.0
 	clock = COUNTDOWN_SECONDS + tour_seconds
 	for racer in racers:
-		racer.points = _points.get(racer.id, 0)
+		racer.points = points_so_far.get(_points_id(racer), 0)
 	_go_to(Phase.COUNTDOWN)
 
 
@@ -183,8 +183,12 @@ func _finish() -> void:
 		racer.place = i + 1
 		racer.points_won = POINTS[i] if racer.finished_at >= 0.0 else 0
 		racer.points += racer.points_won
-		_points[racer.id] = racer.points
+		points_so_far[_points_id(racer)] = racer.points
 	_go_to(Phase.RESULTS)
+
+
+func _points_id(racer: Racer) -> int:
+	return racer.id if racer.id > 0 else -1 - racer.slot
 
 
 ## The time a robot would have got, going by its speed so far.
@@ -227,12 +231,15 @@ func _is_ahead(a: Racer, b: Racer) -> bool:
 func _tell_everyone() -> void:
 	_until_update = SECONDS_BETWEEN_UPDATES
 	changed.emit()
-	if multiplayer.get_peers().is_empty():
+	var sync: WorldSync = get_parent().sync
+	if sync == null:
 		return
 	var rows := []
 	for racer in racers:
 		rows.append([racer.id, racer.slot, racer.lap, racer.part, racer.finished_at, racer.launched, racer.stopped, racer.points, racer.points_won])
-	_take_news.rpc(phase, clock, laps, starts_in, rows)
+	for id: int in sync.people():
+		if id != 1:
+			_take_news.rpc_id(id, phase, clock, laps, starts_in, rows)
 
 
 @rpc("authority", "reliable")

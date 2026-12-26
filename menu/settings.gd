@@ -11,6 +11,8 @@ static var flip_look := false
 static var fullscreen := false
 ## How many AI racers join in.
 static var robots := MOST_ROBOTS
+## Off in tests, so that they never change the player's own settings.
+static var keeps_changes := true
 
 
 static func load_saved() -> void:
@@ -25,6 +27,8 @@ static func load_saved() -> void:
 
 
 static func save() -> void:
+	if not keeps_changes:
+		return
 	var file := ConfigFile.new()
 	file.set_value("look", "mouse_speed", mouse_speed)
 	file.set_value("look", "flip", flip_look)

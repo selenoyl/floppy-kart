@@ -5,11 +5,11 @@ const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
 ## Beyond the wall.
 const PARKING_SIDE := 17.0
-## Races start by themselves after this long: alone, while waiting for friends,
-## after one has joined, and after the last race.
+## Races start by themselves once everyone from the lobby is here, or after this
+## long without them.
 const SECONDS_ALONE := 1.5
-const SECONDS_FOR_FRIENDS := 45.0
-const SECONDS_AFTER_JOINING := 10.0
+const SECONDS_FOR_STRAGGLERS := 12.0
+## Then comes the next race, or the lobby when online.
 const SECONDS_BETWEEN_RACES := 15.0
 ## How fast a kart goes round by itself once its driver has finished.
 const COASTING := 0.6
@@ -51,6 +51,8 @@ func _ready() -> void:
 		_line_up(i)
 	super()
 	items.road = _road
+	if online:
+		_race.points_so_far = online.points
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -59,9 +61,9 @@ func _ready() -> void:
 		if sync:
 			sync.players_changed.connect(_on_players_changed)
 		if starts_by_itself:
-			_race.time_to_start.connect(_start_race)
+			_race.time_to_start.connect(_on_time_to_start)
 			_race.changed.connect(_on_race_changed)
-			_race.start_in(SECONDS_FOR_FRIENDS if online else SECONDS_ALONE)
+			_race.start_in(SECONDS_FOR_STRAGGLERS if online else SECONDS_ALONE)
 
 
 func first_kart() -> Kart:
@@ -92,10 +94,9 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 	if _taken_over:
 		_taken_over.id = id
 		_taken_over.dummy = dummy
+		_taken_over.points = 0
 	elif _race.phase in [Race.Phase.COUNTDOWN, Race.Phase.RACING]:
 		_race.racers.append(_racer(id, slot, dummy))
-	if _race.starts_in >= 0.0:
-		_race.start_in(SECONDS_AFTER_JOINING)
 
 
 func place_share(dummy: Dummy) -> float:
@@ -147,6 +148,9 @@ func _process(delta: float) -> void:
 	var is_held := _race.phase == Race.Phase.COUNTDOWN
 	for kart in _karts:
 		kart.is_held = is_held or _rocket_start.is_choking(kart)
+	var is_waiting := _race.phase == Race.Phase.WAITING and _race.starts_in > SECONDS_ALONE
+	if is_waiting and multiplayer.is_server() and _is_everyone_here():
+		_race.start_in(SECONDS_ALONE)
 
 
 func _start_race() -> void:
@@ -177,6 +181,17 @@ func _start_race() -> void:
 	_race.start(entrants)
 
 
+func _is_everyone_here() -> bool:
+	return online.members.keys().all(func(id: int) -> bool: return id in sync.players)
+
+
+func _on_time_to_start() -> void:
+	if online and _race.phase == Race.Phase.RESULTS:
+		online.return_to_lobby()
+	else:
+		_start_race()
+
+
 func _on_race_changed() -> void:
 	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0:
 		_race.start_in(SECONDS_BETWEEN_RACES)
@@ -188,7 +203,7 @@ func _fill_grid() -> void:
 		return
 	var taken := [0]
 	if sync:
-		taken = sync.people().map(func(id: int) -> int: return sync.players[id].slot)
+		taken = online.members.values()
 	for slot in MOST_KARTS:
 		if _robots.size() < Settings.robots and slot not in taken and slot not in _robots:
 			_add_robot(slot)

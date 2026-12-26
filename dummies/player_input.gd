@@ -9,9 +9,10 @@ const INTERACT := 4
 const USE := 8
 const RESET := 16
 const NEXT_KART := 32
+const DROP := 64
 const ACTIONS := {
 	"jump": JUMP, "go_limp": FLOP, "interact": INTERACT, "use_item": USE,
-	"reset_kart": RESET, "next_kart": NEXT_KART,
+	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP,
 }
 ## Buttons that do something while held.
 const HOLD_LIMP := 1
@@ -27,6 +28,10 @@ var _presses := 0
 
 @onready var _dummy: Dummy = get_parent()
 @onready var _level: Level = owner
+
+
+func _ready() -> void:
+	_dummy.follows_aim = true
 
 
 func _physics_process(_delta: float) -> void:

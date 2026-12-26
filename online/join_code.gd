@@ -1,7 +1,6 @@
 class_name JoinCode
 ## Turns the host's address into a short code to read out, and back again.
-## Only the address is in the code, so it works on one PC or a home network.
-## Steam lobby codes will replace this for playing over the internet.
+## The code is only the address, so anyone who has it can work out the address.
 
 ## No I, L, O or U, which are easy to mix up.
 const LETTERS := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"

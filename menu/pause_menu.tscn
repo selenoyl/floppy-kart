@@ -61,6 +61,12 @@ layout_mode = 2
 text = "Settings"
 alignment = 0
 
+[node name="ToLobby" type="Button" parent="Screen/Column/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back to the lobby"
+alignment = 0
+
 [node name="Leave" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2

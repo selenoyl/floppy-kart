@@ -16,9 +16,10 @@ var _was_wrapped := false
 
 
 func _ready() -> void:
-	# Follows the hand as drawn, so it mustn't be smoothed a second time.
-	$Hold.top_level = true
-	$Hold.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# These follow the hand as drawn, so they mustn't be smoothed a second time.
+	for node: Node3D in [$Hold, $Wind, $Fizz]:
+		node.top_level = true
+		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 func _process(_delta: float) -> void:
@@ -40,8 +41,11 @@ func _process(_delta: float) -> void:
 	if _dummy.is_blowing != $Blower.playing:
 		$Blower.playing = _dummy.is_blowing
 	if kind != Item.Kind.NONE:
-		var holder: Node3D = _dummy.kart if _dummy.kart else _dummy
-		var facing := holder.get_global_transform_interpolated().basis.orthonormalized()
+		var facing: Basis
+		if _dummy.kart:
+			facing = _dummy.kart.get_global_transform_interpolated().basis.orthonormalized()
+		else:
+			facing = Basis.looking_at(Items.way_of(_dummy))
 		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
 			facing = facing.rotated(facing.y, PI)
 		var hand := _dummy.hand_drawn_at()

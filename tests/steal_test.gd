@@ -56,6 +56,8 @@ func _test_steal(stats: Resource) -> void:
 	_check("grabs an occupied kart", _player.hanging_on == _kart and _kart.driver == _driver)
 	_kart.throttle = 0.35
 	await _wait(1.0)
+	var bar: ProgressBar = _box.get_node("HUD/Progress")
+	_check("a bar shows how far along it is", bar.visible and absf(bar.value - _player.pull_progress) < 0.1, "%.2f" % bar.value)
 	_check("takes a while", _kart.driver == _driver and _player.pull_progress > 0.3, "%.0f%%" % (_player.pull_progress * 100.0))
 	await _wait(1.0)
 	_check("throws the driver out", _driver.kart == null and _driver.state == _driver.State.LIMP)

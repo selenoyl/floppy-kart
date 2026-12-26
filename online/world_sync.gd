@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 5
+const VERSION := 6
 const STEPS_BETWEEN_UPDATES := 2
 ## Each message repeats the last few steps in case one gets lost.
 const STEPS_PER_MESSAGE := 5
@@ -77,6 +77,7 @@ class DummyState:
 	var item_flags: int
 	var place: Vector3
 	var yaw: float
+	var look: Vector2
 	var speed: Vector3
 
 class KartState:
@@ -179,15 +180,6 @@ func _physics_process(_delta: float) -> void:
 		_send_update()
 
 
-## The first free colour and starting spot.
-func _free_slot() -> int:
-	var taken := people().map(func(id: int) -> int: return players[id].slot)
-	for slot in PAINTS.size():
-		if slot not in taken:
-			return slot
-	return -1
-
-
 func _add(id: int, slot: int) -> void:
 	var player := Player.new()
 	player.slot = slot
@@ -202,6 +194,7 @@ func _add(id: int, slot: int) -> void:
 		player.dummy.obeys_host = player.dummy.is_puppet
 		player.dummy.position = level.spot(slot)
 		player.dummy.takes_items = true
+		player.dummy.follows_aim = true
 		add_child(player.dummy)
 	players[id] = player
 	players_changed.emit()
@@ -238,7 +231,8 @@ func _hello(version: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or id in players:
 		return
-	var slot := _free_slot()
+	# Whoever was in the lobby keeps their colour.
+	var slot: int = level.online.members.get(id, -1)
 	if version != VERSION:
 		_refuse.rpc_id(id, "You and the host have different versions of the game.")
 	elif slot < 0:
@@ -317,6 +311,8 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(dummy.item | int(dummy.is_blowing) << 3 | int(dummy.is_fizzing) << 4 | int(dummy.is_wrapped) << 5 | int(dummy.aims_back) << 6)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
+		out.put_8(roundi(dummy.look_wanted.x * 100.0))
+		out.put_8(roundi(dummy.look_wanted.y * 100.0))
 		_put_small(out, dummy.velocity)
 	out.put_u8(_karts.size())
 	for kart in _karts:
@@ -476,6 +472,8 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.item_flags = item >> 3
 		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
+		state.look.x = from.get_8() / 100.0
+		state.look.y = from.get_8() / 100.0
 		state.speed = _get_small(from)
 		update.dummies[id] = state
 	for i in from.get_u8():
@@ -676,6 +674,7 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 	dummy.is_holding = from.is_holding
 	dummy.is_carried = from.is_carried
 	dummy.is_angry = from.is_angry
+	dummy.look_wanted = from.look.lerp(to.look, share)
 	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
 	dummy.hang_on_to(_kart(from.hanging_on))
 	# Getting up moves a body's middle to its feet; that isn't real movement.

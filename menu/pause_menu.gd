@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal closed
 signal leave
+## Host only: takes everyone back to the lobby.
+signal to_lobby
 
 @onready var _main: Control = %Main
 @onready var _settings: SettingsPage = %Settings
@@ -18,6 +20,7 @@ func _ready() -> void:
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)
 	%Leave.pressed.connect(leave.emit)
+	%ToLobby.pressed.connect(to_lobby.emit)
 	_copy_code.pressed.connect(_copy)
 	_settings.closed.connect(_open_main)
 	_controls.closed.connect(_open_main)
@@ -42,6 +45,7 @@ func _open_main() -> void:
 	_controls.hide()
 	_main.show()
 	_copy_code.visible = _code != ""
+	%ToLobby.visible = _code != ""
 	_copy_code.text = "Copy join code: %s" % _code
 	%Resume.grab_focus()
 

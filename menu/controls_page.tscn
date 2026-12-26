@@ -199,6 +199,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "LT + X"
 
+[node name="Drop" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Drop item"
+
+[node name="DropKey" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Q"
+
+[node name="DropButton" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "D-pad down"
+
 [node name="Cell36" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21

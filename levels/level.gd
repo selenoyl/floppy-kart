@@ -3,6 +3,10 @@ extends Node3D
 ## What every place you can play in shares: the player, the camera, the
 ## on-screen text and online play.
 
+## The bar for pulling someone out of their kart goes from one to the other.
+const PULL_STARTS := Color(1.0, 0.75, 0.1)
+const PULL_ENDS := Color(0.95, 0.2, 0.15)
+
 const MOST_KARTS := 8
 const KART := preload("res://karts/kart.tscn")
 
@@ -19,7 +23,8 @@ var crowd: Crowd
 @onready var _input: PlayerInput = $Player/PlayerInput
 @onready var _tuning: TuningPanel = $HUD/Tuning
 ## How far the player is with dragging a driver out.
-@onready var _progress: Label = $HUD/Progress
+@onready var _progress: ProgressBar = $HUD/Progress
+@onready var _progress_fill: StyleBoxFlat = _progress.get_theme_stylebox("fill")
 @onready var _item_slot: Panel = $HUD/Item
 @onready var _item_icon: TextureRect = $HUD/Item/Icon
 @onready var _online_label: Label = $HUD/Online
@@ -46,7 +51,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_show_item()
 	var is_dragging := player.hanging_on != null and player.hanging_on.driver != null
-	_progress.text = "%d%%" % roundi(player.pull_progress * 100.0) if is_dragging else ""
+	_progress.visible = is_dragging
+	_progress.value = player.pull_progress
+	_progress_fill.bg_color = PULL_STARTS.lerp(PULL_ENDS, player.pull_progress)
 
 
 func _show_item() -> void:
@@ -128,6 +135,8 @@ func press(dummy: Dummy, presses: int) -> void:
 			dummy.use_item()
 		else:
 			items.use(dummy, dummy.kart != null and dummy.kart.throttle < -0.1)
+	if presses & PlayerInput.DROP:
+		items.drop(dummy)
 	if presses & PlayerInput.RESET:
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart:

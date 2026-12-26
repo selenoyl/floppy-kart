@@ -10,10 +10,12 @@ func _init() -> void:
 func _test_kart(stats: Resource) -> void:
 	await _test_in_and_out()
 	await _test_stays_out_of_the_seat()
+	await _test_looking()
 	await _test_bail_out()
 	await _test_wall(stats)
 	await _test_run_over(stats)
 	await _test_solid_kart()
+	await _test_running_into_kart()
 	await _test_limp_run_over()
 
 
@@ -35,6 +37,48 @@ func _test_in_and_out() -> void:
 		biggest_step = maxf(biggest_step, last.distance_to(_player.torso.global_position))
 		last = _player.torso.global_position
 	_check("climbs back in smoothly", _player.state == _player.State.DRIVING and biggest_step < 0.15, "biggest step %.2f m" % biggest_step)
+
+
+## Running into a parked kart stops you, but doesn't knock you over.
+func _test_running_into_kart() -> void:
+	await _restart(Vector3(0, 1, 10))
+	var fell := false
+	for i in 4:
+		var turn := i * PI / 2.0
+		_player.place_at(_kart.global_position + Vector3(0, -0.4, 4).rotated(Vector3.UP, turn), turn)
+		await _wait(0.8)
+		_box.get_node("FollowCamera").yaw = turn
+		Input.action_press("move_forward")
+		for j in 60:
+			await physics_frame
+			fell = fell or _player.state == _player.State.LIMP
+		Input.action_release("move_forward")
+	_check("running into a parked kart doesn't knock you over", not fell)
+
+
+## The head follows the camera, and the body comes along when it has to.
+func _test_looking() -> void:
+	await _restart(Vector3(0, 1, 10))
+	_player.item = 0
+	_player.place_at(Vector3(5, 0.1, 10), 0.0)
+	var camera: Node = _box.get_node("FollowCamera")
+	camera.yaw = 0.0
+	# The view takes a moment to glide over from the kart.
+	await _wait(0.8)
+	_player.global_rotation.y = 0.0
+	var head: Node3D = _player.get_node("Parts/Head")
+	camera.yaw = 0.7
+	camera._pitch = 0.2
+	await _wait(0.8)
+	var way := -head.global_basis.z
+	_check("the head turns to where you look", absf(atan2(-way.x, -way.z) - 0.7) < 0.1 and absf(_player.global_rotation.y) < 0.05, "%.2f, body %.2f" % [atan2(-way.x, -way.z), _player.global_rotation.y])
+	_check("and up", way.y > 0.3, "%.2f" % way.y)
+	camera.yaw = -2.6
+	await _wait(1.2)
+	way = -head.global_basis.z
+	_check("the body comes along to look behind", absf(angle_difference(atan2(-way.x, -way.z), -2.6)) < 0.15 and absf(angle_difference(_player.global_rotation.y, -2.6)) < 1.2, "%.2f, body %.2f" % [atan2(-way.x, -way.z), _player.global_rotation.y])
+	camera._pitch = -0.3
+	camera.yaw = 0.0
 
 
 ## Floors it, brakes and drifts, checking the driver never sinks into the kart.

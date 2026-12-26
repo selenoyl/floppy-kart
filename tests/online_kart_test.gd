@@ -180,6 +180,9 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 
 	await _turn(5)
 	await _wait(0.8)
+	# Arms reach for where you look.
+	_box("FollowCamera").yaw = 0.0
+	await _wait(0.3)
 	Input.action_press("grab")
 	await _wait(0.4)
 	Input.action_release("grab")

@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 		_standings.hide()
 	_show_results(delta)
 	_show_title(mode == RaceCamera.Mode.TOUR)
-	_starts_in.text = "Race starts in %d" % ceili(race.starts_in) if race.starts_in > 1.5 else ""
+	_starts_in.text = _starts_in_text()
 	var target := race.racer_for(camera.target) if mode == RaceCamera.Mode.SPECTATE and is_instance_valid(camera.target) and camera.target != player else null
 	_watching.text = "Watching %s   %s" % [Leaderboard.name_of(target, player), PLACES[target.place - 1]] if target else ""
 
@@ -120,6 +120,15 @@ func _big_text(mine: Race.Racer) -> String:
 			if _final_lap_left > 0.0:
 				return "Final lap!"
 	return ""
+
+
+func _starts_in_text() -> String:
+	if race.starts_in <= 1.5:
+		return ""
+	if race.phase == Race.Phase.WAITING:
+		return "Waiting for everyone"
+	var is_online := (get_parent() as Level).online != null
+	return ("Back to the lobby in %d" if is_online else "Next race in %d") % ceili(race.starts_in)
 
 
 func _show_results(delta: float) -> void:

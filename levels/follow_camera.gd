@@ -116,7 +116,7 @@ func _look(turn: Vector2) -> void:
 		if Settings.flip_look:
 			turn.y = -turn.y
 		yaw = wrapf(yaw + turn.x, -PI, PI)
-		_pitch = clampf(_pitch + turn.y, -1.2, 0.3)
+		_pitch = clampf(_pitch + turn.y, -1.2, 0.6)
 
 
 func _target_point() -> Vector3:
@@ -126,6 +126,12 @@ func _target_point() -> Vector3:
 
 
 func clear_of_walls(from: Vector3, to: Vector3) -> Vector3:
-	var ray := PhysicsRayQueryParameters3D.create(from, to, 1)
-	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-	return hit.position + hit.normal * 0.2 if hit else to
+	# With some room around it, or the view cuts into the ground.
+	var ball := SphereShape3D.new()
+	ball.radius = 0.25
+	var path := PhysicsShapeQueryParameters3D.new()
+	path.shape = ball
+	path.transform.origin = from
+	path.motion = to - from
+	path.collision_mask = 1
+	return from + path.motion * get_world_3d().direct_space_state.cast_motion(path)[0]

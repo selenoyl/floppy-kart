@@ -26,6 +26,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Go limp, hold to stay down | Ctrl | B |
 | Pick up, press again to drop. Hold to hang on to a kart | Right click | Right bumper |
 | Use item, or throw what you're carrying | Left click | X |
+| Drop the item you have | Q | D-pad down |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |
@@ -37,7 +38,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 ## Race
 
 Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots.
-Online, it waits for friends to join; the host can press Enter to start sooner.
+Online, it starts when the host presses Start in the lobby.
 Hit the accelerator right on GO for a boost. Hold it down too early and the engine chokes.
 Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
@@ -47,8 +48,8 @@ To reshape the track, open `levels/lab_track.tscn`, select Road and drag the cur
 
 | Who | What they do | When hit |
 | --- | --- | --- |
-| Cardboard test people | Cross the road, and stop in the middle of it | Fly, get up furious. Hit the same one 3 times and they come for your kart |
-| Clipboard robots | Roll out to measure crashes | Fly |
+| Dummies on their break | Cross the road, and stop in the middle of it | Fly, get up furious. Hit the same one 3 times and they come for your kart |
+| Dummies in hard hats | Walk out to measure crashes | Fly, then get up and carry on measuring |
 | Subject Zero | Crosses very slowly | She's fine. You aren't |
 
 They live under Crowd in `levels/lab_track.tscn`. To add one, drag in a scene from `people/`.
@@ -58,10 +59,25 @@ Be rough with one while you're both on foot and it throws you.
 
 ## Play together
 
-One player picks **Host game** and reads out the code in the top right corner. Everyone else picks
-**Join game** and types it in. For now this works between copies on the same PC, or PCs on the same
-home network. Windows may ask to let the game through its firewall the first time; allow it on
-private networks.
+One player picks **Host game**, which opens the lobby, and reads out the join code. Click the code to
+copy it. Everyone else picks **Join game** and types it in. The host chooses the track and the number
+of AI racers, and presses **Start** when everyone is there. After the results, everyone goes back to
+the lobby with their points. The host can also take everyone back from the pause menu. Friends can
+join in the middle of a race too.
+
+Everyone needs the same version of the game.
+
+The host's game asks the home router to let friends in (UPnP), so codes work over the internet as well
+as at home. The lobby says whether that worked. If it didn't, any of these will do:
+
+- Turn on UPnP in the router's settings, then host again.
+- Forward UDP port 24555 to the host's PC in the router's settings.
+- Have a friend host instead. Only the host's router matters.
+
+The host's Windows may ask to let the game through its firewall the first time; it has to be allowed.
+Anyone with the code can work out the host's internet address, so only give it to friends.
+If the router can't say what its internet address is, the game asks a public address server
+(Google's or Cloudflare's).
 
 To try it alone, open the game twice.
 
@@ -98,6 +114,9 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
+    godot --headless --path . -s tests/doorway_test.gd
+    godot --headless --path . -s tests/lobby_test.gd
+    godot --headless --path . -s tests/lobby_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
     godot --headless --path . -s tests/online_race_test.gd
@@ -116,7 +135,7 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Item | What it does | How it backfires |
 | --- | --- | --- |
 | Plunger | Tows you to the kart ahead, or to a wall | You go wherever they go |
-| Leaf blower | Blows karts, people and boxes away | Pushes you backwards |
+| Leaf blower | Blows karts, people and boxes away | Pushes you backwards a little |
 | Soda crate | A long boost. Behind you, it's a mine. On foot, it's a bomb | Hit a wall while boosting and it explodes |
 | Angry goose | Chases and pecks the nearest driver | That may be you |
 | Bubble wrap | Saves you from the next hit | You bounce |

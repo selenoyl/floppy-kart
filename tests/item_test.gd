@@ -38,6 +38,8 @@ func _run() -> void:
 	await _test_wrap()
 	await _test_dropping()
 	await _test_on_foot()
+	await _test_throwing_away()
+	await _test_blowing_at_speed()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -205,6 +207,7 @@ func _test_on_foot() -> void:
 		var gap := 14.0 if item == SODA else 6.0
 		_other.place_at(Vector3(12 + gap, 1, 10), 0.0)
 		_player.place_at(Vector3(12, 0.1, 10), -PI / 2.0)
+		_box.get_node("FollowCamera").yaw = -PI / 2.0
 		await _wait(3.2)
 		_player.item = item
 		_press("use_item")
@@ -219,3 +222,29 @@ func _test_on_foot() -> void:
 		else:
 			await _wait(0.5)
 			_check("and soda is thrown at it", _victim.kart == null or absf(moved) > 0.5, "%.1f m" % moved)
+
+
+func _test_throwing_away() -> void:
+	for on_foot: bool in [false, true]:
+		await _set_up(30.0, SODA)
+		if on_foot:
+			_player.place_at(Vector3(12, 0.1, 10), 0.0)
+		_press("drop_item")
+		await _wait(2.5)
+		var things: Array = _items._things
+		_check("Q throws the item away" + (" on foot" if on_foot else ""), _player.item == 0 and things.size() == 1 and things[0].kind == SODA and things[0].is_dropped)
+
+
+## The wind has to keep up with a fast kart, not blow back in the driver's face.
+func _test_blowing_at_speed() -> void:
+	await _set_up(-30.0, BLOWER)
+	Input.action_press("accelerate")
+	await _wait(2.0)
+	var speed: float = _kart.linear_velocity.length()
+	_press("use_item")
+	await _wait(1.0)
+	var wind: Node3D = _player.get_node("Parts/Torso/ItemView/Wind")
+	var ahead: float = _kart.to_local(wind.global_position).z
+	_check("the wind comes out ahead of the driver at speed", wind.emitting and wind.local_coords and ahead < _kart.to_local(_player.torso.global_position).z - 0.2 and (-wind.global_basis.z).dot(-_kart.global_basis.z) > 0.95)
+	_check("and hardly slows the kart", _kart.linear_velocity.length() > speed * 0.9, "%.1f to %.1f m/s" % [speed, _kart.linear_velocity.length()])
+	_release()
