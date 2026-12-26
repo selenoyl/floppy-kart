@@ -12,6 +12,7 @@ var _level: Node
 ## The Break Room, while everyone online is in the lobby.
 var _room: BreakRoom
 var _backdrop: Node
+var _music := Music.new()
 
 @onready var online: Online = $Online
 @onready var _menu: StartMenu = $StartMenu
@@ -23,6 +24,7 @@ func _ready() -> void:
 	Wallet.load_saved()
 	Settings.apply_screen()
 	Settings.apply_sound()
+	add_child(_music)
 	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
@@ -90,6 +92,8 @@ func _close_level() -> void:
 		_backdrop.free()
 	_backdrop = BACKDROP.instantiate()
 	add_child(_backdrop)
+	_music.level = null
+	_music.start(Music.FOR_MENU)
 	Settings.apply_detail(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -118,6 +122,7 @@ func _open_lobby() -> void:
 	_room.online = online
 	_room.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_room)
+	_music.start_for(_room)
 	Settings.apply_detail(get_tree())
 	_warm_up(_room)
 
@@ -197,6 +202,7 @@ func _start_level(which: int, with_others: bool) -> void:
 	if _level is BreakRoom:
 		_level.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_level)
+	_music.start_for(_level)
 	Settings.apply_detail(get_tree())
 	_warm_up(_level)
 

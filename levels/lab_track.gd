@@ -1,3 +1,4 @@
+class_name LabTrack
 extends Level
 ## The first race: a lap around the lab the dummies are escaping from.
 

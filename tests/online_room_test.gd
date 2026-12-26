@@ -36,6 +36,7 @@ func _in_lobby() -> void:
 	guest._limbs_back_in = 30.0
 	me.place_at(room.get_node("Doors/LabTrack").global_position + Vector3(-1.5, 0, 0), 0.0)
 	var pool: Node = room.get_node("Pool")
+	room.get_node("Jukebox").pick(3)
 	pool.shoot(guest, Vector2(1, 0.02).normalized(), 1.0)
 	await _until(pool.is_still, 20.0)
 	room.coins.reward(guest, 7)
@@ -60,6 +61,7 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 		furthest = maxf(furthest, _notes.places[i].distance_to(notes.places[i]))
 	_check("both agree where the balls are", furthest < 0.001, "%.3f m apart" % furthest)
 	_check("guest saw them roll", notes.steps > 20, "%d moves" % notes.steps)
+	_check("both hear the same tune", notes.tune == 3, "%d" % notes.tune)
 	_check("they are still dressed in the race", notes.race_look == LATER_LOOK, "%x" % notes.race_look)
 	_game.back_to_menu()
 
@@ -69,7 +71,7 @@ func _be_guest() -> void:
 	_game.get_node("StartMenu").join.emit(load("res://online/join_code.gd").from_address("127.0.0.1"))
 	await _until(func() -> bool: return _game._room != null and _players().size() == 2, 20.0)
 	var room: Node = _game._room
-	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = []}
+	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1}
 	var before := 0
 	while _game._level == null:
 		await physics_frame
@@ -87,6 +89,7 @@ func _be_guest() -> void:
 			before = pool._places.hash()
 			_notes.steps += 1
 		_notes.places = pool._places.duplicate()
+		_notes.tune = room.get_node("Jukebox").tune
 	await _until(func() -> bool: return _players().size() == 2, 10.0)
 	await _wait(1.5)
 	_notes.race_look = _dummy(1).look

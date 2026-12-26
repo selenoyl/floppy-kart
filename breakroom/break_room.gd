@@ -12,8 +12,6 @@ const DOOR_SPEED := 4.5
 const DOOR_HEIGHT := 2.55
 ## How far behind the wall the race starts.
 const THROUGH := 2.6
-const WARDROBE_REACH := 0.9
-const WARDROBE_SECONDS := 0.5
 ## Regulars this close to a fight may join in.
 const HEARD_FROM := 9.0
 const SIP_SECONDS := 5.5
@@ -21,8 +19,8 @@ const SIP_SECONDS := 5.5
 var _patrons: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
 var _has_left := false
-var _in_wardrobe := 0.0
 var _shop := ShopPage.new()
+var _pages: Array[StandPage] = []
 var _incidents := 0
 var _was_down := {}
 
@@ -44,8 +42,11 @@ func _ready() -> void:
 	# She only pours. Nobody asks her to race.
 	$Bartender/Brain.free()
 	super()
-	add_child(_shop)
-	_shop.closed.connect(_leave_wardrobe)
+	_shop.place = $Wardrobe
+	_pages = [_shop, $Jukebox.page]
+	for page in _pages:
+		add_child(page)
+		page.closed.connect(_leave_page)
 	_shop.tried_on.connect(func(look: int) -> void: player.look = look)
 	_shop.chosen.connect(change_look)
 	_shop.turned.connect(func(by: float) -> void: $FollowCamera.yaw += by)
@@ -71,13 +72,16 @@ func coin_spots() -> Array:
 
 func player_arrived(id: int, _dummy: Dummy, _slot: int) -> void:
 	$Pool.show_to(id)
+	$Jukebox.show_to(id)
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	_drink()
 	_move_shutters(delta)
-	_watch_wardrobe(delta)
+	for page in _pages:
+		if page.watch(player, _input.is_listening, delta):
+			_enter_page(page)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var is_down := dummy.state == Dummy.State.LIMP
 		if is_down and not _was_down.get(dummy, false):
@@ -120,32 +124,17 @@ func _move_shutters(delta: float) -> void:
 		door.get_node("Block/Shape").set_deferred("disabled", shutter.position.y > DOOR_HEIGHT * 0.6)
 
 
-## Standing on the mat in front of the mirror opens the shop.
-func _watch_wardrobe(delta: float) -> void:
-	var gap := player.global_position.distance_to($Wardrobe.global_position)
-	if _shop.visible:
-		if player.state != Dummy.State.ON_FOOT or gap > WARDROBE_REACH * 2.5:
-			_shop.close()
-	elif gap > WARDROBE_REACH or player.state != Dummy.State.ON_FOOT:
-		_in_wardrobe = 0.0
-	elif _in_wardrobe >= 0.0 and _input.is_listening:
-		_in_wardrobe += delta
-		if _in_wardrobe > WARDROBE_SECONDS:
-			# Not again until they have stepped off it.
-			_in_wardrobe = -1.0
-			_enter_wardrobe()
-
-
-func _enter_wardrobe() -> void:
+## Turns the player to face the camera there.
+func _enter_page(page: StandPage) -> void:
 	set_listening(false)
-	$FollowCamera.yaw = -PI / 2.0
-	player.global_rotation = Vector3(0, -PI / 2.0, 0)
-	$Wardrobe/Camera.make_current()
+	var way := page.place.global_basis.z
+	$FollowCamera.yaw = atan2(-way.x, -way.z)
+	player.global_rotation = Vector3(0, $FollowCamera.yaw, 0)
+	page.place.get_node("Camera").make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_shop.open()
 
 
-func _leave_wardrobe() -> void:
+func _leave_page() -> void:
 	$FollowCamera.make_current()
 	set_listening(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

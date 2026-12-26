@@ -90,6 +90,20 @@ func _in_the_room() -> void:
 	_check("and taken off for free", wallet.coins == 5 and me.look == 0)
 	shop.close()
 
+	var jukebox: Node = room.get_node("Jukebox")
+	me.place_at(jukebox.get_node("Mat").global_position, 0.0)
+	await _wait(1.0)
+	_check("the jukebox opens", jukebox.page.visible)
+	jukebox.page._buttons[7].pressed.emit()
+	_check("and plays what is picked", jukebox.tune == 7 and jukebox.get_node("Music").playing)
+	jukebox.page.close()
+	room.get_node("FollowCamera").yaw = PI / 2
+	me.place_at(jukebox.global_position + Vector3(1.3, 0.05, 0), PI / 2)
+	await _wait(0.2)
+	me.fists._go_to(2)
+	await _wait(0.1)
+	_check("a punch skips to the next", jukebox.tune == 8)
+
 	var pool: Node = room.get_node("Pool")
 	me.get_node("PlayerInput").process_mode = Node.PROCESS_MODE_DISABLED
 	me.place_at(pool.to_global(Vector3(-2.7, 0.05, 0)), -PI / 2)

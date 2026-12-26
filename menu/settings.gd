@@ -2,6 +2,7 @@ class_name Settings
 ## The player's settings, kept between games in user://settings.cfg.
 
 const FILE := "user://settings.cfg"
+const MUSIC_BUS := &"Music"
 const MOST_ROBOTS := 7
 const MOST_LAPS := 9
 const USUAL_LAPS := 2
@@ -9,6 +10,7 @@ const USUAL_LAPS := 2
 static var mouse_speed := 1.0
 ## 0 is silent and 1 is full.
 static var volume := 0.8
+static var music := 0.5
 static var flip_look := false
 static var fullscreen := false
 ## For slower PCs: no shadows, and the world is drawn a bit coarser.
@@ -27,6 +29,7 @@ static func load_saved() -> void:
 	mouse_speed = clampf(float(file.get_value("look", "mouse_speed", 1.0)), 0.2, 3.0)
 	flip_look = bool(file.get_value("look", "flip", false))
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
+	music = clampf(float(file.get_value("sound", "music", 0.5)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	low_detail = bool(file.get_value("screen", "low_detail", false))
 	robots = clampi(int(file.get_value("race", "robots", MOST_ROBOTS)), 0, MOST_ROBOTS)
@@ -40,6 +43,7 @@ static func save() -> void:
 	file.set_value("look", "mouse_speed", mouse_speed)
 	file.set_value("look", "flip", flip_look)
 	file.set_value("sound", "volume", volume)
+	file.set_value("sound", "music", music)
 	file.set_value("screen", "fullscreen", fullscreen)
 	file.set_value("screen", "low_detail", low_detail)
 	file.set_value("race", "robots", robots)
@@ -49,6 +53,13 @@ static func save() -> void:
 
 static func apply_sound() -> void:
 	AudioServer.set_bus_volume_linear(0, volume)
+	var bus := AudioServer.get_bus_index(MUSIC_BUS)
+	if bus < 0:
+		bus = AudioServer.bus_count
+		AudioServer.add_bus(bus)
+		AudioServer.set_bus_name(bus, MUSIC_BUS)
+	AudioServer.set_bus_volume_linear(bus, music)
+	AudioServer.set_bus_mute(bus, music <= 0.0)
 
 
 static func apply_detail(tree: SceneTree) -> void:

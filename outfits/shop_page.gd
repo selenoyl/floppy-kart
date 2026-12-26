@@ -1,9 +1,8 @@
 class_name ShopPage
-extends CanvasLayer
+extends StandPage
 ## The wardrobe: tabs of clothes and one for the kart. Pointing at something
 ## tries it on, and pressing it buys it or puts it on.
 
-signal closed
 ## Only for my own eyes, until it is bought.
 signal tried_on(look: int)
 signal chosen(look: int)
@@ -20,45 +19,22 @@ var _tab := 0
 ## What was just taken off stays off until something else is pointed at.
 var _just_off := 0
 var _tabs: Array[Button] = []
-var _column := VBoxContainer.new()
+var _column: VBoxContainer
 var _tiles := GridContainer.new()
 var _rows := VBoxContainer.new()
-var _back := Button.new()
 var _buy := AudioStreamPlayer.new()
 var _nope := AudioStreamPlayer.new()
 var _tick := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	layer = 5
-	hide()
 	for sound: Array in [[_buy, "buy", -6.0], [_nope, "nope", -8.0], [_tick, "tick", -10.0]]:
 		sound[0].stream = load("res://sounds/%s.wav" % sound[1])
 		sound[0].volume_db = sound[2]
 		add_child(sound[0])
+	_column = _new_panel("Wardrobe", PANEL_WIDTH)
 	# Dragging anywhere turns the dummy round.
-	var screen := Control.new()
-	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	screen.theme = preload("res://menu/theme.tres")
-	screen.gui_input.connect(_on_drag)
-	add_child(screen)
-	var shade := ColorRect.new()
-	shade.color = Color(0.05, 0.055, 0.075, 0.78)
-	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	shade.offset_right = PANEL_WIDTH + 48.0
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(shade)
-	_column.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	_column.offset_left = 24.0
-	_column.offset_right = PANEL_WIDTH + 24.0
-	_column.offset_top = 18.0
-	_column.offset_bottom = -18.0
-	_column.add_theme_constant_override("separation", 10)
-	screen.add_child(_column)
-	var heading := Label.new()
-	heading.text = "Wardrobe"
-	heading.theme_type_variation = "Heading"
-	_column.add_child(heading)
+	$Screen.gui_input.connect(_on_drag)
 	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("h_separation", 8)
 	tabs.add_theme_constant_override("v_separation", 8)
@@ -86,32 +62,22 @@ func _ready() -> void:
 	both.add_child(_tiles)
 	_rows.add_theme_constant_override("separation", 10)
 	both.add_child(_rows)
-	_back.text = "Back"
-	_back.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_back.pressed.connect(close)
-	_back.mouse_entered.connect(_back.grab_focus)
-	_back.focus_entered.connect(func() -> void: tried_on.emit(Wallet.look))
-	_column.add_child(_back)
+	var back := _new_back_button()
+	back.focus_entered.connect(func() -> void: tried_on.emit(Wallet.look))
+	_column.add_child(back)
 
 
 func open() -> void:
-	show()
+	super()
 	_open_tab(_tab)
 	_tabs[_tab].grab_focus()
 
 
 func close() -> void:
 	if visible:
-		hide()
 		Wallet.save()
 		tried_on.emit(Wallet.look)
-		closed.emit()
-
-
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("pause"):
-		get_viewport().set_input_as_handled()
-		close()
+	super()
 
 
 func _on_drag(event: InputEvent) -> void:
