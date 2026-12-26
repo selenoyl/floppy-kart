@@ -25,8 +25,12 @@ const SIP_SECONDS := 2.6
 const WHEEL_ASIDE := 0.8
 ## A tuxedo, a pencil mustache and slicked back hair.
 const DEALER_LOOK := 8 << 20 | 1 << 16 | 9 << 4
+## A walrus mustache and a monocle, shades and a grin, and a wizard's beard.
+const GOLFER_LOOKS: Array[int] = [3 << 16 | 10 << 8, 7 << 8 | 7 << 12, 5 << 16 | 1 << 8]
 
 var _patrons: Array[Dummy] = []
+## The ones on the patio, who play golf.
+var golfers: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
 ## For each of them, seconds until the next sip. Below 0 they are drinking.
 var _until_sip: Array[float] = []
@@ -66,6 +70,10 @@ func _ready() -> void:
 		var mug: Node3D = preload("res://breakroom/held_mug.tscn").instantiate()
 		add_child(mug)
 		_mugs.append(mug)
+	golfers.assign($Golfers.get_children())
+	for i in golfers.size():
+		golfers[i].look = GOLFER_LOOKS[i]
+		golfers[i].add_to_group("golfers")
 	# She only pours. Nobody asks her to race.
 	$Bartender/Brain.free()
 	$Dealer.look = DEALER_LOOK
@@ -103,6 +111,7 @@ func coin_spots() -> Array:
 	return [
 		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-8.6, 0.7, -10.3), Coins.SILVER],
 		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-9.6, 0.6, 9.4), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
+		[Vector3(-14.6, 0.7, 14.2), Coins.SILVER], [Vector3(23.2, 0.7, 40.6), Coins.SILVER], [Vector3(3.1, 0.3, 30.7), Coins.GOLD],
 	]
 
 
@@ -112,6 +121,7 @@ func player_arrived(id: int, _dummy: Dummy, _slot: int) -> void:
 	$Jukebox.show_to(id)
 	$Poker.show_to(id)
 	$Blackjack.show_to(id)
+	$Patio/Golf.show_to(id)
 
 
 ## The ones who sit at the poker table. They come last.
@@ -244,7 +254,7 @@ func _drink(delta: float) -> void:
 
 ## Whoever sees a punch nearby may feel like throwing one too.
 func see_punch(by: Dummy, victim: Dummy) -> void:
-	for patron in _patrons:
+	for patron: Dummy in _patrons + golfers:
 		if patron != by and patron != victim and patron.global_position.distance_to(victim.global_position) < HEARD_FROM:
 			patron.get_node("Brain").hear_fight(by, victim)
 

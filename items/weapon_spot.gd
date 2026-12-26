@@ -6,6 +6,9 @@ extends Marker3D
 ## Stands up in a rack instead of lying on the floor.
 @export var is_rack := false
 
+## Puts out another however many are in people's hands already.
+@export var is_endless := false
+
 ## Until it is back.
 @export var seconds := 5.0
 

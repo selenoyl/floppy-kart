@@ -25,7 +25,7 @@ func _go_and_sit(delta: float) -> void:
 		_walked_for = 0.0
 		_dummy.global_rotation.y = lerp_angle(_dummy.global_rotation.y, _yaw, 6.0 * delta)
 		return
-	var gap := (_post - _dummy.global_position).slide(Vector3.UP)
+	var gap := (Patio.by_the_door(_dummy.global_position, _post) - _dummy.global_position).slide(Vector3.UP)
 	_walked_for += delta
 	if _walked_for > SECONDS_BEFORE_SKIPPING_THE_WALK:
 		_walked_for = 0.0
