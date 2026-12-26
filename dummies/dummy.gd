@@ -7,6 +7,8 @@ extends CharacterBody3D
 signal kart_changed(kart: Kart)
 ## Hit by a kart. By is whoever was driving it, if anyone.
 signal launched(by: Dummy)
+## Run over, picked up or robbed by someone.
+signal wronged(by: Dummy)
 
 enum State { ON_FOOT, GETTING_IN, DRIVING, GETTING_OUT, LIMP, GETTING_UP }
 
@@ -99,6 +101,8 @@ var is_angry := false:
 				part.visible = value
 ## Holds on to this driver's kart instead of being knocked down by it.
 var grudge: Dummy
+## Jumps onto any kart about to run it over.
+var catches_rides := false
 ## Runs this many times faster than usual.
 var pace := 1.0
 ## Direction to run in, flat, length 0 to 1.
@@ -477,7 +481,20 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 		_raise_arms(angles, 3.0)
 	elif grab_held:
 		_raise_arms(angles, 1.5)
+	elif has_item_in_hand():
+		angles["ArmR"] = Vector3(1.15 - _lean.x, 0, 0.05)
+		angles["ForearmR"] = Vector3(0.3, 0, 0)
 	_pose(angles, global_transform)
+
+
+## Whether the right hand has an item in it, waiting or in use.
+func has_item_in_hand() -> bool:
+	return item != Item.Kind.NONE or is_blowing or is_fizzing
+
+
+## The middle of the right hand, as drawn.
+func hand_drawn_at() -> Vector3:
+	return _parts["ForearmR"].get_global_transform_interpolated() * Vector3(0, -0.16, 0)
 
 
 func _raise_arms(angles: Dictionary, angle: float) -> void:
@@ -559,6 +576,7 @@ func _pick_up(thing: RigidBody3D) -> void:
 			return
 		_held_person.go_limp(Vector3.UP)
 		_held_person.is_carried = true
+		_held_person.wronged.emit(self)
 		thing = _held_person.torso
 	held = thing
 	for body in _held_bodies():
@@ -632,8 +650,10 @@ func _hang_on(delta: float) -> void:
 ## Throws the driver out of the far side and takes their seat.
 func _steal(which: Kart) -> void:
 	var my_side := signf(which.to_local(torso.global_position).x)
-	which.driver.go_limp(which.linear_velocity - which.global_basis.x * my_side * 6.0 + Vector3.UP * 5.5)
+	var victim := which.driver
+	victim.go_limp(which.linear_velocity - which.global_basis.x * my_side * 6.0 + Vector3.UP * 5.5)
 	_swing_in(which)
+	victim.wronged.emit(self)
 
 
 ## Climbs in straight from hanging off the side.
@@ -693,7 +713,8 @@ func _check_for_karts() -> void:
 			if is_unmovable:
 				_stop_kart(other)
 				return
-			if grudge and other.driver == grudge and other.grabbed_by == null and state == State.ON_FOOT:
+			var wants_it := catches_rides or grudge and other.driver == grudge
+			if wants_it and other.grabbed_by == null and state == State.ON_FOOT:
 				_grab_kart(other)
 				return
 			var launch := other.linear_velocity * 1.05 + Vector3.UP * (2.0 + closing.length() * 0.2)
@@ -704,6 +725,8 @@ func _check_for_karts() -> void:
 			# Hitting people costs the driver some speed.
 			other.apply_central_impulse(-closing * hit_cost)
 			launched.emit(other.driver)
+			if other.driver:
+				wronged.emit(other.driver)
 			return
 
 
@@ -1039,13 +1062,21 @@ func _falling_angles() -> Dictionary:
 
 func _driving_angles() -> Dictionary:
 	var turn := kart.steer * 0.35
-	return {
+	var angles := {
 		"Torso": Vector3(0.1 + _lean.x, 0, _lean.y), "Head": Vector3(_lean.x, turn, _lean.y),
 		"ArmL": Vector3(1.15 - turn - _lean.x, 0, 0.12), "ForearmL": Vector3(0.35, 0, 0),
 		"ArmR": Vector3(1.15 + turn - _lean.x, 0, -0.12), "ForearmR": Vector3(0.35, 0, 0),
 		"ThighL": Vector3(1.5, 0.15, 0), "ShinL": Vector3(-kart.stats.knee_bend, 0, 0),
 		"ThighR": Vector3(1.5, -0.15, 0), "ShinR": Vector3(-kart.stats.knee_bend, 0, 0),
 	}
+	if is_blowing:
+		angles["ArmR"] = Vector3(1.6 - _lean.x, 0, 0.3)
+		angles["ForearmR"] = Vector3(0.1, 0, 0)
+	elif has_item_in_hand():
+		# Up over the head, for everyone to see.
+		angles["ArmR"] = Vector3(2.7 - _lean.x, 0, 0.3)
+		angles["ForearmR"] = Vector3(0.25, 0, 0)
+	return angles
 
 
 ## Places every part by turning it, and whatever hangs from it, about its joint.

@@ -117,8 +117,6 @@ func _big_text(mine: Race.Racer) -> String:
 				return "Finished %s!" % PLACES[mine.place - 1] if race.racers.size() > 1 else "Finished!"
 			if _is_going_backwards():
 				return "Wrong way!"
-			if race.has_skipped(mine):
-				return "Missed a bit! Go back"
 			if _final_lap_left > 0.0:
 				return "Final lap!"
 	return ""

@@ -53,11 +53,10 @@ func _test_kart(_stats: Resource) -> void:
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
 	_check("a shortcut doesn't count", racer.part < 2, "part %d" % racer.part)
-	_check("and it says so", _race.has_skipped(racer))
 	place = _road.place_on(30.0, 0.0, 1.0)
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
-	_check("going back puts it right", not _race.has_skipped(racer))
+	_check("going back puts it right", racer.lap == 1 and racer.part < 2, "part %d" % racer.part)
 
 	var falls := 0
 	var was_limp := false

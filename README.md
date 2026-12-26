@@ -30,15 +30,31 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |
 | Tuning sliders | T | |
-| Start the race | Enter | D-pad up |
+| Start the race, skip the tour, or skip to the results | Enter | D-pad up |
+| Watch someone else after finishing | A / D | Left stick |
 | Menu | Esc | Start |
 
 ## Race
 
 Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots.
 Online, it waits for friends to join; the host can press Enter to start sooner.
+Hit the accelerator right on GO for a boost. Hold it down too early and the engine chokes.
+Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
+
+## People beside the track
+
+| Who | What they do | When hit |
+| --- | --- | --- |
+| Cardboard test people | Cross the road, and stop in the middle of it | Fly, get up furious. Hit the same one 3 times and they come for your kart |
+| Clipboard robots | Roll out to measure crashes | Fly |
+| Subject Zero | Crosses very slowly | She's fine. You aren't |
+
+They live under Crowd in `levels/lab_track.tscn`. To add one, drag in a scene from `people/`.
+
+AI racers who lose their kart run for another, jump onto passing ones, or use soda to fly to one.
+Be rough with one while you're both on foot and it throws you.
 
 ## Play together
 
@@ -78,6 +94,8 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd

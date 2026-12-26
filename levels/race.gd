@@ -98,12 +98,6 @@ func start_in(seconds: float) -> void:
 	_tell_everyone()
 
 
-## Whether a racer has skipped so much road that they have to go back.
-func has_skipped(racer: Racer) -> bool:
-	var ahead := posmod(_part_at(road.distance_along(racer.dummy.global_position)) - racer.part, PARTS)
-	return ahead > MOST_SKIPPED and ahead < PARTS / 2
-
-
 ## Host only: starts the countdown for these racers.
 func start(entrants: Array[Racer]) -> void:
 	racers = entrants

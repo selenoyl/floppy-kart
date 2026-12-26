@@ -103,7 +103,7 @@ func place_share(dummy: Dummy) -> float:
 	return (racer.place - 1.0) / maxf(_race.racers.size() - 1.0, 1.0) if racer else 0.5
 
 
-## Puts a kart and its driver back on the road. Only robots get this.
+## Puts a kart and its driver back on the road. Only tests use this.
 func give_kart(dummy: Dummy) -> void:
 	var kart := dummy.kart if dummy.kart else dummy.nearest_kart(INF)
 	if kart == null:

@@ -1,10 +1,24 @@
 extends Node3D
-## Shows what a dummy is carrying or using, on its shoulder and around its kart.
+## Shows what a dummy is carrying or using, in its hand and around its kart.
+
+## Where the hand goes on each model, before scaling.
+const GRIPS := {
+	Item.Kind.PLUNGER: Vector3(0, 0, 0.3), Item.Kind.BLOWER: Vector3(0, 0.24, 0.14),
+	Item.Kind.SODA: Vector3(0, -0.24, 0), Item.Kind.GOOSE: Vector3(0, -0.3, 0.05),
+	Item.Kind.WRAP: Vector3(0, -0.2, 0),
+}
+const SCALE := 0.62
 
 var _shown := Item.Kind.NONE
 var _was_wrapped := false
 
 @onready var _dummy: Dummy = owner
+
+
+func _ready() -> void:
+	# Follows the hand as drawn, so it mustn't be smoothed a second time.
+	$Hold.top_level = true
+	$Hold.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 func _process(_delta: float) -> void:
@@ -19,22 +33,22 @@ func _process(_delta: float) -> void:
 			old.queue_free()
 		if kind != Item.Kind.NONE:
 			var model := Item.MODELS[kind].instantiate()
-			model.scale = Vector3.ONE * 0.62
+			model.scale = Vector3.ONE * SCALE
 			$Hold.add_child(model)
 	$Wind.emitting = _dummy.is_blowing
 	$Fizz.emitting = _dummy.is_fizzing
 	if _dummy.is_blowing != $Blower.playing:
 		$Blower.playing = _dummy.is_blowing
-	if _dummy.is_blowing or _dummy.is_fizzing:
-		var way := Items.way_of(_dummy)
-		var up := _dummy.kart.global_basis.y if _dummy.kart else Vector3.UP
-		# These already turn with the body, which leans about, so point them
-		# in the right direction instead.
-		$Hold.global_basis = Basis.looking_at(way, up)
-		$Wind.global_basis = $Hold.global_basis
-		$Fizz.global_basis = $Hold.global_basis
-	else:
-		$Hold.basis = Basis.IDENTITY
+	if kind != Item.Kind.NONE:
+		var holder: Node3D = _dummy.kart if _dummy.kart else _dummy
+		var facing := holder.get_global_transform_interpolated().basis.orthonormalized()
+		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
+			facing = facing.rotated(facing.y, PI)
+		var hand := _dummy.hand_drawn_at()
+		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * SCALE)
+		# Not left to turn with the body, which leans about.
+		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
+		$Fizz.global_transform = $Hold.global_transform
 	$Bubble.visible = _dummy.is_wrapped
 	if _dummy.is_wrapped:
 		$Bubble.global_position = _dummy.kart.get_global_transform_interpolated().origin + Vector3.UP * 0.55 if _dummy.kart else global_position

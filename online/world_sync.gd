@@ -310,7 +310,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_32(id)
 		out.put_u8(player.slot)
 		out.put_u32(player.played_step)
-		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null) << 4 | int(dummy.is_carried) << 5)
+		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5)
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0))

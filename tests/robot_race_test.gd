@@ -26,6 +26,8 @@ func _run() -> void:
 	await _test_full_race()
 	await _test_recovery()
 	await _test_robbery()
+	await _test_stuck()
+	await _test_revenge()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -46,6 +48,8 @@ func _test_full_race() -> void:
 	var ticks := 0
 	var passes := 0
 	var last_place := 0
+	var last_at := {}
+	var furthest_jump := 0.0
 	while _race.phase == RACING and ticks < 60 * 170:
 		var began := Time.get_ticks_usec()
 		await physics_frame
@@ -55,14 +59,18 @@ func _test_full_race() -> void:
 			var is_limp: bool = dummy.state == LIMP
 			falls += int(is_limp and not was_limp.get(dummy, false))
 			was_limp[dummy] = is_limp
+			if dummy != _player:
+				if dummy in last_at:
+					furthest_jump = maxf(furthest_jump, last_at[dummy].distance_to(dummy.global_position))
+				last_at[dummy] = dummy.global_position
 			if had.get(dummy, 0) != 0 and dummy.item == 0 and not is_limp:
 				used[had[dummy]] = used.get(had[dummy], 0) + 1
 			had[dummy] = dummy.item
 			if dummy.kart and off_foot.get(dummy, 0) > 0 and dummy != _player:
 				waits.append(snappedf(off_foot[dummy] / 60.0, 0.1))
 			off_foot[dummy] = 0 if dummy.kart else off_foot.get(dummy, 0) + 1
-			if off_foot[dummy] > 60 * 16 and dummy != _player:
-				_check("robots get back in", false, "%s has been on foot for 16 s" % dummy.name)
+			if off_foot[dummy] > 60 * 30 and dummy != _player:
+				_check("robots get back in", false, "%s has been on foot for 30 s" % dummy.name)
 				off_foot[dummy] = 0
 		var place: int = _race.racer_for(_player).place
 		passes += int(place != last_place)
@@ -83,7 +91,8 @@ func _test_full_race() -> void:
 	_check("robots use every item", used.size() == 5, str(used))
 	_check("robots keep up", _race.racers[4].finished_at < _race.racers[0].finished_at * 1.4)
 	_check("somebody falls out, but not constantly", falls >= 1 and falls < 60, "%d falls, player changed place %d times" % [falls, passes])
-	_check("robots are soon back in a kart", waits.is_empty() or waits.max() < 14.0, "seconds out of a kart: %s" % [waits])
+	_check("robots are soon back in a kart", waits.is_empty() or waits.max() < 30.0, "seconds out of a kart: %s" % [waits])
+	_check("robots never teleport", furthest_jump < 2.5, "biggest step %.2f m" % furthest_jump)
 	_check("runs fast enough", slowest / ticks < 10.0, "%.1f ms a step" % (slowest / ticks))
 
 
@@ -131,6 +140,49 @@ func _test_robbery() -> void:
 		await physics_frame
 		ticks += 1
 	_check("robot steals the player's kart", robot.kart == kart and _player.kart == null, "%.1f s" % (ticks / 60.0))
+
+
+## A robot in its kart on the lab floor, with no way back up.
+func _test_stuck() -> void:
+	var robot: Node = _box.get_node("Robot3")
+	var kart: Node = robot.kart
+	for person in _box.crowd.people:
+		person.process_mode = Node.PROCESS_MODE_DISABLED
+	var racer: Object = _race.racer_for(robot)
+	racer.part = _race._part_at(300.0)
+	racer.finished_at = -1.0
+	var place: Transform3D = _road.place_on(300.0, 22.0, 0.0)
+	kart.place_at(Vector3(place.origin.x, 0.8, place.origin.z), place.basis.get_euler().y)
+	var ticks := 0
+	var last: Vector3 = kart.global_position
+	var furthest := 0.0
+	await _wait(0.5)
+	while (not _road.has_on_it(kart.global_position) or kart.wheels_on_ground < 3) and ticks < 60 * 20:
+		await physics_frame
+		ticks += 1
+		furthest = maxf(furthest, last.distance_to(kart.global_position)) if ticks > 1 else 0.0
+		last = kart.global_position
+	_check("a stuck robot blasts itself back onto the road", ticks < 60 * 20 and furthest < 1.5, "%.1f s, biggest step %.2f m" % [ticks / 60.0, furthest])
+
+
+## Knock a robot about, then stand near it on foot.
+func _test_revenge() -> void:
+	_race.racers.append(_box._racer(1, 0, _player))
+	var robot: Node = _box.get_node("Robot3")
+	var place: Transform3D = _road.place_on(200.0, 0.0, 0.1)
+	robot.kart.place_at(Vector3(100, 1, 120), 0.0)
+	robot.place_at(place.origin, 0.0)
+	_player.place_at((place * Vector3(3, 0, 4)), 0.0)
+	_box.get_node("Robot3/Brain")._foot_time = 0.0
+	robot.wronged.emit(_player)
+	var was_carried := false
+	var fastest := 0.0
+	for i in 60 * 9:
+		await physics_frame
+		was_carried = was_carried or _player.is_carried and robot.held == _player.torso
+		if was_carried and not _player.is_carried:
+			fastest = maxf(fastest, _player.torso.linear_velocity.slide(Vector3.UP).length())
+	_check("a robot you were rough with picks you up and throws you", was_carried and fastest > 8.0, "%.1f m/s" % fastest)
 
 
 func _racers() -> Array:
