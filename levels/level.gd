@@ -185,9 +185,10 @@ func _add_counter() -> void:
 ## Puts new clothes on the player, for everyone to see.
 func change_look(look: int) -> void:
 	player.look = look
-	Feats.reach("clothes", Wallet.owned.size())
+	Feats.reach("clothes", Wallet.owned.keys().filter(func(thing: String) -> bool: return not Wheels.is_owned_name(thing)).size())
 	Feats.reach("worn_at_once", Outfit.Slot.values().filter(func(slot: Outfit.Slot) -> bool: return Outfit.worn(look, slot) != Outfit.NOTHING).size())
 	Feats.reach("dyes", int(look >> Outfit.DYES_FROM_BIT & (1 << Outfit.DYE_BITS) - 1 != 0))
+	Feats.reach("wheel_sets", range(1, Wheels.SETS.size() + 1).filter(func(which: int) -> bool: return Wheels.owned_name(which) in Wallet.owned).size())
 	Feats.reach("best_upgrade", Upgrades.Kind.values().map(func(kind: Upgrades.Kind) -> int: return Upgrades.level(look, kind)).max())
 	if sync:
 		sync.change_look(look)

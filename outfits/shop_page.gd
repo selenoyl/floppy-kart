@@ -1,15 +1,18 @@
 class_name ShopPage
 extends StandPage
-## The wardrobe: tabs of clothes, one for the kart and one for colors. Pointing at something
+## The wardrobe: tabs of clothes, two for the kart and one for colors. Pointing at something
 ## tries it on, and pressing it buys it or puts it on.
 
 ## Only for my own eyes, until it is bought.
 signal tried_on(look: int)
 signal chosen(look: int)
 signal turned(by: float)
+## The set of wheels to show next to the dummy, or 0 for none.
+signal wheels_shown(which: int)
 
 const KART_TAB := 6
-const COLOR_TAB := 7
+const WHEEL_TAB := 7
+const COLOR_TAB := 8
 const SWATCHES := 10
 const SWATCH := Vector2(46, 46)
 const TONES: Array[Vector2] = [Vector2(0.45, 1.0), Vector2(0.9, 0.95), Vector2(0.9, 0.5)]
@@ -49,7 +52,7 @@ func _ready() -> void:
 	_column.add_child(tabs)
 	for i in COLOR_TAB + 1:
 		var tab := Button.new()
-		tab.text = Outfit.SLOT_NAMES[i] if i < KART_TAB else "Kart" if i == KART_TAB else "Colors"
+		tab.text = Outfit.SLOT_NAMES[i] if i < KART_TAB else ["Kart", "Wheels", "Colors"][i - KART_TAB]
 		tab.add_theme_font_size_override("font_size", 20)
 		tab.pressed.connect(_open_tab.bind(i))
 		tab.mouse_entered.connect(tab.grab_focus)
@@ -85,6 +88,7 @@ func close() -> void:
 	if visible:
 		Wallet.save()
 		tried_on.emit(Wallet.look)
+		wheels_shown.emit(Wheels.ORDINARY)
 	super()
 
 
@@ -101,6 +105,7 @@ func _open_tab(which: int) -> void:
 		_tabs[i].modulate = Color.WHITE if i == which else Color(1, 1, 1, 0.65)
 	_fill()
 	tried_on.emit(Wallet.look)
+	wheels_shown.emit(Wheels.on(Wallet.look) if which == WHEEL_TAB else Wheels.ORDINARY)
 
 
 func _fill() -> void:
@@ -112,6 +117,9 @@ func _fill() -> void:
 	elif _tab == COLOR_TAB:
 		for dye: Outfit.Dye in Outfit.Dye.values():
 			_add_swatches(dye)
+	elif _tab == WHEEL_TAB:
+		for which in range(1, Wheels.SETS.size() + 1):
+			_tiles.add_child(_new_tile(WHEEL_TAB, which))
 	else:
 		for thing: int in Outfit.for_sale(_tab as Outfit.Slot):
 			_tiles.add_child(_new_tile(_tab as Outfit.Slot, thing))
@@ -168,28 +176,47 @@ func _mark_swatches(grid: GridContainer, dye: Outfit.Dye, colors: Array[Color]) 
 			swatch.add_theme_stylebox_override(state, box)
 
 
-func _new_tile(slot: Outfit.Slot, thing: int) -> Button:
+## Wheels are sold just like clothes.
+func _name_of(tab: int, thing: int) -> String:
+	return Wheels.owned_name(thing) if tab == WHEEL_TAB else Outfit.thing_name(tab as Outfit.Slot, thing)
+
+
+func _price_of(tab: int, thing: int) -> int:
+	return Wheels.price(thing) if tab == WHEEL_TAB else Outfit.price(tab as Outfit.Slot, thing)
+
+
+func _is_on(tab: int, thing: int) -> bool:
+	return (Wheels.on(Wallet.look) if tab == WHEEL_TAB else Outfit.worn(Wallet.look, tab as Outfit.Slot)) == thing
+
+
+func _look_with(tab: int, thing: int) -> int:
+	return Wheels.with(Wallet.look, thing) if tab == WHEEL_TAB else Outfit.with(Wallet.look, tab as Outfit.Slot, thing)
+
+
+func _new_tile(tab: int, thing: int) -> Button:
 	var tile := Button.new()
 	tile.custom_minimum_size = TILE
-	var thing_name := Outfit.thing_name(slot, thing)
-	var is_worn := Outfit.worn(Wallet.look, slot) == thing
+	var thing_name := _name_of(tab, thing)
+	var is_worn := _is_on(tab, thing)
 	var picture := TextureRect.new()
-	picture.texture = Outfit.icon(slot, thing)
+	picture.texture = Wheels.icon(thing) if tab == WHEEL_TAB else Outfit.icon(tab as Outfit.Slot, thing)
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	picture.offset_bottom = -30.0
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(picture)
-	var cost := Outfit.price(slot, thing)
-	tile.add_child(_new_tag("Wearing" if is_worn else "Owned" if thing_name in Wallet.owned else str(cost), cost, is_worn or thing_name in Wallet.owned))
+	var cost := _price_of(tab, thing)
+	tile.add_child(_new_tag(("On" if tab == WHEEL_TAB else "Wearing") if is_worn else "Owned" if thing_name in Wallet.owned else str(cost), cost, is_worn or thing_name in Wallet.owned))
 	tile.focus_entered.connect(func() -> void:
 		_tick.play()
 		if thing != _just_off:
 			_just_off = 0
-			tried_on.emit(Outfit.with(Wallet.look, slot, thing)))
+			tried_on.emit(_look_with(tab, thing))
+		if tab == WHEEL_TAB:
+			wheels_shown.emit(thing))
 	tile.mouse_entered.connect(tile.grab_focus)
-	tile.pressed.connect(_on_tile.bind(slot, thing, tile))
+	tile.pressed.connect(_on_tile.bind(tab, thing, tile))
 	return tile
 
 
@@ -213,7 +240,7 @@ func _new_tag(text: String, cost: int, is_owned: bool) -> Control:
 	label.add_theme_font_size_override("font_size", 19)
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
-	label.add_theme_color_override("font_color", BOUGHT if text == "Wearing" else Color.WHITE if is_owned or cost <= Wallet.coins else TOO_DEAR)
+	label.add_theme_color_override("font_color", BOUGHT if text in ["Wearing", "On"] else Color.WHITE if is_owned or cost <= Wallet.coins else TOO_DEAR)
 	tag.add_child(label)
 	return tag
 
@@ -247,19 +274,19 @@ func _new_row(kind: Upgrades.Kind) -> Button:
 	return row
 
 
-func _on_tile(slot: Outfit.Slot, thing: int, tile: Button) -> void:
+func _on_tile(tab: int, thing: int, tile: Button) -> void:
 	_just_off = 0
-	var thing_name := Outfit.thing_name(slot, thing)
+	var thing_name := _name_of(tab, thing)
 	if thing_name not in Wallet.owned:
-		if not Wallet.spend(Outfit.price(slot, thing)):
+		if not Wallet.spend(_price_of(tab, thing)):
 			_refuse(tile)
 			return
 		Wallet.owned[thing_name] = true
 		_buy.play()
-	elif Outfit.worn(Wallet.look, slot) == thing:
+	elif _is_on(tab, thing):
 		_just_off = thing
 		thing = Outfit.NOTHING
-	_choose(Outfit.with(Wallet.look, slot, thing), tile)
+	_choose(_look_with(tab, thing), tile)
 
 
 func _on_row(kind: Upgrades.Kind, row: Button) -> void:

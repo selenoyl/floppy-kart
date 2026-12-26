@@ -19,6 +19,11 @@ static var place := "starting up":
 		_leave_note()
 ## What the game was doing when it crashed last time, if it did.
 static var crashed_at := ""
+## Whether another window is in front, for the same reason.
+static var away := "":
+	set(how):
+		away = how
+		_leave_note()
 static var _is_on := false
 
 var _thread := Thread.new()
@@ -65,8 +70,8 @@ static func _leave_note() -> void:
 		return
 	var file := FileAccess.open(RUNNING, FileAccess.WRITE)
 	if file:
-		file.store_string("%s   v%s   %s   %s" % [Time.get_datetime_string_from_system(false, true),
-			ProjectSettings.get_setting("application/config/version"), RenderingServer.get_video_adapter_name(), place])
+		file.store_string("%s   v%s   %s   %s   %s" % [Time.get_datetime_string_from_system(false, true),
+			ProjectSettings.get_setting("application/config/version"), RenderingServer.get_video_adapter_name(), place, away])
 		file.close()
 
 
@@ -106,6 +111,6 @@ func _watch() -> void:
 
 
 func _write_down(quiet: int) -> void:
-	_add_line(FILE, "%s   v%s   nothing for %.1f s, since: %s   place: %s   up for %.0f s   memory %d MB" % [
+	_add_line(FILE, "%s   v%s   nothing for %.1f s, since: %s   place: %s   up for %.0f s   memory %d MB   %s" % [
 		Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/version"),
-		quiet / 1000.0, _doing, place, Time.get_ticks_msec() / 1000.0, OS.get_static_memory_usage() / 1000000])
+		quiet / 1000.0, _doing, place, Time.get_ticks_msec() / 1000.0, OS.get_static_memory_usage() / 1000000, away])

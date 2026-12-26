@@ -331,7 +331,7 @@ func _add_robot(slot: int) -> void:
 	dummy.name = "Robot%d" % slot
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
-	dummy.look = Outfit.random(0.3)
+	dummy.look = Wheels.with(Outfit.random(0.3), Wheels.random())
 	dummy.position = spot(slot)
 	_add_brain(dummy)
 	add_child(dummy, true)

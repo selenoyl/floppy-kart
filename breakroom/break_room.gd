@@ -21,6 +21,8 @@ const TO_THE_SIDES: Array[Vector2i] = [
 const LEAST_THIRST := 9.0
 const MOST_THIRST := 38.0
 const SIP_SECONDS := 2.6
+## Metres between a shopper and the wheels they look at.
+const WHEEL_ASIDE := 0.8
 
 var _patrons: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
@@ -28,7 +30,10 @@ var _mugs: Array[Node3D] = []
 var _until_sip: Array[float] = []
 var _has_left := false
 var _shop := ShopPage.new()
+## The set of wheels somebody is looking at in the wardrobe, next to them.
+var _shown_wheel := MeshInstance3D.new()
 var _pages: Array[StandPage] = []
+var _wheel_turn := 0.0
 var _incidents := 0
 var _was_down := {}
 
@@ -61,6 +66,9 @@ func _ready() -> void:
 		page.closed.connect(_leave_page)
 	_shop.tried_on.connect(func(look: int) -> void: player.look = look)
 	_shop.chosen.connect(change_look)
+	_shop.wheels_shown.connect(_show_wheel)
+	add_child(_shown_wheel)
+	_shown_wheel.hide()
 	_shop.turned.connect(func(by: float) -> void: $FollowCamera.yaw += by)
 
 
@@ -95,8 +103,27 @@ func poker_regulars() -> Array[Dummy]:
 	return _patrons.slice(-PokerTable.REGULARS.size())
 
 
+func _show_wheel(which: int) -> void:
+	_shown_wheel.visible = which != Wheels.ORDINARY
+	if which == Wheels.ORDINARY:
+		return
+	_shown_wheel.mesh = Wheels.mesh(which)
+	create_tween().tween_property(_shown_wheel, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## It stands beside whoever is shopping, as seen from the camera, and turns.
+func _turn_wheel(delta: float) -> void:
+	if not _shown_wheel.visible:
+		return
+	var side: Vector3 = $FollowCamera.global_basis.x
+	_wheel_turn += delta
+	var turned := Basis(Vector3.UP, $FollowCamera.global_rotation.y - PI / 2.0 + sin(_wheel_turn * 0.9) * 0.7) * Basis(Vector3.RIGHT, _wheel_turn * 1.5)
+	_shown_wheel.global_transform = Transform3D(turned.scaled(_shown_wheel.scale), player.global_position + side * WHEEL_ASIDE + Vector3(0, 0.5, 0))
+
+
 func _process(delta: float) -> void:
 	super(delta)
+	_turn_wheel(delta)
 	_drink(delta)
 	_move_shutters(delta)
 	for page in _pages:

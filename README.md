@@ -139,10 +139,10 @@ knocked out spills some of them, and getting blown to pieces spills most, for an
 limp on purpose doesn't.
 
 Step onto the mat at the **Wardrobe** in the Break Room to spend them on hats, hair, eyes, mouths, whiskers,
-jackets and kart upgrades. Point at something to try it on. Everyone online sees what you wear.
+jackets, kart upgrades and sets of wheels, which go on whatever kart you drive. Point at something to try it on. Everyone online sees what you wear.
 
 `outfits/outfit.gd` lists the clothes and prices, and `tools/make_outfits.gd` makes them.
-`karts/upgrades.gd` has the upgrades.
+`karts/upgrades.gd` has the upgrades. `karts/wheels.gd` has the wheels, and `tools/make_wheels.gd` builds them.
 
 ## Achievements
 
@@ -321,5 +321,5 @@ The icon is drawn in `tools/icon.svg`. `icon.png` and `icon.ico` are made from i
 
 After a crash the game offers to draw with Direct3D instead of OpenGL (also in Settings). `logs/crashes.txt` in the
 game's own folder (`%APPDATA%\Godot\app_userdata\Floppy Kart` on Windows) says which map it was on, and
-`logs/stuck.txt` what it was doing if it froze. Prepared shaders aren't kept between games on purpose: handing old ones
+`logs/stuck.txt` what it was doing if it froze. While another window is in front, the game draws less, and a race alone pauses (`menu/away.gd`). Prepared shaders aren't kept between games on purpose: handing old ones
 back to the driver was the likely cause of crashes up to 0.16.

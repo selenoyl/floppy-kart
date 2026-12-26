@@ -14,7 +14,6 @@ enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
 const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
-const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
 const MAX_STEERING_ANGLE := 1.3
 const SIDE_GRIP_RESPONSE := 12.0
@@ -150,6 +149,10 @@ var wheels_off := 0:
 			elif (wheels_off & ~value) >> i & 1:
 				_put_wheel_back(i)
 		wheels_off = value
+## Which set of wheels is on, see Wheels. Drivers bring their own, which stay on
+## until someone else drives.
+var wheels := Wheels.ORDINARY
+var wheel_radius := Wheels.ORDINARY_RADIUS
 ## 0 is good as new. At 1 a wheel comes off. Below 0 is tougher than new.
 var dents := 0.0
 ## Which road this races on, if any.
@@ -416,7 +419,7 @@ func _apply_stats() -> void:
 ## Moves the wheels apart and makes them bigger. The shapes are shared by all
 ## karts, so bigger ones get their own.
 func _grow(new_size: float) -> void:
-	if is_equal_approx(new_size, size) and _shapes.is_empty():
+	if is_equal_approx(new_size, size) and wheels == Wheels.ORDINARY and _shapes.is_empty():
 		return
 	size = new_size
 	if _chassis.is_empty():
@@ -437,12 +440,12 @@ func _grow(new_size: float) -> void:
 			_shapes[thing] = thing.position
 		thing.position = _shapes[thing] * size
 		if thing is RayCast3D:
-			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + WHEEL_RADIUS) * size
+			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + wheel_radius) * size
 			thing.get_node("Visual").scale = Vector3.ONE * size
 		elif thing.name.begins_with("Wheel"):
 			var tire := CylinderShape3D.new()
-			tire.radius = 0.24 * size
-			tire.height = 0.2 * size
+			tire.radius = (wheel_radius - 0.04) * size
+			tire.height = Wheels.width(wheels) * size
 			thing.shape = tire
 			thing.disabled = stats.has_treads
 	_halo.scale = Vector3.ONE * size
@@ -480,6 +483,9 @@ func _physics_process(delta: float) -> void:
 	_scrape_left -= delta
 	_show_scraping()
 	_turn_turret(delta)
+	var wanted := Wheels.on(driver.look) if driver and stats.size == 1.0 and not stats.has_treads else wheels
+	if wanted != wheels:
+		_change_wheels(wanted)
 	if is_puppet:
 		trick_time += delta
 		_last_velocity = linear_velocity
@@ -570,7 +576,7 @@ func _push_springs() -> Vector3:
 		var normal := wheel.get_collision_normal()
 		normal_sum += normal
 		var length := wheel.global_position.distance_to(wheel.get_collision_point())
-		var squash := (SPRING_LENGTH + WHEEL_RADIUS - (SAG if wheels_off >> i & 1 else 0.0)) * size - length
+		var squash := (SPRING_LENGTH + wheel_radius - (SAG if wheels_off >> i & 1 else 0.0)) * size - length
 		var offset := wheel.global_position - global_position
 		var point_velocity := linear_velocity + angular_velocity.cross(offset)
 		var push := squash * stiffness - point_velocity.dot(normal) * damping
@@ -830,12 +836,29 @@ func _bare_corner() -> Vector3:
 
 
 ## The wheel bounces away for show. It touches nobody, so every PC has its own.
+func _change_wheels(which: int) -> void:
+	wheels = which
+	wheel_radius = Wheels.radius(which)
+	_grow(stats.size)
+	for i in _wheels.size():
+		var visual: Node3D = _wheels[i].get_node("Visual")
+		Wheels.put_on(visual, which)
+		if not wheels_off >> i & 1:
+			_pop_in(visual)
+
+
+func _pop_in(visual: Node3D) -> void:
+	for part: Node3D in visual.get_children():
+		create_tween().tween_property(part, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
 func _throw_wheel(i: int) -> void:
 	if not is_node_ready():
 		return
 	var visual: Node3D = _wheels[i].get_node("Visual")
 	visual.hide()
 	var loose: RigidBody3D = preload("res://karts/loose_wheel.tscn").instantiate()
+	Wheels.put_on(loose, wheels)
 	get_parent().add_child(loose)
 	if size != 1.0:
 		for part: Node3D in loose.get_children():
@@ -851,8 +874,7 @@ func _put_wheel_back(i: int) -> void:
 		return
 	var visual: Node3D = _wheels[i].get_node("Visual")
 	visual.show()
-	for part: Node3D in visual.get_children():
-		create_tween().tween_property(part, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_pop_in(visual)
 	$Sounds/Fixed.play()
 
 
@@ -923,13 +945,13 @@ func _move_wheel_visuals(delta: float) -> void:
 	_steering.basis = _steering_at_rest * Basis(Vector3.UP, _steered * MAX_STEERING_ANGLE)
 	if _body.has_method("roll") and linear_velocity.length() > 0.05:
 		_body.roll(forward_speed() * delta, steer * delta)
-	_wheel_spin = wrapf(_wheel_spin - forward_speed() / (WHEEL_RADIUS * size) * delta, 0.0, TAU)
+	_wheel_spin = wrapf(_wheel_spin - forward_speed() / (wheel_radius * size) * delta, 0.0, TAU)
 	for i in _wheels.size():
 		var wheel := _wheels[i]
 		var visual: Node3D = wheel.get_node("Visual")
 		var drop := SPRING_LENGTH * size
 		if wheel.is_colliding():
-			drop = wheel.global_position.distance_to(wheel.get_collision_point()) - WHEEL_RADIUS * size
+			drop = wheel.global_position.distance_to(wheel.get_collision_point()) - wheel_radius * size
 		var angle := steer * MAX_WHEEL_ANGLE if i < 2 else 0.0
 		visual.position.y = -drop
 		visual.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, _wheel_spin) * Basis.from_scale(Vector3.ONE * size)

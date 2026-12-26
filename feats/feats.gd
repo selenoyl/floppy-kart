@@ -86,6 +86,8 @@ const ALL := [
 	["buy_25", "Fashion Victim", "Own 25 things to wear", "clothes", 25, 250],
 	["dressed", "Dressed to Kill", "Wear something in all 6 places at once", "worn_at_once", 6, 100],
 	["painted", "Paint Job", "Change your color", "dyes", 1, 25],
+	["wheels", "Reinvented", "Buy a set of wheels", "wheel_sets", 1, 25],
+	["wheels_all", "Big Wheel", "Own every set of wheels", "wheel_sets", 12, 400],
 	["tuned", "Fully Tuned", "Max out a kart upgrade", "best_upgrade", 3, 150],
 	["coins_100", "Pocket Change", "Collect 100 coins", "coins", 100, 25],
 	["coins_5000", "Loaded", "Collect 5000 coins", "coins", 5000, 300],

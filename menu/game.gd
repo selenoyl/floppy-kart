@@ -9,6 +9,7 @@ var _backdrop: Node
 var _music := Music.new()
 var _loading := LoadingScreen.new()
 var _next := NextMap.new()
+var _away := Away.new()
 ## Goes up whenever something else is opened, so that a load in progress knows
 ## nobody is waiting for it any more.
 var _opened := 0
@@ -32,6 +33,8 @@ func _ready() -> void:
 	add_child(_loading)
 	add_child(FeatToast.new())
 	add_child(Watchdog.new())
+	add_child(_away)
+	_away.left.connect(_on_left)
 	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
@@ -76,7 +79,7 @@ func _add_clicks() -> void:
 ## The mouse moves the same highlight as the keys and controller, so only one
 ## button is ever lit up. It doesn't interrupt typing a join code.
 func _highlight(button: BaseButton) -> void:
-	if get_viewport().gui_get_focus_owner() is not LineEdit:
+	if button.focus_mode != Control.FOCUS_NONE and get_viewport().gui_get_focus_owner() is not LineEdit:
 		button.grab_focus()
 
 
@@ -93,6 +96,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pause.close()
 		else:
 			_open_pause()
+
+
+## Another window is in front. A race alone waits for the player.
+func _on_left() -> void:
+	if _level and not online.is_online() and not _pause.visible and not _next.visible and not _loading.visible:
+		_open_pause()
+		_away.keep_mouse_free()
 
 
 ## Leaves any game and shows the start menu, with an explanation if needed.
