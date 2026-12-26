@@ -60,7 +60,7 @@ height = 0.52
 [sub_resource type="CapsuleMesh" id="s9"]
 material = SubResource("s2")
 radius = 0.197
-height = 0.52
+height = 0.367
 radial_segments = 12
 rings = 3
 
@@ -341,7 +341,7 @@ angular_damp = 1.4
 shape = SubResource("s8")
 
 [node name="PaintHips" type="MeshInstance3D" parent="Parts/Hips"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0765, 0)
 mesh = SubResource("s9")
 
 [node name="Belt" type="MeshInstance3D" parent="Parts/Hips"]

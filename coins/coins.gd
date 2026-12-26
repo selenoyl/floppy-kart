@@ -132,6 +132,7 @@ func _new_batch(count: int) -> MultiMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://coins/coin.gdshader")
+	paint.set_shader_parameter("art", preload("res://coins/stamp.png"))
 	mesh.surface_set_material(0, paint)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D

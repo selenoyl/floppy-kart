@@ -102,6 +102,8 @@ static func dress(dummy: Dummy, look: int) -> void:
 				dummy.get_node("Parts/Head/" + NODE % slot).material_override = _dyed_hair(look)
 			continue
 		_put(dummy, "Torso", slot, file)
+		if file:
+			dummy.get_node("Parts/Torso/" + NODE % slot).material_override = preload("res://outfits/jacket.tres")
 		for part: String in SLEEVES:
 			var sleeve: String = "%s_%s" % [file, SLEEVES[part]]
 			_put(dummy, part, slot, sleeve if file and ResourceLoader.exists(sleeve + ".res") else "")
