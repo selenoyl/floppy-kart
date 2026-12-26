@@ -96,6 +96,7 @@ const ALL := [
 	["painted", "Paint Job", "Change your color", "dyes", 1, 25],
 	["wheels", "Reinvented", "Buy a set of wheels", "wheel_sets", 1, 25],
 	["wheels_all", "Big Wheel", "Own every set of wheels", "wheel_sets", 12, 400],
+	["showroom", "Brand Loyalty", "Buy a kart from a factory", "showroom_karts", 1, 150],
 	["tuned", "Fully Tuned", "Max out a kart upgrade", "best_upgrade", 3, 150],
 	["coins_100", "Pocket Change", "Collect 100 coins", "coins", 100, 25],
 	["coins_5000", "Loaded", "Collect 5000 coins", "coins", 5000, 300],

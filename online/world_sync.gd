@@ -297,6 +297,7 @@ func _wear(look: int) -> void:
 		players[id].dummy.look = look
 		_looks[id] = look
 		_tell_looks()
+		level.give_own_kart(players[id].dummy)
 
 
 @rpc("authority", "reliable")

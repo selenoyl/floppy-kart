@@ -161,11 +161,27 @@ func first_kart() -> Kart:
 ## Everything there is to drive, by number, to tell other PCs.
 func stats_number(stats: KartStats) -> int:
 	var number := garage.find(stats)
-	return number if number >= 0 else garage.size() + MOTOR_POOL.find(stats)
+	if number < 0 and stats in Showroom.karts():
+		return garage.size() + Showroom.karts().find(stats)
+	return number if number >= 0 else garage.size() + Showroom.FILES.size() + MOTOR_POOL.find(stats)
 
 
 func stats_from(number: int) -> KartStats:
-	return garage[number] if number < garage.size() else MOTOR_POOL[number - garage.size()]
+	return (garage + Showroom.karts() + MOTOR_POOL)[number]
+
+
+## The homemade karts, and the one from the showroom if they have one.
+func _rides_of(dummy: Dummy) -> Array[KartStats]:
+	var rides: Array[KartStats] = garage.duplicate()
+	var bought: int = Showroom.ridden(dummy.look)
+	if bought != Showroom.HOMEMADE:
+		rides.append(Showroom.karts()[bought - 1])
+	return rides
+
+
+## Whoever bought a kart gets to use it. Races do this before the start.
+func give_own_kart(_dummy: Dummy) -> void:
+	pass
 
 
 ## What goes wrong here when someone sets off a malfunction.
@@ -213,10 +229,11 @@ func _add_counter() -> void:
 ## Puts new clothes on the player, for everyone to see.
 func change_look(look: int) -> void:
 	player.look = look
-	Feats.reach("clothes", Wallet.owned.keys().filter(func(thing: String) -> bool: return not Wheels.is_owned_name(thing)).size())
+	Feats.reach("clothes", Wallet.owned.keys().filter(func(thing: String) -> bool: return not Wheels.is_owned_name(thing) and not Showroom.is_owned_name(thing)).size())
 	Feats.reach("worn_at_once", Outfit.Slot.values().filter(func(slot: Outfit.Slot) -> bool: return Outfit.worn(look, slot) != Outfit.NOTHING).size())
 	Feats.reach("dyes", int(look >> Outfit.DYES_FROM_BIT & (1 << Outfit.DYE_BITS) - 1 != 0))
 	Feats.reach("wheel_sets", range(1, Wheels.SETS.size() + 1).filter(func(which: int) -> bool: return Wheels.owned_name(which) in Wallet.owned).size())
+	Feats.reach("showroom_karts", Wallet.owned.keys().filter(Showroom.is_owned_name).size())
 	Feats.reach("best_upgrade", Upgrades.Kind.values().map(func(kind: Upgrades.Kind) -> int: return Upgrades.level(look, kind)).max())
 	if sync:
 		sync.change_look(look)
@@ -280,8 +297,10 @@ func press(dummy: Dummy, presses: int) -> void:
 		items.drop(dummy)
 	if presses & PlayerInput.RESET:
 		_reset(dummy)
-	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats in garage:
-		dummy.kart.stats = garage[(garage.find(dummy.kart.stats) + 1) % garage.size()]
+	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats not in MOTOR_POOL:
+		# With := here the level scripts fail to load, as they need each other.
+		var rides: Array[KartStats] = _rides_of(dummy)
+		dummy.kart.stats = rides[(rides.find(dummy.kart.stats) + 1) % rides.size()]
 		if dummy == player:
 			_on_kart_changed(dummy.kart)
 

@@ -670,7 +670,7 @@ func _hop_over_things() -> void:
 func _closest_empty() -> Kart:
 	var best: Kart = null
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		if kart.stats not in level.garage and kart.global_position.distance_to(_dummy.global_position) > RUNNING_DISTANCE:
+		if kart.stats in level.MOTOR_POOL and kart.global_position.distance_to(_dummy.global_position) > RUNNING_DISTANCE:
 			# Nobody delivers tanks.
 			continue
 		if kart.driver == null and (best == null or kart.global_position.distance_squared_to(_dummy.global_position) < best.global_position.distance_squared_to(_dummy.global_position)):

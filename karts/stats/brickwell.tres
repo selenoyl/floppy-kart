@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/brickwell.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Brickwell"
+body_scene = ExtResource("2")
+engine_pitch = 0.65
+seat = Vector3(0, 0.22, 0.18)
+knee_bend = 1.0
+most_lean_back = 0.12
+most_lean_sideways = 0.3
+top_speed = 27.0
+acceleration = 13.0
+braking = 28.0
+turn_rate = 2.2
+steer_response = 7.5
+grip = 33.0
+mass = 420.0
+armor = 0.35
+spring_frequency = 1.8
+spring_damping = 0.4
+lean = 0.15

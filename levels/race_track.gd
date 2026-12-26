@@ -91,6 +91,7 @@ func _ready() -> void:
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
+		give_own_kart(player)
 		_fill_grid()
 		_park_spares()
 		if sync:
@@ -171,6 +172,7 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 		if _taken_kart == null:
 			_line_up(slot)
 		dummy.get_in(kart)
+	give_own_kart(dummy)
 	if _taken_over:
 		_taken_over.id = id
 		_taken_over.dummy = dummy
@@ -182,6 +184,17 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 func place_share(dummy: Dummy) -> float:
 	var racer := _race.racer_for(dummy)
 	return (racer.place - 1.0) / maxf(_race.racers.size() - 1.0, 1.0) if racer else 0.5
+
+
+## A kart left behind by someone else goes back to being homemade.
+func give_own_kart(dummy: Dummy) -> void:
+	if dummy.kart == null or not multiplayer.is_server() or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
+		return
+	var bought := Showroom.ridden(dummy.look)
+	if bought != Showroom.HOMEMADE:
+		dummy.kart.stats = Showroom.karts()[bought - 1]
+	elif dummy.kart.stats in Showroom.karts():
+		dummy.kart.stats = garage[_karts.find(dummy.kart) % garage.size()]
 
 
 ## Puts a kart and its driver back on the road. Only tests use this.
@@ -335,7 +348,7 @@ func _add_robot(slot: int) -> void:
 	dummy.name = "Robot%d" % slot
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
-	dummy.look = Wheels.with(Outfit.random(0.3), Wheels.random())
+	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.random())
 	dummy.position = spot(slot)
 	_add_brain(dummy)
 	add_child(dummy, true)
@@ -343,6 +356,7 @@ func _add_robot(slot: int) -> void:
 	if _karts[slot].driver == null:
 		_line_up(slot)
 		dummy.get_in(_karts[slot])
+		give_own_kart(dummy)
 
 
 func _add_brain(dummy: Dummy) -> void:

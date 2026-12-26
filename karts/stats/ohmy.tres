@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/ohmy.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ohmy"
+body_scene = ExtResource("2")
+engine_pitch = 1.7
+seat = Vector3(0, 0.13, 0.2)
+knee_bend = 0.0
+most_lean_back = 0.16
+most_lean_sideways = 0.25
+top_speed = 26.0
+acceleration = 21.0
+braking = 34.0
+turn_rate = 2.6
+steer_response = 11.0
+grip = 35.0
+mass = 230.0
+spring_frequency = 2.3
+spring_damping = 0.5
+lean = 0.08

@@ -22,6 +22,8 @@ const LEAST_THIRST := 9.0
 const MOST_THIRST := 38.0
 const SIP_SECONDS := 2.6
 ## Metres between a shopper and the wheels they look at.
+const KART_ASIDE := 0.95
+const KART_SCALE := 0.52
 const WHEEL_ASIDE := 0.8
 ## A tuxedo, a pencil mustache and slicked back hair.
 const DEALER_LOOK := 8 << 20 | 1 << 16 | 9 << 4
@@ -33,6 +35,7 @@ var _until_sip: Array[float] = []
 var _has_left := false
 var _shop := ShopPage.new()
 ## The set of wheels somebody is looking at in the wardrobe, next to them.
+var _shown_kart: Node3D
 var _shown_wheel := MeshInstance3D.new()
 var _pages: Array[StandPage] = []
 var _wheel_turn := 0.0
@@ -81,6 +84,7 @@ func _ready() -> void:
 	_shop.tried_on.connect(func(look: int) -> void: player.look = look)
 	_shop.chosen.connect(change_look)
 	_shop.wheels_shown.connect(_show_wheel)
+	_shop.kart_shown.connect(_show_kart)
 	add_child(_shown_wheel)
 	_shown_wheel.hide()
 	_shop.turned.connect(func(by: float) -> void: $FollowCamera.yaw += by)
@@ -127,14 +131,29 @@ func _show_wheel(which: int) -> void:
 	create_tween().tween_property(_shown_wheel, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
+func _show_kart(which: int) -> void:
+	if _shown_kart:
+		_shown_kart.queue_free()
+		_shown_kart = null
+	if which == Showroom.HOMEMADE:
+		return
+	_shown_kart = Showroom.model(Showroom.karts()[which - 1])
+	add_child(_shown_kart)
+	_shown_kart.scale = Vector3.ONE * KART_SCALE
+
+
 ## It stands beside whoever is shopping, as seen from the camera, and turns.
 func _turn_wheel(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if _shown_kart:
+		_wheel_turn += delta
+		var facing := Basis(Vector3.UP, camera.global_rotation.y + PI - 0.7 + sin(_wheel_turn * 0.9) * 0.5)
+		_shown_kart.global_transform = Transform3D(facing.scaled(Vector3.ONE * KART_SCALE), player.global_position + camera.global_basis.x * KART_ASIDE + Vector3(0, 0.3, 0))
 	if not _shown_wheel.visible:
 		return
-	var side: Vector3 = $FollowCamera.global_basis.x
 	_wheel_turn += delta
-	var turned := Basis(Vector3.UP, $FollowCamera.global_rotation.y - PI / 2.0 + sin(_wheel_turn * 0.9) * 0.7) * Basis(Vector3.RIGHT, _wheel_turn * 1.5)
-	_shown_wheel.global_transform = Transform3D(turned.scaled(_shown_wheel.scale), player.global_position + side * WHEEL_ASIDE + Vector3(0, 0.5, 0))
+	var turned := Basis(Vector3.UP, camera.global_rotation.y - PI / 2.0 + sin(_wheel_turn * 0.9) * 0.7) * Basis(Vector3.RIGHT, _wheel_turn * 1.5)
+	_shown_wheel.global_transform = Transform3D(turned.scaled(_shown_wheel.scale), player.global_position + camera.global_basis.x * WHEEL_ASIDE + Vector3(0, 0.5, 0))
 
 
 func _process(delta: float) -> void:
