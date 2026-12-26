@@ -4,6 +4,8 @@ extends Area3D
 ## gets carried back to the run-up for another go.
 
 const UP_SPEED := 26.0
+## Still going up this fast once clear of the ramp.
+const SPARE_SPEED := 14.0
 ## High enough to clear the ramp and its walls.
 const CLEAR_OF_RAMP := 4.5
 const MOST_SECONDS := 7.0
@@ -17,6 +19,7 @@ const SPRING_BACK_SECONDS := 0.9
 ## cleared the ramp yet.
 var _flying := {}
 var _wobble := 0.0
+var _up_speed := UP_SPEED
 
 @onready var _net: MeshInstance3D = $Net
 @onready var _sound: AudioStreamPlayer3D = $Sound
@@ -24,6 +27,10 @@ var _wobble := 0.0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	# From a deep canyon it takes more.
+	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	var climb := road.place_on(road.jump_from).origin.y + CLEAR_OF_RAMP - global_position.y
+	_up_speed = maxf(UP_SPEED, sqrt(2.0 * gravity * climb + SPARE_SPEED * SPARE_SPEED))
 
 
 func _process(delta: float) -> void:
@@ -50,8 +57,8 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_flying[who] = [0.0, false]
 	if dummy and dummy.state != Dummy.State.LIMP:
-		dummy.go_limp(Vector3.UP * UP_SPEED)
-	_throw(who, _to_middle(who) + Vector3.UP * UP_SPEED)
+		dummy.go_limp(Vector3.UP * _up_speed)
+	_throw(who, _to_middle(who) + Vector3.UP * _up_speed)
 
 
 func _physics_process(delta: float) -> void:

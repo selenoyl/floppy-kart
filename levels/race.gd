@@ -58,6 +58,9 @@ var racers: Array[Racer] = []
 
 ## Seconds until the next race starts by itself, or -1 if it won't.
 var starts_in := -1.0
+## Things that have happened to the track this race, one bit each. What they mean
+## is up to the track.
+var flags := 0
 
 ## Host only: everyone's points, by id. Robots go by -1 minus their slot.
 var points_so_far := {}
@@ -104,6 +107,7 @@ func start_in(seconds: float) -> void:
 func start(entrants: Array[Racer]) -> void:
 	racers = entrants
 	starts_in = -1.0
+	flags = 0
 	_first_finish = -1.0
 	_players_done_at = -1.0
 	clock = COUNTDOWN_SECONDS + tour_seconds
@@ -146,6 +150,12 @@ func best_player_progress() -> float:
 		if racer.id > 0 and racer.finished_at < 0.0:
 			best = maxf(best, racer.progress)
 	return best
+
+
+## Host only.
+func raise_flag(flag: int) -> void:
+	flags |= flag
+	_tell_everyone()
 
 
 func _go_to(next: Phase) -> void:
@@ -246,15 +256,16 @@ func _tell_everyone() -> void:
 		rows.append([racer.id, racer.slot, racer.lap, racer.part, racer.finished_at, racer.launched, racer.stopped, racer.points, racer.points_won])
 	for id: int in sync.people():
 		if id != 1:
-			_take_news.rpc_id(id, phase, clock, laps, starts_in, rows)
+			_take_news.rpc_id(id, phase, clock, laps, starts_in, flags, rows)
 
 
 @rpc("authority", "reliable")
-func _take_news(new_phase: Phase, new_clock: float, new_laps: int, new_starts_in: float, rows: Array) -> void:
+func _take_news(new_phase: Phase, new_clock: float, new_laps: int, new_starts_in: float, new_flags: int, rows: Array) -> void:
 	phase = new_phase
 	clock = new_clock
 	laps = new_laps
 	starts_in = new_starts_in
+	flags = new_flags
 	racers.clear()
 	for row: Array in rows:
 		var racer := Racer.new()

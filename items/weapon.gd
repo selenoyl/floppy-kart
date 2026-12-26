@@ -16,7 +16,7 @@ const RELOAD := {Item.Kind.BLUNDERBUSS: 0.9, Item.Kind.TENNIS: 0.14}
 
 
 static func is_one(kind: Item.Kind) -> bool:
-	return kind >= Item.Kind.CLUB
+	return kind >= Item.Kind.CLUB and kind != Item.Kind.GOLDEN_WHEEL
 
 
 static func is_swung(kind: Item.Kind) -> bool:

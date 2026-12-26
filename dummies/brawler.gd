@@ -8,10 +8,23 @@ const HAYMAKER_CHANCE := 0.35
 ## Never more jabs in a row than this.
 const MOST_JABS := 2
 
+## Whoever wins sometimes carries the loser off to the edge of the track.
+const OVERBOARD_CHANCE := 0.45
+const MOST_HAULING_SECONDS := 7.0
+## From here it's worth going to the big jump instead, where the drop is.
+const JUMP_NEAR := 40.0
+## Off a road higher than this there is no easy way back up, except from below a
+## jump.
+const HIGHEST_ROAD := 2.6
+const ARM_LENGTH := 1.4
+
 var _dummy: Dummy
 var _until_swing := 0.0
 var _hold_for := 0.0
 var _jabs := 0
+var _load: Node3D
+var _is_hauling := false
+var _haul_time := 0.0
 
 
 func _init(dummy: Dummy) -> void:
@@ -40,3 +53,42 @@ func fight(foe: Dummy, delta: float) -> void:
 			_jabs = 0 if is_haymaker else _jabs + 1
 			_dummy.swing_held = true
 			fists.wind_up()
+
+
+## Whether to carry off what it holds, decided once for each time.
+func wants_overboard(road: TrackRoad) -> bool:
+	if _dummy.held != _load:
+		_load = _dummy.held
+		_haul_time = 0.0
+		_is_hauling = _load.owner is Dummy and is_near_edge(road) and randf() < OVERBOARD_CHANCE
+	return _is_hauling
+
+
+## Whether there is somewhere good to throw people near here.
+func is_near_edge(road: TrackRoad) -> bool:
+	var distance := road.distance_along(_dummy.global_position)
+	var is_low := road.place_on(distance).origin.y - road.ground_height < HIGHEST_ROAD
+	return road.has_on_it(_dummy.global_position) and (is_low and not road.is_in_stunt(distance) or road.is_near_jump(distance, JUMP_NEAR))
+
+
+## Carries them to the edge and over it. Returns true once they are gone.
+func haul(road: TrackRoad, delta: float) -> bool:
+	_haul_time += delta
+	var distance := road.distance_along(_dummy.global_position)
+	var here := road.place_on(distance)
+	var side := (here.affine_inverse() * _dummy.global_position).x
+	var way := here.basis.x * (1.0 if side > 0.0 else -1.0)
+	var is_there := absf(side) > road.edge - ARM_LENGTH
+	if road.is_near_jump(distance, JUMP_NEAR) and distance < road.jump_from + (8.0 if road.is_bridged else 0.0):
+		way = -here.basis.z
+		is_there = not road.is_bridged and distance > road.jump_from - ARM_LENGTH
+	way = way.slide(Vector3.UP).normalized()
+	_dummy.move_input = way
+	_dummy.aim = (way + Vector3.UP * 0.45).normalized()
+	if not is_there and _haul_time < MOST_HAULING_SECONDS:
+		return false
+	var them := _load.owner as Dummy
+	_load = null
+	_dummy.use_item()
+	_dummy.get_tree().call_group("feats", "credit", them, "overboards")
+	return true

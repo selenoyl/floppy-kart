@@ -556,6 +556,43 @@ def fore():
     tune.save("fore", 0.7)
 
 
+def high_noonish():
+    """For Boomtown: a gallop with a twang, and somebody whistling."""
+    a = ["Am", "Am", "F", "G", "Am", "C", "E7", "Am"]
+    b = ["C", "G", "Am", "Em", "F", "C", "E7", "E7"]
+    chords = a + a + b + a
+    tune = Tune(152, len(chords), 0.0, seed=59)
+    for bar, name in enumerate(chords):
+        root, _ = chord(name)
+        low = near(root, 40)
+        for beat, note in ((0, low), (1.5, low), (2, low + 7 if low < 42 else low - 5), (3.5, low)):
+            tune.play(bass, bar * 4 + beat, note, 0.45, 0.6, echo=0.05)
+        for beat in range(4):
+            # The gallop.
+            for off, loud in ((0, 0.2), (0.5, 0.12), (0.75, 0.15)):
+                tune.add(bar * 4 + beat + off, brush(), loud, -0.25)
+            for note in voicing(name, 60):
+                tune.play(nylon, bar * 4 + beat + 0.5, note, 0.2, 0.2, -0.35)
+        tune.add(bar * 4, kick(), 0.5)
+        tune.add(bar * 4 + 2, kick(), 0.42)
+        if bar % 8 == 7:
+            for beat in (2, 2.5, 3, 3.5):
+                tune.add(bar * 4 + beat, snare(), 0.24, 0.1)
+        if bar % 4 == 0:
+            tune.add(bar * 4, cowbell(), 0.14, 0.4)
+    rhythms = [[(0, 0.5), (0.5, 0.5), (1, 2)], [(0, 0.75), (0.75, 0.25), (1, 1), (2, 1), (3, 1)], [(0, 1), (1, 0.5), (1.5, 0.5), (2, 2)], [(0, 3)]]
+    tune_a = melody(tune.luck, a, 4, 9, MINOR, rhythms, 69)
+    tune_b = melody(tune.luck, b, 4, 9, MINOR, rhythms, 76)
+    sing(tune, twang, tune_a, 0, 0.4, 0.2, 0.4)
+    sing(tune, twang, tune_a, 32, 0.32, 0.2, 0.4)
+    sing(tune, flute, tune_a, 32, 0.34, -0.1, 0.5, up=12)
+    sing(tune, flute, tune_b, 64, 0.42, -0.1, 0.5)
+    sing(tune, brass, tune_b, 64, 0.14, 0.25, 0.4, up=-12)
+    sing(tune, twang, tune_a, 96, 0.4, 0.2, 0.4)
+    sing(tune, brass, tune_a, 96, 0.18, -0.2, 0.4)
+    tune.save("high_noonish", 1.6)
+
+
 def clipboard_groove():
     """For the menu."""
     a = ["Cm7", "F9", "Cm7", "F9", "Abmaj7", "Bb", "Cm7", "G7"]
@@ -585,7 +622,7 @@ def clipboard_groove():
     tune.save("clipboard_groove")
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, clipboard_groove]
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, clipboard_groove]
 
 
 def _make(name):

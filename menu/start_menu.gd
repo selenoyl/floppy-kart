@@ -40,6 +40,7 @@ func _ready() -> void:
 	%Host.pressed.connect(host.emit)
 	%LabTrack.pressed.connect(play_alone.emit.bind(Tracks.LAB))
 	%GolfTrack.pressed.connect(play_alone.emit.bind(Tracks.GOLF))
+	%WestTrack.pressed.connect(play_alone.emit.bind(Tracks.WEST))
 	%TestBox.pressed.connect(play_alone.emit.bind(Tracks.TEST_AREA))
 	%BreakRoom.pressed.connect(play_alone.emit.bind(Tracks.BREAK_ROOM))
 	%BackToRoom.pressed.connect(back_to_room.emit)
@@ -158,8 +159,11 @@ func _choose_where() -> void:
 	_change_robots(0)
 	_change_laps(0)
 	%GolfTrack.disabled = not Tracks.is_open(Tracks.GOLF)
-	%HowToOpen.visible = %GolfTrack.disabled
-	%HowToOpen.text = Tracks.TO_OPEN[Tracks.GOLF] + " to open it"
+	%WestTrack.disabled = not Tracks.is_open(Tracks.WEST)
+	# Says how to open the next one.
+	var next := Tracks.GOLF if %GolfTrack.disabled else Tracks.WEST
+	%HowToOpen.visible = not Tracks.is_open(next)
+	%HowToOpen.text = "%s to open %s" % [Tracks.TO_OPEN[next], Tracks.NAMES[next]]
 	%LabTrack.grab_focus()
 
 

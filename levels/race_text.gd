@@ -13,6 +13,7 @@ const WRONG_WAY := "Wrong way!"
 const WARNING_Y := 22.0
 const WARNING_SIZE := 44
 const BAR_HEIGHT := 74.0
+const MAP_TALL := 204.0
 const GOLD := Color(1.0, 0.82, 0.2)
 
 @export var race: Race
@@ -63,11 +64,24 @@ func _process(delta: float) -> void:
 		_standings.show_racers(race.racers, player, delta)
 	else:
 		_standings.hide()
+	var has_map := $Map.visible as bool
+	$Map.visible = mine != null and mode == RaceCamera.Mode.OFF and race.phase in [Race.Phase.COUNTDOWN, Race.Phase.RACING]
+	if has_map != $Map.visible:
+		_move_coins()
 	_show_results(delta)
 	_show_title(mode == RaceCamera.Mode.TOUR)
 	_starts_in.text = _starts_in_text()
 	var target := race.racer_for(camera.target) if mode == RaceCamera.Mode.SPECTATE and is_instance_valid(camera.target) and camera.target != player else null
 	_watching.text = "Watching %s   %s" % [Leaderboard.name_of(target, player), PLACES[target.place - 1]] if target else ""
+
+
+## The coins go above the map while there is one.
+func _move_coins() -> void:
+	var coins: Control = get_node_or_null("../HUD/CoinCounter")
+	if coins:
+		var up := MAP_TALL if $Map.visible else -MAP_TALL
+		coins.offset_top -= up
+		coins.offset_bottom -= up
 
 
 ## Black bars at the top and bottom, for the film-like parts.

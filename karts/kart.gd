@@ -32,6 +32,13 @@ const BOOST_ACCELERATION := 2.5
 ## Boosts of different kinds stack. Each one on top makes the kart faster, and
 ## they keep each other going for at least this long.
 const STACK_SECONDS := 1.6
+## Every click of a golden wheel makes the kart this much faster on top of the
+## boost, up to so many clicks. They wear off at this many a second.
+const SPUR_POWER := 0.045
+const MOST_SPURS := 8.0
+const SPURS_FADE := 3.0
+const SPUR_PUSH := 1.6
+const SPUR_SECONDS := 0.7
 const STACK_POWER: Array[float] = [1.0, 1.0, 1.2, 1.35, 1.45, 1.5]
 const STACK_COLORS: Array[Color] = [
 	Color.WHITE, Color(1.0, 0.5, 0.1), Color(1.0, 0.25, 0.85), Color(0.55, 0.3, 1.0), Color(1.0, 0.95, 0.6), Color.WHITE,
@@ -162,6 +169,7 @@ var up := Vector3.UP
 static var _stack_glows := {}
 
 ## Seconds left of each kind.
+var _spurs := 0.0
 var _boosts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _trick_wish := 0.0
 var _air_time := 0.0
@@ -310,8 +318,17 @@ func boost(kind: Boost, seconds: float) -> void:
 				_boosts[i] = maxf(_boosts[i], STACK_SECONDS)
 
 
+## One click of a golden wheel.
+func spur() -> void:
+	boost(Boost.ITEM, SPUR_SECONDS)
+	_spurs = minf(_spurs + 1.0, MOST_SPURS)
+	if _spurs < MOST_SPURS:
+		linear_velocity -= global_basis.z * SPUR_PUSH
+
+
 func stop_boosting() -> void:
 	_boosts.fill(0.0)
+	_spurs = 0.0
 	trick = 0
 
 
@@ -369,6 +386,7 @@ func _physics_process(delta: float) -> void:
 	_stick(ground_normal, delta)
 	for i in _boosts.size():
 		_boosts[i] = maxf(_boosts[i] - delta, 0.0)
+	_spurs = maxf(_spurs - SPURS_FADE * delta, 0.0)
 	_update_trick(delta)
 	_update_drift(delta)
 	if wheels_on_ground > 0:
@@ -594,7 +612,7 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	if _slip_left > 0.0:
 		pass
 	elif boost_left > 0.0:
-		target = top_speed * stats.boost_power * STACK_POWER[boost_stack()]
+		target = top_speed * stats.boost_power * STACK_POWER[boost_stack()] * (1.0 + SPUR_POWER * _spurs)
 		if _sticky_left > 0.0:
 			target = minf(target, FASTEST_STICKING)
 		rate = acceleration * BOOST_ACCELERATION

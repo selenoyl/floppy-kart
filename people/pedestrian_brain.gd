@@ -28,6 +28,7 @@ const SECONDS_BETWEEN_HITS := 1.0
 const JOYRIDE_SECONDS := 6.0
 const MEASURE_SECONDS := 4.0
 const PUNCH_REACH := 1.3
+const LIFT_REACH := 1.6
 const FIGHT_SECONDS := 14.0
 const FIGHT_DISTANCE := 30.0
 ## Worn out for this long after a fight. Only a player can start another.
@@ -66,6 +67,7 @@ var _culprit: Dummy
 var _foe: Dummy
 var _fight_left := 0.0
 var _foe_down_for := 0.0
+var _wants_to_lift := false
 var _tired := 0.0
 var _cheer_left := 0.0
 var _brawl_at := Vector3.ZERO
@@ -125,7 +127,9 @@ func _physics_process(delta: float) -> void:
 		_dummy.grudge = null
 	match _dummy.state:
 		Dummy.State.ON_FOOT:
-			if _foe:
+			if _dummy.held:
+				_carry_off(delta)
+			elif _foe:
 				_fight(delta)
 			elif _fuming > 0.0:
 				_fume(delta)
@@ -352,6 +356,15 @@ func _fight(delta: float) -> void:
 		_until_next_brawl = SECONDS_BETWEEN_BRAWLS
 		return
 	_dummy.is_angry = true
+	if _foe.state == Dummy.State.LIMP and _foe_down_for == 0.0:
+		_wants_to_lift = not _foe.is_unmovable and _brawler.is_near_edge(road) and randf() < Brawler.OVERBOARD_CHANCE
+	if _wants_to_lift and not _foe.is_carried and (_foe.state == Dummy.State.LIMP or _foe.is_gripped):
+		_foe_down_for += delta
+		var way := (_foe.torso.global_position - _dummy.global_position).slide(Vector3.UP)
+		_dummy.grab_held = way.length() < LIFT_REACH
+		if not _foe.is_gripped:
+			_dummy.move_input = way.limit_length()
+		return
 	_foe_down_for = _foe_down_for + delta if _foe.state == Dummy.State.LIMP else 0.0
 	if _foe_down_for > 0.8:
 		# Next!
@@ -363,6 +376,21 @@ func _fight(delta: float) -> void:
 		_walk_to(_foe.global_position, FURIOUS, delta)
 	else:
 		_brawler.fight(_foe, delta)
+
+
+## Off the track with them, or down it if there is no edge worth using.
+func _carry_off(delta: float) -> void:
+	_dummy.is_angry = true
+	if _brawler.wants_overboard(road) or _wants_to_lift:
+		if _brawler.haul(road, delta):
+			crowd.cheer_overboard(_dummy.global_position)
+			_wants_to_lift = false
+			_foe = null
+			_cheer_left = 2.0
+			_brawl_at = _dummy.global_position
+			_tired = TIRED_SECONDS
+	else:
+		_dummy.use_item()
 
 
 ## Watches from a distance, arms in the air.

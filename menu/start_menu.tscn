@@ -135,16 +135,31 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 text = "Choose a level"
 
-[node name="LabTrack" type="Button" parent="Screen/Column/Where"]
+[node name="Tracks" type="GridContainer" parent="Screen/Column/Where"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="LabTrack" type="Button" parent="Screen/Column/Where/Tracks"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Crash Lab"
 alignment = 0
 
-[node name="GolfTrack" type="Button" parent="Screen/Column/Where"]
+[node name="GolfTrack" type="Button" parent="Screen/Column/Where/Tracks"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Mini golf"
+alignment = 0
+
+[node name="WestTrack" type="Button" parent="Screen/Column/Where/Tracks"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Boomtown"
 alignment = 0
 
 [node name="HowToOpen" type="Label" parent="Screen/Column/Where"]

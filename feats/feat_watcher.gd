@@ -11,7 +11,7 @@ const SECONDS_BETWEEN_SAVES := 30.0
 const BIG := 20
 const ROCKET_SECONDS := 0.5
 const THEFT_SECONDS := 1.5
-const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes"]
+const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards"]
 
 var _level: Level
 var _me: Dummy
@@ -198,12 +198,15 @@ func _watch_race() -> void:
 	if _phase != Race.Phase.RESULTS or mine == null or mine.finished_at < 0.0:
 		return
 	var count := race.racers.size()
-	var had_golf := Tracks.is_open(Tracks.GOLF)
+	var had := Tracks.open_ones()
 	if _level.has_node("Windmill"):
 		Feats.add("golf_races")
+	elif _level.has_node("Train"):
+		Feats.add("west_races")
 	Feats.add("races")
-	if not had_golf and Tracks.is_open(Tracks.GOLF):
-		Feats.announce("New track: Mini golf", "It's open in the Break Room and the menu")
+	for track in Tracks.TO_PICK:
+		if Tracks.is_open(track) and not had >> track & 1:
+			Feats.announce("New track: %s" % Tracks.NAMES[track], "It's open in the Break Room and the menu")
 	if count > 1 and mine.place == 1:
 		Feats.add("wins")
 	if count > 3 and mine.place <= 3:

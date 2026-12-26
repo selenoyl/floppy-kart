@@ -12,7 +12,7 @@ const GRIPS := {
 	Item.Kind.PIE: Vector3(0, -0.1, 0),
 	Item.Kind.CLUB: Vector3(0, 0, 0.05), Item.Kind.LID: Vector3(0, 0, 0.06), Item.Kind.CHICKEN: Vector3(0, 0, 0.2),
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
-	Item.Kind.CUE: Vector3(0, 0, 0.1), Item.Kind.JETPACK: Vector3.ZERO,
+	Item.Kind.CUE: Vector3(0, 0, 0.1), Item.Kind.JETPACK: Vector3.ZERO, Item.Kind.GOLDEN_WHEEL: Vector3(0, -0.28, 0),
 	Item.Kind.GLUE: Vector3(0, -0.2, 0), Item.Kind.MALFUNCTION: Vector3(0, -0.24, 0),
 }
 const SCALE := 0.62

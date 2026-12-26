@@ -42,11 +42,12 @@
 [ext_resource type="Theme" path="res://menu/theme.tres" id="e39"]
 [ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e40"]
 [ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e41"]
-[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e42"]
-[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e43"]
-[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e44"]
-[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e45"]
-[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e46"]
+[ext_resource type="Script" path="res://levels/track_map.gd" id="e42"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e43"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e44"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e45"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e46"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e47"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -5947,23 +5948,49 @@ theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
-[node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
+[node name="Map" type="Control" parent="RaceText" node_paths=PackedStringArray("race", "player")]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -256.0
+offset_top = -224.0
+offset_right = -22.0
+offset_bottom = -22.0
+mouse_filter = 2
+visible = false
 script = ExtResource("e42")
+race = NodePath("../../Race")
+player = NodePath("../../Player")
+
+[node name="Dots" type="Control" parent="RaceText/Map"]
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
+script = ExtResource("e43")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e43")
+stream = ExtResource("e44")
 
 [node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e44")
+stream = ExtResource("e45")
 
 [node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e45")
+stream = ExtResource("e46")
 
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e46")
+stream = ExtResource("e47")

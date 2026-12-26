@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD }
 
 const CRATE_REACH := 1.7
 const SPOTS_EVERY := 0.1
@@ -49,6 +49,10 @@ const PECKS := 4
 const SECONDS_BETWEEN_PECKS := 0.55
 
 const WRAP_SECONDS := 10.0
+
+## From the first click. Every click until then is a boost.
+const GOLDEN_SECONDS := 10.0
+const GOLDEN_SPREE := 50
 
 const PUDDLE_SECONDS := 25.0
 const PUDDLE_REACH := 1.9
@@ -174,6 +178,8 @@ var _shots: Array[Shot] = []
 var _since_spots := 0.0
 var _reloads := {}
 ## Shots each has left, and how badly each kart was hit lately.
+## Golden wheels in use: seconds left and clicks so far.
+var _golden := {}
 var _ammo := {}
 var _rattled := {}
 var _spots: Array[WeaponSpot] = []
@@ -209,6 +215,7 @@ func clear() -> void:
 		dummy.empty_pockets()
 		dummy.is_pied = false
 	_leaps.clear()
+	_golden.clear()
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		if not kart.obeys_host and not kart.is_puppet:
 			kart.fix()
@@ -320,6 +327,10 @@ func _who_can_take() -> Dictionary:
 
 func _run_dummy(dummy: Dummy, delta: float) -> void:
 	var is_limp := dummy.state == Dummy.State.LIMP
+	if _golden.has(dummy):
+		_golden[dummy][0] -= delta
+		if _golden[dummy][0] <= 0.0 or is_limp or dummy.item != Item.Kind.GOLDEN_WHEEL:
+			_use_up_gold(dummy)
 	if is_limp and not _was_limp.get(dummy, false):
 		if dummy.item != Item.Kind.NONE:
 			_drop(dummy)
@@ -356,7 +367,30 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 			dummy.is_fizzing = false
 
 
+## Clicks as fast as anyone can, until the time is up.
+func _spin_gold(dummy: Dummy) -> void:
+	if dummy.kart == null or dummy.is_blowing or dummy.is_fizzing or dummy.is_jetting:
+		return
+	if not _golden.has(dummy):
+		_golden[dummy] = [GOLDEN_SECONDS, 0]
+	_golden[dummy][1] += 1
+	if _golden[dummy][1] == GOLDEN_SPREE:
+		get_tree().call_group("feats", "credit", dummy, "golden_sprees")
+	dummy.kart.spur()
+	happen(Event.GOLD, dummy.kart.global_position + dummy.kart.global_basis.z, get_tree().get_nodes_in_group("karts").find(dummy.kart))
+
+
+func _use_up_gold(dummy: Dummy) -> void:
+	_golden.erase(dummy)
+	if dummy.item == Item.Kind.GOLDEN_WHEEL:
+		dummy.item = Item.Kind.NONE
+		happen(Event.POP, dummy.torso.global_position)
+
+
 func _drop(dummy: Dummy) -> void:
+	if _golden.has(dummy):
+		_use_up_gold(dummy)
+		return
 	var thing := _add_thing(dummy.item, dummy.torso.global_position, true)
 	thing.speed = dummy.torso.linear_velocity * 0.3 + Vector3.UP * 4.0
 	dummy.item = Item.Kind.NONE
@@ -370,6 +404,9 @@ func drop_from(dummy: Dummy) -> void:
 
 func drop(dummy: Dummy) -> void:
 	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
+		return
+	if _golden.has(dummy):
+		_use_up_gold(dummy)
 		return
 	_drop(dummy)
 	var thing: Thing = _things.back()
@@ -413,6 +450,9 @@ func use(dummy: Dummy, backwards := false) -> void:
 	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
 		return
 	var kind := dummy.item
+	if kind == Item.Kind.GOLDEN_WHEEL:
+		_spin_gold(dummy)
+		return
 	if Weapon.is_one(kind):
 		if Weapon.is_gun(kind):
 			_shoot(dummy)
@@ -1383,6 +1423,10 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 		if not is_host and not boosted.is_puppet:
 			boosted.boost(Kart.Boost.ITEM, where.x)
 		return
+	if what == Event.GOLD:
+		var spurred: Kart = get_tree().get_nodes_in_group("karts")[which]
+		if not is_host and not spurred.is_puppet:
+			spurred.spur()
 	if what == Event.SHOT:
 		_show_shot(where, which)
 	if what == Event.MALFUNCTION:

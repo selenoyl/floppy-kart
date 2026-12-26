@@ -41,6 +41,7 @@ func _run() -> void:
 	await _test_dropping()
 	await _test_on_foot()
 	await _test_throwing_away()
+	await _test_golden_wheel()
 	await _test_blowing_at_speed()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -71,7 +72,7 @@ func _test_crates() -> void:
 	for i in 600:
 		var item := Item.draw(i % 2)
 		counts[item] = counts.get(item, 0) + 1
-	_check("every item turns up", counts.size() == 14, str(counts))
+	_check("every item turns up", counts.size() == 15, str(counts))
 
 
 func _test_plunger() -> void:
@@ -250,3 +251,23 @@ func _test_blowing_at_speed() -> void:
 	_check("the wind comes out ahead of the driver at speed", wind.emitting and wind.local_coords and ahead < _kart.to_local(_player.torso.global_position).z - 0.2 and (-wind.global_basis.z).dot(-_kart.global_basis.z) > 0.95)
 	_check("and hardly slows the kart", _kart.linear_velocity.length() > speed * 0.9, "%.1f to %.1f m/s" % [speed, _kart.linear_velocity.length()])
 	_release()
+
+
+func _test_golden_wheel() -> void:
+	var fastest: Array[float] = []
+	# Clicking slowly, then as fast as anyone can.
+	for gap: int in [40, 8]:
+		await _set_up(-20.0, 22)
+		var top := 0.0
+		for i in 60:
+			_kart.throttle = 1.0
+			if i % gap == 0:
+				_items.use(_player)
+			await physics_frame
+			top = maxf(top, _kart.linear_velocity.length())
+		fastest.append(top)
+	_check("the golden wheel boosts for every click", fastest[0] > _kart.stats.top_speed and fastest[1] > fastest[0] + 3.0, "%.0f m/s, spamming %.0f" % [fastest[0], fastest[1]])
+	_check("and stays in hand", _player.item == 22)
+	_kart.place_at(Vector3(12, 1, 10), 0.0)
+	await _wait(9.5)
+	_check("until its 10 seconds are up", _player.item == 0)

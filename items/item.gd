@@ -1,9 +1,9 @@
 class_name Item
 ## The things that come out of item crates.
 
-enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP, GREASE, AIRBAG, BOWLING, SPRING, TOOLBOX, GLOVE, PIE, GLUE, MALFUNCTION, CLUB, LID, CHICKEN, BLUNDERBUSS, TENNIS, CUE, JETPACK }
+enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP, GREASE, AIRBAG, BOWLING, SPRING, TOOLBOX, GLOVE, PIE, GLUE, MALFUNCTION, CLUB, LID, CHICKEN, BLUNDERBUSS, TENNIS, CUE, JETPACK, GOLDEN_WHEEL }
 
-## How many come out of crates. The rest are weapons.
+## How many come out of crates, besides the golden wheel. The rest are weapons.
 const COUNT := 14
 const MODELS: Array[PackedScene] = [
 	null, preload("res://items/plunger.tscn"), preload("res://items/blower.tscn"), preload("res://items/soda.tscn"),
@@ -13,7 +13,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://items/pie.tscn"), preload("res://items/glue.tscn"), preload("res://items/malfunction.tscn"),
 	preload("res://items/club.tscn"), preload("res://items/lid.tscn"), preload("res://items/chicken.tscn"),
 	preload("res://items/blunderbuss.tscn"), preload("res://items/tennis.tscn"), preload("res://items/cue.tscn"),
-	preload("res://items/jetpack.tscn"),
+	preload("res://items/jetpack.tscn"), preload("res://items/golden_wheel.tscn"),
 ]
 ## Spilled grease looks nothing like the can.
 const PUDDLE := preload("res://items/puddle.tscn")
@@ -25,15 +25,20 @@ const ICONS: Array[Texture2D] = [
 	preload("res://items/icons/pie.png"), preload("res://items/icons/glue.png"), preload("res://items/icons/malfunction.png"),
 	preload("res://items/icons/club.png"), preload("res://items/icons/lid.png"), preload("res://items/icons/chicken.png"),
 	preload("res://items/icons/blunderbuss.png"), preload("res://items/icons/tennis.png"), preload("res://items/icons/cue.png"),
-	preload("res://items/icons/jetpack.png"),
+	preload("res://items/icons/jetpack.png"), preload("res://items/icons/golden_wheel.png"),
 ]
 ## How often each comes up, for whoever is first and whoever is last.
 const ODDS_FIRST: Array[float] = [0.0, 1.0, 1.5, 1.0, 0.7, 2.0, 2.0, 1.5, 0.6, 0.8, 1.2, 0.6, 0.8, 0.9, 0.15]
 const ODDS_LAST: Array[float] = [0.0, 2.0, 0.8, 2.2, 1.6, 0.6, 0.4, 0.8, 1.6, 1.4, 0.9, 1.7, 1.5, 1.5, 0.45]
 
+## The golden wheel is drawn for first. This is how likely it is, for the same two.
+const GOLDEN_CHANCE := Vector2(0.005, 0.05)
+
 
 ## Picks an item. place_share is 0 for the leader and 1 for whoever is last.
 static func draw(place_share: float) -> Kind:
+	if randf() < lerpf(GOLDEN_CHANCE.x, GOLDEN_CHANCE.y, place_share):
+		return Kind.GOLDEN_WHEEL
 	var odds: Array[float] = []
 	var total := 0.0
 	for i in COUNT + 1:

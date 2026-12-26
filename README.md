@@ -51,7 +51,7 @@ one on top makes you faster.
 Hop just as you leave a ramp to do a trick, which gives a boost when you land.
 Come up short on the big jump and the net throws you back to try again.
 Cutting the course counts, as long as you skip less than half a lap at a time.
-Finish a race on Crash Lab and **Mini golf** opens. Online, it goes by what the host has opened.
+Finish a race on Crash Lab and **Mini golf** opens. Finish one there and **Boomtown** opens. Online, it goes by what the host has opened.
 Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
@@ -133,6 +133,10 @@ join in the middle of a race too.
 
 Type a **username** in Settings and everyone sees it in the lobby, the standings and the results.
 
+The map in the bottom right corner shows the shape of the track, everyone on it, and you as the arrow.
+
+Whoever wins a fight near the edge of a track may pick up the loser, carry them over and throw them off it.
+
 Up to 20 can play. The host's PC sends everyone their own copy of the race, so with many friends the one with the
 best upload speed should host.
 
@@ -194,6 +198,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/bend_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/jump_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/west_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/doorway_test.gd
@@ -217,6 +222,17 @@ Finishing a race on Crash Lab opens it (`menu/tracks.gd`). Everything on it is i
   11 seconds.
 - **The pond** throws you back if you miss the jump.
 - A malfunction here makes the ball machine overflow.
+
+## Boomtown
+
+Finishing a race on mini golf opens it. Everything in it is in `west/`.
+
+- **The giant bridge** (`west/giant_bridge.gd`) is full of dynamite. The first one across in each race lights the
+  fuse, and it blows 2 seconds later, with whoever is on it. After that there is a 70 m gap to jump. Anyone who is
+  moving makes it. Anyone who creeps over the edge lands in the river, which throws them back.
+- **The train** crosses the road in two places and stops for nobody. The crossings flash and ring first.
+- **The saloon** cuts the corner after Main Street. The doors swing.
+- A malfunction here is a chicken stampede.
 
 ## The lab track
 
@@ -243,7 +259,8 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Boxing glove | Knocks the driver ahead out of their kart | Short reach |
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps, and at mini golf it rains balls | For everyone |
+| Golden wheel (rare) | For 10 seconds after the first click, every click is a boost. Clicking faster makes you faster | Corners |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps, at mini golf it rains balls, and in Boomtown the chickens come | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.

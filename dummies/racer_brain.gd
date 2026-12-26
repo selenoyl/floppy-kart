@@ -330,6 +330,11 @@ func _use_item(delta: float) -> void:
 				level.items.use(_dummy)
 				_until_item = randf_range(1.5, 4.0)
 			return
+		Item.Kind.GOLDEN_WHEEL:
+			if absf(_dummy.kart.steer) < 0.6:
+				level.items.use(_dummy)
+				_until_item = randf_range(0.14, 0.32)
+			return
 		Item.Kind.JETPACK:
 			is_good = absf(_dummy.kart.steer) < 0.15 and _dummy.kart.is_on_ground()
 	if is_good or _item_patience < 0.0:
@@ -494,6 +499,12 @@ func _settle_score(delta: float) -> bool:
 func _throw_them(delta: float) -> void:
 	_hold_time += delta
 	var is_them := _dummy.held.owner == _enemy
+	if is_them and _brawler.wants_overboard(road):
+		if _brawler.haul(road, delta):
+			level.items.happen(Items.Event.OVERBOARD, _dummy.global_position + Vector3.UP * 2.0)
+			_enemy = null
+			_gloat_time = GLOAT_SECONDS
+		return
 	# Back the way they came. Anything else it picked up gets thrown at them.
 	var way := road.place_on(road.distance_along(_dummy.global_position)).basis.z
 	if not is_them and is_instance_valid(_enemy):

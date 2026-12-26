@@ -33,6 +33,7 @@ func _run() -> void:
 		await _test_coming_apart()
 		await _test_lifting()
 		await _test_full_hands()
+		await _test_overboard()
 	if only.is_empty() or only[0] != "0":
 		await _test_brawls()
 	print("%d failure(s)" % _failures)
@@ -185,6 +186,31 @@ func _test_full_hands() -> void:
 	_check("no punching with an item in hand", _player.fists.mode == Mode.IDLE and _victim.state == ON_FOOT)
 	_box.items.clear()
 	_player.item = 0
+
+
+## The winner of a fight carries the player to the edge and throws them off.
+func _test_overboard() -> void:
+	await _face_off(1.0)
+	var brain: Node = _victim.get_node("Brain")
+	brain._foe = _player
+	brain._fight_left = 14.0
+	brain._wants_to_lift = true
+	brain._foe_down_for = 0.01
+	brain.set_physics_process(true)
+	_player.go_limp(Vector3.UP)
+	var was_carried := false
+	for i in 60 * 14:
+		await physics_frame
+		if _player.is_carried:
+			was_carried = true
+		elif was_carried:
+			break
+		else:
+			_player._limp_seconds = 2.0
+	_check("the winner picks up the loser", was_carried)
+	await _wait(1.0)
+	var side: float = (_road.place_on(_road.distance_along(_player.torso.global_position)).affine_inverse() * _player.torso.global_position).x
+	_check("and throws them off the track", absf(side) > _road.edge, "%.1f m from the middle, road ends at %.1f" % [side, _road.edge])
 
 
 func _test_brawls() -> void:

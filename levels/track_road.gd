@@ -32,9 +32,8 @@ const TWIST_COLUMNS := 8
 const TWIST_REACH := 2.0
 const TWIST_PULL := 4.0
 const HOOPS := 7
-## The road sweeps up to this height over this distance before a jump.
+## The road sweeps up to its ramp height over this distance before a jump.
 const RAMP_LENGTH := 14.0
-const RAMP_HEIGHT := 2.0
 const RAMP_SPACING := 1.0
 ## Room to get up to speed again before the ramp.
 const RUN_UP := 40.0
@@ -57,9 +56,12 @@ const STICKY := "sticky"
 @export var loop_to := 0.0
 ## Where the walls have gaps in them, from and to, in metres along the road.
 @export var openings: Array[Vector2] = []
+## The same for only the left wall.
+@export var left_openings: Array[Vector2] = []
 ## A gap in the road to jump over, in metres along it.
 @export var jump_from := 0.0
 @export var jump_to := 0.0
+@export var ramp_height := 2.0
 @export var road_material: Material
 @export var kerb_material: Material
 @export var sidewalk_material: Material
@@ -73,6 +75,8 @@ const STICKY := "sticky"
 ## Things on the road that robots would rather drive around, each as metres
 ## along, metres to the right of the middle, and half its width.
 var nuisances: Array[Vector3] = []
+## Whether something lies across the gap of the jump for now.
+var is_bridged := false
 var length := 0.0
 ## From the middle to the wall.
 var edge := 0.0
@@ -174,9 +178,13 @@ func is_in_stunt(distance: float) -> bool:
 	return _tightness(fposmod(distance, length)) > 0.0
 
 
-## Whether the walls are missing here.
-func is_open(distance: float) -> bool:
-	return openings.any(func(opening: Vector2) -> bool: return distance >= opening.x - 0.001 and distance < opening.y - 0.001)
+## Whether the wall is missing here, on the left for a side below 0.
+func is_open(distance: float, side: float, margin := -0.001) -> bool:
+	return _openings_at(side).any(func(opening: Vector2) -> bool: return distance >= opening.x - absf(margin) and distance < opening.y + margin)
+
+
+func _openings_at(side: float) -> Array[Vector2]:
+	return openings + left_openings if side < 0.0 else openings
 
 
 ## Which way is up for something flying just over a stunt, or zero for
@@ -234,8 +242,8 @@ func _rise_at(distance: float) -> float:
 		return 0.0
 	if distance <= jump_from:
 		var share := clampf(1.0 - (jump_from - distance) / RAMP_LENGTH, 0.0, 1.0)
-		return RAMP_HEIGHT * share * share
-	return RAMP_HEIGHT * clampf(1.0 - (distance - jump_from) / (jump_to - jump_from), 0.0, 1.0)
+		return ramp_height * share * share
+	return ramp_height * clampf(1.0 - (distance - jump_from) / (jump_to - jump_from), 0.0, 1.0)
 
 
 func _middle_at(distance: float) -> Vector3:
@@ -320,7 +328,7 @@ func _next_slice(distance: float) -> float:
 		for stop: float in [jump_from - RAMP_LENGTH, jump_from, jump_to]:
 			if distance < stop - 0.001 and next > stop:
 				next = stop
-	for opening in openings:
+	for opening in openings + left_openings:
 		for stop: float in [opening.x, opening.y]:
 			if distance < stop - 0.001 and next > stop:
 				next = stop
@@ -397,7 +405,7 @@ func _add_strip(outline: Array[Vector2], material: Material, is_driven_on := fal
 	sticky.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var has_sticky := false
 	for i in _slices.size() - 1:
-		if _is_in_gap(i) or is_wall and is_open(_distances[i]):
+		if _is_in_gap(i) or is_wall and is_open(_distances[i], outline[0].x):
 			continue
 		var is_twisted := is_in_stunt(_distances[i])
 		has_sticky = has_sticky or is_twisted and is_driven_on
@@ -432,7 +440,7 @@ func _add_lights(outline: Array[Vector2]) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in _slices.size() - 1:
-		if _is_in_gap(i) or is_open(_distances[i]):
+		if _is_in_gap(i) or is_open(_distances[i], outline[0].x):
 			continue
 		_add_piece(tool, i, [
 			_corner(i, outline[0]), _corner(i + 1, outline[0]), _corner(i + 1, outline[1]), _corner(i, outline[1]),
@@ -469,7 +477,7 @@ func _add_bank(side: float, outer: float, top: float) -> void:
 		# The closest road to the foot has to be this bit of it.
 		var closest := curve.get_closest_point(Vector3(foot.x, _slices[i].origin.y, foot.z))
 		is_low = is_low and not (loop_to > loop_from and _tightness_of(Vector2(loop_from, loop_to), _distances[i]) > 0.0)
-		is_low = is_low and not openings.any(func(opening: Vector2) -> bool: return _distances[i] > opening.x - 2.0 and _distances[i] < opening.y + 2.0)
+		is_low = is_low and not is_open(_distances[i], side, 2.0)
 		fits.append(is_low and closest.distance_to(_slices[i].origin) < 3.0)
 	for i in _slices.size() - 1:
 		if fits[i] != fits[i + 1]:

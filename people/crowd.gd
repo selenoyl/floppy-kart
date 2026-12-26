@@ -182,6 +182,10 @@ func _on_launched(by: Dummy, dummy: Dummy) -> void:
 			racer.launched += 1
 
 
+func cheer_overboard(place: Vector3) -> void:
+	_level.items.happen(Items.Event.OVERBOARD, place + Vector3.UP * 2.0)
+
+
 ## Sends the nearest robot with a clipboard.
 func _look_at_crash(point: Vector3) -> void:
 	var near := people.filter(func(dummy: Dummy) -> bool:

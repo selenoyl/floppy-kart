@@ -5,8 +5,6 @@ extends Level
 
 const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
-## Beyond the wall.
-const PARKING_SIDE := 17.0
 ## Races start by themselves once everyone from the lobby is here, or after this
 ## long without them.
 const SECONDS_ALONE := 1.5
@@ -21,6 +19,11 @@ const COASTING_LANE := 4.0
 const PRIZES: Array[int] = [80, 60, 45, 35, 25, 20, 15, 10]
 ## For everyone after those.
 const LAST_PRIZE := 5
+## How firmly other PCs' clocks follow the host's.
+const CLOCK_CATCH_UP := 0.8
+const MOST_CLOCK_ERROR := 1.0
+const SPRAY_SPEED := 4.0
+
 const COINS_IN_A_ROW := 5
 const COIN_GAP := 3.0
 const COIN_ROWS_EVERY := 58.0
@@ -30,6 +33,13 @@ const COIN_HEIGHT := 0.9
 @export var has_robots := true
 @export var starts_by_itself := true
 
+## Runs everything that moves by itself here, the same for everyone.
+var time := 0.0
+## How far from the middle of the road spare karts wait, beyond the wall.
+var parking_side := 17.0
+
+var _sprays := {}
+var _traps: Array[Node] = []
 var _karts: Array[Kart] = []
 ## Host only: the robot in each slot, as [id, dummy].
 var _robots := {}
@@ -54,6 +64,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if has_node("SandTraps"):
+		_traps = $SandTraps.get_children()
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
 		if is_ancestor_of(prop):
 			_prop_starts[prop] = prop.global_transform
@@ -110,11 +122,17 @@ func coin_spots() -> Array:
 		for i in 4:
 			found.append([_road.place_on(lerpf(stunt.x, stunt.y, (i + 0.5) / 4.0), 0.0, COIN_HEIGHT).origin, Coins.GOLD])
 	if _road.has_jump():
-		for i in 5:
-			var share := i / 4.0
-			var place := _road.place_on(lerpf(_road.jump_from, _road.jump_to, share)).origin
-			place.y = lerpf(_road.place_on(_road.jump_from - 0.5).origin.y, _road.place_on(_road.jump_to + 0.5).origin.y, share) + 1.2 + sin(share * PI) * 1.8
-			found.append([place, Coins.RED if i == 2 else Coins.GOLD])
+		found.append_array(_jump_coins())
+	return found
+
+
+func _jump_coins() -> Array:
+	var found := []
+	for i in 5:
+		var share := i / 4.0
+		var place := _road.place_on(lerpf(_road.jump_from, _road.jump_to, share)).origin
+		place.y = lerpf(_road.place_on(_road.jump_from - 0.5).origin.y, _road.place_on(_road.jump_to + 0.5).origin.y, share) + 1.2 + sin(share * PI) * 1.8
+		found.append([place, Coins.RED if i == 2 else Coins.GOLD])
 	return found
 
 
@@ -204,6 +222,28 @@ func _process(delta: float) -> void:
 	var is_waiting := _race.phase == Race.Phase.WAITING and _race.starts_in > SECONDS_ALONE
 	if is_waiting and multiplayer.is_server() and _is_everyone_here():
 		_race.start_in(SECONDS_ALONE)
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	time += delta
+	if _race.phase == Race.Phase.RACING:
+		var error := _race.clock - time
+		time += error if absf(error) > MOST_CLOCK_ERROR else error * CLOCK_CATCH_UP * delta
+	if _traps:
+		for kart in _karts:
+			_feel_sand(kart)
+
+
+func _feel_sand(kart: Kart) -> void:
+	kart.is_in_sand = kart.is_on_ground() and _traps.any(func(trap: SandTrap) -> bool: return trap.holds(kart.global_position))
+	if kart.is_in_sand and kart not in _sprays:
+		var spray: CPUParticles3D = $Spray.duplicate()
+		kart.add_child(spray)
+		spray.position = Vector3(0, 0.05, 0.6)
+		_sprays[kart] = spray
+	if kart in _sprays:
+		_sprays[kart].emitting = kart.is_in_sand and kart.linear_velocity.length() > SPRAY_SPEED
 
 
 func _start_race() -> void:
@@ -328,7 +368,7 @@ func _line_up(slot: int) -> void:
 func _park_spares() -> void:
 	for slot in _karts.size():
 		if _karts[slot].driver == null:
-			var place := _road.place_on(-slot * PARKING_GAP, PARKING_SIDE)
+			var place := _road.place_on(-slot * PARKING_GAP, parking_side)
 			_karts[slot].place_at(Vector3(place.origin.x, _road.ground_height + 0.65, place.origin.z), place.basis.get_euler().y - PI / 2.0)
 
 
