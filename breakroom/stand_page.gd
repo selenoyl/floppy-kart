@@ -11,6 +11,9 @@ const PANEL := Color(0.05, 0.055, 0.075, 0.78)
 
 ## Where to stand. It has a Camera, which looks on while the page is open.
 var place: Node3D
+var reach := REACH
+## Whoever stands there looks at the camera, or else at the thing.
+var faces_camera := true
 var _stood_for := 0.0
 
 
@@ -23,9 +26,9 @@ func _init() -> void:
 func watch(player: Dummy, is_listening: bool, delta: float) -> bool:
 	var gap := player.global_position.distance_to(place.global_position)
 	if visible:
-		if player.state != Dummy.State.ON_FOOT or gap > REACH * 2.5:
+		if player.state != Dummy.State.ON_FOOT or gap > reach * 2.5:
 			close()
-	elif gap > REACH or player.state != Dummy.State.ON_FOOT:
+	elif gap > reach or player.state != Dummy.State.ON_FOOT:
 		_stood_for = 0.0
 	elif _stood_for >= 0.0 and is_listening:
 		_stood_for += delta

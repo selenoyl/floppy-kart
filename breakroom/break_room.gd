@@ -70,6 +70,8 @@ func _ready() -> void:
 	_shop.place = $Wardrobe
 	_show_locks()
 	_pages = [_shop, $Jukebox.page, $Poker.page]
+	for machine: Slots.Machine in $Slots.machines:
+		_pages.append(machine.page)
 	for page in _pages:
 		add_child(page)
 		page.closed.connect(_leave_page)
@@ -96,7 +98,7 @@ func spot(slot: int) -> Vector3:
 ## A few to get someone started, and one that takes some reaching.
 func coin_spots() -> Array:
 	return [
-		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-13.8, 0.7, -10.2), Coins.SILVER],
+		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-8.6, 0.7, -10.3), Coins.SILVER],
 		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-9.6, 0.6, 9.4), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
 	]
 
@@ -199,10 +201,12 @@ func _move_shutters(delta: float) -> void:
 		door.get_node("Block/Shape").set_deferred("disabled", shutter.position.y > DOOR_HEIGHT * 0.6)
 
 
-## Turns the player to face the camera there.
+## Turns the player to face the camera there, or the thing itself.
 func _enter_page(page: StandPage) -> void:
 	set_listening(false)
 	var way := page.place.global_basis.z
+	if not page.faces_camera:
+		way = -way
 	$FollowCamera.yaw = atan2(-way.x, -way.z)
 	player.global_rotation = Vector3(0, $FollowCamera.yaw, 0)
 	page.place.get_node("Camera").make_current()

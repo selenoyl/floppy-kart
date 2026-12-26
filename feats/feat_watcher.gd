@@ -11,7 +11,7 @@ const SECONDS_BETWEEN_SAVES := 30.0
 const BIG := 20
 const ROCKET_SECONDS := 0.5
 const THEFT_SECONDS := 1.5
-const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks", "shot_down", "sniped", "long_shots", "flattened"]
+const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks", "shot_down", "sniped", "long_shots", "flattened", "shaken"]
 
 var _level: Level
 var _me: Dummy
