@@ -94,7 +94,7 @@ func _let_go(who: Node3D, velocity: Vector3) -> void:
 		dummy.go_limp(velocity)
 	if who == _level.player or who == _level.player.kart:
 		if _level.feats:
-			Feats.add("drifts")
+			Feats.add("space_drifts")
 		if _follow.current:
 			global_transform = _follow.global_transform
 			_looks_at = who.global_position

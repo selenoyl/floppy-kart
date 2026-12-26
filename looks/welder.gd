@@ -14,7 +14,7 @@ const SIZES: Array[float] = [0.5, 1.5]
 const SHAREABLE: Array[String] = [
 	"res://levels/panels.gdshader", "res://levels/hazard.gdshader", "res://levels/leds.gdshader",
 	"res://levels/screen.gdshader", "res://breakroom/tunnel.gdshader", "res://west/desert.gdshader",
-	"res://west/rock.gdshader", "res://breakroom/bulb.gdshader",
+	"res://west/rock.gdshader", "res://space/rock.gdshader", "res://breakroom/bulb.gdshader",
 ]
 const TIMBER := "res://golf/timber.gdshader"
 const PLANK_LENGTH := 8.0

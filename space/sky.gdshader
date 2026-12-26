@@ -27,7 +27,7 @@ void sky() {
 	float fine = texture(specks, at * 0.09).r;
 	float band = 1.0 - smoothstep(0.0, 0.75, abs(dot(way, normalize(vec3(0.35, 0.8, -0.45))) + 0.08));
 	float cloud = smoothstep(0.38, 0.72, broad * 0.8 + fine * 0.2 + band * 0.16) * (0.25 + 0.75 * band);
-	vec3 dust = mix(vec3(0.34, 0.13, 0.17), vec3(0.09, 0.22, 0.27), smoothstep(0.4, 0.6, texture(specks, at * 0.017 + 0.6).r));
+	vec3 dust = mix(vec3(0.3, 0.14, 0.16), vec3(0.1, 0.16, 0.2), smoothstep(0.4, 0.6, texture(specks, at * 0.017 + 0.6).r));
 	vec3 color = vec3(0.012, 0.015, 0.032) + dust * cloud * cloud * 1.5 + vec3(0.03, 0.035, 0.06) * broad;
 	color += vec3(0.95, 0.95, 1.0) * stars(way, 70.0, 0.05) * 1.1;
 	color += vec3(1.0, 0.86, 0.7) * stars(way.zxy, 34.0, 0.022) * 1.5;

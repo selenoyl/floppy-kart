@@ -50,6 +50,7 @@ const ALL: Array[String] = [
 	"Airbags are best enjoyed from the outside.",
 	"The chickens are fine.",
 	"The army would like its tank back.",
+	"Nowhere Rock: the laser blinks before it fires. That is the polite part.",
 	"That was a warning shot. So were the other 59.",
 	"The windmill was here first.",
 	"The train has never been late. You have.",
