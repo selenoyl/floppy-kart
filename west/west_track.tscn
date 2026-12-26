@@ -3998,7 +3998,7 @@ shape = SubResource("s77")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.36836, -0.1562, -176.3)
 shape = SubResource("s78")
 
-[node name="Bridge" type="Node3D" parent="." node_paths=PackedStringArray("road", "sign_title", "sign_text")]
+[node name="Bridge" type="Node3D" parent="." node_paths=PackedStringArray("road", "sign_title")]
 script = ExtResource("e31")
 wood = SubResource("s3")
 old_wood = SubResource("s4")
@@ -4006,7 +4006,6 @@ red = SubResource("s10")
 fire = SubResource("s79")
 road = NodePath("../Road")
 sign_title = NodePath("../Gantries/Bridge/Title")
-sign_text = NodePath("../Gantries/Bridge/What")
 
 [node name="Spark" type="CPUParticles3D" parent="Bridge"]
 emitting = false
@@ -4117,7 +4116,7 @@ mesh = SubResource("s96")
 
 [node name="Name" type="Label3D" parent="Railway/Tunnel0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 1.35)
-text = "NEXT STOP: EVERYWHERE"
+text = "BOOMTOWN RAILWAY"
 font = ExtResource("e9")
 font_size = 56
 pixel_size = 0.02
@@ -4150,7 +4149,7 @@ mesh = SubResource("s96")
 
 [node name="Name" type="Label3D" parent="Railway/Tunnel1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 1.35)
-text = "DO NOT STAND HERE"
+text = "BOOMTOWN RAILWAY"
 font = ExtResource("e9")
 font_size = 56
 pixel_size = 0.02
@@ -4807,22 +4806,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "BLACKSMITH"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "Dents in. Dents out."
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -4891,22 +4880,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.54)
 text = "HOTEL"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.55, 0.54)
-text = "No vacancy. No beds either."
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -4987,22 +4966,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s218")
 
 [node name="Name" type="Label3D" parent="Town/Shop2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "BARBER"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "One style only"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5071,22 +5040,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.54)
 text = "BANK"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0.54)
-text = "Please rob responsibly"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5167,22 +5126,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.54)
 text = "SHERIFF"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.54)
-text = "Out to lunch since 1885"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5251,22 +5200,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
 text = "GENERAL STORE"
 font = ExtResource("e9")
 font_size = 76
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 0.54)
-text = "Specific items too"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5347,22 +5286,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.42)
 mesh = SubResource("s218")
 
 [node name="Name" type="Label3D" parent="Town/Shop6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
 text = "UNDERTAKER"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.55, 0.54)
-text = "Now also a drive through"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5431,22 +5360,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.7, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0.54)
 text = "TNT & SONS"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.85, 0.54)
-text = "Formerly TNT & 3 sons"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5527,22 +5446,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "HATS"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "Ten gallons and up"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5611,22 +5520,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop9"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
 text = "OPERA HOUSE"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop9"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 0.54)
-text = "Tonight: screaming"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5707,22 +5606,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.42)
 mesh = SubResource("s218")
 
 [node name="Name" type="Label3D" parent="Town/Shop10"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.54)
 text = "DENTIST"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop10"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.54)
-text = "Pliers sharpened"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5791,22 +5680,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop11"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.54)
 text = "POST OFFICE"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop11"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0.54)
-text = "We throw it"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5887,22 +5766,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop12"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "WHEELS"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop12"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "Four for the price of five"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -5971,22 +5840,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop13"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.54)
 text = "NEWSPAPER"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop13"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.95, 0.54)
-text = "All the news that fits the crash"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6067,22 +5926,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop14"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.54)
 text = "STABLES"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop14"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, 0.54)
-text = "Horsepower by the pound"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6163,22 +6012,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop15"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.54)
 text = "CHICKENS"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop15"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.54)
-text = "Bought, sold and thrown"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6247,22 +6086,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop16"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.54)
 text = "JAIL"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop16"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, 0.54)
-text = "Walk-ins welcome"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6343,22 +6172,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s218")
 
 [node name="Name" type="Label3D" parent="Town/Shop17"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "TAILOR"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop17"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "We do bumpers"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6427,22 +6246,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop18"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
 text = "BOARDING HOUSE"
 font = ExtResource("e9")
 font_size = 76
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop18"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 0.54)
-text = "Bring your own board"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6523,22 +6332,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop19"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "LAND OFFICE"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop19"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "You will land"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6607,22 +6406,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop20"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.54)
 text = "GOLD ASSAYER"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop20"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0.54)
-text = "It is brass"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6703,22 +6492,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop21"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0.54)
 text = "DOC"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop21"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.54)
-text = "Glue and tape"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6787,22 +6566,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop22"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.54)
 text = "TELEGRAPH"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop22"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, 0.54)
-text = "stop stop stop"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6883,22 +6652,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s218")
 
 [node name="Name" type="Label3D" parent="Town/Shop23"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "BAKERY"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop23"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "Rolls daily"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -6967,22 +6726,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop24"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.54)
 text = "MAYOR"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop24"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0.54)
-text = "Accepting brakes"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -7063,22 +6812,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop25"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 0.54)
 text = "SCHOOL"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop25"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, 0.54)
-text = "Of hard knocks"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -7159,22 +6898,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.42)
 mesh = SubResource("s226")
 
 [node name="Name" type="Label3D" parent="Town/Shop26"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.54)
 text = "LAWYER"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop26"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0.54)
-text = "It was the other kart"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -7243,22 +6972,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop27"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0.54)
 text = "FREIGHT"
 font = ExtResource("e9")
 font_size = 100
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop27"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.55, 0.54)
-text = "This side up. Probably"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -7339,22 +7058,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.42)
 mesh = SubResource("s198")
 
 [node name="Name" type="Label3D" parent="Town/Shop28"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.54)
 text = "BOOMTOWN STATION"
 font = ExtResource("e9")
 font_size = 76
 pixel_size = 0.0125
 modulate = Color(1, 0.88, 0.6, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Town/Shop28"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.55, 0.54)
-text = "The train is on time. You are not"
-font = ExtResource("e9")
-font_size = 34
-pixel_size = 0.0125
-modulate = Color(0.95, 0.85, 0.7, 1)
 outline_size = 0
 double_sided = false
 
@@ -7434,16 +7143,6 @@ mesh = SubResource("s331")
 [node name="Bell" type="MeshInstance3D" parent="Town/Church"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 3.6)
 mesh = SubResource("s332")
-
-[node name="Sign" type="Label3D" parent="Town/Church"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 4.1)
-text = "THOU SHALT NOT BRAKE"
-font = ExtResource("e9")
-font_size = 44
-pixel_size = 0.0085
-modulate = Color(0.2, 0.1, 0.05, 1)
-outline_size = 0
-double_sided = false
 
 [node name="Tank" type="Node3D" parent="Town"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -0.4, 58)
@@ -7634,23 +7333,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.1, 22)
 mesh = SubResource("s359")
 
 [node name="FrontName" type="Label3D" parent="Saloon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.45, 22.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 22.68)
 text = "OIL ON TAP"
 font = ExtResource("e9")
 font_size = 200
 pixel_size = 0.0115
 modulate = Color(1.2, 0.95, 0.5, 1)
 outline_size = 24
-double_sided = false
-
-[node name="FrontSub" type="Label3D" parent="Saloon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.1, 22.68)
-text = "DRIVE IN, STAGGER OUT"
-font = ExtResource("e9")
-font_size = 60
-pixel_size = 0.0115
-modulate = Color(1, 0.85, 0.65, 1)
-outline_size = 0
 double_sided = false
 
 [node name="Front" type="Node3D" parent="Saloon"]
@@ -7754,23 +7443,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.1, -22)
 mesh = SubResource("s359")
 
 [node name="BackName" type="Label3D" parent="Saloon"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 9.45, -22.68)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 9, -22.68)
 text = "OIL ON TAP"
 font = ExtResource("e9")
 font_size = 200
 pixel_size = 0.0115
 modulate = Color(1.2, 0.95, 0.5, 1)
 outline_size = 24
-double_sided = false
-
-[node name="BackSub" type="Label3D" parent="Saloon"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 8.1, -22.68)
-text = "THANK YOU, CALL AGAIN"
-font = ExtResource("e9")
-font_size = 60
-pixel_size = 0.0115
-modulate = Color(1, 0.85, 0.65, 1)
-outline_size = 0
 double_sided = false
 
 [node name="Back" type="Node3D" parent="Saloon"]
@@ -8685,23 +8364,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Start"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "BOOMTOWN"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Start"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "POPULATION: FALLING"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Rails" type="Node3D" parent="Gantries"]
@@ -8732,23 +8401,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Rails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "TRAIN CROSSING"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Rails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "STOP, LOOK, FLOOR IT"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Up" type="Node3D" parent="Gantries"]
@@ -8779,23 +8438,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Up"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "HIGH ROAD"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Up"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "DO NOT LOOK DOWN"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Bridge" type="Node3D" parent="Gantries"]
@@ -8826,23 +8475,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "GIANT BRIDGE"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Bridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "PROBABLY FINE"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Down" type="Node3D" parent="Gantries"]
@@ -8873,23 +8512,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Down"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "LOW ROAD"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Down"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "LOOK DOWN"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Snake" type="Node3D" parent="Gantries"]
@@ -8920,23 +8549,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Snake"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "RATTLESNAKE BENDS"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Snake"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "THEY STARTED IT"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Rails2" type="Node3D" parent="Gantries"]
@@ -8967,23 +8586,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Rails2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "TRAIN CROSSING"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Rails2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "IT IS THE SAME TRAIN"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Town" type="Node3D" parent="Gantries"]
@@ -9014,23 +8623,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
 mesh = SubResource("s433")
 
 [node name="Title" type="Label3D" parent="Gantries/Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "WELCOME BACK"
 font = ExtResource("e9")
-font_size = 84
+font_size = 100
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "WIPE YOUR WHEELS"
-font = ExtResource("e9")
-font_size = 42
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-outline_size = 12
+outline_size = 20
 double_sided = false
 
 [node name="Arrows" type="Node3D" parent="."]

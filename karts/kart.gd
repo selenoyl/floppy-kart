@@ -291,6 +291,14 @@ func dent(amount: float) -> void:
 		pop_wheel()
 
 
+## Of the box it drives on, seen from above.
+func half_size() -> Vector2:
+	var half := Vector2.ZERO
+	for point: Vector3 in $Shape.shape.points:
+		half = half.max(Vector2(absf(point.x), absf(point.z)))
+	return half
+
+
 ## The share of a push that gets through its armor.
 func push_share() -> float:
 	return 1.0 - 0.8 * stats.armor

@@ -84,6 +84,10 @@ func _ready() -> void:
 		_race.points_so_far = online.points
 	_race.laps = online.laps if online else Settings.laps
 	_race.changed.connect(_give_prize)
+	var ghosts := GhostStart.new()
+	ghosts.name = "GhostStart"
+	ghosts.race = _race
+	add_child(ghosts)
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():

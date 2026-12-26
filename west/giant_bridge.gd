@@ -30,7 +30,6 @@ const FIREBALL_SECONDS := 0.7
 @export var red: Material
 @export var fire: Material
 @export var sign_title: Label3D
-@export var sign_text: Label3D
 
 var is_blown := false
 
@@ -189,7 +188,7 @@ func _process(delta: float) -> void:
 		_is_lit = true
 		_spark.emitting = true
 		$Hiss.play()
-		_set_sign("LIT", "HURRY")
+		_set_sign("FUSE LIT")
 	if _is_lit and not is_blown:
 		_spark.position = Vector3(road.edge - 0.3, 1.3, -minf(FUSE_AT + (_span - FUSE_AT) * (1.0 - $Hiss.get_playback_position() / FUSE_SECONDS), _span))
 	if _race.flags & BLOWN and not is_blown:
@@ -202,9 +201,8 @@ func _process(delta: float) -> void:
 		_flying.visible = _scrap_age < SCRAP_SECONDS
 
 
-func _set_sign(title: String, text: String) -> void:
+func _set_sign(title: String) -> void:
 	sign_title.text = title
-	sign_text.text = text
 
 
 func _show_whole() -> void:
@@ -219,7 +217,7 @@ func _show_whole() -> void:
 	_broken.hide()
 	_set_solid(_deck, true)
 	_set_solid(_kicker, false)
-	_set_sign("GIANT BRIDGE", "PROBABLY FINE")
+	_set_sign("GIANT BRIDGE")
 
 
 func _blow() -> void:
@@ -231,7 +229,7 @@ func _blow() -> void:
 	_broken.show()
 	_set_solid(_deck, false)
 	_set_solid(_kicker, true)
-	_set_sign("BRIDGE OUT", "FLOOR IT")
+	_set_sign("BRIDGE OUT")
 	$Kaboom.play()
 	_smoke.restart()
 	_scrap_age = 0.0
