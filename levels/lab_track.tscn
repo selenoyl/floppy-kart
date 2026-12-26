@@ -1901,7 +1901,7 @@ mesh = SubResource("s47")
 [node name="Text" type="Label3D" parent="Arrows/Board0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1917,7 +1917,7 @@ mesh = SubResource("s48")
 [node name="Text" type="Label3D" parent="Arrows/Board1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1933,7 +1933,7 @@ mesh = SubResource("s49")
 [node name="Text" type="Label3D" parent="Arrows/Board2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1949,7 +1949,7 @@ mesh = SubResource("s50")
 [node name="Text" type="Label3D" parent="Arrows/Board3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1965,7 +1965,7 @@ mesh = SubResource("s51")
 [node name="Text" type="Label3D" parent="Arrows/Board4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1981,7 +1981,7 @@ mesh = SubResource("s52")
 [node name="Text" type="Label3D" parent="Arrows/Board5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -1997,7 +1997,7 @@ mesh = SubResource("s53")
 [node name="Text" type="Label3D" parent="Arrows/Board6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2013,7 +2013,7 @@ mesh = SubResource("s54")
 [node name="Text" type="Label3D" parent="Arrows/Board7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2029,7 +2029,7 @@ mesh = SubResource("s55")
 [node name="Text" type="Label3D" parent="Arrows/Board8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2045,7 +2045,7 @@ mesh = SubResource("s56")
 [node name="Text" type="Label3D" parent="Arrows/Board9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2061,7 +2061,7 @@ mesh = SubResource("s57")
 [node name="Text" type="Label3D" parent="Arrows/Board10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2077,7 +2077,7 @@ mesh = SubResource("s58")
 [node name="Text" type="Label3D" parent="Arrows/Board11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2093,7 +2093,7 @@ mesh = SubResource("s59")
 [node name="Text" type="Label3D" parent="Arrows/Board12"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2109,7 +2109,7 @@ mesh = SubResource("s60")
 [node name="Text" type="Label3D" parent="Arrows/Board13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2125,7 +2125,7 @@ mesh = SubResource("s61")
 [node name="Text" type="Label3D" parent="Arrows/Board14"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2141,7 +2141,7 @@ mesh = SubResource("s62")
 [node name="Text" type="Label3D" parent="Arrows/Board15"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2157,7 +2157,7 @@ mesh = SubResource("s63")
 [node name="Text" type="Label3D" parent="Arrows/Board16"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2173,7 +2173,7 @@ mesh = SubResource("s64")
 [node name="Text" type="Label3D" parent="Arrows/Board17"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2189,7 +2189,7 @@ mesh = SubResource("s65")
 [node name="Text" type="Label3D" parent="Arrows/Board18"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2205,7 +2205,7 @@ mesh = SubResource("s66")
 [node name="Text" type="Label3D" parent="Arrows/Board19"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2221,7 +2221,7 @@ mesh = SubResource("s67")
 [node name="Text" type="Label3D" parent="Arrows/Board20"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2237,7 +2237,7 @@ mesh = SubResource("s68")
 [node name="Text" type="Label3D" parent="Arrows/Board21"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2253,7 +2253,7 @@ mesh = SubResource("s69")
 [node name="Text" type="Label3D" parent="Arrows/Board22"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2269,7 +2269,7 @@ mesh = SubResource("s70")
 [node name="Text" type="Label3D" parent="Arrows/Board23"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2285,7 +2285,7 @@ mesh = SubResource("s71")
 [node name="Text" type="Label3D" parent="Arrows/Board24"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2301,7 +2301,7 @@ mesh = SubResource("s72")
 [node name="Text" type="Label3D" parent="Arrows/Board25"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2317,7 +2317,7 @@ mesh = SubResource("s73")
 [node name="Text" type="Label3D" parent="Arrows/Board26"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2333,7 +2333,7 @@ mesh = SubResource("s74")
 [node name="Text" type="Label3D" parent="Arrows/Board27"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2349,7 +2349,7 @@ mesh = SubResource("s75")
 [node name="Text" type="Label3D" parent="Arrows/Board28"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2365,7 +2365,7 @@ mesh = SubResource("s76")
 [node name="Text" type="Label3D" parent="Arrows/Board29"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2381,7 +2381,7 @@ mesh = SubResource("s77")
 [node name="Text" type="Label3D" parent="Arrows/Board30"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2397,7 +2397,7 @@ mesh = SubResource("s78")
 [node name="Text" type="Label3D" parent="Arrows/Board31"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2413,7 +2413,7 @@ mesh = SubResource("s79")
 [node name="Text" type="Label3D" parent="Arrows/Board32"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2429,7 +2429,7 @@ mesh = SubResource("s80")
 [node name="Text" type="Label3D" parent="Arrows/Board33"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2445,7 +2445,7 @@ mesh = SubResource("s81")
 [node name="Text" type="Label3D" parent="Arrows/Board34"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2461,7 +2461,7 @@ mesh = SubResource("s82")
 [node name="Text" type="Label3D" parent="Arrows/Board35"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = ">>>"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2477,7 +2477,7 @@ mesh = SubResource("s83")
 [node name="Text" type="Label3D" parent="Arrows/Board36"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2493,7 +2493,7 @@ mesh = SubResource("s84")
 [node name="Text" type="Label3D" parent="Arrows/Board37"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2509,7 +2509,7 @@ mesh = SubResource("s85")
 [node name="Text" type="Label3D" parent="Arrows/Board38"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2525,7 +2525,7 @@ mesh = SubResource("s86")
 [node name="Text" type="Label3D" parent="Arrows/Board39"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2541,7 +2541,7 @@ mesh = SubResource("s87")
 [node name="Text" type="Label3D" parent="Arrows/Board40"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
@@ -2557,7 +2557,7 @@ mesh = SubResource("s88")
 [node name="Text" type="Label3D" parent="Arrows/Board41"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 text = "<<<"
-font_size = 110
+font_size = 98
 pixel_size = 0.02
 modulate = Color(0.98, 0.78, 0.1, 1)
 outline_size = 0
