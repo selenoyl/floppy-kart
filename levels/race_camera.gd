@@ -16,6 +16,7 @@ enum Shot { TRACKSIDE, FRONT, ABOVE, CIRCLE }
 const FOV := 62.0
 ## Moves the winners over to make room for the results.
 const ROOM_FOR_RESULTS := -2.6
+const ROOM_FOR_MENU := -1.1
 ## Flights before the grid is shown. Places are metres along the road, height
 ## above it, and metres to the right of its middle.
 const FLIGHTS := [
@@ -90,6 +91,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _wanted_mode() -> Mode:
+	if owner.is_show:
+		return Mode.WINNERS if race.phase == Race.Phase.RESULTS else Mode.SPECTATE
 	if race.is_touring():
 		return Mode.TOUR
 	var mine := race.racer_for(player)
@@ -111,7 +114,7 @@ func _change_to(wanted: Mode) -> void:
 		if mode == Mode.OFF:
 			fov = FOV
 		make_current()
-	h_offset = ROOM_FOR_RESULTS if wanted == Mode.WINNERS else 0.0
+	h_offset = ROOM_FOR_MENU if owner.is_show else ROOM_FOR_RESULTS if wanted == Mode.WINNERS else 0.0
 	mode = wanted
 	_seconds_done = 0.0
 	_winner = -1

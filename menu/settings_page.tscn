@@ -10,6 +10,21 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 text = "Settings"
 
+[node name="Username" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Username"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Username"
+
+[node name="Box" type="LineEdit" parent="Username"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+placeholder_text = "Your name"
+
 [node name="MouseSpeed" type="HBoxContainer" parent="."]
 layout_mode = 2
 

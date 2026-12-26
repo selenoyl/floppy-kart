@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Opens with Esc during a game.
 
 signal closed
+signal username_changed
 signal leave
 ## Host only: takes everyone back to the lobby.
 signal to_lobby
@@ -23,6 +24,7 @@ func _ready() -> void:
 	%ToLobby.pressed.connect(to_lobby.emit)
 	_copy_code.pressed.connect(_copy)
 	_settings.closed.connect(_open_main)
+	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(_open_main)
 
 

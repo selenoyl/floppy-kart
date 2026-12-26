@@ -10,6 +10,7 @@ signal lost_wheel(at: Vector3)
 
 enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
+const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
 const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
@@ -374,6 +375,22 @@ func _physics_process(delta: float) -> void:
 		_steady_in_air()
 	_right_itself(delta)
 	_move_wheel_visuals(delta)
+	continuous_cd = _might_go_through(delta)
+
+
+## Whether to have the engine look for collisions between steps. That holds the
+## kart back for a step at every bump, so only near walls and before a hard
+## landing.
+func _might_go_through(delta: float) -> bool:
+	var from := global_position + up * 0.3
+	var side := global_basis.x * 1.7
+	for way: Vector3 in [linear_velocity * delta * 2.0 + linear_velocity.normalized() * 1.2, side, -side]:
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way, Dummy.WORLD))
+		if hit.is_empty():
+			continue
+		if absf(hit.normal.dot(up)) < 0.6 or wheels_on_ground < 2 and hit.normal.dot(linear_velocity) < -HARD_LANDING:
+			return true
+	return false
 
 
 func _check_for_crash(delta: float) -> void:

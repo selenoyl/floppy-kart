@@ -19,6 +19,7 @@ func _run() -> void:
 	# Set once the game has read the real one.
 	process_frame.connect(func() -> void:
 		wallet.look = GUEST_LOOK if _is_guest else HOST_LOOK
+		load("res://menu/settings.gd").username = "Guesty" if _is_guest else "  Hosty\n"
 		wallet.coins = 100, CONNECT_ONE_SHOT)
 	await super()
 
@@ -29,6 +30,7 @@ func _in_lobby() -> void:
 	await _wait(1.5)
 	var me: Node = _dummy(1)
 	var guest: Node = _dummy(_players().keys().max())
+	_check("host sees the guest's name", _game.online.name_of(guest_slot()) == "Guesty", _game.online.name_of(guest_slot()))
 	_check("host sees what the guest wears", guest.look == GUEST_LOOK, "%x" % guest.look)
 	load("res://coins/wallet.gd").wear(LATER_LOOK)
 	room.change_look(LATER_LOOK)
@@ -44,6 +46,10 @@ func _in_lobby() -> void:
 	_notes.places = pool._places.duplicate()
 
 
+func guest_slot() -> int:
+	return _game.online.members[_game.online.members.keys().max()]
+
+
 func _host_plays(_me: Node, _guest: Node) -> void:
 	await _until(func() -> bool: return FileAccess.file_exists(_notes_file), 12.0)
 	var file := FileAccess.open(_notes_file, FileAccess.READ)
@@ -51,6 +57,7 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 		_check("guest reports back", false)
 		return
 	var notes: Dictionary = str_to_var(file.get_as_text())
+	_check("guest sees the host's name", notes.host_name == "Hosty", notes.host_name)
 	_check("guest sees what the host wears", notes.first_look == HOST_LOOK, "%x" % notes.first_look)
 	_check("and what they change into", notes.later_look == LATER_LOOK, "%x" % notes.later_look)
 	_check("guest sees itself lose an arm and a leg", notes.lost == 9)
@@ -71,7 +78,7 @@ func _be_guest() -> void:
 	_game.get_node("StartMenu").join.emit(load("res://online/join_code.gd").from_address("127.0.0.1"))
 	await _until(func() -> bool: return _game._room != null and _players().size() == 2, 20.0)
 	var room: Node = _game._room
-	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1}
+	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1, host_name = ""}
 	var before := 0
 	while _game._level == null:
 		await physics_frame
@@ -81,6 +88,7 @@ func _be_guest() -> void:
 		if _notes.first_look == 0:
 			_notes.first_look = look
 		_notes.later_look = look
+		_notes.host_name = _game.online.name_of(0)
 		_notes.lost |= room.player.lost
 		_notes.shutter = maxf(_notes.shutter, room.get_node("Doors/LabTrack/Shutter").position.y)
 		_notes.coins = load("res://coins/wallet.gd").coins

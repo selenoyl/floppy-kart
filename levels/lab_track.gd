@@ -74,7 +74,7 @@ func _ready() -> void:
 		if starts_by_itself:
 			_race.time_to_start.connect(_on_time_to_start)
 			_race.changed.connect(_on_race_changed)
-			_race.start_in(SECONDS_FOR_STRAGGLERS if online else SECONDS_ALONE)
+			_race.start_in(0.0 if is_show else SECONDS_FOR_STRAGGLERS if online else SECONDS_ALONE)
 
 
 func first_kart() -> Kart:
@@ -117,7 +117,7 @@ func coin_spots() -> Array:
 func _give_prize() -> void:
 	if _race.phase != Race.Phase.RESULTS:
 		_has_won_prize = false
-	elif not _has_won_prize:
+	elif not _has_won_prize and not is_show:
 		var racer := _race.racer_for(player)
 		if racer:
 			_has_won_prize = true
@@ -217,6 +217,8 @@ func _start_race() -> void:
 			entrants.append(_racer(id, sync.players[id].slot, sync.players[id].dummy))
 	else:
 		entrants.append(_racer(1, 0, player))
+		if is_show:
+			player.get_node("Brain").get_ready()
 	for slot: int in _robots:
 		entrants.append(_racer(_robots[slot][0], slot, _robots[slot][1]))
 		_robots[slot][1].get_node("Brain").get_ready()
@@ -265,6 +267,15 @@ func _add_robot(slot: int) -> void:
 	dummy.takes_items = true
 	dummy.look = Outfit.random(0.3)
 	dummy.position = spot(slot)
+	_add_brain(dummy)
+	add_child(dummy, true)
+	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
+	if _karts[slot].driver == null:
+		_line_up(slot)
+		dummy.get_in(_karts[slot])
+
+
+func _add_brain(dummy: Dummy) -> void:
 	var brain := RacerBrain.new()
 	brain.name = "Brain"
 	brain.level = self
@@ -272,11 +283,13 @@ func _add_robot(slot: int) -> void:
 	brain.race = _race
 	brain.skill = randf_range(0.86, 0.98)
 	dummy.add_child(brain)
-	add_child(dummy, true)
-	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
-	if _karts[slot].driver == null:
-		_line_up(slot)
-		dummy.get_in(_karts[slot])
+
+
+## Everyone races by themselves, straight away.
+func _be_a_show() -> void:
+	super()
+	_add_brain(player)
+	_race.tour_seconds = 0.0
 
 
 func _remove_robot(slot: int) -> void:

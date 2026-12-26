@@ -6,7 +6,10 @@ const MUSIC_BUS := &"Music"
 const MOST_ROBOTS := 7
 const MOST_LAPS := 9
 const USUAL_LAPS := 2
+const LONGEST_NAME := 14
 
+## What others see. Empty for plain "Player 2".
+static var username := ""
 static var mouse_speed := 1.0
 ## 0 is silent and 1 is full.
 static var volume := 0.8
@@ -18,6 +21,8 @@ static var low_detail := false
 ## How many AI racers join in.
 static var robots := MOST_ROBOTS
 static var laps := USUAL_LAPS
+## Which scene was behind the start menu last.
+static var last_scene := -1
 ## Off in tests, so that they never change the player's own settings.
 static var keeps_changes := true
 
@@ -26,6 +31,7 @@ static func load_saved() -> void:
 	var file := ConfigFile.new()
 	if file.load(FILE) != OK:
 		return
+	username = clean_name(str(file.get_value("player", "name", "")))
 	mouse_speed = clampf(float(file.get_value("look", "mouse_speed", 1.0)), 0.2, 3.0)
 	flip_look = bool(file.get_value("look", "flip", false))
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
@@ -33,6 +39,7 @@ static func load_saved() -> void:
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	low_detail = bool(file.get_value("screen", "low_detail", false))
 	robots = clampi(int(file.get_value("race", "robots", MOST_ROBOTS)), 0, MOST_ROBOTS)
+	last_scene = int(file.get_value("menu", "scene", -1))
 	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
 
 
@@ -40,15 +47,22 @@ static func save() -> void:
 	if not keeps_changes:
 		return
 	var file := ConfigFile.new()
+	file.set_value("player", "name", username)
 	file.set_value("look", "mouse_speed", mouse_speed)
 	file.set_value("look", "flip", flip_look)
 	file.set_value("sound", "volume", volume)
 	file.set_value("sound", "music", music)
 	file.set_value("screen", "fullscreen", fullscreen)
 	file.set_value("screen", "low_detail", low_detail)
+	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)
 	file.set_value("race", "laps", laps)
 	file.save(FILE)
+
+
+## Short, on one line and without invisible characters.
+static func clean_name(typed: String) -> String:
+	return typed.strip_escapes().strip_edges().left(LONGEST_NAME).strip_edges()
 
 
 static func apply_sound() -> void:

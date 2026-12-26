@@ -118,6 +118,15 @@ func white_place() -> Vector3:
 	return _to_world(_places[WHITE])
 
 
+## Where the coloured ones still on the table are.
+func balls_left() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for i in range(1, _places.size()):
+		if _places[i] != SUNK:
+			found.append(_to_world(_places[i]))
+	return found
+
+
 func _to_world(place: Vector2) -> Vector3:
 	return to_global(Vector3(place.x, FELT + RADIUS, place.y))
 
@@ -330,7 +339,7 @@ func _show_scores(scores: Dictionary) -> void:
 	_scores = scores
 	var lines: Array[String] = []
 	for slot: int in scores:
-		lines.append("Player %d:  %d" % [slot + 1, scores[slot]])
+		lines.append("%s:  %d" % [Online.name_of(slot), scores[slot]])
 	_board.text = "\n".join(lines)
 
 

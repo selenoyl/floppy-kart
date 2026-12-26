@@ -3,7 +3,10 @@ extends VBoxContainer
 ## The settings, shown in both the start menu and the pause menu.
 
 signal closed
+## The player has picked another name.
+signal username_changed
 
+@onready var _name: LineEdit = $Username/Box
 @onready var _mouse_speed: HSlider = $MouseSpeed/Slider
 @onready var _mouse_speed_value: Label = $MouseSpeed/Value
 @onready var _volume: HSlider = $Volume/Slider
@@ -16,6 +19,8 @@ signal closed
 
 
 func _ready() -> void:
+	_name.max_length = Settings.LONGEST_NAME
+	_name.text_submitted.connect(func(_text: String) -> void: _mouse_speed.grab_focus())
 	_mouse_speed.value_changed.connect(_on_mouse_speed_changed)
 	_volume.value_changed.connect(_on_volume_changed)
 	_music.value_changed.connect(_on_music_changed)
@@ -27,6 +32,7 @@ func _ready() -> void:
 
 func open() -> void:
 	show()
+	_name.text = Settings.username
 	_mouse_speed.set_value_no_signal(Settings.mouse_speed)
 	_mouse_speed_value.text = "%.1f" % Settings.mouse_speed
 	_volume.set_value_no_signal(Settings.volume)
@@ -67,6 +73,10 @@ func _on_low_detail_toggled(on: bool) -> void:
 
 
 func _close() -> void:
+	var typed := Settings.clean_name(_name.text)
+	if typed != Settings.username:
+		Settings.username = typed
+		username_changed.emit()
 	Settings.save()
 	hide()
 	closed.emit()

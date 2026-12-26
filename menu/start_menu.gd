@@ -8,6 +8,7 @@ signal play_alone(level: int)
 signal host
 signal join(code: String)
 signal cancel_joining
+signal username_changed
 ## The host's buttons in the lobby.
 signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
@@ -64,6 +65,7 @@ func _ready() -> void:
 	%StartRace.pressed.connect(start.emit)
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
 	_settings.closed.connect(open)
+	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
 
 
@@ -131,7 +133,7 @@ func show_lobby(online: Online) -> void:
 
 
 func _name_of(id: int, online: Online) -> String:
-	var text := "You" if id == multiplayer.get_unique_id() else "Player %d" % (online.members[id] + 1)
+	var text := Online.name_of(online.members[id], id == multiplayer.get_unique_id())
 	if id == 1:
 		text += " (host)"
 	if online.points.get(id, 0):
@@ -179,10 +181,13 @@ func _show_page(page: Control, message: String) -> void:
 	show()
 	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls]:
 		other.visible = other == page
-	# The lobby needs the room.
-	$Screen/Column/Title.visible = page != _lobby
+	# These need the room.
+	$Screen/Column/Title.visible = page not in [_lobby, _controls]
+	# The coins are in that corner of the lobby.
+	%Credit.visible = page != _lobby
 	_message.text = message
 	_message.visible = message != ""
+	Motion.unfold(page)
 
 
 func _send_code() -> void:

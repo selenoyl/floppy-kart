@@ -7,6 +7,8 @@ extends Node3D
 ## My player got this many, or lost some if below 0.
 signal changed(amount: int)
 
+const EDGES := 48
+const NOTCH := 0.86
 const SILVER := 1
 const GOLD := 10
 const RED := 50
@@ -110,7 +112,7 @@ func _new_batch(count: int) -> MultiMesh:
 	shape.top_radius = 0.26
 	shape.bottom_radius = 0.26
 	shape.height = 0.07
-	shape.radial_segments = 18
+	shape.radial_segments = EDGES
 	shape.rings = 0
 	# Standing on its edge, so that the shader can turn it.
 	var mesh := ArrayMesh.new()
@@ -118,6 +120,10 @@ func _new_batch(count: int) -> MultiMesh:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for i in points.size():
+		# Notched like a gear.
+		var tooth := roundi(atan2(points[i].z, points[i].x) / TAU * EDGES)
+		if posmod(tooth, 4) >= 2:
+			points[i] *= Vector3(NOTCH, 1.0, NOTCH)
 		points[i] = Vector3(points[i].x, -points[i].z, points[i].y)
 		normals[i] = Vector3(normals[i].x, -normals[i].z, normals[i].y)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -175,6 +181,8 @@ func _physics_process(delta: float) -> void:
 
 ## Host only: the dummies who can pick up coins, by id.
 func _players() -> Dictionary:
+	if _level.is_show:
+		return {}
 	if _level.sync == null:
 		return {1: _level.player}
 	var found := {}

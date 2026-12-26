@@ -27,7 +27,7 @@ func _ready() -> void:
 static func name_of(racer: Race.Racer, me: Dummy) -> String:
 	if racer.id < 0 or racer.id == 0:
 		return NAMES[racer.slot]
-	return "You" if racer.dummy == me else "Player %d" % (racer.slot + 1)
+	return Online.name_of(racer.slot, racer.dummy == me)
 
 
 func show_racers(racers: Array[Race.Racer], me: Dummy, delta: float) -> void:
@@ -46,7 +46,7 @@ func show_racers(racers: Array[Race.Racer], me: Dummy, delta: float) -> void:
 			var next := row.position.lerp(goal, 1.0 - exp(-9.0 * delta))
 			row.position = goal if next.distance_to(goal) < 0.2 else next
 		var is_me := racer.dummy == me
-		var says := [is_me, racer.place, racer.finished_at, racer.launched, racer.points, racer.points_won, racer.id]
+		var says := [is_me, racer.place, racer.finished_at, racer.launched, racer.points, racer.points_won, name_of(racer, me)]
 		if _said.get(racer.slot) == says:
 			continue
 		_said[racer.slot] = says

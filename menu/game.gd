@@ -6,7 +6,6 @@ const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test
 ## The first levels are races to pick from. The Break Room comes after them.
 const RACES := 2
 const BREAK_ROOM := 2
-const BACKDROP := preload("res://menu/backdrop.tscn")
 
 var _level: Node
 ## The Break Room, while everyone online is in the lobby.
@@ -31,6 +30,8 @@ func _ready() -> void:
 	_menu.join.connect(_join)
 	_menu.cancel_joining.connect(_cancel_joining)
 	_pause.closed.connect(_resume)
+	_pause.username_changed.connect(online.rename)
+	_menu.username_changed.connect(online.rename)
 	_pause.leave.connect(back_to_menu)
 	_menu.start.connect(online.start_game)
 	_menu.leave_lobby.connect(back_to_menu)
@@ -50,6 +51,7 @@ func _ready() -> void:
 func _add_clicks() -> void:
 	for button: BaseButton in find_children("*", "BaseButton", true, false):
 		button.focus_entered.connect($Tick.play)
+		Motion.add_to(button)
 		button.mouse_entered.connect(_highlight.bind(button))
 		button.pressed.connect($Click.play)
 
@@ -78,6 +80,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func back_to_menu(message := "") -> void:
 	online.leave()
 	_close_level()
+	if _backdrop:
+		_backdrop.free()
+	_backdrop = Backdrop.next()
+	add_child(_backdrop)
+	Settings.apply_detail(get_tree())
+	_music.level = null
+	_music.start(Music.FOR_MENU)
 	_menu.open(message)
 
 
@@ -88,13 +97,6 @@ func _close_level() -> void:
 		_level.free()
 		_level = null
 	_close_room()
-	if _backdrop:
-		_backdrop.free()
-	_backdrop = BACKDROP.instantiate()
-	add_child(_backdrop)
-	_music.level = null
-	_music.start(Music.FOR_MENU)
-	Settings.apply_detail(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -114,8 +116,9 @@ func _open_lobby() -> void:
 	_close_level()
 	_menu.open_lobby(online)
 	_show_lobby()
-	_backdrop.free()
-	_backdrop = null
+	if _backdrop:
+		_backdrop.free()
+		_backdrop = null
 	_room = load(LEVELS[BREAK_ROOM]).instantiate()
 	# Not the same name as a race, so messages never end up in the wrong one.
 	_room.name = "BreakRoom"

@@ -14,6 +14,8 @@ const KART := preload("res://karts/kart.tscn")
 
 ## Set before adding the level to play with others.
 var online: Online
+## Only something to look at behind the start menu. Nobody plays it.
+var is_show := false
 var sync: WorldSync
 var items: Items
 var coins: Coins
@@ -56,6 +58,8 @@ func _ready() -> void:
 			player.get_in(first_kart())
 		else:
 			player.position = spot(0)
+	if is_show:
+		_be_a_show()
 
 
 func _process(_delta: float) -> void:
@@ -71,6 +75,20 @@ func _process(_delta: float) -> void:
 		# Changes at once when it is enough to knock someone out.
 		colour = 1.0 if progress >= Fists.KNOCKS_OUT_FROM else 0.0
 	_progress_fill.bg_color = PROGRESS_STARTS.lerp(PROGRESS_ENDS, colour)
+
+
+## No text, no buttons and not a sound.
+func _be_a_show() -> void:
+	for layer: CanvasLayer in find_children("*", "CanvasLayer", true, false):
+		layer.hide()
+	_input.is_listening = false
+	_input.process_mode = Node.PROCESS_MODE_DISABLED
+	for sound: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		sound.volume_db = -80.0
+	var ears := AudioListener3D.new()
+	ears.position = Vector3.DOWN * 9000.0
+	add_child(ears)
+	ears.make_current()
 
 
 func _show_item() -> void:

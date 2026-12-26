@@ -37,7 +37,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
 
-If the game runs slowly, turn on **Low detail** in Settings.
+If the game runs slowly, turn on **Low detail** in Settings. It also turns off the glow and the dark edges.
 
 ## Race
 
@@ -95,6 +95,8 @@ black one for last.
 The races are through the shutters. They open for whoever can start a race, which online is the host, and
 the race starts once that player has walked through.
 
+Stand at the **jukebox** to pick a tune, or hit it to skip one. Everyone online hears the same.
+
 `items/weapon.gd` has their numbers. `breakroom/patron_brain.gd` runs the regulars.
 
 ## Coins
@@ -116,6 +118,8 @@ Everyone else picks **Join game** and types it in. Esc shows the code and the ra
 chooses the track and the number of AI racers there and presses **Start**, or just walks through one of the
 race doors. After the results, everyone goes back to the Break Room with their points. The host can also take everyone back from the pause menu. Friends can
 join in the middle of a race too.
+
+Type a **username** in Settings and everyone sees it in the lobby, the standings and the results.
 
 Everyone needs the same version of the game.
 
@@ -210,9 +214,11 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 
 After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 
-## Sounds and fonts
+## Sounds, music and fonts
 
-`python3 tools/make_sounds.py` makes every sound in `sounds/` (needs numpy). The menu fonts are Lilita One
+`python3 tools/make_sounds.py` makes every sound in `sounds/` (needs numpy), and `tools/make_music.py` every
+tune in `music/` (needs numpy and ffmpeg). `tools/make_coin_icon.py` draws the coin (needs Pillow).
+The menu fonts are Lilita One
 and Fredoka, both under the SIL Open Font License; the licences sit beside them in `menu/fonts`.
 
 ## Icon

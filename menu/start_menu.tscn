@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://menu/theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://menu/controls_page.tscn" id="4"]
+[ext_resource type="Script" path="res://menu/title.gd" id="5"]
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 1)
@@ -58,10 +59,9 @@ offset_left = 72.0
 offset_right = 452.0
 grow_vertical = 2
 
-[node name="Title" type="Label" parent="Screen/Column"]
+[node name="Title" type="Control" parent="Screen/Column"]
 layout_mode = 2
-theme_type_variation = &"Title"
-text = "Floppy Kart"
+script = ExtResource("5")
 
 [node name="Message" type="Label" parent="Screen/Column"]
 unique_name_in_owner = true

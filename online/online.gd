@@ -43,6 +43,8 @@ var laps := Settings.USUAL_LAPS
 var is_playing := false
 ## The slot of everyone here, by connection id. Slots decide the colour.
 var members := {}
+## The names players chose, by slot.
+static var names := {}
 ## Points from the races so far, by id. Robots go by -1 minus their slot.
 var points := {}
 ## Only tests change this.
@@ -61,7 +63,7 @@ func _ready() -> void:
 	add_child(doorway)
 	doorway.ready_for_friends.connect(_on_doorway_ready)
 	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.connected_to_server.connect(func() -> void: _ask_to_join.rpc_id(1, WorldSync.VERSION))
+	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_lose.bind("Couldn't reach that game."))
 	multiplayer.server_disconnected.connect(_lose.bind("The host ended the game."))
@@ -92,6 +94,7 @@ func host() -> String:
 	multiplayer.multiplayer_peer = peer
 	_is_host = true
 	members = {1: 0}
+	names = {0: Settings.clean_name(Settings.username)}
 	_listener = PacketPeerUDP.new()
 	_listener.bind(port + LISTEN_PORT_STEP)
 	doorway.open(port)
@@ -154,6 +157,7 @@ func leave() -> void:
 	code = ""
 	is_playing = false
 	members = {}
+	names = {}
 	points = {}
 	if is_online():
 		_say_goodbye()
@@ -201,6 +205,7 @@ func _ask_to_join(version: int) -> void:
 		_refuse.rpc_id(id, "That game is full.")
 	else:
 		members[id] = slot
+		names.erase(slot)
 		update_lobby()
 
 
@@ -226,6 +231,48 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, playing: bool, 
 		back_in_lobby.emit()
 	elif has_just_joined:
 		joined_lobby.emit()
+	lobby_changed.emit()
+
+
+## What to call whoever has this slot.
+static func name_of(slot: int, is_me := false) -> String:
+	if is_me:
+		return Settings.username if Settings.username else "You"
+	return names[slot] if names.get(slot) else "Player %d" % (slot + 1)
+
+
+## Lets everyone know after changing name.
+func rename() -> void:
+	if _is_host:
+		names[0] = Settings.username
+		_share_names()
+	elif not members.is_empty():
+		_tell_name.rpc_id(1, Settings.username)
+
+
+func _on_connected() -> void:
+	_ask_to_join.rpc_id(1, WorldSync.VERSION)
+	_tell_name.rpc_id(1, Settings.username)
+
+
+@rpc("any_peer", "reliable")
+func _tell_name(chosen: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and id in members:
+		names[members[id]] = Settings.clean_name(chosen)
+		_share_names()
+
+
+func _share_names() -> void:
+	lobby_changed.emit()
+	for id: int in members:
+		if id != 1:
+			_tell_names.rpc_id(id, names)
+
+
+@rpc("authority", "reliable")
+func _tell_names(new_names: Dictionary) -> void:
+	names = new_names
 	lobby_changed.emit()
 
 
