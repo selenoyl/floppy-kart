@@ -63,6 +63,16 @@ func spot(_slot: int) -> Vector3:
 	return Vector3.ZERO
 
 
+## Host only: a player is about to take this slot.
+func make_room(_slot: int) -> void:
+	pass
+
+
+## Puts a dummy who can't find a kart back into one.
+func give_kart(_dummy: Dummy) -> void:
+	pass
+
+
 ## Host only: someone has just joined.
 func player_arrived(_id: int, _dummy: Dummy, _slot: int) -> void:
 	pass

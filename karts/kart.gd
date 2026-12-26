@@ -14,6 +14,9 @@ const BOOST_CHARGE_TIMES: Array[float] = [0.8, 1.8]
 const BOOST_SECONDS: Array[float] = [0.7, 1.4]
 const SPARK_COLORS: Array[Color] = [Color(0.8, 0.8, 0.8), Color(0.3, 0.7, 1.0), Color(1.0, 0.5, 0.1)]
 const BOOST_ACCELERATION := 2.5
+## Without a driver, karts slow down this much faster, so they are easier to
+## catch up with.
+const EMPTY_KART_DRAG := 4.0
 const AIR_LEVELLING := 5.0
 const AIR_STEERING := 2.0
 const SECONDS_BEFORE_SELF_RIGHTING := 2.5
@@ -253,7 +256,7 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	if drift_side != 0:
 		speed = linear_velocity.slide(normal).length()
 	var target := 0.0
-	var rate := stats.coasting
+	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
 	if boost_left > 0.0:
 		target = stats.top_speed * stats.boost_power
 		rate = stats.acceleration * BOOST_ACCELERATION

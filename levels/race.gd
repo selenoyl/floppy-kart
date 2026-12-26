@@ -14,11 +14,14 @@ const COUNTDOWN_SECONDS := 3.0
 ## After the first racer finishes, everyone else has this long.
 const LAST_CALL_SECONDS := 40.0
 const SECONDS_BETWEEN_UPDATES := 0.2
+## Once every player has finished, nobody waits for the robots.
+const SECONDS_AFTER_PLAYERS := 2.5
 
 @export var road: TrackRoad
 @export var laps := 3
 
 class Racer:
+	## A player's connection id, or below 0 for a robot.
 	var id: int
 	var slot: int
 	var dummy: Dummy
@@ -39,6 +42,7 @@ var racers: Array[Racer] = []
 
 var _until_update := 0.0
 var _first_finish := -1.0
+var _players_done_at := -1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +72,7 @@ func racer_for(dummy: Dummy) -> Racer:
 func start(entrants: Array[Racer]) -> void:
 	racers = entrants
 	_first_finish = -1.0
+	_players_done_at = -1.0
 	clock = COUNTDOWN_SECONDS
 	_go_to(Phase.COUNTDOWN)
 
@@ -79,6 +84,15 @@ func rescue_distance(dummy: Dummy) -> float:
 	if racer == null or _part_at(here) == racer.part:
 		return here
 	return (racer.part + 0.1) * road.length / PARTS
+
+
+## How far the leading player still racing has got, or -1 if there isn't one.
+func best_player_progress() -> float:
+	var best := -1.0
+	for racer in racers:
+		if racer.id > 0 and racer.finished_at < 0.0:
+			best = maxf(best, racer.progress)
+	return best
 
 
 func _go_to(next: Phase) -> void:
@@ -97,9 +111,28 @@ func _follow_racers() -> void:
 	racers.sort_custom(_is_ahead)
 	for i in racers.size():
 		racers[i].place = i + 1
-	var still_racing := racers.any(func(racer: Racer) -> bool: return racer.finished_at < 0.0)
-	if not still_racing or _first_finish >= 0.0 and clock > _first_finish + LAST_CALL_SECONDS:
+	var still_racing := racers.filter(func(racer: Racer) -> bool: return racer.finished_at < 0.0)
+	var players_racing := still_racing.any(func(racer: Racer) -> bool: return racer.id > 0)
+	if players_racing:
+		_players_done_at = -1.0
+	elif _players_done_at < 0.0:
+		_players_done_at = clock
+	var is_over := still_racing.is_empty() or not players_racing and clock > _players_done_at + SECONDS_AFTER_PLAYERS
+	if is_over or _first_finish >= 0.0 and clock > _first_finish + LAST_CALL_SECONDS:
+		for racer: Racer in still_racing:
+			if racer.id < 0:
+				racer.finished_at = _guess_finish(racer)
+		racers.sort_custom(_is_ahead)
+		for i in racers.size():
+			racers[i].place = i + 1
 		_go_to(Phase.RESULTS)
+
+
+## The time a robot would have got, going by its speed so far.
+func _guess_finish(racer: Racer) -> float:
+	# Everyone starts in the last part of lap 0.
+	var done := maxf(racer.progress - (PARTS - 1), 1.0)
+	return maxf(clock * (laps * PARTS + 1) / done, clock)
 
 
 func _follow(racer: Racer) -> void:

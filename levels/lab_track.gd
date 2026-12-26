@@ -5,7 +5,17 @@ const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", 
 const GRID_ROW := 5.5
 const GO_SECONDS := 1.0
 
+const ROBOT_NAMES: Array[String] = ["Dent", "Crumple", "Wobbles", "Buckle", "Skid", "Splat", "Bumper", "Airbag"]
+
+## Turn off to race only against other players.
+@export var has_robots := true
+
 var _karts: Array[Kart] = []
+## Host only: the robot in each slot, as [id, dummy].
+var _robots := {}
+## The race entry of a robot whose slot a player has just taken.
+var _taken_over: Race.Racer
+var _taken_kart: Kart
 var _prop_starts := {}
 
 @onready var _road: TrackRoad = $Road
@@ -18,7 +28,7 @@ var _prop_starts := {}
 
 
 func _enter_tree() -> void:
-	for i in (MOST_KARTS if online else 1):
+	for i in MOST_KARTS:
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
 		kart.stats = garage[i % garage.size()]
@@ -35,6 +45,10 @@ func _ready() -> void:
 	super()
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
+	if multiplayer.is_server():
+		_fill_grid()
+		if sync:
+			sync.players_changed.connect(_on_players_changed)
 
 
 func first_kart() -> Kart:
@@ -46,12 +60,36 @@ func spot(slot: int) -> Vector3:
 	return _road.place_on(_grid_distance(slot), _grid_side(slot) + beside * 0.6, 0.1).origin
 
 
-func player_arrived(_id: int, dummy: Dummy, slot: int) -> void:
-	if _karts[slot].driver == null:
-		_line_up(slot)
-		dummy.get_in(_karts[slot])
-	if _race.phase == Race.Phase.COUNTDOWN or _race.phase == Race.Phase.RACING:
-		_race.racers.append(_racer(_id, slot, dummy))
+func make_room(slot: int) -> void:
+	_taken_over = null
+	_taken_kart = null
+	if slot in _robots:
+		_taken_over = _race.racer_for(_robots[slot][1])
+		_taken_kart = _robots[slot][1].kart
+		_remove_robot(slot)
+
+
+## Takes over the kart and position of the robot that had this slot, if any.
+func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
+	var kart := _taken_kart if _taken_kart else _karts[slot]
+	if kart.driver == null:
+		if _taken_kart == null:
+			_line_up(slot)
+		dummy.get_in(kart)
+	if _taken_over:
+		_taken_over.id = id
+		_taken_over.dummy = dummy
+	elif _race.phase in [Race.Phase.COUNTDOWN, Race.Phase.RACING]:
+		_race.racers.append(_racer(id, slot, dummy))
+
+
+func give_kart(dummy: Dummy) -> void:
+	var kart := dummy.nearest_kart(INF)
+	if kart == null:
+		return
+	var place := _road.place_on(_race.rescue_distance(dummy), 0.0, 0.8)
+	kart.place_at(place.origin, place.basis.get_euler().y)
+	dummy.get_in(kart)
 
 
 func press(dummy: Dummy, presses: int) -> void:
@@ -82,12 +120,16 @@ func _start_race() -> void:
 		prop.linear_velocity = Vector3.ZERO
 		prop.angular_velocity = Vector3.ZERO
 		prop.reset_physics_interpolation()
+	_fill_grid()
 	var entrants: Array[Race.Racer] = []
 	if sync:
 		for id: int in sync.people():
 			entrants.append(_racer(id, sync.players[id].slot, sync.players[id].dummy))
 	else:
 		entrants.append(_racer(1, 0, player))
+	for slot: int in _robots:
+		entrants.append(_racer(_robots[slot][0], slot, _robots[slot][1]))
+		_robots[slot][1].get_node("Brain").get_ready()
 	for racer in entrants:
 		racer.dummy.place_at(spot(racer.slot), 0.0)
 	for i in _karts.size():
@@ -95,6 +137,51 @@ func _start_race() -> void:
 	for racer in entrants:
 		racer.dummy.get_in(_karts[racer.slot])
 	_race.start(entrants)
+
+
+## Puts a robot in every slot no player has.
+func _fill_grid() -> void:
+	if not has_robots:
+		return
+	var taken := [0]
+	if sync:
+		taken = sync.people().map(func(id: int) -> int: return sync.players[id].slot)
+	for slot in MOST_KARTS:
+		if slot not in taken and slot not in _robots:
+			_add_robot(slot)
+
+
+func _add_robot(slot: int) -> void:
+	var dummy: Dummy = WorldSync.DUMMY.instantiate()
+	dummy.name = "Robot%d" % slot
+	dummy.paint = WorldSync.PAINTS[slot]
+	dummy.position = spot(slot)
+	var brain := RacerBrain.new()
+	brain.name = "Brain"
+	brain.level = self
+	brain.road = _road
+	brain.race = _race
+	brain.skill = randf_range(0.86, 0.98)
+	dummy.add_child(brain)
+	add_child(dummy, true)
+	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
+	if _karts[slot].driver == null:
+		_line_up(slot)
+		dummy.get_in(_karts[slot])
+
+
+func _remove_robot(slot: int) -> void:
+	var dummy: Dummy = _robots[slot][1]
+	sync.remove_robot(_robots[slot][0])
+	dummy.leave_world()
+	dummy.queue_free()
+	_robots.erase(slot)
+
+
+## Fills the gap when a player leaves, unless a race is on.
+func _on_players_changed() -> void:
+	if _race.phase in [Race.Phase.WAITING, Race.Phase.RESULTS]:
+		_fill_grid.call_deferred()
 
 
 func _racer(id: int, slot: int, dummy: Dummy) -> Race.Racer:
@@ -179,7 +266,11 @@ func _hint_text(is_racing: bool) -> String:
 func _results_text() -> String:
 	var lines: Array[String] = []
 	for racer in _race.racers:
-		var who := "You" if racer.dummy == player else "Player %d" % (racer.slot + 1)
+		var who := "You"
+		if racer.id < 0:
+			who = ROBOT_NAMES[racer.slot]
+		elif racer.dummy != player:
+			who = "Player %d" % (racer.slot + 1)
 		var time := _time_text(racer.finished_at) if racer.finished_at >= 0.0 else "Did not finish"
 		lines.append("%s   %s   %s" % [PLACES[racer.place - 1], who, time])
 	return "\n".join(lines)

@@ -9,12 +9,14 @@ const RACING := 2
 const RESULTS := 3
 const LIMP := 4
 
+var _has_robots := false
 var _race: Node
 var _road: Node
 
 
 func _run() -> void:
 	_box = load("res://levels/lab_track.tscn").instantiate()
+	_box.has_robots = _has_robots
 	root.add_child(_box)
 	_race = _box.get_node("Race")
 	_road = _box.get_node("Road")

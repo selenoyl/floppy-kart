@@ -50,7 +50,7 @@ class Step:
 	var held: int
 	var presses: int
 
-## Everyone with a dummy: players by connection id, bystanders by -1, -2 and so on.
+## Everyone with a dummy: players by connection id, everyone else below 0.
 class Player:
 	var dummy: Dummy
 	var slot := 0
@@ -93,6 +93,7 @@ class Update:
 
 var players := {}
 
+var _next_robot := -100
 var _karts: Array[Kart] = []
 var _props: Array[RigidBody3D] = []
 var _next_prop := 0
@@ -197,6 +198,21 @@ func _add(id: int, slot: int) -> void:
 	players_changed.emit()
 
 
+## Host only: shares a dummy that joined after the start and isn't a player's.
+## Returns its id.
+func add_robot(dummy: Dummy, slot: int) -> int:
+	var robot := Player.new()
+	robot.dummy = dummy
+	robot.slot = slot
+	_next_robot -= 1
+	players[_next_robot] = robot
+	return _next_robot
+
+
+func remove_robot(id: int) -> void:
+	players.erase(id)
+
+
 func _remove(id: int) -> void:
 	if id in players:
 		var dummy: Dummy = players[id].dummy
@@ -219,6 +235,7 @@ func _hello(version: int) -> void:
 	elif slot < 0:
 		_refuse.rpc_id(id, "That game is full.")
 	else:
+		level.make_room(slot)
 		_add(id, slot)
 		level.player_arrived(id, players[id].dummy, slot)
 

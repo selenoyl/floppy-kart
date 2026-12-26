@@ -37,7 +37,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	race.laps = 1
 	_press("start_race")
 	await _wait(0.5)
-	_check("two racers", race.racers.size() == 2)
+	_check("two players and six robots", race.racers.size() == 8 and _players().size() == 2)
 	await _race_along(race, me)
 	_check("race ends", race.phase == RESULTS)
 	var times := {}
@@ -47,6 +47,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _until(func() -> bool: return _link.notes.has("reports"), 10.0)
 	var notes: Dictionary = _link.notes
 	_check("guest sees the same results", notes.get("times", {}) == times and notes.order == race.racers.map(func(racer: Object) -> int: return racer.id))
+	_check("guest shows every robot but runs none", notes.dummies == 8 and notes.brains == 0)
 	_check("guest races smoothly", notes.roughest < 0.35, "roughest step %.3f m" % notes.roughest)
 	_check("guest is rarely corrected", notes.corrections < 0.05, "off by over 1 m %.1f%% of the time" % (notes.corrections * 100.0))
 	_check("guest sees the host's kart move smoothly", notes.host_roughest < 0.35, "roughest step %.3f m" % notes.host_roughest)
@@ -81,6 +82,8 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	for racer in race.racers:
 		notes.times[racer.id] = racer.finished_at
 		notes.order.append(racer.id)
+	notes.dummies = get_nodes_in_group("dummies").size()
+	notes.brains = get_nodes_in_group("dummies").filter(func(dummy: Node) -> bool: return dummy.has_node("Brain")).size()
 	_link.report.rpc_id(1, notes)
 	await _until(func() -> bool: return _game._level == null, 10.0)
 
