@@ -130,7 +130,8 @@ func back_to_menu(message := "") -> void:
 func _choose_next() -> void:
 	Watchdog.place = "picking the next map"
 	_put_away_controls()
-	_next.open(_last_level, _level)
+	# From training it's on to the first race.
+	_next.open(Tracks.BREAK_ROOM if _last_level == Tracks.TRAINING else _last_level, _level)
 
 
 func _go_to_next(which: int) -> void:
@@ -293,7 +294,7 @@ func _start_level(which: int, with_others: bool) -> void:
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if with_others:
 		_level.online = online
-	if _level is RaceTrack and not with_others:
+	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)
 	if _level is BreakRoom:
 		_level.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
@@ -307,12 +308,12 @@ func _start_level(which: int, with_others: bool) -> void:
 ## Loads a level behind the loading screen. Returns null if something else was
 ## opened in the meantime. Tests, which draw nothing, get it at once.
 func _load(which: int) -> PackedScene:
-	var path := Tracks.SCENES[which]
+	var path := Tracks.scene_of(which)
 	if DisplayServer.get_name() == "headless":
 		return load(path)
 	var mine := _opened
-	_loading.open(Tracks.NAMES[which])
-	Watchdog.place = "loading " + Tracks.NAMES[which]
+	_loading.open(Tracks.name_of(which))
+	Watchdog.place = "loading " + Tracks.name_of(which)
 	# Reading it takes one long frame, and building it another. Not in another
 	# thread: that saves next to nothing, and Godot warns about it.
 	for i in 3:

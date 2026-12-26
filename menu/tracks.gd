@@ -18,6 +18,19 @@ const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mi
 const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races"}
 
 
+## Not on any list. It has its own button in the menu.
+const TRAINING := -1
+const TRAINING_SCENE := "res://training/training.tscn"
+
+
+static func scene_of(which: int) -> String:
+	return TRAINING_SCENE if which == TRAINING else SCENES[which]
+
+
+static func name_of(which: int) -> String:
+	return "Training" if which == TRAINING else NAMES[which]
+
+
 static func has_race(which: int) -> bool:
 	return which < TEST_AREA
 

@@ -26,6 +26,7 @@ const ALL := [
 	["miles", "Road Trip", "Drive 50 miles", "miles", 50, 300],
 	["three", "Tricycle", "Drive 15 seconds with a wheel missing", "three_wheels", 15, 50],
 	["bare", "Barely a Kart", "Lose 3 wheels at once", "most_wheels_lost", 3, 100],
+	["trained", "Certified Dummy", "Finish training", "trained", 1, 50],
 	["punch_1", "First Contact", "Punch someone", "punches", 1, 10],
 	["punch_100", "Percussive Maintenance", "Land 100 punches", "punches", 100, 100],
 	["knock_1", "Lights Out", "Knock someone out", "knockouts", 1, 25],

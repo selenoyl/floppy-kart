@@ -230,6 +230,30 @@ layout_mode = 2
 text = "Join game"
 alignment = 0
 
+[node name="Training" type="Button" parent="Screen/Column/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Training"
+alignment = 0
+
+[node name="StartHere" type="Label" parent="Screen/Column/Main/Training"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -16.0
+offset_right = -18.0
+offset_bottom = 16.0
+theme_override_font_sizes/font_size = 22
+text = "Start here"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="OpenFeats" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -248,15 +272,20 @@ layout_mode = 2
 text = "Settings"
 alignment = 0
 
-[node name="OpenCredits" type="Button" parent="Screen/Column/Main"]
+[node name="Last" type="HBoxContainer" parent="Screen/Column/Main"]
+layout_mode = 2
+
+[node name="OpenCredits" type="Button" parent="Screen/Column/Main/Last"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Credits"
 alignment = 0
 
-[node name="Quit" type="Button" parent="Screen/Column/Main"]
+[node name="Quit" type="Button" parent="Screen/Column/Main/Last"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Quit"
 alignment = 0
 

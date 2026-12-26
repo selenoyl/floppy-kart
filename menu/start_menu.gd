@@ -42,6 +42,7 @@ var _lobby_level := Tracks.LAB
 func _ready() -> void:
 	%Credit.text += "   v" + ProjectSettings.get_setting("application/config/version")
 	%PlayAlone.pressed.connect(_choose_where)
+	%Training.pressed.connect(play_alone.emit.bind(Tracks.TRAINING))
 	%Host.pressed.connect(host.emit)
 	_where.picked.connect(_pick)
 	_where.closed.connect(_leave_carousel)
@@ -82,7 +83,11 @@ func _ready() -> void:
 
 func open(message := "") -> void:
 	_show_page(_main, message)
-	%PlayAlone.grab_focus()
+	# New players had better start there.
+	var is_new: bool = Feats.counts.get("trained", 0.0) == 0.0 and Feats.counts.get("races", 0.0) == 0.0
+	_main.move_child(%Training, 0 if is_new else %JoinPage.get_index() + int(%Training.get_index() > %JoinPage.get_index()))
+	%StartHere.visible = is_new
+	(%Training if is_new else %PlayAlone).grab_focus()
 
 
 func open_join(message := "") -> void:

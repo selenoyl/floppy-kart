@@ -383,6 +383,10 @@ func stop_boosting() -> void:
 	trick = 0
 
 
+func has_boost(kind: Boost) -> bool:
+	return _boosts[kind] > 0.0
+
+
 ## How many kinds of boost are going at once.
 func boost_stack() -> int:
 	return _boosts.filter(func(left: float) -> bool: return left > 0.0).size()
