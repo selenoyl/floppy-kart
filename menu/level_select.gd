@@ -8,11 +8,11 @@ signal closed
 
 const PICTURES: Array[Texture2D] = [
 	preload("res://menu/maps/lab.jpg"), preload("res://menu/maps/golf.jpg"), preload("res://menu/maps/west.jpg"),
-	preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
+	preload("res://menu/maps/army.jpg"), preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
 ]
 const SCENERY: Array[Texture2D] = [
 	preload("res://menu/maps/lab_scenery.jpg"), preload("res://menu/maps/golf_scenery.jpg"), preload("res://menu/maps/west_scenery.jpg"),
-	preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
+	preload("res://menu/maps/army_scenery.jpg"), preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
 ]
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const YELLOW := Color(0.98, 0.78, 0.1)

@@ -1,75 +1,234 @@
 class_name WarmUp
 extends Node
-## Draws everything that can pop up in a race once, behind the loading screen.
-## Graphics cards prepare each new look the first time it is drawn, which would
-## otherwise freeze the race for a moment.
+## Draws everything that can pop up in a race once, before it does. Graphics
+## cards prepare each new look the first time it is drawn, which would otherwise
+## freeze the race for a moment.
+##
+## Behind the loading screen it only draws the place itself, and what the flight
+## around the track is about to show. The rest is drawn during that flight, bit
+## by bit, on a tiny picture nobody sees.
 
+## The loading screen can go.
 signal done
+## Everything is ready.
+signal finished
 ## How far along it is, from 0 to 1.
 signal moved(share: float)
 
-## Draws the level by itself first, then a few more things at a time.
-const FRAMES := 4
-const AT_ONCE := 5
+const FRAMES := 2
+## The place itself appears bit by bit behind the loading screen. All its looks
+## in one frame would take seconds, and Windows would think the game is stuck.
+const LOOKS_AT_ONCE := 5
+const AT_ONCE := 6
+## During the flight there's one new look every so many frames.
+const FRAMES_EACH := 3
 const AHEAD := 6.0
-## The same thing is a new look under another kind of light, so everything is
-## drawn with each mix of these.
-const MIXES: Array = [[], ["lamp"], ["spot"], ["lamp", "spot"]]
+## Far below the world, where no lamp or shadow gets in the way.
+const DEPTH := 3000.0
+const SIDE := 64
+
+## What has been drawn in each level already. Racing there again needs none of it.
+static var _known := {}
 
 var level: Level
 
 var _things := Node3D.new()
+var _view := SubViewport.new()
+var _camera := Camera3D.new()
+var _lamp := OmniLight3D.new()
+var _spot := SpotLight3D.new()
 
 
 func _ready() -> void:
-	level.add_child(_things)
+	var has_flight := level is RaceTrack
+	_build_view()
 	_gather()
-	var waiting := _things.get_children()
-	var lights := {"lamp": OmniLight3D.new(), "spot": SpotLight3D.new()}
-	for light: Light3D in lights.values():
-		_things.add_child(light)
-		light.position = Vector3(0, 1, AHEAD - 1.0)
-	lights.lamp.omni_range = AHEAD * 3.0
-	lights.spot.spot_range = AHEAD * 3.0
-	lights.spot.spot_angle = 80.0
-	var rounds := ceili(waiting.size() / float(AT_ONCE))
-	var steps := FRAMES + rounds * MIXES.size()
+	var looks := _new_looks()
+	# The same thing is a new look under another kind of light, so everything is
+	# drawn with each mix of those the place has.
+	var mixes := _light_mixes()
+	var flight_camera: RaceCamera = level.get_node_or_null("RaceCamera")
+	var flights: Array = flight_camera.flights if flight_camera else []
+	var parts := _hide_level()
+	var steps := FRAMES + ceilf(parts.size() / float(LOOKS_AT_ONCE)) + flights.size() * 2.0
+	if not has_flight:
+		steps += mixes.size() * ceili(looks.size() / float(AT_ONCE))
+	var step := 0
+	for i in range(0, parts.size(), LOOKS_AT_ONCE):
+		for part: Array in parts.slice(i, i + LOOKS_AT_ONCE):
+			for thing: Variant in part:
+				if is_instance_valid(thing):
+					RenderingServer.instance_set_visible(thing.get_instance(), thing.is_visible_in_tree())
+		await RenderingServer.frame_post_draw
+		step += 1
+		moved.emit(step / steps)
 	for i in FRAMES:
-		_set_shown(waiting, [])
-		await _draw((i + 1.0) / steps)
-	# Only the level's lamps and spots, as those come and go with the place.
-	var others: Array = level.find_children("*", "OmniLight3D", true, false) + level.find_children("*", "SpotLight3D", true, false)
-	others = others.filter(func(light: Light3D) -> bool: return light.visible and light not in lights.values())
-	for light: Light3D in others:
-		light.hide()
-	for i in MIXES.size():
-		for kind: String in lights:
-			lights[kind].visible = kind in MIXES[i]
-		for j in rounds:
-			_set_shown(waiting, waiting.slice(j * AT_ONCE, (j + 1) * AT_ONCE))
-			await _draw((FRAMES + i * rounds + j + 1.0) / steps)
-	for light: Light3D in others:
-		light.show()
-	_things.queue_free()
-	done.emit()
+		await RenderingServer.frame_post_draw
+		step += 1
+		moved.emit(step / steps)
+	if flights:
+		var before := get_viewport().get_camera_3d()
+		var there := Camera3D.new()
+		there.fov = RaceCamera.FOV
+		add_child(there)
+		for flight: Dictionary in flights:
+			for end: String in ["from", "to"]:
+				there.look_at_from_position(flight_camera.on_road(flight[end]), flight_camera.on_road(flight["look_" + end]))
+				there.make_current()
+				await RenderingServer.frame_post_draw
+				step += 1
+				moved.emit(step / steps)
+		if is_instance_valid(before):
+			before.make_current()
+		there.queue_free()
+	if has_flight:
+		done.emit()
+	else:
+		# Only the tiny picture matters now.
+		get_viewport().disable_3d = true
+	for mix: Vector2i in mixes:
+		_lamp.visible = mix.x == 1
+		_spot.visible = mix.y == 1
+		var at_once := 1 if has_flight else AT_ONCE
+		for i in range(0, looks.size(), at_once):
+			var shown := looks.slice(i, i + at_once)
+			for look: Node3D in shown:
+				look.show()
+			_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+			for frame in FRAMES_EACH if has_flight else 1:
+				await RenderingServer.frame_post_draw
+			for look: Node3D in shown:
+				look.hide()
+			if not has_flight:
+				step += 1
+				moved.emit(step / steps)
+	if not has_flight:
+		get_viewport().disable_3d = false
+		done.emit()
+	finished.emit()
 	queue_free()
 
 
-func _set_shown(things: Array, shown: Array) -> void:
-	for thing: Node3D in things:
-		thing.visible = thing in shown
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
 
 
-func _draw(share: float) -> void:
-	_hold_in_view()
-	await RenderingServer.frame_post_draw
-	moved.emit(share)
+## Hides everything that shows, and returns it in groups that look alike to the
+## graphics card. The things themselves know nothing of this.
+func _hide_level() -> Array:
+	var parts := {}
+	for thing: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		if is_ancestor_of(thing) or not thing.is_visible_in_tree():
+			continue
+		parts.get_or_add(" ".join(_keys_of(thing)), []).append(thing)
+		RenderingServer.instance_set_visible(thing.get_instance(), false)
+	return parts.values()
 
 
-func _hold_in_view() -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera:
-		_things.global_transform = camera.global_transform.translated_local(Vector3.FORWARD * AHEAD)
+func _build_view() -> void:
+	_view.size = Vector2i(SIDE, SIDE)
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_view.scaling_3d_scale = get_viewport().scaling_3d_scale
+	add_child(_view)
+	_view.add_child(_things)
+	_things.position = Vector3(0.0, -DEPTH, -AHEAD)
+	_things.add_child(_camera)
+	_camera.position = Vector3(0.0, 0.0, AHEAD)
+	_camera.make_current()
+	for light: Light3D in [_lamp, _spot]:
+		_things.add_child(light)
+		light.position = Vector3(0.0, 1.0, AHEAD - 1.0)
+		light.hide()
+	_lamp.omni_range = AHEAD * 3.0
+	_spot.spot_range = AHEAD * 3.0
+	_spot.spot_angle = 80.0
+
+
+## Lamp and spot, on or off.
+func _light_mixes() -> Array[Vector2i]:
+	var mixes: Array[Vector2i] = [Vector2i.ZERO]
+	var has_lamp := level.find_children("*", "OmniLight3D", true, false).any(_is_of_level)
+	var has_spot := level.find_children("*", "SpotLight3D", true, false).any(_is_of_level)
+	if has_lamp:
+		mixes.append(Vector2i(1, 0))
+	if has_spot:
+		mixes.append(Vector2i(0, 1))
+	if has_lamp and has_spot:
+		mixes.append(Vector2i.ONE)
+	return mixes
+
+
+func _is_of_level(light: Light3D) -> bool:
+	return not is_ancestor_of(light)
+
+
+## One thing for each look that this level hasn't shown yet.
+func _new_looks() -> Array[Node3D]:
+	var known: Dictionary = _known.get_or_add(level.scene_file_path, {})
+	var looks: Array[Node3D] = []
+	for thing: GeometryInstance3D in _things.find_children("*", "GeometryInstance3D", true, false):
+		var is_new := false
+		for key: String in _keys_of(thing):
+			is_new = is_new or key not in known
+			known[key] = true
+		if not is_new:
+			thing.queue_free()
+			continue
+		# By itself, wherever it was.
+		var copy := thing.duplicate(0) as GeometryInstance3D
+		for child in copy.get_children():
+			child.free()
+		_things.add_child(copy)
+		thing.queue_free()
+		copy.top_level = false
+		copy.position = Vector3.ZERO
+		copy.visibility_range_end = 0.0
+		copy.hide()
+		if copy is CPUParticles3D:
+			copy.emitting = true
+			copy.preprocess = copy.lifetime * 0.5
+			if thing.name == "Stars":
+				copy.mesh = StarMesh.small()
+		looks.append(copy)
+	for rest in _things.get_children():
+		if rest not in looks and rest not in [_camera, _lamp, _spot]:
+			rest.queue_free()
+	return looks
+
+
+## What decides how the graphics card has to draw it, for each of its parts.
+static func _keys_of(thing: GeometryInstance3D) -> Array[String]:
+	var mesh: Mesh
+	var kind := thing.get_class()
+	if thing is MeshInstance3D or thing is CPUParticles3D:
+		mesh = thing.mesh
+	elif thing is MultiMeshInstance3D and thing.multimesh:
+		mesh = thing.multimesh.mesh
+	if mesh == null:
+		return [kind]
+	var keys: Array[String] = []
+	for i in mesh.get_surface_count():
+		var paint: Material = thing.material_override
+		if paint == null and thing is MeshInstance3D:
+			paint = thing.get_surface_override_material(i)
+		if paint == null:
+			paint = mesh.surface_get_material(i)
+		var shape: int = mesh.surface_get_format(i) if mesh is ArrayMesh else -1
+		keys.append("%s %d %s %s" % [kind, shape, _look_of(paint), _look_of(thing.material_overlay)])
+	return keys
+
+
+static func _look_of(paint: Material) -> String:
+	if paint == null:
+		return "-"
+	if paint is ShaderMaterial:
+		return str(paint.shader.get_rid().get_id()) if paint.shader else "-"
+	# Switches and choices make another look. Colors and amounts don't.
+	var look := ""
+	for property in paint.get_property_list():
+		if property.type in [TYPE_BOOL, TYPE_INT] and property.usage & PROPERTY_USAGE_STORAGE:
+			look += "%d," % int(paint.get(property.name))
+	return look
 
 
 func _gather() -> void:
@@ -91,6 +250,18 @@ func _gather() -> void:
 	if level is WestTrack:
 		for look: Node3D in level.get_node("Bridge").hidden_looks():
 			_things.add_child(look)
+	if level is ArmyTrack:
+		for kind: int in Weapon.Shot.values():
+			_things.add_child(ShotLooks.new_shot(kind))
+		_things.add_child(ShotLooks.flash(Vector3.ZERO, Weapon.Shot.BULLET))
+		_things.add_child(ShotLooks.puff(Vector3.ZERO, Vector3.UP))
+		var ring := MeshInstance3D.new()
+		ring.mesh = PlaneMesh.new()
+		ring.material_override = level.get_node("Barrage").ring
+		_things.add_child(ring)
+		var shell := MeshInstance3D.new()
+		shell.mesh = Barrage.shell_mesh()
+		_things.add_child(shell)
 	if level is GolfTrack:
 		_things.add_child(BallRain.new_balls(1))
 	# Clothes all share one material, and jackets another.
@@ -119,11 +290,3 @@ func _gather() -> void:
 	# What people hold, blow and wear on their faces.
 	var worn: Node = level.player.get_node("Parts/Torso/ItemView").duplicate(0)
 	_things.add_child(worn)
-	for node: Node3D in worn.find_children("*", "Node3D", true, false):
-		node.top_level = false
-	for node: Node3D in _things.find_children("*", "Node3D", true, false):
-		node.show()
-		if node is CPUParticles3D:
-			node.emitting = true
-			if node.name == "Stars":
-				node.mesh = StarMesh.small()

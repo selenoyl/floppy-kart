@@ -17,6 +17,7 @@ var _boosts := 0
 @onready var _scrape: AudioStreamPlayer3D = $Scrape
 @onready var _boost: AudioStreamPlayer3D = $Boost
 @onready var _crash: AudioStreamPlayer3D = $Crash
+@onready var _treads: AudioStreamPlayer3D = $Treads
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +30,8 @@ func _physics_process(delta: float) -> void:
 	_play(_skid, _kart.is_sliding, -13.0, delta)
 	_scrape.pitch_scale = 0.75 + 0.4 * share
 	_play(_scrape, _kart.is_scraping(), -16.0 + 12.0 * minf(share, 1.0), delta)
+	_treads.pitch_scale = 0.6 + 0.7 * share
+	_play(_treads, _kart.stats.has_treads and speed > 0.6, -10.0 + 6.0 * share, delta)
 	# Higher for every boost on the pile.
 	if _kart.boosts_shown > _boosts:
 		_boost.pitch_scale = 0.75 + 0.25 * _kart.boosts_shown

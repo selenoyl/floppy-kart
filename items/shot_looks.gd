@@ -1,0 +1,148 @@
+class_name ShotLooks
+## How everything that comes out of a gun looks and sounds. All in the order of
+## Weapon.Shot.
+
+const SOUNDS: Array[AudioStream] = [
+	preload("res://sounds/blast.wav"), preload("res://sounds/thwop.wav"), preload("res://sounds/rifle.wav"),
+	preload("res://sounds/rocket.wav"), preload("res://sounds/crack.wav"), preload("res://sounds/cannon.wav"),
+]
+const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0]
+const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7]
+const FLASH_SECONDS := 0.05
+const PUFF_SECONDS := 0.45
+
+static var _meshes := {}
+
+
+## The part that flies.
+static func new_shot(kind: Weapon.Shot) -> Node3D:
+	var node := MeshInstance3D.new()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.mesh = _mesh(kind)
+	if kind == Weapon.Shot.ROCKET:
+		node.add_child(_trail())
+	return node
+
+
+## Long things fly with the pointy end first.
+static func point(node: Node3D, kind: Weapon.Shot, speed: Vector3) -> void:
+	if kind > Weapon.Shot.BALL and speed.length() > 0.1:
+		node.global_basis = Basis.looking_at(speed, Vector3.RIGHT if absf(speed.normalized().y) > 0.98 else Vector3.UP)
+
+
+## A star of light at the muzzle, gone at once.
+static func flash(at: Vector3, kind: Weapon.Shot) -> Node3D:
+	var node := MeshInstance3D.new()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.mesh = _mesh("flash")
+	node.position = at
+	node.scale = Vector3.ONE * FLASH_SIZE[kind]
+	_goes_after(node, FLASH_SECONDS)
+	return node
+
+
+## Dust where a bullet lands.
+static func puff(at: Vector3, normal: Vector3) -> Node3D:
+	var node := CPUParticles3D.new()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.amount = 5
+	node.lifetime = PUFF_SECONDS * 0.8
+	node.one_shot = true
+	node.explosiveness = 1.0
+	node.mesh = _mesh("dust")
+	node.direction = normal
+	node.spread = 35.0
+	node.gravity = Vector3.DOWN * 4.0
+	node.initial_velocity_min = 1.0
+	node.initial_velocity_max = 3.5
+	node.position = at
+	node.emitting = true
+	_goes_after(node, PUFF_SECONDS)
+	return node
+
+
+static func _trail() -> CPUParticles3D:
+	var node := CPUParticles3D.new()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.amount = 26
+	node.lifetime = 0.6
+	node.mesh = _mesh("dust")
+	node.gravity = Vector3.UP
+	node.spread = 180.0
+	node.initial_velocity_max = 0.7
+	node.scale_amount_min = 2.0
+	node.scale_amount_max = 4.0
+	node.position = Vector3(0, 0, 0.35)
+	return node
+
+
+static func _goes_after(node: Node, seconds: float) -> void:
+	node.ready.connect(func() -> void: node.get_tree().create_timer(seconds, false).timeout.connect(node.queue_free))
+
+
+static func _mesh(what: Variant) -> Mesh:
+	if what not in _meshes:
+		_meshes[what] = _make(what)
+	return _meshes[what]
+
+
+static func _make(what: Variant) -> Mesh:
+	if what is String:
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var blob := SphereMesh.new()
+		blob.radial_segments = 6
+		blob.rings = 3
+		blob.radius = 0.05 if what == "dust" else 0.5
+		blob.height = blob.radius * 2.0
+		glow.albedo_color = Color(0.72, 0.68, 0.58) if what == "dust" else Color(1.0, 0.85, 0.35)
+		blob.material = glow
+		return blob
+	var paint := StandardMaterial3D.new()
+	match what:
+		Weapon.Shot.BALL:
+			paint.albedo_color = Color(0.8, 0.95, 0.15)
+			return _ball(0.09, 0.18, paint)
+		Weapon.Shot.NUTS:
+			paint.albedo_color = Color(0.6, 0.62, 0.68)
+			return _rod(0.07, 0.07, 0.05, 6, paint)
+		Weapon.Shot.ROCKET:
+			paint.albedo_color = Color(0.85, 0.2, 0.12)
+			return _lying(_rod(0.02, 0.09, 0.62, 10, paint))
+		Weapon.Shot.SHELL:
+			paint.albedo_color = Color(0.95, 0.75, 0.25)
+			return _lying(_rod(0.03, 0.13, 0.5, 10, paint))
+	# Bullets are too quick to see, so they are streaks.
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.95, 0.7)
+	return _lying(_rod(0.028, 0.028, 1.1 if what == Weapon.Shot.BULLET else 5.0, 5, paint))
+
+
+static func _ball(radius: float, height: float, paint: Material) -> Mesh:
+	var ball := SphereMesh.new()
+	ball.radius = radius
+	ball.height = height
+	ball.radial_segments = 10
+	ball.rings = 5
+	ball.material = paint
+	return ball
+
+
+static func _rod(top: float, bottom: float, height: float, sides: int, paint: Material) -> Mesh:
+	var rod := CylinderMesh.new()
+	rod.top_radius = top
+	rod.bottom_radius = bottom
+	rod.height = height
+	rod.radial_segments = sides
+	rod.rings = 0
+	rod.material = paint
+	return rod
+
+
+## Cylinders stand up. These point forward.
+static func _lying(rod: Mesh) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.append_from(rod, 0, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO))
+	var mesh := tool.commit()
+	mesh.surface_set_material(0, rod.surface_get_material(0))
+	return mesh

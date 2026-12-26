@@ -141,8 +141,8 @@ func _fly() -> void:
 	if flying < flights.size():
 		var flight: Dictionary = flights[int(flying)]
 		var part := fmod(flying, 1.0)
-		var from := _on_road(flight.from).lerp(_on_road(flight.to), part)
-		look_at_from_position(from, _on_road(flight.look_from).lerp(_on_road(flight.look_to), part))
+		var from := on_road(flight.from).lerp(on_road(flight.to), part)
+		look_at_from_position(from, on_road(flight.look_from).lerp(on_road(flight.look_to), part))
 		return
 	# Round from in front of the kart to behind it, ending where the camera
 	# behind the player will be.
@@ -153,7 +153,7 @@ func _fly() -> void:
 	look_at_from_position(focus + way * Vector3(0, lerpf(1.4, 2.6, turn), lerpf(7.5, 5.5, turn)), focus + way * Vector3(0, 0.4, -2.0 * turn))
 
 
-func _on_road(at: Vector3) -> Vector3:
+func on_road(at: Vector3) -> Vector3:
 	return road.place_on(at.x, at.z).origin + Vector3.UP * at.y
 
 #endregion
@@ -231,7 +231,7 @@ func _choose_shot() -> void:
 			_start(shot)
 			if shot == Shot.TRACKSIDE:
 				var side := TRACKSIDE if randf() < 0.5 else -TRACKSIDE
-				global_position = _on_road(Vector3(ahead, [0.8, 1.6, 4.5].pick_random(), side))
+				global_position = on_road(Vector3(ahead, [0.8, 1.6, 4.5].pick_random(), side))
 			elif shot == Shot.ABOVE:
 				global_position = _above()
 			if shot == Shot.FRONT or _can_see(global_position):

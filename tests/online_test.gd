@@ -228,7 +228,7 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 
 
 func _players() -> Dictionary:
-	var sync := _game.get_node_or_null("Level/WorldSync")
+	var sync: Node = _game._level.get_node_or_null("WorldSync") if _game._level else null
 	if sync == null:
 		sync = _game.get_node_or_null("BreakRoom/WorldSync")
 	var found := {}

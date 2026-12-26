@@ -153,8 +153,7 @@ func _starts_in_text() -> String:
 		return ""
 	if race.phase == Race.Phase.WAITING:
 		return "Waiting for everyone"
-	var is_online := (get_parent() as Level).online != null
-	return ("Back to the lobby in %d" if is_online else "Next race in %d") % ceili(race.starts_in)
+	return "Next map in %d" % ceili(race.starts_in)
 
 
 func _show_results(delta: float) -> void:

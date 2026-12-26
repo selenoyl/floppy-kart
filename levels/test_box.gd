@@ -4,6 +4,16 @@ extends Level
 const START := Vector3(0, 1, 40)
 
 
+func _enter_tree() -> void:
+	super()
+	for i in MOTOR_POOL.size():
+		var kart: Kart = KART.instantiate()
+		kart.name = "Vehicle%d" % i
+		kart.stats = MOTOR_POOL[i]
+		kart.position = Vector3(-20 - i * 6, 1.2, 40)
+		$ParkedKarts.add_child(kart)
+
+
 ## Online players start side by side, behind the karts.
 func spot(slot: int) -> Vector3:
 	var side := 1 if slot % 2 else -1

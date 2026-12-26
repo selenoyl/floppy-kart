@@ -197,6 +197,11 @@ func _leave_carousel() -> void:
 		open()
 
 
+## Keeps the carousel on the map picked elsewhere.
+func remember(which: int) -> void:
+	_last_picked = which
+
+
 func _change_robots(by: int) -> void:
 	Settings.robots = clampi(Settings.robots + by, 0, Settings.MOST_ROBOTS)
 	%Count.text = str(Settings.robots)

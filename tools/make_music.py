@@ -593,6 +593,44 @@ def high_noonish():
     tune.save("high_noonish", 1.6)
 
 
+def double_time():
+    """For Camp Crumple: a march for people in a hurry."""
+    a = ["Bb", "Bb", "F7", "F7", "Bb", "Eb", "F7", "Bb"]
+    b = ["Eb", "Eb", "Bb", "Bb", "C7", "C7", "F7", "F7"]
+    chords = a + a + b + a
+    tune = Tune(138, len(chords), 0.0, seed=73)
+    for bar, name in enumerate(chords):
+        root, _ = chord(name)
+        low = near(root, 38)
+        for beat, note in ((0, low), (1, low + 7), (2, low), (3, low - 5 if low > 40 else low + 7)):
+            tune.play(brass, bar * 4 + beat, note, 0.4, 0.34, -0.1, echo=0.08)
+            tune.play(bass, bar * 4 + beat, note, 0.35, 0.4, echo=0.05)
+        for beat in range(4):
+            for note in voicing(name, 60):
+                tune.play(brass, bar * 4 + beat + 0.5, note, 0.2, 0.1, -0.4)
+        for beat in (0, 2):
+            tune.add(bar * 4 + beat, kick(), 0.55)
+        # Snares never stop in the army.
+        for beat, loud in ((0, 0.3), (0.5, 0.16), (0.75, 0.16), (1, 0.32), (1.5, 0.16), (2, 0.28), (2.25, 0.14), (2.5, 0.16), (2.75, 0.14), (3, 0.34), (3.5, 0.2)):
+            tune.add(bar * 4 + beat, snare(), loud, 0.15)
+        if bar % 8 == 0:
+            tune.add(bar * 4, crash(), 0.2, 0.3)
+        if bar % 8 == 7:
+            for i in range(8):
+                tune.add(bar * 4 + 2 + i / 4, snare(), 0.12 + 0.03 * i, 0.15)
+    rhythms = [[(0, 0.75), (0.75, 0.25), (1, 1), (2, 1), (3, 1)], [(0, 1), (1, 0.5), (1.5, 0.5), (2, 2)], [(0, 1.5), (1.5, 0.5), (2, 1), (3, 1)], [(0, 3)]]
+    tune_a = melody(tune.luck, a, 4, 10, MAJOR, rhythms, 70)
+    tune_b = melody(tune.luck, b, 4, 10, MAJOR, rhythms, 72)
+    sing(tune, brass, tune_a, 0, 0.3, 0.2, 0.35)
+    sing(tune, brass, tune_a, 32, 0.28, 0.2, 0.35)
+    sing(tune, flute, tune_a, 32, 0.34, -0.15, 0.4, up=12)
+    sing(tune, flute, tune_b, 64, 0.42, -0.1, 0.4, up=12)
+    sing(tune, brass, tune_b, 64, 0.2, 0.25, 0.35, up=-12)
+    sing(tune, brass, tune_a, 96, 0.32, 0.2, 0.35)
+    sing(tune, flute, tune_a, 96, 0.32, -0.2, 0.4, up=12)
+    tune.save("double_time", 1.4)
+
+
 def clipboard_groove():
     """For the menu."""
     a = ["Cm7", "F9", "Cm7", "F9", "Abmaj7", "Bb", "Cm7", "G7"]
@@ -622,7 +660,7 @@ def clipboard_groove():
     tune.save("clipboard_groove")
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, clipboard_groove]
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove]
 
 
 def _make(name):

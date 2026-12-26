@@ -11,6 +11,10 @@ signal lobby_changed
 signal started(level: int)
 ## The host brought everyone back to the lobby.
 signal back_in_lobby
+## Everyone may say where to go next, or something about that changed.
+signal vote_changed
+## Someone else has finished loading, or everyone has.
+signal loading_changed
 ## Could not join, or got cut off. Says why.
 signal lost(reason: String)
 
@@ -19,6 +23,13 @@ const MOST_PLAYERS := 20
 ## Places on the starting grid. Small races get spare karts to steal.
 const SMALLEST_GRID := 8
 const BIGGEST_GRID := 20
+## How long everyone has to vote for the next map, how long is left once they
+## all have, and how long the winner is shown.
+const VOTE_SECONDS := 25.0
+## Once the host is in, the others get this long to load the level as well.
+const LOADING_SECONDS := 60.0
+const ALL_IN_SECONDS := 2.5
+const WINNER_SECONDS := 4.0
 const GOODBYES := 3
 const JOIN_SECONDS := 7.0
 ## A friend in the same home asks around for the host first, because many
@@ -30,7 +41,7 @@ const CALL_EVERY := 0.25
 const CALL := "Floppy Kart, where is "
 const REPLY := "Floppy Kart, here is "
 ## A player who has gone silent this long is dropped, in milliseconds.
-const SILENCE_LIMIT := 8000
+const SILENCE_LIMIT := 30000
 
 ## What friends type in to join. Only the host has one, once it is known.
 var code := ""
@@ -48,6 +59,21 @@ var laps := Settings.USUAL_LAPS
 var grid := SMALLEST_GRID
 ## Whether the level is on, rather than everyone being in the lobby.
 var is_playing := false
+## Goes up with every game started, so that nothing meant for the last one ends
+## up in the next.
+var game_number := 0
+## Who has loaded this game's level, and whether that is everyone. Until then
+## they all wait on the loading screen.
+var loaded: Array = []
+var is_everyone_in := false
+var _waited := 0.0
+## Whether everyone is choosing the next map, and until when.
+var is_voting := false
+var vote_left := 0.0
+## Which map each player wants, by connection id.
+var votes := {}
+## The map that won, or -1 while it is open.
+var vote_winner := -1
 ## The slot of everyone here, by connection id. Slots decide the colour.
 var members := {}
 ## The names players chose, by slot.
@@ -79,6 +105,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _is_host:
 		_answer_calls()
+	if _is_host and is_playing and not is_everyone_in and 1 in loaded:
+		_waited += delta
+		if _waited > LOADING_SECONDS:
+			_let_in()
+	if is_voting:
+		_run_vote(delta)
 	if _joining_for < 0.0:
 		return
 	_joining_for += delta
@@ -113,13 +145,16 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, members, points, Tracks.open_ones())
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones())
 
 
 ## Host only.
 func start_game() -> void:
 	grid = clampi(maxi(members.size() + robots, members.values().max() + 1), SMALLEST_GRID, BIGGEST_GRID)
 	is_playing = true
+	is_voting = false
+	game_number += 1
+	_forget_loaded()
 	update_lobby()
 	started.emit(level)
 
@@ -127,6 +162,7 @@ func start_game() -> void:
 ## Host only: ends the level but stays connected.
 func return_to_lobby() -> void:
 	is_playing = false
+	is_voting = false
 	update_lobby()
 	back_in_lobby.emit()
 
@@ -164,6 +200,7 @@ func leave() -> void:
 	doorway.close()
 	code = ""
 	is_playing = false
+	is_voting = false
 	members = {}
 	names = {}
 	points = {}
@@ -215,6 +252,8 @@ func _ask_to_join(version: int) -> void:
 		members[id] = slot
 		names.erase(slot)
 		update_lobby()
+		if is_voting:
+			_share_votes()
 
 
 @rpc("authority", "reliable")
@@ -223,9 +262,11 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, new_members: Dictionary, new_points: Dictionary, new_open: int) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
+	var is_another := number != game_number
+	game_number = number
 	_joining_for = -1.0
 	level = new_level
 	robots = new_robots
@@ -235,7 +276,10 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 	members = new_members
 	points = new_points
 	open_tracks = new_open
-	if playing and not was_playing:
+	if is_another or not playing:
+		is_voting = false
+		_forget_loaded()
+	if playing and (is_another or not was_playing):
 		started.emit(level)
 	elif was_playing and not playing:
 		back_in_lobby.emit()
@@ -286,6 +330,155 @@ func _tell_names(new_names: Dictionary) -> void:
 	lobby_changed.emit()
 
 
+#region Waiting for each other to load
+
+func _forget_loaded() -> void:
+	loaded = []
+	is_everyone_in = false
+	_waited = 0.0
+
+
+## This PC has the level ready.
+func say_loaded() -> void:
+	if _is_host:
+		_hear_loaded(1, game_number)
+	else:
+		_ask_loaded.rpc_id(1, game_number)
+
+
+@rpc("any_peer", "reliable")
+func _ask_loaded(number: int) -> void:
+	if multiplayer.is_server():
+		_hear_loaded(multiplayer.get_remote_sender_id(), number)
+
+
+func _hear_loaded(id: int, number: int) -> void:
+	if number == game_number and id in members and id not in loaded:
+		loaded.append(id)
+		_check_loaded()
+
+
+func _check_loaded() -> void:
+	if not _is_host or not is_playing:
+		return
+	if is_everyone_in or members.keys().all(func(id: int) -> bool: return id in loaded):
+		_let_in()
+	else:
+		_share_loaded()
+
+
+func _let_in() -> void:
+	is_everyone_in = true
+	_share_loaded()
+
+
+func _share_loaded() -> void:
+	loading_changed.emit()
+	for id: int in members:
+		if id != 1:
+			_tell_loaded.rpc_id(id, game_number, loaded, is_everyone_in)
+
+
+@rpc("authority", "reliable")
+func _tell_loaded(number: int, who: Array, is_everyone: bool) -> void:
+	if number == game_number:
+		loaded = who
+		is_everyone_in = is_everyone
+		loading_changed.emit()
+
+
+## Those everyone is waiting for.
+func still_loading() -> Array[String]:
+	var found: Array[String] = []
+	for id: int in members:
+		if id not in loaded:
+			found.append(name_of(members[id]))
+	return found
+
+#endregion
+
+#region Voting for the next map
+
+## Host only: the race is over, so everyone picks where to go next.
+func open_vote() -> void:
+	is_voting = true
+	votes = {}
+	vote_winner = -1
+	vote_left = VOTE_SECONDS
+	_share_votes()
+
+
+func can_go_to(which: int) -> bool:
+	return Tracks.is_open(which) if _is_host else open_tracks >> which & 1 == 1
+
+
+func vote(which: int) -> void:
+	if _is_host:
+		_count_vote(1, which)
+	else:
+		_ask_vote.rpc_id(1, which)
+
+
+@rpc("any_peer", "reliable")
+func _ask_vote(which: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and id in members:
+		_count_vote(id, which)
+
+
+func _count_vote(id: int, which: int) -> void:
+	if not is_voting or vote_winner >= 0 or which not in Tracks.after_a_race() or not can_go_to(which) or votes.get(id) == which:
+		return
+	votes[id] = which
+	if votes.size() >= members.size():
+		vote_left = minf(vote_left, ALL_IN_SECONDS)
+	_share_votes()
+
+
+func _share_votes() -> void:
+	vote_changed.emit()
+	for id: int in members:
+		if id != 1:
+			_tell_votes.rpc_id(id, votes, vote_left, vote_winner)
+
+
+@rpc("authority", "reliable")
+func _tell_votes(new_votes: Dictionary, left: float, winner: int) -> void:
+	is_voting = true
+	votes = new_votes
+	vote_left = left
+	vote_winner = winner
+	vote_changed.emit()
+
+
+func _run_vote(delta: float) -> void:
+	vote_left = maxf(vote_left - delta, 0.0)
+	if vote_left > 0.0 or not _is_host:
+		return
+	if vote_winner < 0:
+		vote_winner = _most_wanted().pick_random()
+		vote_left = WINNER_SECONDS
+		_share_votes()
+	elif vote_winner == Tracks.BREAK_ROOM:
+		return_to_lobby()
+	else:
+		level = vote_winner
+		start_game()
+
+
+## The maps with the most votes. Without any, it's back to the Break Room.
+func _most_wanted() -> Array[int]:
+	var counts := {}
+	for which: int in votes.values():
+		counts[which] = counts.get(which, 0) + 1
+	var best: Array[int] = []
+	for which: int in counts:
+		if counts[which] == counts.values().max():
+			best.append(which)
+	return best if best else [Tracks.BREAK_ROOM] as Array[int]
+
+#endregion
+
 func _free_slot() -> int:
 	for slot in (grid if is_playing else MOST_PLAYERS):
 		if slot not in members.values():
@@ -307,6 +500,10 @@ func _on_peer_disconnected(id: int) -> void:
 		members.erase(id)
 		points.erase(id)
 		update_lobby()
+		if votes.erase(id):
+			_share_votes()
+		loaded.erase(id)
+		_check_loaded()
 
 
 func _lose(reason: String) -> void:

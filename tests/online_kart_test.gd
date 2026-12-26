@@ -78,6 +78,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_check("guest is thrown out by a crash", notes.crashed_out)
 
 	# The guest picks up a cone and throws it.
+	for name: String in ["Vehicle0", "Vehicle1"]:
+		_box("ParkedKarts/" + name).place_at(Vector3(-20 - 8 * int(name.right(1)), 1.0, 20), 0.0)
 	await _until(func() -> bool: return guest.state == 0, 8.0)
 	var cone: Node3D = _box("Cones/Slalom0")
 	guest.place_at(Vector3(-20, 0.1, 40), 0.0)

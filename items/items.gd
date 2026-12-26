@@ -3,9 +3,11 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD, KABOOM, WRECKED }
 
 const CRATE_REACH := 1.7
+## How often a crate holds something only this place has.
+const EXTRAS_CHANCE := 0.3
 const SPOTS_EVERY := 0.1
 ## Places of loose things are sent in steps this small, in parts of a metre.
 const PLACE_STEPS := 64.0
@@ -85,22 +87,32 @@ const BLAST_AIM := 0.8
 const BLAST_SPEED := 9.0
 const BLAST_RECOIL := 8.0
 const NUTS := 10
-const NUT_SPEED := 30.0
-const BALL_SPEED := 27.0
-const BALL_FALL := 9.0
-const BALL_SECONDS := 2.5
-## From the driver's seat, balls look for someone this far away and this close
-## to straight ahead.
-const DRIVE_BY_RANGE := 38.0
-const DRIVE_BY_AIM := 0.95
+## From the driver's seat, shots look for someone this far away.
+const DRIVE_BY_RANGE: Array[float] = [0.0, 38.0, 60.0, 55.0, 130.0, 70.0]
+## A shot this close to a driver hits them, even if it misses the kart.
+const BULLET_SHOVE := 0.35
+const BULLET_RATTLE := 0.45
+const SLUG_SPEED := 13.0
+const SLUG_REACH := 0.95
+const ROCKET_POWER := 1.0
+const SHELL_POWER := 1.25
+const GUN_RELOAD := 0.09
+const CANNON_RELOAD := 1.7
+const CANNON_RECOIL := 3.5
+const SPREAD := 0.012
+const MOST_SHOT_SOUNDS := 10
 const BALL_SHOVE := 1.5
 ## Hits in a row that spin a kart out, and how many wear off each second.
 const RATTLED_AT := 6.0
+## This many bullets in a driver, and out they go.
+const PEPPERED_AT := 9.0
+const PEPPER_WEARS_OFF := 1.5
 const RATTLES_OFF := 1.4
 
 const JET_SECONDS := 15.0
-const JET_KART_PUSH := 15.0
-const JET_KART_CLIMB := 2.6
+## How it yanks a driver out: this far up at once, and this fast from there.
+const JET_YANK := 1.5
+const JET_YANK_SPEED := 9.0
 
 const GLUE_RANGE := 18.0
 const GLUE_AIM := 0.6
@@ -152,12 +164,12 @@ class Rope:
 	var other: Kart
 	var age := 0.0
 
-## A nut or tennis ball in flight. Every PC flies its own; only the host's hurt.
+## Anything a gun shoots, in flight. Every PC flies its own; only the host's hurt.
 class Shot:
 	var node: MeshInstance3D
 	var speed: Vector3
 	var left: float
-	var is_ball := false
+	var kind := Weapon.Shot.NUTS
 	var by: Dummy
 	var bounces := 0
 	## Whoever shot it, and what they sit in.
@@ -174,6 +186,8 @@ var _was_limp := {}
 ## Karts in the middle of a leap, and for how long.
 var _leaps := {}
 var _shots: Array[Shot] = []
+var _shot_sounds: Array[AudioStreamPlayer3D] = []
+var _next_sound := 0
 ## Seconds until each dummy can shoot again.
 var _since_spots := 0.0
 var _reloads := {}
@@ -182,6 +196,7 @@ var _reloads := {}
 var _golden := {}
 var _ammo := {}
 var _rattled := {}
+var _peppered := {}
 var _spots: Array[WeaponSpot] = []
 
 static var _shot_meshes: Array[Mesh] = []
@@ -198,6 +213,7 @@ func _ready() -> void:
 		spot.away_for = spot.seconds
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		kart.crashed.connect(_on_kart_crashed.bind(kart))
+		kart.wrecked.connect(_on_wrecked.bind(kart))
 		kart.lost_wheel.connect(func(at: Vector3) -> void: happen(Event.WHEEL, at + Vector3.UP * 0.6))
 
 
@@ -242,6 +258,10 @@ func _physics_process(delta: float) -> void:
 		rope.age += delta
 		_run_rope(rope, delta)
 	_run_leaps(delta)
+	for driver: Variant in _peppered.keys():
+		_peppered[driver] -= PEPPER_WEARS_OFF * delta
+		if _peppered[driver] <= 0.0 or not is_instance_valid(driver) or driver.kart == null:
+			_peppered.erase(driver)
 	for kart: Kart in _rattled.keys():
 		_rattled[kart] -= RATTLES_OFF * delta
 		if _rattled[kart] <= 0.0:
@@ -257,7 +277,7 @@ func _run_crates(delta: float) -> void:
 		if crate.is_here:
 			var taker := _who_touches(crate.global_position, CRATE_REACH, takers)
 			if taker:
-				taker.item = Item.draw(_level.place_share(taker))
+				taker.item = Item.draw(_level.place_share(taker)) if _level.crate_extras.is_empty() or randf() > EXTRAS_CHANCE else _level.crate_extras.pick_random()
 				crate.is_here = false
 				crate.away_left = ItemCrate.SECONDS_AWAY
 		else:
@@ -343,15 +363,16 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 		_reloads[dummy] -= delta
 		if _reloads[dummy] <= 0.0:
 			_reloads.erase(dummy)
+	if has_turret(dummy) and dummy.swing_held and (dummy.item == Item.Kind.NONE or Weapon.is_gun(dummy.item)):
+		_fire_turret(dummy)
 	if Weapon.is_gun(dummy.item):
-		if dummy.item == Item.Kind.TENNIS and dummy.swing_held:
+		if dummy.item in Weapon.AUTOMATIC and dummy.swing_held:
 			_shoot(dummy)
 	else:
 		_ammo.erase(dummy)
 	if dummy.is_jetting:
-		_push_jet(dummy)
 		dummy.item_left -= delta
-		if dummy.item_left <= 0.0:
+		if dummy.item_left <= 0.0 or dummy.kart:
 			dummy.is_jetting = false
 			happen(Event.POP, dummy.torso.global_position)
 	if dummy.is_pied:
@@ -458,6 +479,8 @@ func use(dummy: Dummy, backwards := false) -> void:
 			_shoot(dummy)
 		elif kind == Item.Kind.JETPACK and not (dummy.is_wrapped or dummy.is_blowing or dummy.is_fizzing or dummy.is_jetting):
 			dummy.item = Item.Kind.NONE
+			if dummy.kart:
+				_yank_out(dummy)
 			dummy.is_jetting = true
 			dummy.item_left = JET_SECONDS
 			happen(Event.IGNITE, dummy.torso.global_position)
@@ -603,10 +626,11 @@ func _pull_glue(rope: Rope) -> void:
 	_push_kart(rope.other, -way * pull * (1.0 - share))
 
 
-func _push_jet(dummy: Dummy) -> void:
-	if dummy.kart:
-		var lift := 24.0 if dummy.kart.linear_velocity.y < JET_KART_CLIMB else 12.0
-		_push_kart(dummy.kart, -dummy.kart.global_basis.z.slide(Vector3.UP) * JET_KART_PUSH + Vector3.UP * lift)
+## The jetpack goes. The kart stays.
+func _yank_out(dummy: Dummy) -> void:
+	var kart := dummy.kart
+	dummy.place_at(kart.global_position + Vector3.UP * JET_YANK * kart.size, kart.global_rotation.y)
+	dummy.velocity = kart.linear_velocity + Vector3.UP * JET_YANK_SPEED
 
 
 ## The kart in front, or else the closest one, and whatever is next to it.
@@ -648,7 +672,7 @@ func _glue(dummy: Dummy, pair: Array) -> void:
 ## Karts copied from the host already move the way it says.
 func _push_kart(kart: Kart, push: Vector3) -> void:
 	if kart and not kart.is_puppet:
-		kart.apply_central_force(push * kart.mass)
+		kart.apply_central_force(push * kart.mass * kart.push_share())
 
 
 ## Other PCs only: what items do to the kart driven here, without waiting to be
@@ -660,8 +684,6 @@ func _push_own_kart() -> void:
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.is_blowing:
 			_blow_karts(dummy)
-		if dummy.is_jetting:
-			_push_jet(dummy)
 
 
 func _cut(rope: Rope) -> void:
@@ -826,26 +848,64 @@ func _run_soda(soda: Thing, delta: float) -> void:
 
 
 ## Throws karts and people away from a point.
-func explode(at: Vector3) -> void:
-	happen(Event.BANG, at)
+func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) -> void:
+	happen(what, at)
 	var drivers := []
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		var push := _bang_push(at, kart.global_position)
+		var push := _bang_push(at, kart.global_position) * power
 		if push != Vector3.ZERO:
-			if kart.driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT:
-				drivers.append(kart.driver)
-				kart.driver.knock_out(kart.linear_velocity * 0.6 + push + Vector3.UP * 4.0)
-			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push)
-			kart.dent(0.5)
+			var driver := kart.driver
+			if driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor):
+				drivers.append(driver)
+				driver.knock_out(kart.linear_velocity * 0.6 + push + Vector3.UP * 4.0)
+			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push * kart.push_share())
+			kart.bang(0.5 * power)
+			if by and driver and driver != by and driver.kart == null:
+				_blame(by, driver)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _bang_push(at, dummy.torso.global_position)
 		if dummy.kart == null and dummy not in drivers and push != Vector3.ZERO:
-			dummy.knock_out(push + Vector3.UP * 3.0)
+			dummy.knock_out(push * power + Vector3.UP * 3.0)
+			if by:
+				dummy.wound(2.5 * (1.0 - dummy.torso.global_position.distance_to(at) / BANG_RANGE))
+				if dummy != by:
+					_blame(by, dummy)
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
 		var push := _bang_push(at, prop.global_position)
 		if push != Vector3.ZERO:
 			prop.sleeping = false
 			prop.linear_velocity += push * 1.3
+			if prop.has_method("go_off"):
+				prop.go_off(by, 0.25)
+
+
+## Whoever did it hears about it, and so does the victim.
+func _blame(by: Dummy, victim: Dummy) -> void:
+	victim.wronged.emit(by)
+	victim.punched.emit(by)
+	tell_hit(by)
+	get_tree().call_group("feats", "credit", by, "shot_down")
+	get_tree().call_group("crowd", "see_punch", by, victim)
+
+
+## Only for whoever fired: a mark on the crosshair.
+func tell_hit(by: Dummy) -> void:
+	if by == _level.player:
+		_mark_hit()
+	elif _level.sync:
+		var id := _level.sync.id_of(by)
+		if id > 1:
+			_mark_hit.rpc_id(id)
+
+
+@rpc("authority", "unreliable")
+func _mark_hit() -> void:
+	if _level.crosshair:
+		_level.crosshair.mark()
+
+
+func _on_wrecked(kart: Kart) -> void:
+	happen(Event.WRECKED, kart.global_position + Vector3.UP)
 
 
 func _bang_push(at: Vector3, where: Vector3) -> Vector3:
@@ -1013,6 +1073,7 @@ func _throw_back(at: Vector3, but: Dummy, strength: float, throws_out: float) ->
 
 ## Changes a kart's speed at once, on the PC that drives it too.
 func shove(kart: Kart, push: Vector3) -> void:
+	push *= kart.push_share()
 	kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push)
 	if _level.sync:
 		happen(Event.SHOVE, push, get_tree().get_nodes_in_group("karts").find(kart))
@@ -1198,52 +1259,100 @@ func _run_pie(pie: Thing, delta: float) -> void:
 #region Guns
 
 func _shoot(dummy: Dummy) -> void:
+	if has_turret(dummy):
+		return
 	if dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] or dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
 	_reloads[dummy] = Weapon.RELOAD[dummy.item]
-	var gun := dummy.item
-	if not _level.has_endless_ammo:
-		_ammo[dummy] = _ammo.get(dummy, Weapon.AMMO[gun]) - 1
-		if _ammo[dummy] <= 0:
-			dummy.item = Item.Kind.NONE
-	var way := way_of(dummy)
-	# The camera looks down from behind, so level is a bit above where it points.
-	way.y = clampf(dummy.aim.y + Dummy.CAMERA_TILT, -0.4, 0.9) if dummy.aim.length() > 0.1 else 0.06
-	way = way.normalized()
-	var from := dummy.global_position + Vector3.UP * 0.95 + way * 0.75 + way.cross(Vector3.UP).normalized() * 0.2
+	var kind: Weapon.Shot = Weapon.SHOT_OF[dummy.item]
+	var aims_well := dummy.is_aiming()
+	var from: Vector3
 	if dummy.kart:
 		from = dummy.torso.global_position + Vector3.UP * 0.35
-		way = _drive_by_way(dummy, from)
-		from += way * 0.75
-	var is_ball := gun == Item.Kind.TENNIS
-	# Degrees left and up, what kind of shot, and the kart it came from.
-	var packed := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z))), 360) + (roundi(rad_to_deg(asin(way.y))) + 90) * 1000 + int(is_ball) * 1000000 + (get_tree().get_nodes_in_group("karts").find(dummy.kart) + 1 if dummy.kart else 0) * 10000000
-	happen(Event.SHOT, from, packed)
-	if is_ball:
-		_shots.back().by = dummy
-		_shots.back().skips.append(dummy.get_rid())
 	else:
+		var ahead := way_of(dummy)
+		from = dummy.global_position + Vector3.UP * 0.95 + ahead * 0.35 + ahead.cross(Vector3.UP).normalized() * 0.3
+	var way := _way_to_shoot(dummy, from, kind)
+	from += way * (0.75 if dummy.kart else 0.4)
+	if kind == Weapon.Shot.BULLET:
+		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6))
+	if not _level.has_endless_ammo:
+		_ammo[dummy] = _ammo.get(dummy, Weapon.AMMO[dummy.item]) - 1
+		if _ammo[dummy] <= 0:
+			dummy.item = Item.Kind.NONE
+	_fire(dummy, from, way, kind)
+	if kind == Weapon.Shot.NUTS:
 		_blast(dummy, from, way)
 
 
-## Where the driver looks, bent towards whoever is about there.
-func _drive_by_way(dummy: Dummy, from: Vector3) -> Vector3:
-	var way := dummy.aim.slide(Vector3.UP).normalized() if dummy.follows_aim and dummy.aim.length() > 0.1 else way_of(dummy).slide(Vector3.UP).normalized()
-	var best := DRIVE_BY_AIM
-	var found := way + Vector3.UP * 0.05
+func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void:
+	happen(Event.SHOT, from, _pack_shot(way, kind, dummy.kart))
+	if kind != Weapon.Shot.NUTS:
+		_shots.back().by = dummy
+		_shots.back().skips.append_array(Aiming.bodies(dummy))
+
+
+## Sitting at something with a gun on top. That goes before the one in hand.
+static func has_turret(dummy: Dummy) -> bool:
+	return dummy.state == Dummy.State.DRIVING and dummy.kart.barrel != null
+
+
+## The gun on top of a humvee, or a tank's.
+func _fire_turret(dummy: Dummy) -> void:
+	if dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
+		return
+	var kart := dummy.kart
+	var is_cannon := kart.stats.gun == KartStats.Gun.CANNON
+	_reloads[dummy] = CANNON_RELOAD if is_cannon else GUN_RELOAD
+	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.BULLET
+	var from := kart.muzzle()
+	var way := _bend(dummy, from, kart.way_of_gun(), kind, Weapon.HELP_DRIVING[kind])
+	if is_cannon:
+		kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -way.slide(kart.up) * CANNON_RECOIL)
+	else:
+		way = _astray(way, SPREAD)
+	_fire(dummy, from, way, kind)
+
+
+func _astray(way: Vector3, most: float) -> Vector3:
+	return (way + Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))).normalized()
+
+
+## At what the crosshair is on, or for robots, where they face.
+func _way_to_shoot(dummy: Dummy, from: Vector3, kind: Weapon.Shot) -> Vector3:
+	var helps := Weapon.HELP_DRIVING if dummy.kart else Weapon.HELP
+	if not dummy.follows_aim or dummy.aim.length() < 0.1:
+		return _bend(dummy, from, (way_of(dummy).slide(Vector3.UP).normalized() + Vector3.UP * 0.05).normalized(), kind, Weapon.HELP_DRIVING[kind])
+	var gap := Aiming.target(dummy) - from
+	var way := gap.normalized() if gap.length() > 1.5 else dummy.aim.normalized()
+	var bent := _bend(dummy, from, way, kind, helps[kind])
+	if bent != way:
+		return bent
+	# Up a little, for what falls.
+	var seconds := gap.length() / Weapon.SPEED[kind]
+	if Weapon.FALL[kind] > 0.0 and seconds < 1.5:
+		way = (gap + Vector3.UP * 0.5 * Weapon.FALL[kind] * seconds * seconds).normalized()
+	return way
+
+
+## Bends a shot towards whoever is about there, and to where they will be by
+## then.
+func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: float) -> Vector3:
+	var best := help
+	var found := way
+	var mine := dummy.kart.linear_velocity if dummy.kart else Vector3.ZERO
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if other == dummy or other.state == Dummy.State.LIMP and other.is_in_pieces:
 			continue
-		var gap := other.torso.global_position - from
+		var gap := (Aiming.middle_of(other) if other.kart else other.torso.global_position) - from
 		var straight := gap.normalized().dot(way)
-		if gap.length() > DRIVE_BY_RANGE or straight < best:
+		if gap.length() > DRIVE_BY_RANGE[kind] or straight < best:
 			continue
 		best = straight
-		# Where they will be by then, seen from this kart.
-		var speed := (other.kart.linear_velocity if other.kart else other.velocity) - dummy.kart.linear_velocity
-		var seconds := gap.length() / BALL_SPEED
-		found = gap + speed * seconds + Vector3.UP * (0.5 * BALL_FALL * seconds * seconds)
-	return found.normalized()
+		var speed := (other.kart.linear_velocity if other.kart else other.velocity) - mine
+		var seconds := gap.length() / Weapon.SPEED[kind]
+		found = (gap + speed * seconds + Vector3.UP * 0.5 * Weapon.FALL[kind] * seconds * seconds).normalized()
+	return found
 
 
 ## Everyone in front of the blunderbuss leaves, and so does whoever fired it.
@@ -1282,119 +1391,213 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 	dummy.velocity.y += 2.0
 
 
+## Hundredths of degrees left and up, what kind of shot, and the kart it came
+## from.
+func _pack_shot(way: Vector3, kind: Weapon.Shot, kart: Kart) -> int:
+	var turn := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z)) * 100.0), 36000)
+	var rise := roundi((rad_to_deg(asin(clampf(way.y, -1.0, 1.0))) + 90.0) * 100.0)
+	var seat := get_tree().get_nodes_in_group("karts").find(kart) + 1 if kart else 0
+	return turn | rise << 16 | kind << 32 | seat << 36
+
+
+static func shot_kind(packed: int) -> Weapon.Shot:
+	return (packed >> 32 & 15) as Weapon.Shot
+
+
 func _show_shot(from: Vector3, packed: int) -> void:
-	var turn := Basis.from_euler(Vector3(deg_to_rad(packed / 1000 % 1000 - 90), deg_to_rad(packed % 1000), 0.0))
-	@warning_ignore("integer_division")
-	var seat := packed / 10000000 - 1
+	var turn := Basis.from_euler(Vector3(deg_to_rad((packed >> 16 & 65535) / 100.0 - 90.0), deg_to_rad((packed & 65535) / 100.0), 0.0))
+	var seat := (packed >> 36 & 255) - 1
 	var kart: Kart = get_tree().get_nodes_in_group("karts")[seat] if seat >= 0 else null
 	var speed := kart.linear_velocity if kart else Vector3.ZERO
-	if is_ball_shot(packed):
-		_add_shot(true, from, -turn.z * BALL_SPEED + speed)
-		if kart:
-			_shots.back().skips.append(kart.get_rid())
-			if kart.driver:
-				_shots.back().skips.append(kart.driver.get_rid())
-				for part: RigidBody3D in kart.driver.get_node("Parts").get_children():
-					_shots.back().skips.append(part.get_rid())
+	var kind := shot_kind(packed)
+	var fast := Weapon.SPEED[kind]
+	if kart and kart.barrel:
+		kart.kick_gun(1.0 if kind == Weapon.Shot.SHELL else 0.25)
+	if kind != Weapon.Shot.NUTS:
+		_add_shot(kind, from, -turn.z * fast + speed)
+		if kart and kart.driver:
+			_shots.back().skips.append_array(Aiming.bodies(kart.driver))
 		return
 	for i in NUTS:
 		var spread := Vector3(randf_range(-0.22, 0.22), randf_range(-0.16, 0.16), -1.0).normalized()
-		_add_shot(false, from, turn * spread * NUT_SPEED * randf_range(0.7, 1.0) + speed)
+		_add_shot(kind, from, turn * spread * fast * randf_range(0.7, 1.0) + speed)
 
 
-## Tennis balls rather than nuts.
-static func is_ball_shot(packed: int) -> bool:
-	@warning_ignore("integer_division")
-	return packed / 1000000 % 10 == 1
+## Bullets come too fast for the whole circus, so they only make a noise and a
+## flash.
+func _show_gunfire(from: Vector3, kind: Weapon.Shot) -> void:
+	if _shot_sounds.size() < MOST_SHOT_SOUNDS:
+		var new_sound := AudioStreamPlayer3D.new()
+		new_sound.unit_size = 14.0
+		new_sound.max_distance = 220.0
+		add_child(new_sound)
+		_shot_sounds.append(new_sound)
+	_next_sound = (_next_sound + 1) % _shot_sounds.size()
+	var sound := _shot_sounds[_next_sound]
+	sound.stream = ShotLooks.SOUNDS[kind]
+	sound.volume_db = ShotLooks.LOUDNESS[kind]
+	sound.pitch_scale = randf_range(0.93, 1.08)
+	sound.global_position = from
+	sound.play()
+	add_child(ShotLooks.flash(from, kind))
 
 
-func _add_shot(is_ball: bool, from: Vector3, speed: Vector3) -> void:
-	if _shot_meshes.is_empty():
-		_shot_meshes = [_shot_mesh(false), _shot_mesh(true)]
+func _add_shot(kind: Weapon.Shot, from: Vector3, speed: Vector3) -> void:
 	var shot := Shot.new()
-	shot.is_ball = is_ball
+	shot.kind = kind
 	shot.speed = speed
-	shot.left = BALL_SECONDS if is_ball else 0.7
-	shot.node = MeshInstance3D.new()
-	shot.node.mesh = _shot_meshes[int(is_ball)]
-	shot.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shot.left = Weapon.SECONDS[kind]
+	shot.node = ShotLooks.new_shot(kind)
 	add_child(shot.node)
 	shot.node.global_position = from
+	ShotLooks.point(shot.node, kind, speed)
 	shot.node.reset_physics_interpolation()
 	_shots.append(shot)
-
-
-static func _shot_mesh(is_ball: bool) -> Mesh:
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.8, 0.95, 0.15) if is_ball else Color(0.6, 0.62, 0.68)
-	if is_ball:
-		var ball := SphereMesh.new()
-		ball.radius = 0.09
-		ball.height = 0.18
-		ball.radial_segments = 10
-		ball.rings = 5
-		ball.material = paint
-		return ball
-	var nut := CylinderMesh.new()
-	nut.top_radius = 0.07
-	nut.bottom_radius = 0.07
-	nut.height = 0.05
-	nut.radial_segments = 6
-	nut.rings = 0
-	nut.material = paint
-	return nut
 
 
 func _fly(shot: Shot, delta: float) -> void:
 	shot.left -= delta
 	if shot.left <= 0.0:
-		shot.node.queue_free()
-		_shots.erase(shot)
+		_end_shot(shot)
 		return
-	shot.speed.y -= BALL_FALL * delta
+	shot.speed.y -= Weapon.FALL[shot.kind] * delta
+	var is_new := shot.bounces == 0 and shot.kind != Weapon.Shot.NUTS
 	var from := shot.node.global_position
 	var step := shot.speed * delta
-	var mask := Dummy.WORLD | (Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS | Dummy.KARTS if shot.is_ball and shot.bounces == 0 else 0)
+	var mask := Dummy.WORLD | (Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS | Dummy.KARTS if is_new else 0)
+	var is_military := shot.kind > Weapon.Shot.BALL
+	if is_military:
+		mask |= Dummy.KART_SHELLS
 	var ray := PhysicsRayQueryParameters3D.create(from, from + step + step.normalized() * 0.09, mask)
 	if shot.bounces == 0:
 		ray.exclude = shot.skips
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if is_military:
+		var end: Vector3 = hit.position if hit else ray.to
+		var driver := Aiming.driver_between(get_tree(), shot.by if is_instance_valid(shot.by) else null, from, end, shot.skips)
+		if driver:
+			hit = {position = Geometry3D.get_closest_point_to_segment(driver.torso.global_position, from, end), normal = -step.normalized(), collider = driver}
 	if not hit:
 		shot.node.global_position = from + step
+		ShotLooks.point(shot.node, shot.kind, shot.speed)
 		return
 	shot.node.global_position = hit.position + hit.normal * 0.09
-	if is_host and shot.is_ball and shot.bounces == 0:
-		_land_ball(shot, hit.collider)
+	if is_host and is_new:
+		_land_shot(shot, hit.collider)
+	if is_military:
+		if shot.kind in [Weapon.Shot.BULLET, Weapon.Shot.SLUG]:
+			add_child(ShotLooks.puff(hit.position, hit.normal))
+		_end_shot(shot)
+		return
 	shot.bounces += 1
 	shot.speed = shot.speed.bounce(hit.normal) * 0.55
 
 
-func _land_ball(shot: Shot, what: Node) -> void:
+func _end_shot(shot: Shot) -> void:
+	shot.node.queue_free()
+	_shots.erase(shot)
+
+
+func _land_shot(shot: Shot, what: Node) -> void:
 	var way := shot.speed.slide(Vector3.UP).normalized()
+	var by: Dummy = shot.by if is_instance_valid(shot.by) else null
+	if shot.kind == Weapon.Shot.ROCKET or shot.kind == Weapon.Shot.SHELL:
+		# Off the ground a little, or everything behind the smallest bump is safe.
+		explode(shot.node.global_position + Vector3.UP * 0.2, by, ROCKET_POWER if shot.kind == Weapon.Shot.ROCKET else SHELL_POWER, Event.KABOOM)
+		return
+	if what is AnimatableBody3D and what.get_parent() is Kart:
+		what = what.get_parent()
+	if what is Dummy and what.kart:
+		if shot.kind == Weapon.Shot.SLUG:
+			_snipe(shot, what, way)
+			return
+		if shot.kind == Weapon.Shot.BULLET:
+			var kart: Kart = what.kart
+			_pepper(what, way, by)
+			_rattle(kart, way, shot)
+			return
+		what = what.kart
 	if what is Kart:
+		if shot.kind == Weapon.Shot.SLUG:
+			var driver: Dummy = what.driver
+			if driver and driver.torso.global_position.distance_to(shot.node.global_position) < SLUG_REACH:
+				_snipe(shot, driver, way)
+				return
+			happen(Event.CLANG, shot.node.global_position)
+			shove(what, way * 3.0)
+			what.bang(0.5)
+			if by and driver:
+				tell_hit(by)
+			return
+		if shot.kind == Weapon.Shot.BULLET and what.driver:
+			_pepper(what.driver, way, by, 0.5)
 		_rattle(what, way, shot)
 		return
 	var person := (what if what is Dummy else what.owner) as Dummy
 	if person == null:
-		if what is RigidBody3D:
+		if what.has_method("go_off"):
+			what.go_off(by)
+		elif what is RigidBody3D:
 			what.sleeping = false
-			what.linear_velocity += way * 3.0 + Vector3.UP
+			what.linear_velocity += way * (3.0 if shot.kind != Weapon.Shot.SLUG else 9.0) + Vector3.UP
 	elif person.blocks(way):
 		happen(Event.CLANG, shot.node.global_position)
-	elif is_instance_valid(shot.by):
-		person.pelt(shot.by, way)
+	elif shot.kind == Weapon.Shot.SLUG:
+		_snipe(shot, person, way)
+	elif by:
+		var was_up := person.state != Dummy.State.LIMP
+		person.pelt(by, way, 0.8 if shot.kind == Weapon.Shot.BULLET else 1.0)
+		if shot.kind == Weapon.Shot.BULLET and not person.is_unmovable:
+			tell_hit(by)
+			if was_up and person.state == Dummy.State.LIMP:
+				person.wound(2.0)
+				_blame(by, person)
+
+
+## Bullets only sting, but they add up.
+func _pepper(driver: Dummy, way: Vector3, by: Dummy, how_much := 1.0) -> void:
+	_peppered[driver] = _peppered.get(driver, 0.0) + how_much * (1.0 - 0.5 * driver.kart.stats.armor)
+	if _peppered[driver] < PEPPERED_AT:
+		return
+	_peppered.erase(driver)
+	happen(Event.HAYMAKER, driver.torso.global_position + Vector3.UP * 0.6)
+	driver.knock_out(driver.kart.linear_velocity * 0.6 + way * 6.0 + Vector3.UP * 6.0)
+	if by:
+		_blame(by, driver)
+
+
+## The long one. Nobody stays sitting.
+func _snipe(shot: Shot, victim: Dummy, way: Vector3) -> void:
+	var at := victim.torso.global_position + Vector3.UP * 0.6
+	if victim.is_unmovable:
+		happen(Event.UNMOVED, at)
+		return
+	happen(Event.HAYMAKER, at)
+	victim.knock_out(way * SLUG_SPEED + Vector3.UP * 5.5)
+	victim.wound(2.0)
+	if is_instance_valid(shot.by):
+		_blame(shot.by, victim)
+		get_tree().call_group("feats", "credit", shot.by, "sniped")
+		if shot.by.global_position.distance_to(victim.global_position) > 100.0:
+			get_tree().call_group("feats", "credit", shot.by, "long_shots")
+
 
 ## One ball is nothing, but a driver can only take so many.
 func _rattle(kart: Kart, way: Vector3, shot: Shot) -> void:
-	happen(Event.DONK, shot.node.global_position)
-	if _level.feats and is_instance_valid(shot.by):
+	var is_bullet := shot.kind == Weapon.Shot.BULLET
+	if is_bullet:
+		if is_instance_valid(shot.by) and kart.driver:
+			tell_hit(shot.by)
+	else:
+		happen(Event.DONK, shot.node.global_position)
+	if not is_bullet and _level.feats and is_instance_valid(shot.by):
 		_level.feats.credit(shot.by, "kart_balls")
 	if kart.driver and kart.driver.is_wrapped:
 		return
-	shove(kart, way * BALL_SHOVE)
+	shove(kart, way * (BULLET_SHOVE if is_bullet else BALL_SHOVE))
 	if kart.driver == null:
 		return
-	_rattled[kart] = _rattled.get(kart, 0.0) + 1.0
+	_rattled[kart] = _rattled.get(kart, 0.0) + (BULLET_RATTLE if is_bullet else 1.0) * (1.0 - kart.stats.armor)
 	if _rattled[kart] < RATTLED_AT or kart.is_slipping():
 		return
 	_rattled.erase(kart)
@@ -1429,6 +1632,9 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 			spurred.spur()
 	if what == Event.SHOT:
 		_show_shot(where, which)
+		if shot_kind(which) > Weapon.Shot.BALL:
+			_show_gunfire(where, shot_kind(which))
+			return
 	if what == Event.MALFUNCTION:
 		Malfunction.start(_level)
 		return
@@ -1443,13 +1649,15 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 			return
 	if what == Event.PECK:
 		_feel_peck(get_tree().get_nodes_in_group("karts")[which], where)
-	elif what == Event.BANG and not is_host:
+	elif what in [Event.BANG, Event.KABOOM] and not is_host:
 		for near: Kart in get_tree().get_nodes_in_group("karts"):
 			if not near.is_puppet:
-				near.shift(Vector3.ZERO, Quaternion.IDENTITY, _bang_push(where, near.global_position))
+				near.shift(Vector3.ZERO, Quaternion.IDENTITY, _bang_push(where, near.global_position) * near.push_share())
 	elif what in [Event.JAB, Event.SQUAWK] and not is_host:
 		@warning_ignore("integer_division")
 		_show_reeling(where, deg_to_rad(which % 1000), (which / 1000) / 10.0)
+	if what in [Event.BANG, Event.KABOOM]:
+		get_tree().call_group("cameras", "shake", where, 1.0)
 	var effect: Node3D = preload("res://items/effect.tscn").instantiate()
 	add_child(effect)
 	effect.global_position = where

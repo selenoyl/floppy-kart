@@ -10,6 +10,8 @@ const PROGRESS_ENDS := Color(0.95, 0.2, 0.15)
 const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
+## Things to drive that nobody starts a race in. They stand about in the level.
+const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres")]
 
 ## Set before adding the level to play with others.
 var online: Online
@@ -17,11 +19,17 @@ var online: Online
 var is_show := false
 ## Guns run dry out on the tracks.
 var has_endless_ammo := false
+## What crates hold here now and then, besides the usual.
+var crate_extras: Array[Item.Kind] = []
+## How far people can zoom in here.
+var zoom := 1.0
 var sync: WorldSync
 var items: Items
 var coins: Coins
 ## People beside the track, if there are any.
 var crowd: Crowd
+## Where the player's shots will go. Not there behind the start menu.
+var crosshair: Crosshair
 ## Not there behind the start menu.
 var feats: FeatWatcher
 
@@ -61,12 +69,18 @@ func _ready() -> void:
 			player.get_in(first_kart())
 		else:
 			player.position = spot(0)
+	FarThings.hide_in(self, zoom)
 	if is_show:
 		_be_a_show()
 	else:
 		feats = FeatWatcher.new()
 		feats.name = "Feats"
 		add_child(feats)
+		crosshair = Crosshair.new()
+		crosshair.name = "Crosshair"
+		crosshair.level = self
+		$HUD.add_child(crosshair)
+		$HUD.move_child(crosshair, 0)
 
 
 func _process(_delta: float) -> void:
@@ -128,6 +142,16 @@ func _physics_process(_delta: float) -> void:
 ## The kart the player starts in when alone.
 func first_kart() -> Kart:
 	return $Kart
+
+
+## Everything there is to drive, by number, to tell other PCs.
+func stats_number(stats: KartStats) -> int:
+	var number := garage.find(stats)
+	return number if number >= 0 else garage.size() + MOTOR_POOL.find(stats)
+
+
+func stats_from(number: int) -> KartStats:
+	return garage[number] if number < garage.size() else MOTOR_POOL[number - garage.size()]
 
 
 ## What goes wrong here when someone sets off a malfunction.
@@ -227,7 +251,7 @@ func press(dummy: Dummy, presses: int) -> void:
 		items.drop(dummy)
 	if presses & PlayerInput.RESET:
 		_reset(dummy)
-	if presses & PlayerInput.NEXT_KART and dummy.kart:
+	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats in garage:
 		dummy.kart.stats = garage[(garage.find(dummy.kart.stats) + 1) % garage.size()]
 		if dummy == player:
 			_on_kart_changed(dummy.kart)

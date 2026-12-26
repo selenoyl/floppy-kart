@@ -32,6 +32,10 @@ const BACK := 52
 const EYES_AT := Vector3(0, 2.9, -0.3)
 const LOOKS_AT := Vector3(0, 0.88, 1.75)
 const NAMES_SEEN_FROM := 4.5
+## Where people end up when they leave, from the stool, and how close to it
+## counts as still sitting there.
+const STEP_BACK := 0.85
+const STILL_ON_STOOL := 0.5
 
 ## What everyone knows about a seat.
 class Place:
@@ -376,6 +380,7 @@ func _empty(seat: int) -> void:
 	var was_playing := _game.is_playing()
 	var was_turn := _game.turn
 	var chips := _game.leave(seat)
+	_help_up(_dummy_of(who) if who > 0 else null, seat)
 	_owners[seat] = NOBODY
 	_said[seat] = ""
 	_pay_out(who, chips)
@@ -383,6 +388,13 @@ func _empty(seat: int) -> void:
 		_after_move()
 	else:
 		_share()
+
+
+## Puts whoever still sits there on their feet behind the stool, not inside it.
+func _help_up(dummy: Dummy, seat: int) -> void:
+	if dummy and dummy.state == Dummy.State.ON_FOOT and (dummy.global_position - stool_at(seat)).slide(Vector3.UP).length() < STILL_ON_STOOL:
+		dummy.stool = Vector3.INF
+		dummy.place_at(to_global(Basis(Vector3.UP, turn_of(seat)) * Vector3(0, 0, STOOL_AT + STEP_BACK) + Vector3.UP * 0.05), yaw_at(seat))
 
 
 func _pay_out(who: int, coins: int) -> void:
@@ -455,6 +467,8 @@ func _show(news: Array) -> void:
 		_at_stake = places[mine].chips + (places[mine].put_in if stage != PokerGame.Stage.SHOWDOWN else 0)
 		if had != mine:
 			_level.player.place_at(stool_at(mine), yaw_at(mine))
+	elif had >= 0:
+		_help_up(_level.player, had)
 	_draw_table()
 	page.refresh()
 

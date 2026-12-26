@@ -3,10 +3,10 @@ extends CanvasLayer
 ## Something in the building breaks for a while, for everyone at once. What it
 ## is depends on the level.
 
-enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE }
+enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, RAID }
 
 const SECONDS := 9.0
-const NAMES: Array[String] = ["Gravity offline", "Floor test running", "Ball machine overflowing", "Chicken stampede"]
+const NAMES: Array[String] = ["Gravity offline", "Floor test running", "Ball machine overflowing", "Chicken stampede", "Artillery drill"]
 const LOW_GRAVITY := 4.0
 const SECONDS_BETWEEN_THUMPS := 1.5
 const THUMP := 7.0
@@ -68,6 +68,8 @@ func _ready() -> void:
 		stampede.level = _level
 		stampede.seconds = SECONDS
 		add_child(stampede)
+	if _kind == Kind.RAID:
+		_level.get_node("Barrage").raid()
 	if _kind == Kind.GRAVITY:
 		_gravity = PhysicsServer3D.area_get_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY)
 		PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, LOW_GRAVITY)

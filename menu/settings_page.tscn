@@ -113,6 +113,10 @@ text = "Fullscreen"
 layout_mode = 2
 text = "Low detail (faster)"
 
+[node name="Direct3D" type="CheckButton" parent="."]
+layout_mode = 2
+text = "Direct3D graphics (next start)"
+
 [node name="Back" type="Button" parent="."]
 layout_mode = 2
 text = "Back"

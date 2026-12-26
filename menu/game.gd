@@ -8,9 +8,11 @@ var _room: BreakRoom
 var _backdrop: Node
 var _music := Music.new()
 var _loading := LoadingScreen.new()
+var _next := NextMap.new()
 ## Goes up whenever something else is opened, so that a load in progress knows
 ## nobody is waiting for it any more.
 var _opened := 0
+var _last_level := 0
 ## Levels stay in memory once loaded.
 var _scenes := {}
 
@@ -26,8 +28,10 @@ func _ready() -> void:
 	Settings.apply_screen()
 	Settings.apply_sound()
 	add_child(_music)
+	add_child(_next)
 	add_child(_loading)
 	add_child(FeatToast.new())
+	add_child(Watchdog.new())
 	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
@@ -43,13 +47,21 @@ func _ready() -> void:
 	_menu.map_picked.connect(_pick_map)
 	_menu.back_to_room.connect(_close_lobby_page)
 	_pause.to_lobby.connect(online.return_to_lobby)
+	_next.online = online
+	_next.picked.connect(_go_to_next)
+	_next.left.connect(back_to_menu)
+	_next.edited.connect(_edit_lobby)
+	online.vote_changed.connect(_show_vote)
 	online.started.connect(_start_level.bind(true))
 	online.joined_lobby.connect(_open_lobby)
 	online.lobby_changed.connect(_show_lobby)
 	# The level is still busy when it says it is over.
 	online.back_in_lobby.connect(_open_lobby, CONNECT_DEFERRED)
 	online.lost.connect(back_to_menu, CONNECT_DEFERRED)
+	Settings.forget_old_shaders()
 	back_to_menu()
+	if CrashPage.is_needed():
+		add_child(CrashPage.new())
 
 
 ## Every button in the menus ticks when highlighted and clicks when pressed.
@@ -69,6 +81,8 @@ func _highlight(button: BaseButton) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _next.visible:
+		return
 	if event.is_action_pressed("pause") and _room:
 		if _menu.visible:
 			_close_lobby_page()
@@ -90,14 +104,49 @@ func back_to_menu(message := "") -> void:
 	_backdrop = Backdrop.next()
 	add_child(_backdrop)
 	Settings.apply_detail(get_tree())
+	Watchdog.place = "start menu"
 	_music.level = null
 	_music.start(Music.FOR_MENU)
 	_loading.close()
 	_menu.open(message)
 
 
+## Alone, after a race.
+func _choose_next() -> void:
+	Watchdog.place = "picking the next map"
+	_put_away_controls()
+	_next.open(_last_level, _level)
+
+
+func _go_to_next(which: int) -> void:
+	if online.is_online():
+		online.vote(which)
+	else:
+		_menu.remember(which)
+		_close_level()
+		_start_level(which, false)
+
+
+## Online, after a race.
+func _show_vote() -> void:
+	if _level == null or _loading.visible:
+		return
+	if not _next.visible:
+		_put_away_controls()
+		_next.open(online.level, _level)
+	_next.refresh()
+
+
+func _put_away_controls() -> void:
+	_pause.hide()
+	_level.set_listening(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _close_level() -> void:
 	_opened += 1
+	online.loading_changed.emit()
+	_next.close()
 	get_tree().paused = false
 	_pause.hide()
 	if _level:
@@ -185,6 +234,7 @@ func _edit_lobby(level_step: int, robots_step: int, laps_step: int) -> void:
 	online.robots = Settings.robots
 	online.laps = Settings.laps
 	online.update_lobby()
+	_next.refresh()
 
 
 ## Host only: straight from the carousel.
@@ -208,7 +258,10 @@ func _cancel_joining() -> void:
 
 func _start_level(which: int, with_others: bool) -> void:
 	_menu.close()
+	if _level:
+		_close_level()
 	_close_room()
+	_last_level = which
 	# Its karts and people would get mixed up with the level's.
 	if _backdrop:
 		_backdrop.free()
@@ -218,11 +271,14 @@ func _start_level(which: int, with_others: bool) -> void:
 	if scene == null:
 		return
 	_level = scene.instantiate()
-	_level.name = "Level"
+	# Its own name every time, so messages from the last race don't end up in it.
+	_level.name = "Level%d" % (online.game_number if with_others else 0)
 	# This node keeps running while paused, but the level must not.
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if with_others:
 		_level.online = online
+	if _level is RaceTrack and not with_others:
+		_level.race_over.connect(_choose_next)
 	if _level is BreakRoom:
 		_level.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_level)
@@ -239,18 +295,15 @@ func _load(which: int) -> PackedScene:
 		return load(path)
 	var mine := _opened
 	_loading.open(Tracks.NAMES[which])
+	Watchdog.place = "loading " + Tracks.NAMES[which]
+	# Reading it takes one long frame, and building it another. Not in another
+	# thread: that saves next to nothing, and Godot warns about it.
+	for i in 3:
+		await get_tree().process_frame
 	if path not in _scenes:
-		ResourceLoader.load_threaded_request(path, "", true)
-	while path not in _scenes:
-		var share := []
-		if ResourceLoader.load_threaded_get_status(path, share) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			_scenes[path] = ResourceLoader.load_threaded_get(path)
-		else:
-			_loading.progress = 0.6 * share[0]
-			await get_tree().process_frame
-	# Building it takes one long frame, so show how far it is first.
-	_loading.progress = 0.6
-	for i in 6:
+		_scenes[path] = load(path)
+	_loading.progress = 0.3
+	for i in 3:
 		await get_tree().process_frame
 	return _scenes[path] if mine == _opened else null
 
@@ -258,15 +311,36 @@ func _load(which: int) -> PackedScene:
 ## Draws everything once. Nothing to prepare when nothing is drawn.
 func _warm_up(level: Level) -> void:
 	if DisplayServer.get_name() == "headless":
+		if online.is_playing:
+			online.say_loaded()
 		return
 	var mine := _opened
 	var warm_up := WarmUp.new()
 	warm_up.level = level
-	warm_up.moved.connect(func(share: float) -> void: _loading.progress = 0.65 + 0.35 * share)
+	warm_up.moved.connect(func(share: float) -> void: _loading.progress = 0.5 + 0.5 * share)
 	level.add_child(warm_up)
 	await warm_up.done
+	if mine != _opened:
+		return
+	if online.is_playing:
+		await _wait_for_everyone()
 	if mine == _opened:
 		_loading.close()
+		Watchdog.place = level.scene_file_path
+		if online.is_voting:
+			_show_vote()
+
+
+## Nobody gets to drive about while others still look at the loading screen.
+func _wait_for_everyone() -> void:
+	var mine := _opened
+	_level.set_listening(false)
+	online.say_loaded()
+	while mine == _opened and not online.is_everyone_in:
+		_loading.wait_for(online.still_loading())
+		await online.loading_changed
+	if mine == _opened:
+		_level.set_listening(true)
 
 
 func _open_pause() -> void:

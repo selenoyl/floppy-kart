@@ -7,10 +7,11 @@
 [ext_resource type="AudioStream" path="res://sounds/engine.wav" id="e4"]
 [ext_resource type="AudioStream" path="res://sounds/skid.wav" id="e5"]
 [ext_resource type="AudioStream" path="res://sounds/scrape.wav" id="e6"]
-[ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e7"]
-[ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e8"]
-[ext_resource type="Script" path="res://karts/kart_effects.gd" id="e9"]
-[ext_resource type="AudioStream" path="res://sounds/fixed.wav" id="e10"]
+[ext_resource type="AudioStream" path="res://sounds/treads.wav" id="e7"]
+[ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e8"]
+[ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e9"]
+[ext_resource type="Script" path="res://karts/kart_effects.gd" id="e10"]
+[ext_resource type="AudioStream" path="res://sounds/fixed.wav" id="e11"]
 
 [sub_resource type="PhysicsMaterial" id="s0"]
 friction = 0.3
@@ -360,20 +361,26 @@ unit_size = 6.0
 max_distance = 60.0
 stream = ExtResource("e6")
 
+[node name="Treads" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e7")
+
 [node name="Boost" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = -3.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e7")
+stream = ExtResource("e8")
 
 [node name="Crash" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e8")
+stream = ExtResource("e9")
 
 [node name="Effects" type="Node3D" parent="."]
-script = ExtResource("e9")
+script = ExtResource("e10")
 
 [node name="Dust" type="CPUParticles3D" parent="Effects"]
 emitting = false
@@ -517,4 +524,4 @@ position = Vector3(0.341, 0.05, 1)
 volume_db = -4.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e10")
+stream = ExtResource("e11")

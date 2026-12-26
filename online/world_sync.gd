@@ -13,7 +13,11 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 16
+const VERSION := 17
+## Anything longer gets cut in two on the way, and arrives late.
+const MOST_BYTES := 1380
+const BYTES_PER_KART := 31
+const MOVING_SPEED := 0.3
 ## Keeps an update small enough to travel in one piece.
 const MOST_PEOPLE_SENT := 22
 const STEPS_BETWEEN_UPDATES := 2
@@ -135,6 +139,7 @@ var _turn_correction := Quaternion.IDENTITY
 var _speed_correction := Vector3.ZERO
 var _limp_since := 0
 var _was_limp := false
+var _next_parked := 0
 var _updates: Array[Update] = []
 var _showing := -1.0
 
@@ -355,8 +360,8 @@ func _send_update() -> void:
 			_take_rest.rpc_id(id, rest)
 
 
-## Everyone who races and their karts. With 20 of them this just fits in one
-## piece, so everything else goes separately.
+## Everyone who races and their karts. This has to fit in one piece, so
+## everything else goes separately.
 func _pack_update() -> PackedByteArray:
 	var out := StreamPeerBuffer.new()
 	out.put_u32(_step)
@@ -380,17 +385,37 @@ func _pack_update() -> PackedByteArray:
 		out.put_8(roundi(dummy.look_wanted.x * 100.0))
 		out.put_8(roundi(dummy.look_wanted.y * 100.0))
 		_put_small(out, dummy.velocity)
-	out.put_u8(_karts.size())
-	for kart in _karts:
+	var chosen := _karts_to_send((MOST_BYTES - out.get_size() - 1) / BYTES_PER_KART)
+	out.put_u8(chosen.size())
+	for i in chosen:
+		var kart := _karts[i]
+		out.put_u8(i)
 		_put_near_place(out, kart.global_position)
 		_put_turn(out, kart.quaternion)
 		_put_small(out, kart.linear_velocity)
 		_put_small(out, kart.angular_velocity)
-		out.put_u8(level.garage.find(kart.stats) | kart.wheels_off << 4)
+		out.put_u8(level.stats_number(kart.stats) | kart.wheels_off << 4)
 		out.put_8(roundi(kart.steer * 100.0))
 		out.put_8(roundi(kart.throttle * 100.0))
 		out.put_u8(kart.drift_side + 1 | kart.boost_level() << 2 | kart.boost_stack() << 4 | int(kart.trick > 0) << 7)
 	return out.data_array
+
+
+## Whoever is driving goes first, then what still moves. Parked ones take turns.
+func _karts_to_send(most: int) -> Array:
+	var all := range(_karts.size())
+	if all.size() <= most:
+		return all
+	var chosen := all.filter(func(i: int) -> bool: return _karts[i].driver != null)
+	chosen.append_array(all.filter(func(i: int) -> bool: return _karts[i].driver == null and _karts[i].linear_velocity.length() > MOVING_SPEED))
+	chosen = chosen.slice(0, most)
+	for tries in all.size():
+		if chosen.size() >= most:
+			break
+		_next_parked = (_next_parked + 1) % all.size()
+		if _next_parked not in chosen:
+			chosen.append(_next_parked)
+	return chosen
 
 
 func _pack_rest() -> PackedByteArray:
@@ -402,7 +427,7 @@ func _pack_rest() -> PackedByteArray:
 		out.put_u8(i)
 		_put_near_place(out, _props[i].global_position)
 		_put_turn(out, _props[i].quaternion)
-	level.items.pack(out, _id_of)
+	level.items.pack(out, id_of)
 	_put_crowd(out)
 	return out.data_array
 
@@ -441,7 +466,7 @@ func _props_to_send() -> Array[int]:
 
 ## Tells another player's PC that they did something for an achievement.
 func tell_feat(who: Dummy, number: int) -> void:
-	var id := _id_of(who)
+	var id := id_of(who)
 	if id > 1 and number >= 0:
 		_your_feat.rpc_id(id, number)
 
@@ -452,7 +477,7 @@ func _your_feat(number: int) -> void:
 		level.feats.hear(number)
 
 
-func _id_of(dummy: Dummy) -> int:
+func id_of(dummy: Dummy) -> int:
 	for id: int in players:
 		if players[id].dummy == dummy:
 			return id
@@ -523,7 +548,7 @@ func _take_update(message: PackedByteArray) -> void:
 		if id not in update.dummies:
 			_remove(id)
 	for i in _karts.size():
-		var stats: KartStats = level.garage[update.karts[i].stats]
+		var stats: KartStats = level.stats_from(update.karts[i].stats)
 		if _karts[i].stats != stats:
 			_karts[i].stats = stats
 		if _karts[i].wheels_off != update.karts[i].wheels_off:
@@ -587,7 +612,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.look.y = from.get_8() / 100.0
 		state.speed = _get_small(from)
 		update.dummies[id] = state
+	update.karts.resize(_karts.size())
 	for i in from.get_u8():
+		var number := from.get_u8()
 		var kart := KartState.new()
 		kart.place = _get_near_place(from)
 		kart.turn = _get_turn(from)
@@ -603,8 +630,20 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		kart.boost_level = drift >> 2 & 3
 		kart.boosts = drift >> 4 & 7
 		kart.is_tricking = drift & 128
-		update.karts.append(kart)
+		update.karts[number] = kart
+	for i in _karts.size():
+		if update.karts[i] == null:
+			update.karts[i] = _updates[-1].karts[i] if _updates else _parked(_karts[i])
 	return update
+
+
+## Where the level put it, until the host says something else.
+func _parked(kart: Kart) -> KartState:
+	var state := KartState.new()
+	state.place = kart.global_position
+	state.turn = kart.quaternion
+	state.stats = level.stats_number(kart.stats)
+	return state
 
 
 func _get_crowd(from: StreamPeerBuffer) -> Dictionary:

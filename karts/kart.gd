@@ -7,6 +7,8 @@ extends RigidBody3D
 signal crashed
 ## Bumped once too often.
 signal lost_wheel(at: Vector3)
+## A tank has had enough.
+signal wrecked
 
 enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
@@ -83,6 +85,14 @@ const SLIP_GRIP := 0.12
 ## In sand, karts without a boost are held to this share of their top speed.
 const SAND_SPEED := 0.42
 const SAND_BRAKING := 16.0
+## Turrets tell where they point in the driver's look, which only goes so far.
+const TURRET_LOOK := 1.25 / PI
+const MOST_BARREL_UP := 0.75
+const MOST_BARREL_DOWN := -0.34
+const BARREL_KICK := 0.3
+## Armor also makes crashes easier to sit through.
+const ARMOR_IN_CRASHES := 1.4
+const ARMOR_AGAINST_DENTS := 0.45
 ## How long the kart remembers scraping a wall.
 const SCRAPE_SECONDS := 0.35
 ## How fast the nose swings away from a wall it is pushed against.
@@ -191,6 +201,17 @@ var _wheel_spin := 0.0
 ## Set by the level every step.
 var is_in_sand := false
 
+## 1 for a kart, and more for bigger things.
+var size := 1.0
+## Only on things with a gun on top.
+var turret: Node3D
+var barrel: Node3D
+var _barrel_at := Vector3.ZERO
+var _kick := 0.0
+var _shapes := {}
+
+static var _chassis: PackedVector3Array = []
+
 var _until_dent := 0.0
 var _until_wheel := 0.0
 var _slip_left := 0.0
@@ -265,8 +286,25 @@ func dent(amount: float) -> void:
 		pop_wheel()
 
 
+## The share of a push that gets through its armor.
+func push_share() -> float:
+	return 1.0 - 0.8 * stats.armor
+
+
+## How bad a bang is for it.
+func bang(amount: float) -> void:
+	dent(amount * (1.0 - ARMOR_AGAINST_DENTS * stats.armor))
+
+
 func pop_wheel() -> void:
-	if obeys_host or is_puppet or wheels_lost() >= MOST_WHEELS_OFF:
+	if obeys_host or is_puppet:
+		return
+	if stats.has_treads:
+		if driver:
+			wrecked.emit()
+			driver.go_limp(linear_velocity * 0.5 + Vector3.UP * 11.0)
+		return
+	if wheels_lost() >= MOST_WHEELS_OFF:
 		return
 	var on := range(4).filter(func(i: int) -> bool: return not wheels_off >> i & 1)
 	var wheel: int = on.pick_random()
@@ -353,6 +391,7 @@ func boost_level() -> int:
 
 func _apply_stats() -> void:
 	mass = stats.mass
+	_grow(stats.size)
 	if _body:
 		_body.queue_free()
 		for shape in _body_shapes:
@@ -361,6 +400,11 @@ func _apply_stats() -> void:
 	add_child(_body)
 	_steering = _body.get_node("Steering")
 	_steering_at_rest = _steering.basis
+	turret = _body.get_node_or_null("Turret")
+	barrel = turret.get_node("Barrel") if turret else null
+	_barrel_at = barrel.position if barrel else Vector3.ZERO
+	for wheel in _wheels:
+		wheel.get_node("Visual").visible = not stats.has_treads
 	# People bump into the real shape of the kart. The kart itself drives on a
 	# simple box, which keeps the handling smooth.
 	_body_shapes = _body.find_children("Solid*", "CollisionShape3D")
@@ -369,9 +413,73 @@ func _apply_stats() -> void:
 		shape.reparent(shell, false)
 
 
+## Moves the wheels apart and makes them bigger. The shapes are shared by all
+## karts, so bigger ones get their own.
+func _grow(new_size: float) -> void:
+	if is_equal_approx(new_size, size) and _shapes.is_empty():
+		return
+	size = new_size
+	if _chassis.is_empty():
+		_chassis = $Shape.shape.points
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * _chassis
+	$Shape.shape = shape
+	var things: Array[Node3D] = [$Shape, $SparksLeft, $SparksRight, $Halo]
+	things.append_array(_wheels)
+	for child: Node3D in $Shell.get_children():
+		if child.name.begins_with("Wheel"):
+			things.append(child)
+	for child in $Effects.get_children():
+		if child is Node3D:
+			things.append(child)
+	for thing in things:
+		if thing not in _shapes:
+			_shapes[thing] = thing.position
+		thing.position = _shapes[thing] * size
+		if thing is RayCast3D:
+			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + WHEEL_RADIUS) * size
+			thing.get_node("Visual").scale = Vector3.ONE * size
+		elif thing.name.begins_with("Wheel"):
+			var tire := CylinderShape3D.new()
+			tire.radius = 0.24 * size
+			tire.height = 0.2 * size
+			thing.shape = tire
+			thing.disabled = stats.has_treads
+	_halo.scale = Vector3.ONE * size
+
+
+## Where a driver who looks at a point would hold their head, for the turret.
+func look_for(point: Vector3) -> Vector2:
+	var way := global_basis.inverse() * (point - barrel.global_position)
+	return Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), MOST_BARREL_DOWN, MOST_BARREL_UP), atan2(-way.x, -way.z) * TURRET_LOOK)
+
+
+func muzzle() -> Vector3:
+	return barrel.get_node("Muzzle").global_position
+
+
+func way_of_gun() -> Vector3:
+	return -barrel.global_basis.z
+
+
+func kick_gun(amount: float) -> void:
+	_kick = amount
+
+
+func _turn_turret(delta: float) -> void:
+	_kick = move_toward(_kick, 0.0, delta * 2.2)
+	if barrel == null:
+		return
+	var look := driver.look_wanted if driver and driver.state == Dummy.State.DRIVING else Vector2(-0.05, turret.rotation.y * TURRET_LOOK)
+	turret.rotation.y = rotate_toward(turret.rotation.y, look.y / TURRET_LOOK, stats.turret_speed * delta)
+	barrel.rotation.x = move_toward(barrel.rotation.x, look.x, stats.turret_speed * 0.6 * delta)
+	barrel.position = _barrel_at + barrel.basis.z * BARREL_KICK * _kick
+
+
 func _physics_process(delta: float) -> void:
 	_scrape_left -= delta
 	_show_scraping()
+	_turn_turret(delta)
 	if is_puppet:
 		trick_time += delta
 		_last_velocity = linear_velocity
@@ -414,8 +522,8 @@ func _physics_process(delta: float) -> void:
 ## landing.
 func _might_go_through(delta: float) -> bool:
 	var from := global_position + up * 0.3
-	var side := global_basis.x * 1.7
-	for way: Vector3 in [linear_velocity * delta * 2.0 + linear_velocity.normalized() * 1.2, side, -side]:
+	var side := global_basis.x * 1.7 * size
+	for way: Vector3 in [linear_velocity * delta * 2.0 + linear_velocity.normalized() * 1.2 * size, side, -side]:
 		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way, Dummy.WORLD))
 		if hit.is_empty():
 			continue
@@ -436,6 +544,7 @@ func _check_for_crash(delta: float) -> void:
 	# So is brushing anything while hanging upside down.
 	var is_scrape := _scrape_left > SCRAPE_SECONDS - 0.03 or _sticky_left > 0.0
 	var limit := WALL_CRASH_SPEED_LOST if is_scrape else CRASH_SPEED_LOST
+	limit *= 1.0 + ARMOR_IN_CRASHES * stats.armor
 	if driver and not obeys_host and hit > limit:
 		crashed.emit()
 		driver.kart_crashed(_last_velocity)
@@ -461,7 +570,7 @@ func _push_springs() -> Vector3:
 		var normal := wheel.get_collision_normal()
 		normal_sum += normal
 		var length := wheel.global_position.distance_to(wheel.get_collision_point())
-		var squash := SPRING_LENGTH + WHEEL_RADIUS - length - (SAG if wheels_off >> i & 1 else 0.0)
+		var squash := (SPRING_LENGTH + WHEEL_RADIUS - (SAG if wheels_off >> i & 1 else 0.0)) * size - length
 		var offset := wheel.global_position - global_position
 		var point_velocity := linear_velocity + angular_velocity.cross(offset)
 		var push := squash * stiffness - point_velocity.dot(normal) * damping
@@ -524,7 +633,7 @@ func _update_trick(delta: float) -> void:
 
 ## Hops and speed bumps don't get this high.
 func _is_well_clear() -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * TRICK_CLEARANCE, 1)
+	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * TRICK_CLEARANCE * size, 1)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
@@ -569,7 +678,7 @@ func show_effects(drifting: bool, stack: int, level: int) -> void:
 	if stack != boosts_shown:
 		boosts_shown = stack
 		_halo.material_override = glow_for(stack) if stack > 1 else null
-		_halo.scale = Vector3.ONE * (1.0 + 0.2 * maxi(stack - 1, 0))
+		_halo.scale = Vector3.ONE * size * (1.0 + 0.2 * maxi(stack - 1, 0))
 	for spark in _sparks:
 		spark.emitting = drifting or is_boosting
 		spark.color = STACK_COLORS[stack] if is_boosting else SPARK_COLORS[level]
@@ -728,6 +837,9 @@ func _throw_wheel(i: int) -> void:
 	visual.hide()
 	var loose: RigidBody3D = preload("res://karts/loose_wheel.tscn").instantiate()
 	get_parent().add_child(loose)
+	if size != 1.0:
+		for part: Node3D in loose.get_children():
+			part.scale *= size
 	loose.global_transform = Transform3D(global_basis.orthonormalized(), visual.global_position + up * 0.3)
 	var side := global_basis.x * (-1.0 if i % 2 == 0 else 1.0)
 	loose.linear_velocity = linear_velocity * 0.9 + side * randf_range(3.0, 6.0) + up * randf_range(6.0, 9.0)
@@ -809,13 +921,15 @@ func _lean_point() -> Vector3:
 func _move_wheel_visuals(delta: float) -> void:
 	_steered = lerpf(_steered, steer, 1.0 - exp(-14.0 * delta))
 	_steering.basis = _steering_at_rest * Basis(Vector3.UP, _steered * MAX_STEERING_ANGLE)
-	_wheel_spin = wrapf(_wheel_spin - forward_speed() / WHEEL_RADIUS * delta, 0.0, TAU)
+	if _body.has_method("roll") and linear_velocity.length() > 0.05:
+		_body.roll(forward_speed() * delta, steer * delta)
+	_wheel_spin = wrapf(_wheel_spin - forward_speed() / (WHEEL_RADIUS * size) * delta, 0.0, TAU)
 	for i in _wheels.size():
 		var wheel := _wheels[i]
 		var visual: Node3D = wheel.get_node("Visual")
-		var drop := SPRING_LENGTH
+		var drop := SPRING_LENGTH * size
 		if wheel.is_colliding():
-			drop = wheel.global_position.distance_to(wheel.get_collision_point()) - WHEEL_RADIUS
+			drop = wheel.global_position.distance_to(wheel.get_collision_point()) - WHEEL_RADIUS * size
 		var angle := steer * MAX_WHEEL_ANGLE if i < 2 else 0.0
 		visual.position.y = -drop
-		visual.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, _wheel_spin)
+		visual.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, _wheel_spin) * Basis.from_scale(Vector3.ONE * size)

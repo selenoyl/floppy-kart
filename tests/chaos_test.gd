@@ -87,12 +87,12 @@ func _test_jet_kart() -> void:
 	await _set_up(-40.0, JETPACK)
 	_press("use_item")
 	var highest := 0.0
-	var fastest := 0.0
+	await _wait(0.1)
+	_check("a jetpack pulls its driver out of the kart", _player.kart == null and _player.is_jetting)
 	for i in 60 * 3:
 		await physics_frame
-		highest = maxf(highest, _kart.global_position.y)
-		fastest = maxf(fastest, _kart.linear_velocity.length())
-	_check("a jetpack lifts a kart", highest > 3.0 and highest < 16.0 and fastest > 12.0, "%.1f m up, %.1f m/s" % [highest, fastest])
+		highest = maxf(highest, _player.global_position.y)
+	_check("and up into the air", highest > 3.0 and _kart.global_position.y < 2.0, "%.1f m up" % highest)
 	await _wait(13.0)
 	_check("and burns out", not _player.is_jetting)
 

@@ -11,7 +11,7 @@ const SECONDS_BETWEEN_SAVES := 30.0
 const BIG := 20
 const ROCKET_SECONDS := 0.5
 const THEFT_SECONDS := 1.5
-const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks"]
+const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks", "shot_down", "sniped", "long_shots", "flattened"]
 
 var _level: Level
 var _me: Dummy
@@ -123,6 +123,8 @@ func _watch_driving(delta: float) -> void:
 	if race and race.phase == Race.Phase.RACING and race.clock < ROCKET_SECONDS and kart.is_boosting and not _was_boosting:
 		Feats.add("rocket_starts")
 	_was_boosting = kart.is_boosting
+	if _state != Dummy.State.DRIVING and kart.stats.gun == KartStats.Gun.CANNON:
+		Feats.add("tanks")
 	if _state != Dummy.State.DRIVING and _since_pulling < THEFT_SECONDS:
 		_since_pulling = INF
 		Feats.add("steals")
@@ -203,6 +205,8 @@ func _watch_race() -> void:
 		Feats.add("golf_races")
 	elif _level.has_node("Train"):
 		Feats.add("west_races")
+	elif _level.has_node("Barrage"):
+		Feats.add("army_races")
 	Feats.add("races")
 	for track in Tracks.TO_PICK:
 		if Tracks.is_open(track) and not had >> track & 1:

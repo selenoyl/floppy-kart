@@ -19,6 +19,7 @@ var _bar := Control.new()
 var _name := Label.new()
 var _tip := Label.new()
 var _tip_since := 0
+var _is_waiting := false
 var _fade: Tween
 
 
@@ -56,6 +57,7 @@ func open(place: String) -> void:
 	_cover.modulate.a = 1.0
 	progress = 0.0
 	_shown = 0.0
+	_is_waiting = false
 	_change_tip()
 	show()
 
@@ -63,6 +65,13 @@ func open(place: String) -> void:
 func _change_tip() -> void:
 	_tip.text = Tips.next()
 	_tip_since = Time.get_ticks_msec()
+
+
+## Done here, but others aren't.
+func wait_for(people: Array[String]) -> void:
+	progress = 1.0
+	_tip.text = "Waiting for %s" % ", ".join(people) if people else ""
+	_is_waiting = true
 
 
 func close() -> void:
@@ -78,7 +87,7 @@ func _process(delta: float) -> void:
 		# A long frame mustn't make it leap.
 		_shown = lerpf(_shown, progress, 1.0 - exp(-14.0 * minf(delta, 0.05)))
 		_bar.queue_redraw()
-		if Time.get_ticks_msec() - _tip_since > SECONDS_A_TIP * 1000.0:
+		if not _is_waiting and Time.get_ticks_msec() - _tip_since > SECONDS_A_TIP * 1000.0:
 			_change_tip()
 
 

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/tank.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Tank"
+body_scene = ExtResource("2")
+engine_pitch = 0.42
+seat = Vector3(0, 0.55, 0.22)
+knee_bend = 0.0
+most_lean_back = 0.3
+most_lean_sideways = 0.3
+top_speed = 17.0
+reverse_speed = 9.0
+acceleration = 10.0
+braking = 26.0
+turn_rate = 1.9
+high_speed_turn = 0.85
+steer_response = 7.0
+grip = 60.0
+mass = 1500.0
+hop = 0.6
+spring_frequency = 2.2
+spring_damping = 0.6
+lean = 0.05
+size = 1.9
+gun = 2
+turret_speed = 1.7
+armor = 0.85
+has_treads = true

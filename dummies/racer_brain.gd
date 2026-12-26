@@ -55,6 +55,8 @@ const DISPUTE_SECONDS := 13.0
 const DISPUTE_DISTANCE := 60.0
 const SECONDS_TO_PULL_OVER := 4.0
 const WALKING_PACE := 3.0
+const GUN_RANGE := 45.0
+const BURST_SECONDS := 1.4
 
 var level: Level
 var road: TrackRoad
@@ -86,6 +88,7 @@ var _no_closer_time := 0.0
 ## How often it has flown since it last had a kart.
 var _flights := 0
 var _enemy: Dummy
+var _until_shot := 2.0
 var _revenge_time := 0.0
 var _hold_time := 0.0
 var _gloat_time := 0.0
@@ -277,6 +280,9 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 
 ## Waits a little after getting an item, then for a good moment, but not forever.
 func _use_item(delta: float) -> void:
+	if _dummy.kart.barrel and (_dummy.item == Item.Kind.NONE or Weapon.is_gun(_dummy.item)):
+		_man_the_gun(delta)
+		return
 	if _dummy.item == Item.Kind.NONE:
 		_dummy.swing_held = false
 		_until_item = randf_range(1.5, 6.0)
@@ -325,6 +331,19 @@ func _use_item(delta: float) -> void:
 		Item.Kind.TENNIS:
 			_dummy.swing_held = gap < 30.0
 			return
+		Item.Kind.RIFLE:
+			_dummy.swing_held = gap < 40.0
+			return
+		Item.Kind.BAZOOKA:
+			if gap > 9.0 and gap < 50.0:
+				level.items.use(_dummy)
+				_until_item = randf_range(2.0, 5.0)
+			return
+		Item.Kind.SNIPER:
+			if gap < 75.0:
+				level.items.use(_dummy)
+				_until_item = randf_range(2.5, 6.0)
+			return
 		Item.Kind.BLUNDERBUSS:
 			if gap < 7.0:
 				level.items.use(_dummy)
@@ -339,6 +358,31 @@ func _use_item(delta: float) -> void:
 			is_good = absf(_dummy.kart.steer) < 0.15 and _dummy.kart.is_on_ground()
 	if is_good or _item_patience < 0.0:
 		level.items.use(_dummy)
+
+
+## Shoots at whoever is close, in bursts, with a rest in between.
+func _man_the_gun(delta: float) -> void:
+	_until_shot -= delta
+	if _until_shot < -BURST_SECONDS:
+		_until_shot = randf_range(1.5, 4.0)
+	var target := _nearest_driver(GUN_RANGE)
+	var kart := _dummy.kart
+	var way := -kart.global_basis.z
+	if target:
+		var gap := target.torso.global_position + target.kart.linear_velocity * 0.4 - kart.muzzle()
+		way = gap.normalized()
+		_dummy.swing_held = _until_shot < 0.0 and kart.way_of_gun().dot(way) > 0.97
+	_dummy.aim = way
+
+
+func _nearest_driver(reach: float) -> Dummy:
+	var best: Dummy = null
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		var distance := kart.global_position.distance_to(_dummy.global_position)
+		if kart.driver and kart != _dummy.kart and distance < reach:
+			best = kart.driver
+			reach = distance
+	return best
 
 
 func _is_crowded(reach: float) -> bool:
@@ -626,6 +670,9 @@ func _hop_over_things() -> void:
 func _closest_empty() -> Kart:
 	var best: Kart = null
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart.stats not in level.garage and kart.global_position.distance_to(_dummy.global_position) > RUNNING_DISTANCE:
+			# Nobody delivers tanks.
+			continue
 		if kart.driver == null and (best == null or kart.global_position.distance_squared_to(_dummy.global_position) < best.global_position.distance_squared_to(_dummy.global_position)):
 			best = kart
 	return best

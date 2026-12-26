@@ -3,13 +3,15 @@ extends Level
 ## What every race shares: the grid of karts, the robots, the prizes and the
 ## rows of coins.
 
+signal race_over
+
 const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
-## Races start by themselves once everyone from the lobby is here, or after this
-## long without them.
+## Races start by themselves once everyone from the lobby has loaded, or after
+## this long at the very most.
 const SECONDS_ALONE := 1.5
-const SECONDS_FOR_STRAGGLERS := 12.0
-## Then comes the next race, or the lobby when online.
+const SECONDS_FOR_STRAGGLERS := 90.0
+## Then everyone picks the next map.
 const SECONDS_BETWEEN_RACES := 15.0
 ## How fast a kart goes round by itself once its driver has finished.
 const COASTING := 0.6
@@ -48,6 +50,9 @@ var _taken_over: Race.Racer
 var _taken_kart: Kart
 var _prop_starts := {}
 var _has_won_prize := false
+
+## Whether everyone has moved on from the results.
+var _has_gone_on := false
 
 @onready var _road: TrackRoad = $Road
 @onready var _race: Race = $Race
@@ -208,15 +213,17 @@ func press(dummy: Dummy, presses: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not multiplayer.is_server() or not event.is_action_pressed("start_race"):
 		return
-	if _race.phase in [Race.Phase.WAITING, Race.Phase.RESULTS]:
+	if _race.phase == Race.Phase.WAITING:
 		_start_race()
+	elif _race.phase == Race.Phase.RESULTS:
+		_go_on()
 	else:
 		_race.skip_ahead()
 
 
 func _process(delta: float) -> void:
 	super(delta)
-	var is_held := _race.phase == Race.Phase.COUNTDOWN
+	var is_held := _race.phase == Race.Phase.COUNTDOWN or online != null and not online.is_everyone_in and starts_by_itself
 	for kart in _karts:
 		kart.is_held = is_held or _rocket_start.is_choking(kart)
 	var is_waiting := _race.phase == Race.Phase.WAITING and _race.starts_in > SECONDS_ALONE
@@ -277,18 +284,33 @@ func _start_race() -> void:
 
 
 func _is_everyone_here() -> bool:
-	return online.members.keys().all(func(id: int) -> bool: return id in sync.players)
+	return online.is_everyone_in and online.members.keys().all(func(id: int) -> bool: return id in sync.players or id not in online.loaded)
 
 
 func _on_time_to_start() -> void:
-	if online and _race.phase == Race.Phase.RESULTS:
-		online.return_to_lobby()
+	if _race.phase == Race.Phase.RESULTS:
+		_go_on()
 	else:
 		_start_race()
 
 
+## On to the next map. With nobody there to ask, the same race starts again.
+func _go_on() -> void:
+	if _has_gone_on:
+		return
+	if online == null and race_over.get_connections().is_empty():
+		_start_race()
+		return
+	_has_gone_on = true
+	_race.starts_in = -1.0
+	if online:
+		online.open_vote()
+	else:
+		race_over.emit()
+
+
 func _on_race_changed() -> void:
-	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0:
+	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0 and not _has_gone_on:
 		_race.start_in(SECONDS_BETWEEN_RACES)
 
 

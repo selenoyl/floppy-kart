@@ -54,6 +54,8 @@ func _run() -> void:
 
 	await _face(me, foe, 3.0)
 	me.item = Kinds.tennis
+	# From over the shoulder, where the crosshair is.
+	me.aim = (foe.torso.global_position - load("res://items/aiming.gd").eye(me)).normalized()
 	me.swing_held = true
 	await _wait(1.6)
 	me.swing_held = false

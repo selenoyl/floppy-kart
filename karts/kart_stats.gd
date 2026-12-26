@@ -3,6 +3,8 @@ extends Resource
 ## Everything that makes one kart handle differently from another.
 ## Make a new kart by duplicating a file in karts/stats and changing the numbers.
 
+enum Gun { NONE, MACHINE_GUN, CANNON }
+
 @export var display_name := "Kart"
 @export var body_scene: PackedScene
 
@@ -50,6 +52,18 @@ extends Resource
 @export var boost_power := 1.35
 ## Upward speed of the little hop that starts a drift.
 @export var hop := 2.6
+
+@export_group("Vehicle")
+## 1 is a kart. The wheels, the springs and the room it takes grow along.
+@export_range(0.5, 3.0) var size := 1.0
+## What its turret shoots. The body scene needs a Turret with a Barrel.
+@export var gun := Gun.NONE
+## Radians per second.
+@export var turret_speed := 6.0
+## The share of a bang or a shove that it shrugs off.
+@export_range(0.0, 1.0) var armor := 0.0
+## Treads can't be knocked off. Enough dents throw the driver out instead.
+@export var has_treads := false
 
 @export_group("Sound")
 ## Higher sounds smaller and angrier.

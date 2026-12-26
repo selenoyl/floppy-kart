@@ -16,7 +16,7 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/donk.wav"), preload("res://sounds/splat.wav"), preload("res://sounds/ignite.wav"), null,
 	preload("res://sounds/strike.wav"), preload("res://sounds/splash.wav"), preload("res://sounds/plunk.wav"),
 	preload("res://sounds/thwop.wav"), preload("res://sounds/clang.wav"), preload("res://sounds/squawk.wav"),
-	preload("res://sounds/spur.wav"), preload("res://sounds/whistle.wav"),
+	preload("res://sounds/spur.wav"), preload("res://sounds/whistle.wav"), preload("res://sounds/boom.wav"), preload("res://sounds/burst.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -50,6 +50,7 @@ const WORDS := {
 	Items.Event.TRAIN: ["CHOO!", "ALL ABOARD!", "RIGHT ON TIME!", "MIND THE TRAIN!", "EXPRESS DELIVERY!"],
 	Items.Event.TRAMPLED: ["TRAMPLED!", "BUKAWK!", "BIG BIRD!", "FOWL!"],
 	Items.Event.OVERBOARD: ["OVERBOARD!", "AND STAY OUT!", "TAKING OUT THE TRASH!", "BON VOYAGE!"],
+	Items.Event.WRECKED: ["TANKS FOR NOTHING!", "NO TANKS!", "TANKED!", "ABANDON SHIP!"],
 	Items.Event.FIXED: ["GOOD AS NEW-ISH!", "NOT TO CODE!"],
 }
 ## No point in showing the small stuff to people further away than this.
@@ -63,27 +64,27 @@ func _ready() -> void:
 func show_event(what: Items.Event, which := -1) -> void:
 	$Sound.stream = SOUNDS[what]
 	# Tennis balls come too fast for the big bang.
-	if what == Items.Event.SHOT and Items.is_ball_shot(which):
+	if what == Items.Event.SHOT and Items.shot_kind(which) == Weapon.Shot.BALL:
 		$Sound.stream = preload("res://sounds/thwop.wav")
 	$Sound.pitch_scale = randf_range(0.92, 1.1)
-	$Sound.volume_db = 4.0 if what in [Items.Event.BANG, Items.Event.BURST, Items.Event.AIRBAG] else -4.0
+	$Sound.volume_db = 4.0 if what in [Items.Event.BANG, Items.Event.BURST, Items.Event.AIRBAG, Items.Event.KABOOM, Items.Event.WRECKED] else -4.0
 	$Sound.play()
 	if what == Items.Event.BANG:
 		$Foam.emitting = true
 		$Cans.emitting = true
-	if what in [Items.Event.BANG, Items.Event.BURST]:
+	if what in [Items.Event.BANG, Items.Event.BURST, Items.Event.KABOOM, Items.Event.WRECKED]:
 		$Flash.show()
 		var tween := create_tween()
-		tween.tween_property($Flash, "scale", Vector3.ONE * (4.0 if what == Items.Event.BANG else 1.6), 0.09).from(Vector3.ONE * 0.5)
+		tween.tween_property($Flash, "scale", Vector3.ONE * (4.0 if what in [Items.Event.BANG, Items.Event.KABOOM] else 1.6), 0.09).from(Vector3.ONE * 0.5)
 		tween.tween_property($Flash, "scale", Vector3.ZERO, 0.12)
 		tween.tween_callback($Flash.hide)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
 		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG, Items.Event.SWATTED, Items.Event.TRAIN, Items.Event.GOLD]
-		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE, Items.Event.SPAT, Items.Event.TRAIN, Items.Event.TRAMPLED] or what == Items.Event.SHOT and not Items.is_ball_shot(which) or what == Items.Event.IGNITE
+		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE, Items.Event.SPAT, Items.Event.TRAIN, Items.Event.TRAMPLED, Items.Event.KABOOM, Items.Event.WRECKED] or what == Items.Event.SHOT and Items.shot_kind(which) == Weapon.Shot.NUTS or what == Items.Event.IGNITE
 		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.WHEEL, Items.Event.SPROING, Items.Event.FIXED]
 		$Cream.emitting = what in [Items.Event.SPLAT, Items.Event.SPLASH]
-		$Bolts.emitting = what in [Items.Event.WHEEL, Items.Event.FIXED, Items.Event.TRAIN]
+		$Bolts.emitting = what in [Items.Event.KABOOM, Items.Event.WRECKED, Items.Event.WHEEL, Items.Event.FIXED, Items.Event.TRAIN]
 		$Feathers.emitting = what == Items.Event.TRAMPLED
 	if what == Items.Event.AIRBAG:
 		_puff_up()

@@ -17,10 +17,15 @@ const HEARD_FROM := 9.0
 ## Where 13 and up start. The wall is right behind the third row.
 const TO_THE_SIDES: Array[Vector2i] = [
 	Vector2i(-1, 0), Vector2i(4, 0), Vector2i(-2, 0), Vector2i(4, 2), Vector2i(-1, 1), Vector2i(4, 1), Vector2i(-2, 1), Vector2i(5, 1)]
-const SIP_SECONDS := 5.5
+## Between one sip and the next, at least and at most, and how long a sip takes.
+const LEAST_THIRST := 9.0
+const MOST_THIRST := 38.0
+const SIP_SECONDS := 2.6
 
 var _patrons: Array[Dummy] = []
 var _mugs: Array[Node3D] = []
+## For each of them, seconds until the next sip. Below 0 they are drinking.
+var _until_sip: Array[float] = []
 var _has_left := false
 var _shop := ShopPage.new()
 var _pages: Array[StandPage] = []
@@ -28,7 +33,7 @@ var _incidents := 0
 var _was_down := {}
 
 ## As Tracks numbers them.
-@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/TestArea]
+@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/TestArea]
 @onready var _sign: Label3D = $Incidents/Count
 
 
@@ -92,7 +97,7 @@ func poker_regulars() -> Array[Dummy]:
 
 func _process(delta: float) -> void:
 	super(delta)
-	_drink()
+	_drink(delta)
 	_move_shutters(delta)
 	for page in _pages:
 		if page.watch(player, _input.is_listening, delta):
@@ -175,12 +180,17 @@ func _leave_page() -> void:
 
 
 ## Everyone's own PC does this, since nothing depends on it.
-func _drink() -> void:
-	var now := Time.get_ticks_msec() / 1000.0
+func _drink(delta: float) -> void:
+	while _until_sip.size() < _patrons.size():
+		_until_sip.append(randf_range(1.0, MOST_THIRST))
 	for i in _patrons.size():
 		var patron := _patrons[i]
-		var share := fposmod(now / SIP_SECONDS + i * 0.37, 1.0)
-		patron.sip = smoothstep(0.0, 0.12, share) * (1.0 - smoothstep(0.32, 0.44, share))
+		_until_sip[i] -= delta
+		if _until_sip[i] < -SIP_SECONDS:
+			# Now and then one goes straight down after another.
+			_until_sip[i] = 0.6 if randf() < 0.12 else randf_range(LEAST_THIRST, MOST_THIRST)
+		var share := maxf(-_until_sip[i], 0.0) / SIP_SECONDS
+		patron.sip = smoothstep(0.0, 0.27, share) * (1.0 - smoothstep(0.73, 1.0, share))
 		_mugs[i].visible = patron.is_sitting()
 		if _mugs[i].visible:
 			var facing := Basis(Vector3.UP, patron.global_rotation.y) * Basis(Vector3.RIGHT, 1.1 * patron.sip)

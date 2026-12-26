@@ -95,6 +95,7 @@ const LEG_R := 8
 const LIMBS := {ARM_L: ["ArmL", "ForearmL"], ARM_R: ["ArmR", "ForearmR"], LEG_L: ["ThighL", "ShinL"], LEG_R: ["ThighR", "ShinR"]}
 const HOP_SPEED := 0.68
 const HOP_HEIGHT := 0.24
+const AIMING_SLOWDOWN := 0.6
 const MOST_PELTED := 6.0
 const HEALS_PER_SECOND := 0.35
 const SECONDS_IN_PIECES := 2.3
@@ -523,7 +524,8 @@ func interact() -> void:
 func nearest_kart(reach := REACH) -> Kart:
 	var best: Kart = null
 	for other: Kart in get_tree().get_nodes_in_group("karts"):
-		var distance := global_position.distance_to(other.global_position)
+		# Bigger ones can be reached from further off.
+		var distance := global_position.distance_to(other.global_position) - (other.size - 1.0) * 1.3
 		if other.driver == null and distance < reach:
 			best = other
 			reach = distance
@@ -616,7 +618,9 @@ func _walk(delta: float) -> void:
 		go_limp(Vector3(flat.x, 2.0, flat.z))
 		return
 	_kick_loose_things()
-	if move_input.length() > 0.1:
+	if is_aiming():
+		_turn_to_aim(delta)
+	elif move_input.length() > 0.1:
 		var facing := atan2(-move_input.x, -move_input.z)
 		global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
 	elif follows_aim:
@@ -653,6 +657,8 @@ func _slowdown() -> float:
 		return HOP_SPEED
 	if PoolTable.is_shooting(self):
 		return 0.0
+	if is_aiming():
+		return AIMING_SLOWDOWN
 	return WINDING_SLOWDOWN if fists.mode == Fists.Mode.WINDING else 1.0
 
 
@@ -696,6 +702,14 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	angles["Head"] += Vector3(_look.x, _look.y, 0.0)
 	if held or is_holding:
 		_raise_arms(angles, 3.0)
+	elif Weapon.is_gun(item) and fists.mode == Fists.Mode.IDLE:
+		# Follows the eyes up and down, with both hands on the long ones.
+		var up := gun_pitch()
+		angles["ArmR"] = Vector3(1.15 - _lean.x + up, 0, 0.05)
+		angles["ForearmR"] = Vector3(0.3, 0, 0)
+		if Weapon.is_long(item) and not lost & ARM_L:
+			angles["ArmL"] = Vector3(1.35 - _lean.x + up, 0, 0.55)
+			angles["ForearmL"] = Vector3(0.15, 0, 0)
 	elif grab_held:
 		_raise_arms(angles, 1.5)
 	elif item == Item.Kind.LID and fists.mode == Fists.Mode.IDLE:
@@ -746,6 +760,16 @@ func _squash(on_floor: bool, delta: float) -> void:
 	_bendy.run_crouch(delta)
 
 
+## How far up a gun in its hands points, like its eyes.
+func gun_pitch() -> float:
+	return _look.x - CAMERA_TILT if follows_aim or is_puppet else 0.0
+
+
+## Looking down the barrel instead of grabbing things.
+func is_aiming() -> bool:
+	return grab_held and state == State.ON_FOOT and Weapon.is_gun(item) and held == null
+
+
 ## Whether there is nothing to stop a punch.
 func has_free_hands() -> bool:
 	return state == State.ON_FOOT and not (held or is_holding or _lifting or has_item_in_hand() and not Weapon.is_swung(item))
@@ -757,13 +781,13 @@ func blocks(way: Vector3) -> bool:
 
 
 ## Hit by a tennis ball. One is nothing, but enough of them in a row are.
-func pelt(by: Dummy, way: Vector3) -> void:
+func pelt(by: Dummy, way: Vector3, how_hard := 1.0) -> void:
 	if state == State.LIMP:
 		torso.linear_velocity += way * 2.0
 	if state != State.ON_FOOT or is_unmovable or _state_time < SAFE_SECONDS_ON_FEET:
 		return
-	_pelted += 1.0
-	velocity += way * 2.2
+	_pelted += how_hard
+	velocity += way * 2.2 * how_hard
 	_bendy.kick("Head", global_basis.inverse() * way.cross(Vector3.UP) * -5.0 * bendiness)
 	if _pelted > MOST_PELTED:
 		_pelted = 0.0
@@ -823,7 +847,7 @@ func _update_grab(delta: float) -> void:
 		_hang_on(delta)
 	elif _lifting:
 		_lift(delta)
-	elif grab_held and not _grab_used_up and _grab_wait == 0.0 and has_arms():
+	elif grab_held and not _grab_used_up and _grab_wait == 0.0 and has_arms() and not Weapon.is_gun(item):
 		_reach()
 
 
@@ -1060,7 +1084,7 @@ func _grip(which: Kart) -> void:
 	which.grabbed_by = self
 	for hand: String in ["ForearmL", "ForearmR"]:
 		# Hands go to the nearest edge of the kart, not wherever they were waving.
-		_grips[hand] = which.to_local(_hand(hand)).clamp(Vector3(-0.65, 0.1, -1.0), Vector3(0.65, 0.6, 1.0))
+		_grips[hand] = which.to_local(_hand(hand)).clamp(Vector3(-0.65, 0.1, -1.0) * which.size, Vector3(0.65, 0.6, 1.0) * which.size)
 
 
 ## Drags the hands along with the kart; the rest of the body follows.
@@ -1186,6 +1210,8 @@ func _check_for_karts() -> void:
 			# Hitting people costs the driver some speed.
 			other.apply_central_impulse(-closing * hit_cost)
 			launched.emit(other.driver)
+			if other.driver and other.barrel and not obeys_host:
+				get_tree().call_group("feats", "credit", other.driver, "flattened")
 			if other.driver:
 				wronged.emit(other.driver)
 			return
@@ -1215,6 +1241,8 @@ func _touching(radius: float, mask: int) -> Array[Dictionary]:
 
 func _ride(delta: float) -> void:
 	velocity = kart.linear_velocity
+	if kart.barrel and not is_puppet:
+		look_wanted = kart.look_for(Aiming.target(self) if follows_aim else kart.barrel.global_position + aim * 50.0) if aim.length() > 0.1 else Vector2(-0.05, 0.0)
 	_wobble(velocity, delta)
 	_rest_against_seat()
 	global_transform = _seat()
@@ -1345,11 +1373,11 @@ func _get_out() -> void:
 		return
 	var yaw := old_kart.global_rotation.y
 	for side: Vector3 in [Vector3(-1.4, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, 1.8), Vector3(0, 0, -1.8)]:
-		var point := old_kart.global_position + Basis(Vector3.UP, yaw) * side
+		var point := old_kart.global_position + Basis(Vector3.UP, yaw) * side * old_kart.size
 		if _has_room(point):
 			_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), _floor_below(point)))
 			return
-	place_at(old_kart.global_position + Vector3.UP * 1.2, yaw)
+	place_at(old_kart.global_position + Vector3.UP * 1.2 * old_kart.size, yaw)
 
 
 func _start_climbing_out(to: Transform3D) -> void:
@@ -1408,7 +1436,7 @@ func _start_clearing(old_kart: Kart) -> void:
 func _keep_clearing() -> void:
 	for i in range(_parts_clearing.size() - 1, -1, -1):
 		var part := _parts_clearing[i]
-		if not KART_SPACE.has_point(_clearing_kart.to_local(part.global_position)) and not _is_inside_kart(part, _clearing_kart):
+		if not KART_SPACE.has_point(_clearing_kart.to_local(part.global_position) / _clearing_kart.size) and not _is_inside_kart(part, _clearing_kart):
 			part.remove_collision_exception_with(_clearing_kart.shell)
 			_parts_clearing.remove_at(i)
 	if _parts_clearing.is_empty():
@@ -1609,7 +1637,7 @@ func _driving_angles() -> Dictionary:
 		"ThighL": Vector3(1.5, 0.15, 0), "ShinL": Vector3(-kart.stats.knee_bend, 0, 0),
 		"ThighR": Vector3(1.5, -0.15, 0), "ShinR": Vector3(-kart.stats.knee_bend, 0, 0),
 	}
-	if Weapon.is_gun(item):
+	if Weapon.is_gun(item) and kart.barrel == null:
 		angles["ArmR"] = Vector3(1.5 - _lean.x, 0, 0.25)
 		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	elif is_blowing:

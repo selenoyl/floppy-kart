@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/humvee.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Humvee"
+body_scene = ExtResource("2")
+engine_pitch = 0.62
+seat = Vector3(0, 0.2, 0.32)
+knee_bend = 0.0
+most_lean_back = 0.14
+most_lean_sideways = 0.3
+top_speed = 26.0
+acceleration = 13.0
+braking = 28.0
+turn_rate = 2.1
+steer_response = 7.0
+grip = 32.0
+mass = 430.0
+spring_frequency = 1.8
+spring_damping = 0.4
+lean = 0.14
+size = 1.5
+gun = 1
+turret_speed = 7.0
+armor = 0.35

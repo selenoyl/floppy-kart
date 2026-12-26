@@ -127,7 +127,7 @@ text = "X"
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
-text = "Aim a gun while driving"
+text = "Aim, or turn a tank's gun"
 
 [node name="CellAim1" type="Label" parent="List"]
 layout_mode = 2
@@ -138,6 +138,21 @@ text = "Mouse"
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "Right stick"
+
+[node name="CellSight0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Look down the sights"
+
+[node name="CellSight1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Right click, holding a gun"
+
+[node name="CellSight2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "RB, holding a gun"
 
 [node name="Cell42" type="Label" parent="List"]
 layout_mode = 2

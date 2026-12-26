@@ -16,6 +16,7 @@ signal username_changed
 @onready var _flip_look: CheckButton = $FlipLook
 @onready var _fullscreen: CheckButton = $Fullscreen
 @onready var _low_detail: CheckButton = $LowDetail
+@onready var _direct3d: CheckButton = $Direct3D
 
 
 func _ready() -> void:
@@ -27,6 +28,8 @@ func _ready() -> void:
 	_flip_look.toggled.connect(func(on: bool) -> void: Settings.flip_look = on)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
 	_low_detail.toggled.connect(_on_low_detail_toggled)
+	_direct3d.toggled.connect(Settings.use_direct3d)
+	_direct3d.visible = Settings.can_use_direct3d()
 	$Back.pressed.connect(_close)
 
 
@@ -42,6 +45,7 @@ func open() -> void:
 	_flip_look.set_pressed_no_signal(Settings.flip_look)
 	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
 	_low_detail.set_pressed_no_signal(Settings.low_detail)
+	_direct3d.set_pressed_no_signal(Settings.direct3d)
 	_mouse_speed.grab_focus()
 
 

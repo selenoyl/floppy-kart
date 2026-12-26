@@ -12,6 +12,7 @@ const GRIPS := {
 	Item.Kind.PIE: Vector3(0, -0.1, 0),
 	Item.Kind.CLUB: Vector3(0, 0, 0.05), Item.Kind.LID: Vector3(0, 0, 0.06), Item.Kind.CHICKEN: Vector3(0, 0, 0.2),
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
+	Item.Kind.RIFLE: Vector3(0, -0.13, 0.12), Item.Kind.BAZOOKA: Vector3(0, -0.16, 0.05), Item.Kind.SNIPER: Vector3(0, -0.12, 0.2),
 	Item.Kind.CUE: Vector3(0, 0, 0.1), Item.Kind.JETPACK: Vector3.ZERO, Item.Kind.GOLDEN_WHEEL: Vector3(0, -0.28, 0),
 	Item.Kind.GLUE: Vector3(0, -0.2, 0), Item.Kind.MALFUNCTION: Vector3(0, -0.24, 0),
 }
@@ -65,8 +66,10 @@ func _process(delta: float) -> void:
 			facing = _dummy.kart.get_global_transform_interpolated().basis.orthonormalized()
 		else:
 			facing = Basis.looking_at(Items.way_of(_dummy))
+			if Weapon.is_gun(kind):
+				facing *= Basis(Vector3.RIGHT, _dummy.gun_pitch())
 		if _dummy.kart and Weapon.is_gun(kind) and _dummy.follows_aim and _dummy.aim.length() > 0.1:
-			facing = Basis.looking_at(_dummy.aim.slide(Vector3.UP))
+			facing = Basis.looking_at(_dummy.aim)
 		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
 			facing = facing.rotated(facing.y, PI)
 		var hand := _dummy.hand_drawn_at()

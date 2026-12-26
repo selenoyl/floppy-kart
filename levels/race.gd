@@ -160,6 +160,8 @@ func raise_flag(flag: int) -> void:
 
 func _go_to(next: Phase) -> void:
 	phase = next
+	if not get_parent().is_show:
+		Watchdog.place = "%s, %s" % [get_parent().scene_file_path, Phase.keys()[phase]]
 	if phase == Phase.RACING:
 		clock = 0.0
 	_tell_everyone()

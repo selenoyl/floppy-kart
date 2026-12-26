@@ -2,6 +2,9 @@ class_name Settings
 ## The player's settings, kept between games in user://settings.cfg.
 
 const FILE := "user://settings.cfg"
+## Read by Godot itself before anything else, see project_settings_override.
+const DRIVER_FILE := "user://graphics.cfg"
+const OLD_SHADERS := "user://shader_cache"
 const MUSIC_BUS := &"Music"
 const MOST_ROBOTS := 19
 const USUAL_ROBOTS := 7
@@ -19,6 +22,9 @@ static var flip_look := false
 static var fullscreen := false
 ## For slower PCs: no shadows, and the world is drawn a bit coarser.
 static var low_detail := false
+## Windows only: draws with Direct3D instead of OpenGL, from the next start on.
+## Some graphics cards freeze or crash with one but not the other.
+static var direct3d := false
 ## How many AI racers join in.
 static var robots := USUAL_ROBOTS
 static var laps := USUAL_LAPS
@@ -39,6 +45,7 @@ static func load_saved() -> void:
 	music = clampf(float(file.get_value("sound", "music", 0.5)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	low_detail = bool(file.get_value("screen", "low_detail", false))
+	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
 	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
@@ -55,6 +62,7 @@ static func save() -> void:
 	file.set_value("sound", "music", music)
 	file.set_value("screen", "fullscreen", fullscreen)
 	file.set_value("screen", "low_detail", low_detail)
+	file.set_value("screen", "direct3d", direct3d)
 	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)
 	file.set_value("race", "laps", laps)
@@ -92,3 +100,32 @@ static func apply_screen() -> void:
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
+
+
+static func use_direct3d(on: bool) -> void:
+	direct3d = on
+	save()
+	if not keeps_changes:
+		return
+	var file := ConfigFile.new()
+	file.set_value("rendering", "gl_compatibility/driver.windows", "opengl3_angle" if on else "opengl3")
+	file.save(DRIVER_FILE)
+
+
+static func can_use_direct3d() -> bool:
+	return OS.has_feature("windows")
+
+
+## Versions up to 0.16 kept prepared shaders between games. Handing those back
+## can crash the graphics driver, so nothing is kept any more.
+static func forget_old_shaders() -> void:
+	if keeps_changes and DirAccess.dir_exists_absolute(OLD_SHADERS):
+		_remove(OLD_SHADERS)
+
+
+static func _remove(folder: String) -> void:
+	for inside in DirAccess.get_directories_at(folder):
+		_remove(folder.path_join(inside))
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)

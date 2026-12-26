@@ -27,7 +27,8 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Pick up, press again to drop. Hold to lift someone or hang on to a kart | Right click | Right bumper |
 | Use item, or throw what you're carrying | Left click | X |
 | Punch with empty hands, hold for a haymaker | Left click | X |
-| Aim a gun while driving | Mouse | Right stick |
+| Aim a gun, or the gun on a tank | Mouse | Right stick |
+| Look down the sights | Right click, holding a gun | Right bumper |
 | Drop the item you have | Q | D-pad down |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
@@ -51,7 +52,7 @@ one on top makes you faster.
 Hop just as you leave a ramp to do a trick, which gives a boost when you land.
 Come up short on the big jump and the net throws you back to try again.
 Cutting the course counts, as long as you skip less than half a lap at a time.
-Finish a race on Crash Lab and **Mini golf** opens. Finish one there and **Boomtown** opens. Online, it goes by what the host has opened.
+Finish a race on Crash Lab and **Mini golf** opens. Finish one there and **Boomtown** opens. After that comes **Camp Crumple**. Online, it goes by what the host has opened.
 Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
@@ -79,6 +80,26 @@ They live under Crowd in `levels/lab_track.tscn`. To add one, drag in a scene fr
 
 AI racers who lose their kart run for another, jump onto passing ones, or use soda to fly to one.
 Be rough with one while you're both on foot and it throws you.
+
+## Camp Crumple
+
+A race through an army base, or a gunfight with a road through it. Guns lie about in the towers, tents and trenches, and come out of
+the item crates. The walls beside the road have gaps, so you can leave whenever you like.
+
+| Gun | What it does |
+| --- | --- |
+| Rifle | Hold left click. A second or two of it knocks a driver out of their kart |
+| Bazooka | One rocket, everyone near where it lands |
+| Long rifle | Right click for the scope. One hit does it, at any distance |
+
+Humvees and tanks stand in the motor pool and around the field. Get in with E like any kart. Turn the gun with the mouse and hold left
+click to fire. They can race too: a humvee is about as quick as a kart, a tank is slow and hard to stop. An empty one that
+is left somewhere goes back to its parking spot after a while.
+
+Fuel barrels blow up when shot, and set off the ones next to them. Mortars land inside the red rings on the road. Robots shoot back.
+
+`army/army_track.gd` runs the vehicles, `army/barrage.gd` the mortars, and `items/weapon.gd` has the numbers for the guns.
+To park another one, add a Marker3D with `army/parking_spot.gd` under MotorPool in `army/army_track.tscn`.
 
 ## Break Room
 
@@ -125,7 +146,7 @@ jackets and kart upgrades. Point at something to try it on. Everyone online sees
 
 ## Achievements
 
-There are 77, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
+There are 85, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
 what they count, how many it takes and what they pay. To add one, add a line there. `feats/feat_watcher.gd` does
 the counting; for something it doesn't count yet, call `Feats.add("name")` where it happens.
 
@@ -134,7 +155,7 @@ the counting; for something it doesn't count yet, call `Feats.add("name")` where
 One player picks **Host game**, which opens the Break Room, and reads out the join code in the corner.
 Everyone else picks **Join game** and types it in. Esc shows the code and the race settings. The host
 chooses the track and the number of AI racers there and presses **Start**, or just walks through one of the
-race doors. After the results, everyone goes back to the Break Room with their points. The host can also take everyone back from the pause menu. Friends can
+race doors. After the results, everyone votes for the next map, with their heads bouncing on top of it. The Break Room is always one of the choices. Alone, you just pick. The host can change the laps and AI racers there. Races wait until everyone has loaded. The host can also take everyone back from the pause menu. Friends can
 join in the middle of a race too.
 
 Type a **username** in Settings and everyone sees it in the lobby, the standings and the results.
@@ -194,6 +215,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/robot_race_test.gd -- 1
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/army_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/gadget_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/chaos_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/break_room_test.gd
@@ -268,15 +290,15 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
 | Golden wheel (rare) | For 10 seconds after the first click, every click is a boost. Clicking faster makes you faster | Corners |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps, at mini golf it rains balls, and in Boomtown the chickens come | For everyone |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.
 
 - **Tennis ball gun** and **nut blunderbuss**: they work from the driver's seat too. Move the mouse to look and
   aim. Enough tennis balls in a row spin a kart out. Out here they run empty.
-- **Jetpack**: left click lights it and there is no off switch. On foot you go where you look, and hitting a wall
-  ends it. In a kart, the kart comes along. It burns for 15 seconds.
+- **Jetpack**: left click lights it and there is no off switch. In a kart it pulls you out of your seat and the kart goes on without you. On foot you go where you look, and hitting a wall
+  ends it. It burns for 15 seconds.
 
 After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 
@@ -294,3 +316,10 @@ They are in `menu/tips.gd`, one per line. Add your own.
 ## Icon
 
 The icon is drawn in `tools/icon.svg`. `icon.png` and `icon.ico` are made from it.
+
+## When it crashes
+
+After a crash the game offers to draw with Direct3D instead of OpenGL (also in Settings). `logs/crashes.txt` in the
+game's own folder (`%APPDATA%\Godot\app_userdata\Floppy Kart` on Windows) says which map it was on, and
+`logs/stuck.txt` what it was doing if it froze. Prepared shaders aren't kept between games on purpose: handing old ones
+back to the driver was the likely cause of crashes up to 0.16.

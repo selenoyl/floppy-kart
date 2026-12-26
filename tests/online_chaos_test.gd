@@ -51,10 +51,10 @@ func _host_plays(me: Node, guest: Node) -> void:
 
 	guest.item = JETPACK
 	await _guest_turn(3)
-	_check("the guest flies a kart", _link.notes.highest > 2.5, "%.1f m" % _link.notes.highest)
+	_check("a jetpack pulls the guest out of the kart", _link.notes.highest > 3.0 and guest.kart == null, "%.1f m" % _link.notes.highest)
 	_check("and is rarely corrected", _link.notes.correction < (2.5 if _lag else 1.0), "most %.2f m" % _link.notes.correction)
 
-	guest.get_out() if guest.has_method("get_out") else guest.interact()
+	guest.is_jetting = false
 	await _until(func() -> bool: return guest.state == 0, 5.0)
 	await _wait(1.0)
 	guest.place_at(Vector3(5, 0.1, 40), 0.0)
@@ -85,6 +85,10 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 		most = maxi(most, items._shots.size())
 		if i == 20:
 			Input.action_release("look_left")
+			# And back onto the kart in front.
+			Input.action_press("look_right")
+		if i == 41:
+			Input.action_release("look_right")
 	Input.action_release("use_item")
 	_link.report.rpc({balls_counted = load("res://feats/feats.gd").counts.get("kart_balls", 0.0), most_balls = most, turned = absf(angle_difference(facing, me.kart.global_rotation.y))})
 
@@ -99,12 +103,15 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 	_press("use_item")
 	var highest := 0.0
 	var correction := 0.0
-	var last: Vector3 = me.kart.global_position
-	for i in 150:
+	await _until(func() -> bool: return me.kart == null, 2.0)
+	var last: Vector3 = me.global_position
+	for i in 110:
 		await physics_frame
-		highest = maxf(highest, me.kart.global_position.y)
-		correction = maxf(correction, (me.kart.global_position - last - me.kart.linear_velocity / 60.0).length())
-		last = me.kart.global_position
+		if me.state != 0:
+			break
+		highest = maxf(highest, me.global_position.y)
+		correction = maxf(correction, (me.global_position - last - me.velocity / 60.0).length())
+		last = me.global_position
 	_link.report.rpc({highest = highest, correction = correction})
 
 	await _turn(4)
