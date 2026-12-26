@@ -150,11 +150,18 @@ for d in np.arange(4,LEN,9.0):
                 for row_,cnt in enumerate((4,3,2)):
                     for j in range(cnt): c0=np.array(p)+s0*(j-(cnt-1)/2)*.56+(0,.24+row_*.5,0); beam(c0-w0*2.4,c0+w0*2.4,.5,.5,PALE if (j+row_)%2 else WOOD)
                 block(f'Logs{len(logs)}',(2.4,1.5,4.8),(p[0],p[1]+.75,p[2]),None,ry=r*180/pi,parent='Yard',mesh=False); logs.append(p)
+# all that fell down the shaft before
+for i in range(26):
+    a_=i*2.399; r_=30+(i*7.3)%30; x,z=r_*cos(a_),7+r_*sin(a_)
+    if z>40 or z<-52 or hypot(x,z)>64 or abs(x)<9 and z>0: continue
+    y=ground(x,14,z)
+    if y is None or y>3: continue
+    if i%3==0: heap(f'Fallen{i}',x,y,z,rnd.uniform(3,5.5),rnd.uniform(2.2,4.2),((.42,.31,.26),(.36,.34,.42),(.5,.36,.22))[i//3%3])
+    elif i%3==1: places+=[x,y+.02,z,rnd.uniform(0,360)]
+    else:
+        for j in range(5): b_=rnd.uniform(0,6.28); c0=np.array((x+rnd.uniform(-2,2),y+.25+j*.3,z+rnd.uniform(-2,2))); w0=np.array((cos(b_)*2.6,rnd.uniform(-.25,.35),sin(b_)*2.6)); beam(c0-w0,c0+w0,.45,.45,PALE if j%2 else WOOD)
 s.nodes[at_]=s.nodes[at_].replace('"placeholder"','P_').replace('placeholder','PackedVector4Array(%s)'%', '.join(f'{v:.5g}' for v in places))
 print('sheds',got,'parked',len(places)//4,'piles',piles,'logs',len(logs))
-# the hoist: a head frame over the shaft top, with a cage that hangs down
-s.n('Hoist','Node3D')
-top=on(JF)[0][1]+58
 # people
 s.nodes.append('[node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]\n'+f'script = {s.e("Script","res://people/crowd.gd")}\nroad = NodePath("../Road")\nrace = NodePath("../Race")\n')
 WK=[s.e('PackedScene',f'res://{q_}.tscn') for q_ in('mine/miner','people/inspector','people/subject_zero')]; pq=0; coats=((.85,.7,.5),(.6,.42,.3),(.92,.8,.62),(.45,.32,.24),(.8,.6,.45),(.7,.5,.36))

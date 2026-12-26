@@ -262,6 +262,10 @@ func _gather() -> void:
 		var shell := MeshInstance3D.new()
 		shell.mesh = Barrage.shell_mesh()
 		_things.add_child(shell)
+	if level is MineTrack:
+		var cart := MultiMeshInstance3D.new()
+		cart.multimesh = MineCarts.new_carts(1)
+		_things.add_child(cart)
 	if level is GolfTrack:
 		_things.add_child(BallRain.new_balls(1))
 	# Clothes all share one material, and jackets another.
