@@ -50,8 +50,7 @@ func _initialize() -> void:
 			var a := row * SIDES + side
 			var b := row * SIDES + (side + 1) % SIDES
 			for corners: Array in [[a, b + SIDES, b], [a, a + SIDES, b + SIDES]]:
-				var middle := (spots[corners[0]] + spots[corners[1]] + spots[corners[2]]) / 3.0
-				if not _is_in_tunnel(middle):
+				if not corners.any(func(i: int) -> bool: return _is_in_tunnel(spots[i])):
 					order.append_array(corners)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

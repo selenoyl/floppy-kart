@@ -9,7 +9,8 @@ const APART := 1.0
 const LEANING := 2.2
 const WIDEST := 8.5
 const HALF_WIDTH := 2.4
-const LOOK_AHEAD := 0.8
+## Far enough ahead that racers head for the side it is leaving.
+const LOOK_AHEAD := 1.7
 
 @export var road: TrackRoad
 @export var along: PackedFloat32Array
