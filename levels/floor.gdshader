@@ -8,6 +8,8 @@ uniform vec3 lines : source_color = vec3(0.85, 0.66, 0.16);
 uniform sampler2D specks : filter_linear, repeat_enable;
 varying vec3 world;
 
+#include "res://levels/lamp_pools.gdshaderinc"
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -57,6 +59,6 @@ void fragment() {
 	float stain = smoothstep(0.7, 0.86, noise(at * 0.21 + 40.0));
 	color *= 1.0 - 0.4 * stain;
 	color = mix(color, vec3(0.05), tyre_marks(at) * 0.75);
-	ALBEDO = color;
+	ALBEDO = color * mix(vec3(0.62, 0.7, 0.82), vec3(1.45, 1.36, 1.16), lamp_pools(at));
 	ROUGHNESS = mix(0.55, 0.95, bare) - 0.3 * stain;
 }

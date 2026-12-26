@@ -4,6 +4,8 @@ shader_type spatial;
 
 varying vec3 world;
 
+#include "res://levels/lamp_pools.gdshaderinc"
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -36,6 +38,6 @@ void fragment() {
 		vec2 square = floor(vec2(UV.x * 15.0, UV.y));
 		color = mix(vec3(0.05), vec3(0.9), mod(square.x + square.y, 2.0));
 	}
-	ALBEDO = color;
+	ALBEDO = color * mix(vec3(0.72, 0.78, 0.9), vec3(1.4, 1.33, 1.18), lamp_pools(world.xz));
 	ROUGHNESS = 0.75 - 0.2 * patches;
 }

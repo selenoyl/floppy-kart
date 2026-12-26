@@ -66,6 +66,11 @@ static func apply_detail(tree: SceneTree) -> void:
 	tree.root.scaling_3d_scale = 0.7 if low_detail else 1.0
 	for light: DirectionalLight3D in tree.root.find_children("*", "DirectionalLight3D", true, false):
 		light.shadow_enabled = not low_detail
+	tree.call_group("fancy", "set_visible", not low_detail)
+	for world: WorldEnvironment in tree.root.find_children("*", "WorldEnvironment", true, false):
+		if not world.has_meta("glows"):
+			world.set_meta("glows", world.environment.glow_enabled)
+		world.environment.glow_enabled = world.get_meta("glows") and not low_detail
 
 
 static func apply_screen() -> void:

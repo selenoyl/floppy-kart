@@ -27,19 +27,33 @@
 [ext_resource type="Shader" path="res://breakroom/table_top.gdshader" id="e24"]
 [ext_resource type="Shader" path="res://breakroom/pocket.gdshader" id="e25"]
 [ext_resource type="Script" path="res://breakroom/jukebox.gd" id="e26"]
-[ext_resource type="Script" path="res://items/weapon_spot.gd" id="e27"]
-[ext_resource type="Script" path="res://dummies/player_input.gd" id="e28"]
-[ext_resource type="Script" path="res://levels/follow_camera.gd" id="e29"]
-[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e30"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e27"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e28"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e29"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e30"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e31"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e32"]
+[ext_resource type="Shader" path="res://levels/light_shaft.gdshader" id="e33"]
+[ext_resource type="Script" path="res://items/weapon_spot.gd" id="e34"]
+[ext_resource type="Script" path="res://dummies/player_input.gd" id="e35"]
+[ext_resource type="Script" path="res://levels/follow_camera.gd" id="e36"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e37"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
 background_color = Color(0.05, 0.04, 0.04, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 0.84, 0.68, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.66, 0.64, 0.86, 1)
+ambient_light_energy = 0.36
 tonemap_mode = 0
-glow_enabled = false
+glow_enabled = true
+glow_intensity = 0.85
+glow_strength = 1.05
+glow_bloom = 0.03
+glow_hdr_threshold = 1.0
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.05
 
 [sub_resource type="StandardMaterial3D" id="s1"]
 albedo_color = Color(0.36, 0.24, 0.17, 1)
@@ -1919,7 +1933,7 @@ rings = 1
 
 [sub_resource type="StandardMaterial3D" id="s379"]
 shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
 [sub_resource type="SphereMesh" id="s380"]
 material = SubResource("s379")
@@ -1928,34 +1942,20 @@ height = 0.24
 radial_segments = 10
 rings = 5
 
-[sub_resource type="CylinderMesh" id="s381"]
-material = SubResource("s375")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 2.2
-radial_segments = 12
-rings = 1
+[sub_resource type="ShaderMaterial" id="s381"]
+shader = ExtResource("e27")
 
 [sub_resource type="CylinderMesh" id="s382"]
-material = SubResource("s377")
-top_radius = 0.09
-bottom_radius = 0.34
-height = 0.26
-radial_segments = 12
+material = SubResource("s381")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
 rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="StandardMaterial3D" id="s383"]
-shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
-
-[sub_resource type="SphereMesh" id="s384"]
-material = SubResource("s383")
-radius = 0.12
-height = 0.24
-radial_segments = 10
-rings = 5
-
-[sub_resource type="CylinderMesh" id="s385"]
+[sub_resource type="CylinderMesh" id="s383"]
 material = SubResource("s375")
 top_radius = 0.012
 bottom_radius = 0.012
@@ -1963,7 +1963,7 @@ height = 2.2
 radial_segments = 12
 rings = 1
 
-[sub_resource type="CylinderMesh" id="s386"]
+[sub_resource type="CylinderMesh" id="s384"]
 material = SubResource("s377")
 top_radius = 0.09
 bottom_radius = 0.34
@@ -1971,16 +1971,29 @@ height = 0.26
 radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="s387"]
+[sub_resource type="StandardMaterial3D" id="s385"]
 shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
-[sub_resource type="SphereMesh" id="s388"]
-material = SubResource("s387")
+[sub_resource type="SphereMesh" id="s386"]
+material = SubResource("s385")
 radius = 0.12
 height = 0.24
 radial_segments = 10
 rings = 5
+
+[sub_resource type="ShaderMaterial" id="s387"]
+shader = ExtResource("e28")
+
+[sub_resource type="CylinderMesh" id="s388"]
+material = SubResource("s387")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="CylinderMesh" id="s389"]
 material = SubResource("s375")
@@ -2000,7 +2013,7 @@ rings = 1
 
 [sub_resource type="StandardMaterial3D" id="s391"]
 shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
 [sub_resource type="SphereMesh" id="s392"]
 material = SubResource("s391")
@@ -2009,34 +2022,20 @@ height = 0.24
 radial_segments = 10
 rings = 5
 
-[sub_resource type="CylinderMesh" id="s393"]
-material = SubResource("s375")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 2.2
-radial_segments = 12
-rings = 1
+[sub_resource type="ShaderMaterial" id="s393"]
+shader = ExtResource("e29")
 
 [sub_resource type="CylinderMesh" id="s394"]
-material = SubResource("s377")
-top_radius = 0.09
-bottom_radius = 0.34
-height = 0.26
-radial_segments = 12
+material = SubResource("s393")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
 rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="StandardMaterial3D" id="s395"]
-shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
-
-[sub_resource type="SphereMesh" id="s396"]
-material = SubResource("s395")
-radius = 0.12
-height = 0.24
-radial_segments = 10
-rings = 5
-
-[sub_resource type="CylinderMesh" id="s397"]
+[sub_resource type="CylinderMesh" id="s395"]
 material = SubResource("s375")
 top_radius = 0.012
 bottom_radius = 0.012
@@ -2044,7 +2043,7 @@ height = 2.2
 radial_segments = 12
 rings = 1
 
-[sub_resource type="CylinderMesh" id="s398"]
+[sub_resource type="CylinderMesh" id="s396"]
 material = SubResource("s377")
 top_radius = 0.09
 bottom_radius = 0.34
@@ -2052,16 +2051,29 @@ height = 0.26
 radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="s399"]
+[sub_resource type="StandardMaterial3D" id="s397"]
 shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
-[sub_resource type="SphereMesh" id="s400"]
-material = SubResource("s399")
+[sub_resource type="SphereMesh" id="s398"]
+material = SubResource("s397")
 radius = 0.12
 height = 0.24
 radial_segments = 10
 rings = 5
+
+[sub_resource type="ShaderMaterial" id="s399"]
+shader = ExtResource("e30")
+
+[sub_resource type="CylinderMesh" id="s400"]
+material = SubResource("s399")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="CylinderMesh" id="s401"]
 material = SubResource("s375")
@@ -2081,7 +2093,7 @@ rings = 1
 
 [sub_resource type="StandardMaterial3D" id="s403"]
 shading_mode = 0
-albedo_color = Color(1.6, 1.36, 0.8800000000000001, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
 [sub_resource type="SphereMesh" id="s404"]
 material = SubResource("s403")
@@ -2090,83 +2102,187 @@ height = 0.24
 radial_segments = 10
 rings = 5
 
-[sub_resource type="StandardMaterial3D" id="s405"]
-shading_mode = 0
-albedo_color = Color(1.6, 0.48, 0.48, 1)
+[sub_resource type="ShaderMaterial" id="s405"]
+shader = ExtResource("e31")
 
-[sub_resource type="SphereMesh" id="s406"]
+[sub_resource type="CylinderMesh" id="s406"]
 material = SubResource("s405")
-radius = 0.06
-height = 0.12
-radial_segments = 8
-rings = 4
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
+rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="StandardMaterial3D" id="s407"]
-shading_mode = 0
-albedo_color = Color(1.6, 1.2800000000000002, 0.32000000000000006, 1)
+[sub_resource type="CylinderMesh" id="s407"]
+material = SubResource("s375")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 2.2
+radial_segments = 12
+rings = 1
 
-[sub_resource type="SphereMesh" id="s408"]
-material = SubResource("s407")
-radius = 0.06
-height = 0.12
-radial_segments = 8
-rings = 4
+[sub_resource type="CylinderMesh" id="s408"]
+material = SubResource("s377")
+top_radius = 0.09
+bottom_radius = 0.34
+height = 0.26
+radial_segments = 12
+rings = 1
 
 [sub_resource type="StandardMaterial3D" id="s409"]
 shading_mode = 0
-albedo_color = Color(0.48, 1.4400000000000002, 0.8, 1)
+albedo_color = Color(2.4, 2.04, 1.32, 1)
 
 [sub_resource type="SphereMesh" id="s410"]
 material = SubResource("s409")
+radius = 0.12
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="s411"]
+shader = ExtResource("e32")
+
+[sub_resource type="CylinderMesh" id="s412"]
+material = SubResource("s411")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="s413"]
+material = SubResource("s375")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 2.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s414"]
+material = SubResource("s377")
+top_radius = 0.09
+bottom_radius = 0.34
+height = 0.26
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="s415"]
+shading_mode = 0
+albedo_color = Color(2.4, 2.04, 1.32, 1)
+
+[sub_resource type="SphereMesh" id="s416"]
+material = SubResource("s415")
+radius = 0.12
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="s417"]
+shader = ExtResource("e33")
+
+[sub_resource type="CylinderMesh" id="s418"]
+material = SubResource("s417")
+top_radius = 0.3
+bottom_radius = 2.0
+height = 2.7
+radial_segments = 28
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="s419"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+billboard_mode = 1
+albedo_color = Color(1, 0.85, 0.6, 0.35)
+
+[sub_resource type="QuadMesh" id="s420"]
+material = SubResource("s419")
+size = Vector2(0.025, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="s421"]
+shading_mode = 0
+albedo_color = Color(1.6, 0.48, 0.48, 1)
+
+[sub_resource type="SphereMesh" id="s422"]
+material = SubResource("s421")
 radius = 0.06
 height = 0.12
 radial_segments = 8
 rings = 4
 
-[sub_resource type="StandardMaterial3D" id="s411"]
+[sub_resource type="StandardMaterial3D" id="s423"]
+shading_mode = 0
+albedo_color = Color(1.6, 1.2800000000000002, 0.32000000000000006, 1)
+
+[sub_resource type="SphereMesh" id="s424"]
+material = SubResource("s423")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="s425"]
+shading_mode = 0
+albedo_color = Color(0.48, 1.4400000000000002, 0.8, 1)
+
+[sub_resource type="SphereMesh" id="s426"]
+material = SubResource("s425")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="s427"]
 shading_mode = 0
 albedo_color = Color(0.48, 1.1199999999999999, 1.6, 1)
 
-[sub_resource type="SphereMesh" id="s412"]
-material = SubResource("s411")
+[sub_resource type="SphereMesh" id="s428"]
+material = SubResource("s427")
 radius = 0.06
 height = 0.12
 radial_segments = 8
 rings = 4
 
-[sub_resource type="StandardMaterial3D" id="s413"]
+[sub_resource type="StandardMaterial3D" id="s429"]
 albedo_color = Color(0.5, 0.54, 0.58, 1)
 metallic = 0.6
 roughness = 0.4
 
-[sub_resource type="CylinderShape3D" id="s414"]
+[sub_resource type="CylinderShape3D" id="s430"]
 height = 1.0
 radius = 0.4
 
-[sub_resource type="CylinderMesh" id="s415"]
-material = SubResource("s413")
+[sub_resource type="CylinderMesh" id="s431"]
+material = SubResource("s429")
 top_radius = 0.42
 bottom_radius = 0.36
 height = 1.0
 radial_segments = 16
 rings = 1
 
-[sub_resource type="CylinderShape3D" id="s416"]
+[sub_resource type="CylinderShape3D" id="s432"]
 height = 1.0
 radius = 0.4
 
-[sub_resource type="CylinderMesh" id="s417"]
-material = SubResource("s413")
+[sub_resource type="CylinderMesh" id="s433"]
+material = SubResource("s429")
 top_radius = 0.42
 bottom_radius = 0.36
 height = 1.0
 radial_segments = 16
 rings = 1
 
-[sub_resource type="BoxShape3D" id="s418"]
+[sub_resource type="BoxShape3D" id="s434"]
 size = Vector3(3.2, 1.1, 0.5)
 
-[sub_resource type="BoxMesh" id="s419"]
+[sub_resource type="BoxMesh" id="s435"]
 material = SubResource("s73")
 size = Vector3(3.2, 1.1, 0.5)
 
@@ -2179,48 +2295,48 @@ environment = SubResource("s0")
 
 [node name="Lamps" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.90631, -0.40193, 0.1306, 0, 0.30902, 0.95106, -0.42262, -0.86195, 0.28006, 0, 5, 0)
-light_color = Color(1, 0.9, 0.75, 1)
-light_energy = 0.55
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 0.3
 shadow_enabled = true
 shadow_blur = 1.5
 directional_shadow_mode = 0
 directional_shadow_max_distance = 34.0
 
 [node name="Glow0" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.4, -6.5)
-light_color = Color(1, 0.62, 0.25, 1)
-light_energy = 2.0
-omni_range = 9.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.4, -8.2)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 1.3
+omni_range = 6.0
 
 [node name="Glow1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, -6.5)
-light_color = Color(1, 0.62, 0.25, 1)
-light_energy = 2.0
-omni_range = 9.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, -8.2)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 1.3
+omni_range = 6.0
 
 [node name="Glow2" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -9.5)
-light_color = Color(1, 0.25, 0.5, 1)
-light_energy = 1.8
-omni_range = 9.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -9.3)
+light_color = Color(1, 0.25, 0.55, 1)
+light_energy = 2.2
+omni_range = 8.0
 
 [node name="Glow3" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3.4, 4)
-light_color = Color(1, 0.7, 0.35, 1)
-light_energy = 1.7
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.2, 4)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 0.8
 omni_range = 9.0
 
 [node name="Glow4" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, 4)
-light_color = Color(1, 0.7, 0.35, 1)
-light_energy = 1.7
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4.2, 4)
+light_color = Color(1, 0.74, 0.45, 1)
+light_energy = 0.8
 omni_range = 9.0
 
 [node name="Glow5" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.4, 8.4)
 light_color = Color(0.3, 0.8, 1, 1)
-light_energy = 1.6
-omni_range = 7.0
+light_energy = 2.0
+omni_range = 6.0
 
 [node name="Room" type="Node3D" parent="."]
 
@@ -4242,222 +4358,350 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4.04, -1.2)
 cast_shadow = 0
 mesh = SubResource("s380")
 
+[node name="Pool0" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.5, 4.1, -1.2)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft0" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.7, -1.2)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s382")
+
 [node name="Cord1" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.3, 1.2)
-mesh = SubResource("s381")
+mesh = SubResource("s383")
 
 [node name="Shade1" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 4.15, 1.2)
-mesh = SubResource("s382")
+mesh = SubResource("s384")
 
 [node name="Bulb1" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 4.04, 1.2)
 cast_shadow = 0
-mesh = SubResource("s384")
+mesh = SubResource("s386")
+
+[node name="Pool1" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.5, 4.1, 1.2)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft1" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.7, 1.2)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s388")
 
 [node name="Cord2" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 5.3, -0.8)
-mesh = SubResource("s385")
+mesh = SubResource("s389")
 
 [node name="Shade2" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 4.15, -0.8)
-mesh = SubResource("s386")
+mesh = SubResource("s390")
 
 [node name="Bulb2" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 4.04, -0.8)
 cast_shadow = 0
-mesh = SubResource("s388")
+mesh = SubResource("s392")
+
+[node name="Pool2" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 5.2, 4.1, -0.8)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft2" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.7, -0.8)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s394")
 
 [node name="Cord3" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.3, 5.6)
-mesh = SubResource("s389")
+mesh = SubResource("s395")
 
 [node name="Shade3" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.15, 5.6)
-mesh = SubResource("s390")
+mesh = SubResource("s396")
 
 [node name="Bulb3" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.04, 5.6)
 cast_shadow = 0
-mesh = SubResource("s392")
+mesh = SubResource("s398")
+
+[node name="Pool3" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -6, 4.1, 5.6)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft3" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.7, 5.6)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s400")
 
 [node name="Cord4" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 5.3, 6)
-mesh = SubResource("s393")
+mesh = SubResource("s401")
 
 [node name="Shade4" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.15, 6)
-mesh = SubResource("s394")
+mesh = SubResource("s402")
 
 [node name="Bulb4" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 4.04, 6)
 cast_shadow = 0
-mesh = SubResource("s396")
+mesh = SubResource("s404")
+
+[node name="Pool4" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.2, 4.1, 6)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft4" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.7, 6)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s406")
 
 [node name="Cord5" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.3, -7.2)
-mesh = SubResource("s397")
+mesh = SubResource("s407")
 
 [node name="Shade5" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.15, -7.2)
-mesh = SubResource("s398")
+mesh = SubResource("s408")
 
 [node name="Bulb5" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.04, -7.2)
 cast_shadow = 0
-mesh = SubResource("s400")
+mesh = SubResource("s410")
+
+[node name="Pool5" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -4, 4.1, -7.2)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft5" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.7, -7.2)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s412")
 
 [node name="Cord6" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.3, -7.2)
-mesh = SubResource("s401")
+mesh = SubResource("s413")
 
 [node name="Shade6" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.15, -7.2)
-mesh = SubResource("s402")
+mesh = SubResource("s414")
 
 [node name="Bulb6" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.04, -7.2)
 cast_shadow = 0
-mesh = SubResource("s404")
+mesh = SubResource("s416")
+
+[node name="Pool6" type="SpotLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4, 4.1, -7.2)
+light_color = Color(1, 0.78, 0.48, 1)
+light_energy = 9.0
+light_specular = 0.3
+spot_range = 6.5
+spot_angle = 40.0
+spot_attenuation = 0.7
+spot_angle_attenuation = 0.9
+
+[node name="Shaft6" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.7, -7.2)
+cast_shadow = 0
+groups = ["fancy"]
+mesh = SubResource("s418")
+
+[node name="Dust" type="CPUParticles3D" parent="Room"]
+groups = ["fancy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+amount = 60
+lifetime = 12.0
+preprocess = 12.0
+local_coords = true
+mesh = SubResource("s420")
+emission_shape = 3
+emission_box_extents = Vector3(13, 1.8, 9)
+direction = Vector3(1, 0.2, 0.3)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.16
 
 [node name="Fairy0" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 4.6, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy1" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.963, 4.44814, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy2" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9259, 4.32636, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy3" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8889, 4.25878, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy4" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.85185, 4.25878, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy5" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.81481, 4.32636, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy6" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.77778, 4.44814, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy7" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.74074, 4.6, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy8" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7037, 4.44814, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy9" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.66667, 4.32636, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy10" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.62963, 4.25878, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy11" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.59259, 4.25878, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy12" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55556, 4.32636, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy13" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51852, 4.44814, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy14" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.51852, 4.6, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy15" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55556, 4.44814, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy16" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.59259, 4.32636, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy17" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.62963, 4.25878, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy18" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.66667, 4.25878, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy19" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7037, 4.32636, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy20" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.74074, 4.44814, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy21" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.77778, 4.6, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy22" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.81481, 4.44814, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy23" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.85185, 4.32636, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Fairy24" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8889, 4.25878, 10.85)
-mesh = SubResource("s406")
+mesh = SubResource("s422")
 cast_shadow = 0
 
 [node name="Fairy25" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9259, 4.25878, 10.85)
-mesh = SubResource("s408")
+mesh = SubResource("s424")
 cast_shadow = 0
 
 [node name="Fairy26" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.963, 4.32636, 10.85)
-mesh = SubResource("s410")
+mesh = SubResource("s426")
 cast_shadow = 0
 
 [node name="Fairy27" type="MeshInstance3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4.44814, 10.85)
-mesh = SubResource("s412")
+mesh = SubResource("s428")
 cast_shadow = 0
 
 [node name="Junk" type="Node3D" parent="."]
@@ -4466,28 +4710,28 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 0.5, 9.8)
 
 [node name="Shape" type="CollisionShape3D" parent="Junk/Trash0"]
-shape = SubResource("s414")
+shape = SubResource("s430")
 
 [node name="Mesh" type="MeshInstance3D" parent="Junk/Trash0"]
-mesh = SubResource("s415")
+mesh = SubResource("s431")
 
 [node name="Trash1" type="StaticBody3D" parent="Junk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.5, -6.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Junk/Trash1"]
-shape = SubResource("s416")
+shape = SubResource("s432")
 
 [node name="Mesh" type="MeshInstance3D" parent="Junk/Trash1"]
-mesh = SubResource("s417")
+mesh = SubResource("s433")
 
 [node name="Rack" type="StaticBody3D" parent="Junk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.55, 10.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Junk/Rack"]
-shape = SubResource("s418")
+shape = SubResource("s434")
 
 [node name="Mesh" type="MeshInstance3D" parent="Junk/Rack"]
-mesh = SubResource("s419")
+mesh = SubResource("s435")
 
 [node name="RackSign" type="Label3D" parent="Junk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5, 1.75, 10.93)
@@ -4503,57 +4747,57 @@ outline_modulate = Color(0.1, 0.02, 0.05, 1)
 
 [node name="Spot0" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.1, 9.6)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 13
 
 [node name="Spot1" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.1, 9.6)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 15
 
 [node name="Spot2" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.1, 9.6)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 16
 
 [node name="Spot3" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0.1, 9.4)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 14
 
 [node name="Spot4" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.1, -5.4)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 14
 
 [node name="Spot5" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.1, -6.2)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 17
 
 [node name="Spot6" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.1, 1.8)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 17
 
 [node name="Spot7" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.1, 4.2)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 13
 
 [node name="Spot8" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0.1, 6)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 16
 
 [node name="Spot9" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.1, 8.4)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 18
 
 [node name="Spot10" type="Marker3D" parent="Weapons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0.1, 8.4)
-script = ExtResource("e27")
+script = ExtResource("e34")
 kind = 18
 
 [node name="Entrance" type="Marker3D" parent="."]
@@ -4563,13 +4807,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 6.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 6.4)
 
 [node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]
-script = ExtResource("e28")
+script = ExtResource("e35")
 camera = NodePath("../../FollowCamera")
 
 [node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 current = true
 far = 80.0
-script = ExtResource("e29")
+script = ExtResource("e36")
 target = NodePath("../Player")
 
-[node name="HUD" parent="." instance=ExtResource("e30")]
+[node name="HUD" parent="." instance=ExtResource("e37")]

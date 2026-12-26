@@ -112,6 +112,14 @@ func _add_counter() -> void:
 	var counter := CoinCounter.new()
 	counter.name = "CoinCounter"
 	$HUD.add_child(counter)
+	var vignette := ColorRect.new()
+	vignette.material = ShaderMaterial.new()
+	vignette.material.shader = preload("res://levels/vignette.gdshader")
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.add_to_group("fancy")
+	$HUD.add_child(vignette)
+	$HUD.move_child(vignette, 0)
 	counter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	counter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	counter.grow_vertical = Control.GROW_DIRECTION_BEGIN
