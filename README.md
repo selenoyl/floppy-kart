@@ -248,6 +248,10 @@ tune in `music/` (needs numpy and ffmpeg). `tools/make_coin_icon.py` draws the c
 The menu fonts are Lilita One
 and Fredoka, both under the SIL Open Font License; the licences sit beside them in `menu/fonts`.
 
+## Loading screen tips
+
+They are in `menu/tips.gd`, one per line. Add your own.
+
 ## Icon
 
 The icon is drawn in `tools/icon.svg`. `icon.png` and `icon.ico` are made from it.

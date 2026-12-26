@@ -1,0 +1,56 @@
+class_name Tips
+## Shown while a level loads. Some of them even help. Keep them short: a level
+## may only take a second or two.
+
+const ALL: Array[String] = [
+	# Useful.
+	"Hop as you leave a ramp to do a trick. Land it for a boost.",
+	"Hit the gas right on GO for a boost. Too early and the engine chokes.",
+	"Boosts stack. Pile up as many as you can.",
+	"Orange drift sparks beat blue ones. Hold on a little longer.",
+	"While drifting, steer the other way to swing across and keep your charge.",
+	"Hold S while using an item to send it backward.",
+	"Soda dropped behind you is a mine. Soda on foot is a bomb.",
+	"A goose chases the nearest driver. That might be you.",
+	"Superglue sticks both ways.",
+	"Lost a wheel? A toolbox puts it back.",
+	"Guns and jetpacks are hidden around the tracks.",
+	"Guns work from the driver's seat. Aim with the mouse.",
+	"A jetpack has no off switch.",
+	"Grab a kart with right click and hang on. It's yours in 2 seconds.",
+	"Someone hanging on to your kart? Turn hard to shake them off.",
+	"Hold left click to charge a haymaker. Let go to ruin someone's day.",
+	"A trash can lid stops punches, clubs, nuts and tennis balls.",
+	"You can cut the course. Just don't skip half a lap.",
+	"Knocked-out dummies drop coins. This is not a suggestion.",
+	"Red coins are worth 50.",
+	"Hold left click with a golf club. Say \"fore\" first. Or don't.",
+	"Press Q to drop what you're holding.",
+	"Going limp on purpose doesn't cost you any coins.",
+	"Subject Zero does not move for karts. Go around.",
+	# Not useful.
+	"Wear your seat belt. We didn't.",
+	"If you can read this, you are not currently crashing.",
+	"The brake is the other one.",
+	"Walls are not shortcuts. We checked 4,000 times.",
+	"Airbags are best enjoyed from the outside.",
+	"The chickens are fine.",
+	"Your arm will grow back. Probably.",
+	"In case of fire, drive faster.",
+	"Side effects may include flopping.",
+	"Loading a more aerodynamic dummy.",
+	"No dummies were harmed. They were extremely harmed. They're fine.",
+	"Aim for the hay bales. There are no hay bales.",
+	"Remember: the ground always wins.",
+	"You miss 100% of the pedestrians you don't aim for.",
+]
+
+static var _left: Array[String] = []
+
+
+## A different one every time, until they have all been shown.
+static func next() -> String:
+	if _left.is_empty():
+		_left = ALL.duplicate()
+		_left.shuffle()
+	return _left.pop_back()

@@ -7,6 +7,8 @@ const DARK := Color(0.07, 0.08, 0.1)
 const TAPE := Vector2(560.0, 22.0)
 const FACE_SIZE := 84.0
 const FADE_SECONDS := 0.25
+const SECONDS_A_TIP := 5.0
+const TIP_WIDTH := 900.0
 
 ## From 0 to 1. The bar slides there.
 var progress := 0.0
@@ -15,6 +17,8 @@ var _shown := 0.0
 var _cover := ColorRect.new()
 var _bar := Control.new()
 var _name := Label.new()
+var _tip := Label.new()
+var _tip_since := 0
 var _fade: Tween
 
 
@@ -29,6 +33,16 @@ func _ready() -> void:
 	_name.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_name.position.y -= 130.0
 	_cover.add_child(_name)
+	_tip.add_theme_font_override("font", preload("res://menu/fonts/fredoka.woff2"))
+	_tip.add_theme_font_size_override("font_size", 26)
+	_tip.add_theme_color_override("font_color", Color(0.82, 0.85, 0.9))
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip.set_anchors_preset(Control.PRESET_CENTER)
+	_tip.offset_left = -TIP_WIDTH / 2.0
+	_tip.offset_right = TIP_WIDTH / 2.0
+	_tip.offset_top = 56.0
+	_cover.add_child(_tip)
 	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_bar.draw.connect(_draw_bar)
 	_cover.add_child(_bar)
@@ -42,7 +56,13 @@ func open(place: String) -> void:
 	_cover.modulate.a = 1.0
 	progress = 0.0
 	_shown = 0.0
+	_change_tip()
 	show()
+
+
+func _change_tip() -> void:
+	_tip.text = Tips.next()
+	_tip_since = Time.get_ticks_msec()
 
 
 func close() -> void:
@@ -58,6 +78,8 @@ func _process(delta: float) -> void:
 		# A long frame mustn't make it leap.
 		_shown = lerpf(_shown, progress, 1.0 - exp(-14.0 * minf(delta, 0.05)))
 		_bar.queue_redraw()
+		if Time.get_ticks_msec() - _tip_since > SECONDS_A_TIP * 1000.0:
+			_change_tip()
 
 
 func _draw_bar() -> void:
