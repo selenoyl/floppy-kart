@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 2
+const VERSION := 3
 const STEPS_BETWEEN_UPDATES := 2
 ## Each message repeats the last few steps in case one gets lost.
 const STEPS_PER_MESSAGE := 5

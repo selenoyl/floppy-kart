@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://menu/pause_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://menu/theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://menu/controls_page.tscn" id="4"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 2
@@ -31,16 +32,28 @@ grow_vertical = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="Heading" type="Label" parent="Screen/Column/Main"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Paused"
+
 [node name="Resume" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Back to the game"
+theme_type_variation = &"PrimaryButton"
+text = "Resume"
 alignment = 0
 
 [node name="CopyCode" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Copy join code"
+alignment = 0
+
+[node name="OpenControls" type="Button" parent="Screen/Column/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Controls"
 alignment = 0
 
 [node name="OpenSettings" type="Button" parent="Screen/Column/Main"]
@@ -52,7 +65,7 @@ alignment = 0
 [node name="Leave" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Leave to start menu"
+text = "Leave game"
 alignment = 0
 
 [node name="Settings" parent="Screen/Column" instance=ExtResource("3")]
@@ -60,3 +73,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="Controls" parent="Screen/Column" instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false

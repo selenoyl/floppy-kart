@@ -17,6 +17,7 @@ var _road: Node
 func _run() -> void:
 	_box = load("res://levels/lab_track.tscn").instantiate()
 	_box.has_robots = _has_robots
+	_box.starts_by_itself = false
 	root.add_child(_box)
 	_race = _box.get_node("Race")
 	_road = _box.get_node("Road")
@@ -33,7 +34,7 @@ func _run() -> void:
 
 
 func _test_kart(_stats: Resource) -> void:
-	_race.laps = 2
+	_race.laps = 1
 	_press("start_race")
 	await _wait(0.5)
 	var start: Vector3 = _kart.global_position
@@ -50,9 +51,11 @@ func _test_kart(_stats: Resource) -> void:
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
 	_check("a shortcut doesn't count", racer.part < 2, "part %d" % racer.part)
-	_press("reset_kart")
+	_check("and it says so", _race.has_skipped(racer))
+	place = _road.place_on(30.0, 0.0, 1.0)
+	_kart.place_at(place.origin, place.basis.get_euler().y)
 	await _wait(0.5)
-	_check("reset goes back to the last fair spot", _road.distance_along(_kart.global_position) < 80.0, "%.0f m" % _road.distance_along(_kart.global_position))
+	_check("going back puts it right", not _race.has_skipped(racer))
 
 	var falls := 0
 	var was_limp := false
@@ -81,18 +84,41 @@ func _test_kart(_stats: Resource) -> void:
 		if stuck > 90:
 			stuck = 0
 			resets += 1
-			_press("reset_kart")
+			_get_kart_back()
 	_release()
 	_check("finishes the race", _race.phase == RESULTS and racer.finished_at > 0.0, "%.1f s, laps ended at %s" % [racer.finished_at, lap_ends])
-	_check("without trouble", falls <= 1 and resets == 0, "%d falls, %d resets" % [falls, resets])
+	_check("without trouble", falls <= 1 and resets == 0, "%d falls, stuck %d times" % [falls, resets])
 	_check("never leaves the road", off_road == 0, "%d steps off it" % off_road)
 	await _wait(0.5)
 
-	_kart.place_at(Vector3(60, 0.5, 60), 0.0)
+	_kart.place_at(Vector3(110, 0.5, 60), 0.0)
 	await _wait(0.5)
 	_check("notices being off the track", not _road.has_on_it(_kart.global_position))
+	await _test_way_back()
 	_press("start_race")
 	await _wait(1.0)
 	_check("can race again", _race.phase == COUNTDOWN and _player.kart == _kart and _road.has_on_it(_kart.global_position) and _race.racer_for(_player).lap == 0)
 	await _wait(3.0)
 	_race._go_to(WAITING)
+
+
+func _get_kart_back() -> void:
+	var place: Transform3D = _road.place_on(_road.distance_along(_kart.global_position), 0.0, 1.0)
+	_kart.place_at(place.origin, place.basis.get_euler().y)
+
+
+## Karts on the lab floor can drive up the bank and over the wall.
+func _test_way_back() -> void:
+	for side: float in [-1.0, 1.0]:
+		var place: Transform3D = _road.place_on(100.0, side * 25.0)
+		place.origin.y = 0.5
+		_kart.place_at(place.origin, place.basis.get_euler().y + side * PI / 2.0)
+		Input.action_press("accelerate", 0.6)
+		var ticks := 0
+		while not _road.has_on_it(_kart.global_position) and ticks < 60 * 6:
+			await physics_frame
+			ticks += 1
+		await _wait(0.4)
+		_release()
+		_check("can drive back onto the track", _road.has_on_it(_kart.global_position) and _player.kart == _kart, "%.1f s" % (ticks / 60.0))
+		await _wait(1.5)

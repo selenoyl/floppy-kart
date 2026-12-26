@@ -4,7 +4,7 @@ extends Node
 ## kart, and isn't fussy about whether somebody is already in it.
 
 ## How far to the side of the middle it will drive.
-const WIDEST_LANE := 4.2
+const WIDEST_LANE := 5.2
 const KART_GAP := 13.0
 const KART_WIDTH := 2.0
 const STUCK_SPEED := 1.5
@@ -143,7 +143,7 @@ func _get_unstuck(kart: Kart, speed: float, delta: float) -> void:
 	_slow_time = _slow_time + delta if speed < STUCK_SPEED * 2.0 or is_lost else 0.0
 	if _slow_time > SECONDS_BEFORE_RESET:
 		_slow_time = 0.0
-		level.press(_dummy, PlayerInput.RESET)
+		level.give_kart(_dummy)
 	elif _reverse_time > 0.0:
 		_reverse_time -= delta
 		kart.throttle = -0.8

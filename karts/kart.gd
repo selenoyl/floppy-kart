@@ -30,7 +30,7 @@ const SECONDS_BEFORE_DRIVER_FALLS_OUT := 0.5
 ## Losing this much speed in a single physics step counts as a crash.
 const CRASH_SPEED_LOST := 8.0
 ## Walls are more forgiving, so scraping along one is fine.
-const WALL_CRASH_SPEED_LOST := 13.0
+const WALL_CRASH_SPEED_LOST := 15.0
 ## How long the kart remembers scraping a wall.
 const SCRAPE_SECONDS := 0.35
 ## How fast the nose swings away from a wall it is pushed against.

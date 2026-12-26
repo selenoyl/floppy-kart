@@ -15,6 +15,7 @@ var _is_hosting := false
 @onready var _join: Control = %Join
 @onready var _waiting: Control = %Waiting
 @onready var _settings: SettingsPage = %Settings
+@onready var _controls: ControlsPage = %Controls
 @onready var _message: Label = %Message
 @onready var _code: LineEdit = %Code
 
@@ -27,12 +28,14 @@ func _ready() -> void:
 	%WhereBack.pressed.connect(open)
 	%JoinPage.pressed.connect(open_join)
 	%OpenSettings.pressed.connect(_open_settings)
+	%OpenControls.pressed.connect(_open_controls)
 	%Quit.pressed.connect(get_tree().quit)
 	%JoinNow.pressed.connect(_send_code)
 	_code.text_submitted.connect(func(_text: String) -> void: _send_code())
 	%JoinBack.pressed.connect(open)
 	%Cancel.pressed.connect(cancel_joining.emit)
 	_settings.closed.connect(open)
+	_controls.closed.connect(open)
 
 
 func open(message := "") -> void:
@@ -69,9 +72,14 @@ func _open_settings() -> void:
 	_settings.open()
 
 
+func _open_controls() -> void:
+	_show_page(_controls, "")
+	_controls.open()
+
+
 func _show_page(page: Control, message: String) -> void:
 	show()
-	for other: Control in [_main, _where, _join, _waiting, _settings]:
+	for other: Control in [_main, _where, _join, _waiting, _settings, _controls]:
 		other.visible = other == page
 	_message.text = message
 	_message.visible = message != ""

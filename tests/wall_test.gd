@@ -14,6 +14,7 @@ var _road: Node
 func _run() -> void:
 	_box = load("res://levels/lab_track.tscn").instantiate()
 	_box.has_robots = false
+	_box.starts_by_itself = false
 	root.add_child(_box)
 	_box.get_node("Race").set_physics_process(false)
 	_road = _box.get_node("Road")

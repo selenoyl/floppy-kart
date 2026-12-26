@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://menu/start_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://menu/theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://menu/controls_page.tscn" id="4"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.05, 0.07, 0.1, 0.62, 0.05, 0.07, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="gt"]
+gradient = SubResource("g")
 
 [node name="StartMenu" type="CanvasLayer"]
 script = ExtResource("1")
@@ -16,21 +24,27 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
 
+[node name="Shade" type="TextureRect" parent="Screen"]
+layout_mode = 1
+anchor_right = 0.55
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("gt")
+expand_mode = 1
+
 [node name="Column" type="VBoxContainer" parent="Screen"]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 80.0
-offset_right = 500.0
+offset_left = 72.0
+offset_right = 452.0
 grow_vertical = 2
 
 [node name="Title" type="Label" parent="Screen/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 76
-theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
-theme_override_constants/outline_size = 20
-text = "FLOPPY KART"
+theme_type_variation = &"Title"
+text = "Floppy Kart"
 
 [node name="Message" type="Label" parent="Screen/Column"]
 unique_name_in_owner = true
@@ -47,19 +61,26 @@ layout_mode = 2
 [node name="PlayAlone" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Play alone"
+theme_type_variation = &"PrimaryButton"
+text = "Single player"
 alignment = 0
 
 [node name="Host" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Host a game"
+text = "Host game"
 alignment = 0
 
 [node name="JoinPage" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Join a game"
+text = "Join game"
+alignment = 0
+
+[node name="OpenControls" type="Button" parent="Screen/Column/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Controls"
 alignment = 0
 
 [node name="OpenSettings" type="Button" parent="Screen/Column/Main"]
@@ -79,16 +100,22 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="Heading" type="Label" parent="Screen/Column/Where"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Choose a level"
+
 [node name="LabTrack" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Race: the Lab"
+theme_type_variation = &"PrimaryButton"
+text = "Lab track"
 alignment = 0
 
 [node name="TestBox" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Goof around: the test box"
+text = "Test area"
 alignment = 0
 
 [node name="WhereBack" type="Button" parent="Screen/Column/Where"]
@@ -102,10 +129,10 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Ask" type="Label" parent="Screen/Column/Join"]
+[node name="Heading" type="Label" parent="Screen/Column/Join"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Type the code your friend sees"
+theme_type_variation = &"Heading"
+text = "Enter join code"
 
 [node name="Code" type="LineEdit" parent="Screen/Column/Join"]
 unique_name_in_owner = true
@@ -118,6 +145,7 @@ max_length = 12
 [node name="JoinNow" type="Button" parent="Screen/Column/Join"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Join"
 alignment = 0
 
@@ -129,8 +157,8 @@ alignment = 0
 
 [node name="Note" type="Label" parent="Screen/Column/Join"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "For now this works on the same PC or home network. Joining over the internet comes with Steam later."
+theme_type_variation = &"Note"
+text = "Works on the same PC or home network."
 autowrap_mode = 3
 
 [node name="Waiting" type="VBoxContainer" parent="Screen/Column"]
@@ -138,9 +166,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Screen/Column/Waiting"]
+[node name="Heading" type="Label" parent="Screen/Column/Waiting"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Heading"
 text = "Joining..."
 
 [node name="Cancel" type="Button" parent="Screen/Column/Waiting"]
@@ -154,3 +182,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="Controls" parent="Screen/Column" instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

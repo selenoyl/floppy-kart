@@ -7,6 +7,7 @@ signal leave
 
 @onready var _main: Control = %Main
 @onready var _settings: SettingsPage = %Settings
+@onready var _controls: ControlsPage = %Controls
 @onready var _copy_code: Button = %CopyCode
 
 var _code := ""
@@ -15,9 +16,11 @@ var _code := ""
 func _ready() -> void:
 	%Resume.pressed.connect(close)
 	%OpenSettings.pressed.connect(_open_settings)
+	%OpenControls.pressed.connect(_open_controls)
 	%Leave.pressed.connect(leave.emit)
 	_copy_code.pressed.connect(_copy)
 	_settings.closed.connect(_open_main)
+	_controls.closed.connect(_open_main)
 
 
 ## Shows the menu, with the join code if hosting.
@@ -36,6 +39,7 @@ func close() -> void:
 
 func _open_main() -> void:
 	_settings.hide()
+	_controls.hide()
 	_main.show()
 	_copy_code.visible = _code != ""
 	_copy_code.text = "Copy join code: %s" % _code
@@ -45,6 +49,11 @@ func _open_main() -> void:
 func _open_settings() -> void:
 	_main.hide()
 	_settings.open()
+
+
+func _open_controls() -> void:
+	_main.hide()
+	_controls.open()
 
 
 func _copy() -> void:

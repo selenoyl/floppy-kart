@@ -4,11 +4,18 @@ extends Level
 const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
 const GRID_ROW := 5.5
 const GO_SECONDS := 1.0
+## Races start by themselves after this long: alone, while waiting for friends,
+## after one has joined, and after the last race.
+const SECONDS_ALONE := 1.5
+const SECONDS_FOR_FRIENDS := 45.0
+const SECONDS_AFTER_JOINING := 10.0
+const SECONDS_BETWEEN_RACES := 12.0
 
 const ROBOT_NAMES: Array[String] = ["Dent", "Crumple", "Wobbles", "Buckle", "Skid", "Splat", "Bumper", "Airbag"]
 
 ## Turn off to race only against other players.
 @export var has_robots := true
+@export var starts_by_itself := true
 
 var _karts: Array[Kart] = []
 ## Host only: the robot in each slot, as [id, dummy].
@@ -24,7 +31,7 @@ var _prop_starts := {}
 @onready var _lap_label: Label = $RaceText/Lap
 @onready var _big_label: Label = $RaceText/Big
 @onready var _results: Label = $RaceText/Results
-@onready var _hint: Label = $RaceText/Hint
+@onready var _starts_in: Label = $RaceText/StartsIn
 
 
 func _enter_tree() -> void:
@@ -49,6 +56,10 @@ func _ready() -> void:
 		_fill_grid()
 		if sync:
 			sync.players_changed.connect(_on_players_changed)
+		if starts_by_itself:
+			_race.time_to_start.connect(_start_race)
+			_race.changed.connect(_on_race_changed)
+			_race.start_in(SECONDS_FOR_FRIENDS if online else SECONDS_ALONE)
 
 
 func first_kart() -> Kart:
@@ -81,20 +92,24 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 		_taken_over.dummy = dummy
 	elif _race.phase in [Race.Phase.COUNTDOWN, Race.Phase.RACING]:
 		_race.racers.append(_racer(id, slot, dummy))
+	if _race.starts_in >= 0.0:
+		_race.start_in(SECONDS_AFTER_JOINING)
 
 
+## Puts a kart and its driver back on the road. Only robots get this.
 func give_kart(dummy: Dummy) -> void:
-	var kart := dummy.nearest_kart(INF)
+	var kart := dummy.kart if dummy.kart else dummy.nearest_kart(INF)
 	if kart == null:
 		return
 	var place := _road.place_on(_race.rescue_distance(dummy), 0.0, 0.8)
 	kart.place_at(place.origin, place.basis.get_euler().y)
-	dummy.get_in(kart)
+	if dummy.kart == null:
+		dummy.get_in(kart)
 
 
 func press(dummy: Dummy, presses: int) -> void:
 	if _race.phase == Race.Phase.COUNTDOWN:
-		presses = 0
+		presses &= PlayerInput.NEXT_KART
 	elif _race.phase == Race.Phase.RACING:
 		presses &= ~PlayerInput.NEXT_KART
 	super(dummy, presses)
@@ -137,6 +152,11 @@ func _start_race() -> void:
 	for racer in entrants:
 		racer.dummy.get_in(_karts[racer.slot])
 	_race.start(entrants)
+
+
+func _on_race_changed() -> void:
+	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0:
+		_race.start_in(SECONDS_BETWEEN_RACES)
 
 
 ## Puts a robot in every slot no player has.
@@ -203,7 +223,7 @@ func _grid_distance(slot: int) -> float:
 
 
 func _grid_side(slot: int) -> float:
-	return 2.6 if slot % 2 else -2.6
+	return 3.0 if slot % 2 else -3.0
 
 
 func _rescue_kart(kart: Kart) -> void:
@@ -216,15 +236,11 @@ func _rescue_dummy(dummy: Dummy) -> void:
 	dummy.place_at(place.origin, place.basis.get_euler().y)
 
 
-## Back to the middle of the road, in the kart if there is one.
+## Only turns tipped-over karts back on their wheels.
 func _reset(dummy: Dummy) -> void:
-	var place := _road.place_on(_race.rescue_distance(dummy), 0.0, 1.0)
-	if dummy.kart:
-		dummy.kart.place_at(place.origin, place.basis.get_euler().y)
-	elif not _road.has_on_it(dummy.global_position):
-		_rescue_dummy(dummy)
-	else:
-		super(dummy)
+	var kart := dummy.kart if dummy.kart else dummy.nearest_kart()
+	if kart and kart.is_tipped():
+		kart.flip_upright()
 
 
 func _show_race() -> void:
@@ -236,7 +252,7 @@ func _show_race() -> void:
 	_results.visible = _race.phase == Race.Phase.RESULTS
 	if _results.visible:
 		_results.text = _results_text()
-	_hint.text = _hint_text(is_racing)
+	_starts_in.text = "Race starts in %d" % ceili(_race.starts_in) if _race.starts_in > SECONDS_ALONE else ""
 
 
 func _big_text(mine: Race.Racer) -> String:
@@ -250,17 +266,9 @@ func _big_text(mine: Race.Racer) -> String:
 				return "Finished %s!" % PLACES[mine.place - 1] if _race.racers.size() > 1 else "Finished!"
 			if _is_going_backwards():
 				return "Wrong way!"
+			if mine and mine.finished_at < 0.0 and _race.has_skipped(mine):
+				return "Missed a bit! Go back"
 	return ""
-
-
-func _hint_text(is_racing: bool) -> String:
-	if is_racing:
-		return "" if _road.has_on_it(player.global_position) else "R: back to the track"
-	if _race.phase == Race.Phase.COUNTDOWN:
-		return ""
-	if not multiplayer.is_server():
-		return "Waiting for the host to start the race"
-	return "Enter: race again" if _race.phase == Race.Phase.RESULTS else "Enter: start the race     Tab: change kart"
 
 
 func _results_text() -> String:

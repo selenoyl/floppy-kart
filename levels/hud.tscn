@@ -50,7 +50,7 @@ theme_override_font_sizes/font_size = 28
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Progress" type="Label" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1.0
@@ -61,22 +61,7 @@ offset_right = 400
 offset_bottom = -180
 text = ""
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 28
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Help" type="Label" parent="."]
-anchor_left = 0.0
-anchor_right = 0.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24
-offset_top = -136
-offset_right = 900
-offset_bottom = -20
-text = "WASD or controller: drive, run     Space / A: jump, hop, hold in a turn to drift\nE / Y: get in or out     Ctrl / B: go limp     Right click / RB: grab, drop     Left click / X: throw\nR / Back: flip kart upright     Tab / D-pad right: next kart     T: tuning sliders     Esc / Start: menu"
-horizontal_alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 40
 theme_override_constants/outline_size = 8
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 

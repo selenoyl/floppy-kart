@@ -4,6 +4,7 @@ extends Node3D
 ## on-screen text and online play.
 
 const MOST_KARTS := 8
+const SECONDS_TO_SHOW_NAME := 2.5
 const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
@@ -12,11 +13,14 @@ const KART := preload("res://karts/kart.tscn")
 var online: Online
 var sync: WorldSync
 
+var _name_seconds := 0.0
+
 @onready var player: Dummy = $Player
 @onready var _input: PlayerInput = $Player/PlayerInput
 @onready var _tuning: TuningPanel = $HUD/Tuning
 @onready var _name_label: Label = $HUD/KartName
-@onready var _prompt: Label = $HUD/Prompt
+## How far the player is with dragging a driver out.
+@onready var _progress: Label = $HUD/Progress
 @onready var _speed_label: Label = $HUD/Speed
 @onready var _online_label: Label = $HUD/Online
 
@@ -35,11 +39,13 @@ func _ready() -> void:
 		player.get_in(first_kart())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var kart := player.kart
 	_speed_label.text = "%d km/h" % roundi(absf(kart.forward_speed()) * 3.6) if kart else ""
-	_name_label.text = kart.stats.display_name if kart else "On foot"
-	_prompt.text = _prompt_text()
+	_name_seconds -= delta
+	_name_label.visible = _name_seconds > 0.0
+	var is_dragging := player.hanging_on != null and player.hanging_on.driver != null
+	_progress.text = "%d%%" % roundi(player.pull_progress * 100.0) if is_dragging else ""
 
 
 func _physics_process(_delta: float) -> void:
@@ -140,26 +146,9 @@ func _show_players() -> void:
 		_online_label.text = "Join code: %s\n%s" % [online.code, _online_label.text]
 
 
-## What the player can do right now.
-func _prompt_text() -> String:
-	if player.hanging_on:
-		if player.hanging_on.driver:
-			return "Hold on! Dragging them out: %d%%" % roundi(player.pull_progress * 100.0)
-		return "E: climb in"
-	if player.held or player.is_holding:
-		return "Left click: throw     Right click: drop"
-	if player.state != Dummy.State.ON_FOOT:
-		return ""
-	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		if kart.driver and kart.global_position.distance_to(player.global_position) < 4.0:
-			return "Hold right click: grab the kart"
-	var near := player.nearest_kart()
-	if near:
-		return "E: heave it upright" if near.is_tipped() else "E: get in"
-	return ""
-
-
 func _on_kart_changed(kart: Kart) -> void:
 	if kart:
 		_tuning.kart = kart
 		_tuning.show_stats()
+		_name_label.text = kart.stats.display_name
+		_name_seconds = SECONDS_TO_SHOW_NAME

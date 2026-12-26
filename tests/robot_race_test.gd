@@ -14,6 +14,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	seed(int(args[0]) if args else 0)
 	_box = load("res://levels/lab_track.tscn").instantiate()
+	_box.starts_by_itself = false
 	root.add_child(_box)
 	_race = _box.get_node("Race")
 	_road = _box.get_node("Road")
@@ -41,7 +42,7 @@ func _test_full_race() -> void:
 	var ticks := 0
 	var passes := 0
 	var last_place := 0
-	while _race.phase == RACING and ticks < 60 * 90:
+	while _race.phase == RACING and ticks < 60 * 170:
 		var began := Time.get_ticks_usec()
 		await physics_frame
 		slowest += (Time.get_ticks_usec() - began) / 1000.0

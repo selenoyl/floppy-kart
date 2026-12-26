@@ -5,6 +5,11 @@
 [node name="Settings" type="VBoxContainer"]
 script = ExtResource("1")
 
+[node name="Heading" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Settings"
+
 [node name="MouseSpeed" type="HBoxContainer" parent="."]
 layout_mode = 2
 
@@ -32,7 +37,7 @@ text = "1.0"
 
 [node name="FlipLook" type="CheckButton" parent="."]
 layout_mode = 2
-text = "Flip up and down"
+text = "Invert vertical look"
 
 [node name="Fullscreen" type="CheckButton" parent="."]
 layout_mode = 2

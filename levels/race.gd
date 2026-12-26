@@ -4,21 +4,25 @@ extends Node
 ## everyone else.
 
 signal changed
+## Host only: the wait set by start_in is over.
+signal time_to_start
 
 enum Phase { WAITING, COUNTDOWN, RACING, RESULTS }
 
 ## The lap is split into this many parts, which must be passed in order. That
 ## stops shortcuts from counting.
-const PARTS := 16
+const PARTS := 48
+## Cutting a corner by up to this many parts is forgiven.
+const MOST_SKIPPED := 3
 const COUNTDOWN_SECONDS := 3.0
 ## After the first racer finishes, everyone else has this long.
-const LAST_CALL_SECONDS := 40.0
+const LAST_CALL_SECONDS := 45.0
 const SECONDS_BETWEEN_UPDATES := 0.2
 ## Once every player has finished, nobody waits for the robots.
 const SECONDS_AFTER_PLAYERS := 2.5
 
 @export var road: TrackRoad
-@export var laps := 3
+@export var laps := 2
 
 class Racer:
 	## A player's connection id, or below 0 for a robot.
@@ -40,6 +44,9 @@ var clock := 0.0
 ## In order of position, first to last.
 var racers: Array[Racer] = []
 
+## Seconds until the next race starts by itself, or -1 if it won't.
+var starts_in := -1.0
+
 var _until_update := 0.0
 var _first_finish := -1.0
 var _players_done_at := -1.0
@@ -55,7 +62,12 @@ func _physics_process(delta: float) -> void:
 			clock += delta
 			if multiplayer.is_server():
 				_follow_racers()
-	if multiplayer.is_server() and phase != Phase.WAITING:
+	if starts_in >= 0.0:
+		starts_in = maxf(starts_in - delta, 0.0)
+		if starts_in == 0.0 and multiplayer.is_server():
+			starts_in = -1.0
+			time_to_start.emit()
+	if multiplayer.is_server():
 		_until_update -= delta
 		if _until_update <= 0.0:
 			_tell_everyone()
@@ -68,9 +80,22 @@ func racer_for(dummy: Dummy) -> Racer:
 	return null
 
 
+## Host only: starts the next race by itself after a while.
+func start_in(seconds: float) -> void:
+	starts_in = seconds
+	_tell_everyone()
+
+
+## Whether a racer has skipped so much road that they have to go back.
+func has_skipped(racer: Racer) -> bool:
+	var ahead := posmod(_part_at(road.distance_along(racer.dummy.global_position)) - racer.part, PARTS)
+	return ahead > MOST_SKIPPED and ahead < PARTS / 2
+
+
 ## Host only: starts the countdown for these racers.
 func start(entrants: Array[Racer]) -> void:
 	racers = entrants
+	starts_in = -1.0
 	_first_finish = -1.0
 	_players_done_at = -1.0
 	clock = COUNTDOWN_SECONDS
@@ -139,9 +164,11 @@ func _follow(racer: Racer) -> void:
 	var at := racer.dummy.global_position
 	var distance := road.distance_along(at)
 	var part := _part_at(distance)
-	if part == (racer.part + 1) % PARTS and road.has_on_it(at):
+	var ahead := posmod(part - racer.part, PARTS)
+	if ahead > 0 and ahead <= MOST_SKIPPED and road.has_on_it(at):
+		var is_new_lap := racer.part + ahead >= PARTS
 		racer.part = part
-		if part == 0:
+		if is_new_lap:
 			racer.lap += 1
 			if racer.lap > laps:
 				racer.finished_at = clock
@@ -171,14 +198,15 @@ func _tell_everyone() -> void:
 	var rows := []
 	for racer in racers:
 		rows.append([racer.id, racer.slot, racer.lap, racer.part, racer.finished_at])
-	_take_news.rpc(phase, clock, laps, rows)
+	_take_news.rpc(phase, clock, laps, starts_in, rows)
 
 
 @rpc("authority", "reliable")
-func _take_news(new_phase: Phase, new_clock: float, new_laps: int, rows: Array) -> void:
+func _take_news(new_phase: Phase, new_clock: float, new_laps: int, new_starts_in: float, rows: Array) -> void:
 	phase = new_phase
 	clock = new_clock
 	laps = new_laps
+	starts_in = new_starts_in
 	racers.clear()
 	for row: Array in rows:
 		var racer := Racer.new()

@@ -1,0 +1,190 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu/controls_page.gd" id="1"]
+
+[node name="Controls" type="VBoxContainer"]
+script = ExtResource("1")
+
+[node name="Heading" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Controls"
+
+[node name="List" type="GridContainer" parent="."]
+layout_mode = 2
+theme_override_constants/h_separation = 36
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Cell0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
+text = ""
+
+[node name="Cell1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
+text = "Keyboard"
+
+[node name="Cell2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
+text = "Controller"
+
+[node name="Cell3" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Drive"
+
+[node name="Cell4" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "WASD"
+
+[node name="Cell5" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Left stick"
+
+[node name="Cell6" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Hop, hold to drift"
+
+[node name="Cell7" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Space"
+
+[node name="Cell8" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "A"
+
+[node name="Cell9" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Get in or out"
+
+[node name="Cell10" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "E"
+
+[node name="Cell11" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Y"
+
+[node name="Cell12" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Go limp"
+
+[node name="Cell13" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Ctrl"
+
+[node name="Cell14" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "B"
+
+[node name="Cell15" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Grab, drop"
+
+[node name="Cell16" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Right click"
+
+[node name="Cell17" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "RB"
+
+[node name="Cell18" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Throw"
+
+[node name="Cell19" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Left click"
+
+[node name="Cell20" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "X"
+
+[node name="Cell21" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Flip a tipped kart"
+
+[node name="Cell22" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "R"
+
+[node name="Cell23" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Back"
+
+[node name="Cell24" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Change kart before the race"
+
+[node name="Cell25" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Tab"
+
+[node name="Cell26" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "D-pad right"
+
+[node name="Cell27" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Start the race early"
+
+[node name="Cell28" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Enter"
+
+[node name="Cell29" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "D-pad up"
+
+[node name="Cell30" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Menu"
+
+[node name="Cell31" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Esc"
+
+[node name="Cell32" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Start"
+
+[node name="Back" type="Button" parent="."]
+layout_mode = 2
+text = "Back"
+alignment = 0
