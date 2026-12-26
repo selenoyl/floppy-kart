@@ -14,6 +14,7 @@ signal username_changed
 @onready var _music: HSlider = $Music/Slider
 @onready var _music_value: Label = $Music/Value
 @onready var _flip_look: CheckButton = $FlipLook
+@onready var _rumble: CheckButton = $Rumble
 @onready var _fullscreen: CheckButton = $Fullscreen
 @onready var _graphics: HSlider = $Graphics/Slider
 @onready var _graphics_value: Label = $Graphics/Value
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_volume.value_changed.connect(_on_volume_changed)
 	_music.value_changed.connect(_on_music_changed)
 	_flip_look.toggled.connect(func(on: bool) -> void: Settings.flip_look = on)
+	_rumble.toggled.connect(func(on: bool) -> void: Settings.rumbles = on)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
 	_graphics.value_changed.connect(_on_graphics_changed)
 	_fps.toggled.connect(func(on: bool) -> void: Settings.shows_fps = on)
@@ -46,6 +48,7 @@ func open() -> void:
 	_music.set_value_no_signal(Settings.music)
 	_music_value.text = "%d%%" % roundi(Settings.music * 100.0)
 	_flip_look.set_pressed_no_signal(Settings.flip_look)
+	_rumble.set_pressed_no_signal(Settings.rumbles)
 	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
 	_graphics.set_value_no_signal(Settings.graphics)
 	_graphics_value.text = Graphics.CHOICES[Settings.graphics]

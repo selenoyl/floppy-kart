@@ -19,6 +19,7 @@ static var mouse_speed := 1.0
 static var volume := 0.8
 static var music := 0.5
 static var flip_look := false
+static var rumbles := true
 static var fullscreen := false
 static var graphics := Graphics.Choice.AUTO
 static var shows_fps := false
@@ -41,6 +42,7 @@ static func load_saved() -> void:
 	username = clean_name(str(file.get_value("player", "name", "")))
 	mouse_speed = clampf(float(file.get_value("look", "mouse_speed", 1.0)), 0.2, 3.0)
 	flip_look = bool(file.get_value("look", "flip", false))
+	rumbles = bool(file.get_value("look", "rumble", true))
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
 	music = clampf(float(file.get_value("sound", "music", 0.5)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
@@ -60,6 +62,7 @@ static func save() -> void:
 	file.set_value("player", "name", username)
 	file.set_value("look", "mouse_speed", mouse_speed)
 	file.set_value("look", "flip", flip_look)
+	file.set_value("look", "rumble", rumbles)
 	file.set_value("sound", "volume", volume)
 	file.set_value("sound", "music", music)
 	file.set_value("screen", "fullscreen", fullscreen)

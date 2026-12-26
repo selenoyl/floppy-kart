@@ -63,6 +63,7 @@ func _build_sitting_down(screen: Control) -> void:
 		row.add_child(button)
 		_buy.append(button)
 	row.add_child(_new_button("Back", close))
+	row.get_child(-1).add_to_group(Gamepad.BACK)
 
 
 func _build_playing(screen: Control) -> void:

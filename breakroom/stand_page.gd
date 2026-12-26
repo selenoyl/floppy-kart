@@ -87,6 +87,7 @@ func _new_panel(title: String, width: float) -> VBoxContainer:
 func _new_back_button() -> Button:
 	var back := Button.new()
 	back.text = "Back"
+	back.add_to_group(Gamepad.BACK)
 	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	back.pressed.connect(close)
 	back.mouse_entered.connect(back.grab_focus)

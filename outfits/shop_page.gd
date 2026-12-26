@@ -96,6 +96,21 @@ func close() -> void:
 	super()
 
 
+func _process(delta: float) -> void:
+	if visible:
+		var turn := Input.get_axis("look_left", "look_right")
+		if turn != 0.0:
+			turned.emit(turn * delta * 3.0)
+
+
+func _input(event: InputEvent) -> void:
+	super(event)
+	if visible and event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		_open_tab(posmod(_tab + (1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1), _tabs.size()))
+		_tabs[_tab].grab_focus()
+		get_viewport().set_input_as_handled()
+
+
 func _on_drag(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		turned.emit(event.relative.x * 0.012)

@@ -20,12 +20,27 @@ const HOLD_GRAB := 2
 const HOLD_DRIFT := 4
 const HOLD_SWING := 8
 
+const HELD := {"go_limp": HOLD_LIMP, "grab": HOLD_GRAB, "drift": HOLD_DRIFT, "use_item": HOLD_SWING}
+## A sudden change of speed of this much, in m/s, can be felt in the controller.
+const BUMP := 5.0
+
 @export var camera: FollowCamera
 
 ## Off while a menu is open.
-var is_listening := true
+var is_listening := true:
+	set(on):
+		if on and not is_listening:
+			for action: String in HELD:
+				_is_stale[action] = Input.is_action_pressed(action)
+		is_listening = on
 
 var _presses := 0
+## Buttons held down since a menu closed. They don't count until let go.
+var _is_stale := {}
+var _speed_before := Vector3.ZERO
+var _was_limp := false
+var _boosts := 0
+var _until_rumble := 0.0
 
 @onready var _dummy: Dummy = get_parent()
 @onready var _level: Level = owner
@@ -35,7 +50,8 @@ func _ready() -> void:
 	_dummy.follows_aim = true
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_feel(delta)
 	var stick := Vector2.ZERO
 	var drive := Vector2.ZERO
 	var is_done := _level.is_done(_dummy)
@@ -69,10 +85,36 @@ func _unhandled_input(event: InputEvent) -> void:
 func held_buttons() -> int:
 	if not is_listening or _level.is_done(_dummy):
 		return 0
-	return (int(Input.is_action_pressed("go_limp")) * HOLD_LIMP
-			| int(Input.is_action_pressed("grab")) * HOLD_GRAB
-			| int(Input.is_action_pressed("drift")) * HOLD_DRIFT
-			| int(Input.is_action_pressed("use_item")) * HOLD_SWING)
+	var held := 0
+	for action: String in HELD:
+		if not Input.is_action_pressed(action):
+			_is_stale[action] = false
+		elif not _is_stale.get(action, false):
+			held |= HELD[action]
+	return held
+
+
+## Hits, falls and boosts, as felt in a controller.
+func _feel(delta: float) -> void:
+	var kart := _dummy.kart
+	var speed := kart.linear_velocity if kart else _dummy.velocity
+	var bump := speed.distance_to(_speed_before)
+	_speed_before = speed
+	var is_limp := _dummy.state == Dummy.State.LIMP
+	var boosts := kart.boosts_shown if kart else 0
+	_until_rumble -= delta
+	if _until_rumble <= 0.0:
+		if is_limp and not _was_limp:
+			Gamepad.rumble(0.5, 0.9, 0.35)
+			_until_rumble = 0.35
+		elif bump > BUMP and not is_limp:
+			Gamepad.rumble(0.3, clampf(bump / 20.0, 0.3, 1.0), 0.2)
+			_until_rumble = 0.25
+		elif boosts > _boosts:
+			Gamepad.rumble(0.6, 0.15, 0.3)
+			_until_rumble = 0.3
+	_was_limp = is_limp
+	_boosts = boosts
 
 
 ## The buttons pressed since this was last called.

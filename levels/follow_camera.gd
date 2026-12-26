@@ -108,6 +108,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Gently at first, and slower down the sights, for aiming.
+func _look_with_stick(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	_look(-stick * stick.length() * STICK_SPEED * Settings.mouse_speed * minf(fov / normal_fov, 1.0) * delta)
+
+
 func _process(delta: float) -> void:
 	var in_kart := target.kart != null
 	_armed = move_toward(_armed, 1.0 if is_armed() else 0.0, delta / ARM_SECONDS)
@@ -136,7 +142,7 @@ func _process(delta: float) -> void:
 		_boosts = target.kart.boosts_shown
 		_rush = lerpf(_rush, RUSHES[_boosts], 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
 		_since_look += delta
-		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
+		_look_with_stick(delta)
 		if not _can_look_about() or _since_look > (TURRET_LOOK_BACK_SECONDS if target.kart.barrel else LOOK_BACK_SECONDS) and not target.swing_held:
 			_aside = _aside.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * delta))
 		heading *= Basis.from_euler(Vector3(_aside.y, _aside.x, 0.0))
@@ -155,7 +161,7 @@ func _process(delta: float) -> void:
 	else:
 		_rush = 0.0
 		_up = Vector3.UP
-		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
+		_look_with_stick(delta)
 		# Leans over the table for a shot, and only then.
 		var is_shooting := PoolTable.is_shooting(target)
 		if is_shooting:

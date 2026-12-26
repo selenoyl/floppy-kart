@@ -304,7 +304,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "Face it, don't swing"
 
-[node name="Back" type="Button" parent="."]
+[node name="Back" type="Button" parent="." groups=["back_button"]]
 layout_mode = 2
 text = "Back"
 alignment = 0

@@ -21,6 +21,10 @@ boot_splash/image="res://menu/splash.png"
 boot_splash/fullsize=false
 config/windows_native_icon="res://icon.ico"
 
+[autoload]
+
+Pad="*res://menu/gamepad.gd"
+
 [display]
 
 window/size/viewport_width=1280

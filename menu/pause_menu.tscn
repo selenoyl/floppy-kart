@@ -37,7 +37,7 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 text = "Paused"
 
-[node name="Resume" type="Button" parent="Screen/Column/Main"]
+[node name="Resume" type="Button" parent="Screen/Column/Main" groups=["back_button"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"

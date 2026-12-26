@@ -25,6 +25,9 @@ var _had_item := false
 var _is_done := false
 ## Where people who fall out of the world come back, by room.
 var _starts: Array[Vector3] = []
+## The labels with keys on them: what they say, and what they say for a controller.
+var _keys := {}
+var _is_for_pad := false
 
 @onready var _gates: Array[Node] = $Gates.get_children()
 @onready var _learner: Dummy = $People/Learner
@@ -36,6 +39,7 @@ func _ready() -> void:
 		_starts.append(spot_.global_position)
 	super()
 	_learner.get_in(_learners_kart)
+	_find_keys()
 
 
 func first_kart() -> Kart:
@@ -54,8 +58,37 @@ func is_done(_dummy: Dummy) -> bool:
 	return false
 
 
+## The keys on the signs, to be renamed whenever a controller is picked up or
+## put down.
+func _find_keys() -> void:
+	for letter: Label3D in find_children("Letter*", "Label3D", true, false):
+		var row := letter.name.trim_prefix("Letter").get_slice("_", 0)
+		var keys := letter.get_parent().find_children("Letter%s_*" % row, "Label3D", false, false)
+		_keys[letter] = [letter.text, _on_pad(letter.text, keys.size(), keys.find(letter))]
+	_name_keys()
+
+
+## Several keys in a row are one stick or two triggers.
+static func _on_pad(key: String, many: int, which: int) -> String:
+	if many == 4:
+		return ["", "LEFT", "STICK", ""][which]
+	if key in ["W", "S"]:
+		return "RT" if key == "W" else "LT"
+	if key in ["A", "D"]:
+		return "◄" if key == "A" else "►"
+	return Gamepad.CALLED.get(key, key)
+
+
+func _name_keys() -> void:
+	_is_for_pad = Gamepad.is_used
+	for letter: Label3D in _keys:
+		letter.text = _keys[letter][int(_is_for_pad)]
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if _is_for_pad != Gamepad.is_used:
+		_name_keys()
 	_drive_in_circles()
 	if room < Room.EXIT:
 		if _has_done(room):

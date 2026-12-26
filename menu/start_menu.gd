@@ -254,7 +254,7 @@ func _show_page(page: Control, message: String) -> void:
 	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls, _credits, _feats]:
 		other.visible = other == page
 	# These need the room.
-	$Screen/Column/Title.visible = page not in [_where, _lobby, _controls, _credits, _feats]
+	$Screen/Column/Title.visible = page not in [_where, _lobby, _settings, _controls, _credits, _feats]
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page not in [_lobby, _where]
 	%LobbyPicture.visible = page == _lobby

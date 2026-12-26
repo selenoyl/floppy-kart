@@ -32,7 +32,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Mouse speed"
+text = "Look speed"
 
 [node name="Slider" type="HSlider" parent="MouseSpeed"]
 custom_minimum_size = Vector2(170, 0)
@@ -105,6 +105,10 @@ text = "50%"
 layout_mode = 2
 text = "Invert vertical look"
 
+[node name="Rumble" type="CheckButton" parent="."]
+layout_mode = 2
+text = "Controller vibration"
+
 [node name="Fullscreen" type="CheckButton" parent="."]
 layout_mode = 2
 text = "Fullscreen"
@@ -140,7 +144,7 @@ text = "Show frames per second"
 layout_mode = 2
 text = "Direct3D graphics (next start)"
 
-[node name="Back" type="Button" parent="."]
+[node name="Back" type="Button" parent="." groups=["back_button"]]
 layout_mode = 2
 text = "Back"
 alignment = 0

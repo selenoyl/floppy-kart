@@ -71,4 +71,5 @@ static func next() -> String:
 	if _left.is_empty():
 		_left = ALL.duplicate()
 		_left.shuffle()
-	return _left.pop_back()
+	var tip: String = _left.pop_back()
+	return Gamepad.tip(tip)

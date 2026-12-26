@@ -22,7 +22,7 @@ columns = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 8
 
-[node name="Back" type="Button" parent="."]
+[node name="Back" type="Button" parent="." groups=["back_button"]]
 layout_mode = 2
 text = "Back"
 alignment = 0

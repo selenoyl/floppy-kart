@@ -313,7 +313,7 @@ layout_mode = 2
 text = "Join"
 alignment = 0
 
-[node name="JoinBack" type="Button" parent="Screen/Column/Join"]
+[node name="JoinBack" type="Button" parent="Screen/Column/Join" groups=["back_button"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
@@ -335,7 +335,7 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 text = "Joining..."
 
-[node name="Cancel" type="Button" parent="Screen/Column/Waiting"]
+[node name="Cancel" type="Button" parent="Screen/Column/Waiting" groups=["back_button"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Cancel"
@@ -606,7 +606,7 @@ alignment = 0
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="BackToRoom" type="Button" parent="Screen/Column/Lobby/Ways"]
+[node name="BackToRoom" type="Button" parent="Screen/Column/Lobby/Ways" groups=["back_button"]]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
