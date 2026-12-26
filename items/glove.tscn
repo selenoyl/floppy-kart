@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.86, 0.1, 0.1, 1)
+metallic = 0
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="s1"]
+material = SubResource("s0")
+radius = 0.2
+height = 0.4
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="s2"]
+material = SubResource("s0")
+radius = 0.09
+height = 0.18
+radial_segments = 14
+rings = 7
+
+[sub_resource type="StandardMaterial3D" id="s3"]
+albedo_color = Color(0.96, 0.94, 0.9, 1)
+metallic = 0
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = SubResource("s3")
+top_radius = 0.13
+bottom_radius = 0.15
+height = 0.13
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="s5"]
+albedo_color = Color(0.75, 0.77, 0.8, 1)
+metallic = 0.6
+roughness = 0.3
+
+[sub_resource type="TorusMesh" id="s6"]
+material = SubResource("s5")
+inner_radius = 0.07
+outer_radius = 0.1
+rings = 14
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="s7"]
+material = SubResource("s5")
+inner_radius = 0.07
+outer_radius = 0.1
+rings = 14
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="s8"]
+material = SubResource("s5")
+inner_radius = 0.07
+outer_radius = 0.1
+rings = 14
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="s9"]
+material = SubResource("s5")
+inner_radius = 0.07
+outer_radius = 0.1
+rings = 14
+ring_segments = 6
+
+[node name="Glove" type="Node3D"]
+
+[node name="Fist" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.18)
+scale = Vector3(1, 0.95, 1.15)
+mesh = SubResource("s1")
+
+[node name="Thumb" type="MeshInstance3D" parent="."]
+position = Vector3(-0.16, 0.06, -0.16)
+scale = Vector3(1, 0.9, 1.5)
+mesh = SubResource("s2")
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.06)
+mesh = SubResource("s4")
+
+[node name="Coil0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.10453, -0.99452, 0, 0.99452, 0.10453, 0, 0, 0.16)
+mesh = SubResource("s6")
+
+[node name="Coil1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.10453, -0.99452, 0, 0.99452, 0.10453, 0, 0, 0.22)
+mesh = SubResource("s7")
+
+[node name="Coil2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.10453, -0.99452, 0, 0.99452, 0.10453, 0, 0, 0.28)
+mesh = SubResource("s8")
+
+[node name="Coil3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.10453, -0.99452, 0, 0.99452, 0.10453, 0, 0, 0.34)
+mesh = SubResource("s9")

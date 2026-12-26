@@ -4,10 +4,10 @@ extends Node
 ## isn't fussy about whether somebody is already in it. When it's stuck, it
 ## solves that with a crate of shaken soda.
 
-## How far to the side of the middle it will drive.
 const JUMP_NOTICED := 90.0
 const JUMP_LANE := 2.6
 const TRICK_CHANCE := 0.5
+## How far to the side of the middle it will drive.
 const WIDEST_LANE := 5.2
 ## Looks for traffic once in this many steps.
 const STEPS_BETWEEN_LOOKS := 4
@@ -296,8 +296,32 @@ func _use_item(delta: float) -> void:
 				level.items.use(_dummy, true)
 				return
 			is_good = absf(_dummy.kart.steer) < 0.25
+		Item.Kind.GREASE:
+			_dummy.aims_back = true
+			var follower := level.items.kart_in_sight(_dummy, 22.0)
+			_dummy.aims_back = false
+			is_good = follower != null and follower.driver != null
+		Item.Kind.AIRBAG:
+			is_good = _is_crowded(6.0)
+		Item.Kind.BOWLING:
+			is_good = gap > 6.0 and ahead != null
+		Item.Kind.SPRING:
+			is_good = gap < 12.0 and not road.is_in_corkscrew(road.distance_along(_dummy.kart.global_position))
+		Item.Kind.TOOLBOX:
+			is_good = _dummy.kart.wheels_off != 0
+		Item.Kind.GLOVE:
+			is_good = gap < 10.0
+		Item.Kind.PIE:
+			is_good = gap < 32.0
 	if is_good or _item_patience < 0.0:
 		level.items.use(_dummy)
+
+
+func _is_crowded(reach: float) -> bool:
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart != _dummy.kart and kart.driver and kart.global_position.distance_to(_dummy.global_position) < reach:
+			return true
+	return false
 
 
 ## Eases off when far ahead of the players, and tries harder when behind.
@@ -326,6 +350,9 @@ func _make_mistakes(kart: Kart, delta: float) -> void:
 	if _mistake_time > 0.0:
 		_mistake_time -= delta
 		kart.steer = _mistake_side
+	elif _dummy.is_pied:
+		# Can't see a thing.
+		kart.steer = clampf(kart.steer + 0.45 * sin(_dummy.pied_left * 6.0), -1.0, 1.0)
 
 
 func _get_unstuck(kart: Kart, speed: float, delta: float) -> void:

@@ -6,6 +6,10 @@ const GRIPS := {
 	Item.Kind.PLUNGER: Vector3(0, 0, 0.3), Item.Kind.BLOWER: Vector3(0, 0.24, 0.14),
 	Item.Kind.SODA: Vector3(0, -0.24, 0), Item.Kind.GOOSE: Vector3(0, -0.3, 0.05),
 	Item.Kind.WRAP: Vector3(0, -0.2, 0),
+	Item.Kind.GREASE: Vector3(0, 0, 0.16), Item.Kind.AIRBAG: Vector3(0, -0.2, 0),
+	Item.Kind.BOWLING: Vector3(0, -0.28, 0), Item.Kind.SPRING: Vector3(0, -0.3, 0),
+	Item.Kind.TOOLBOX: Vector3(0, 0.24, 0), Item.Kind.GLOVE: Vector3(0, 0, 0.3),
+	Item.Kind.PIE: Vector3(0, -0.1, 0),
 }
 const SCALE := 0.62
 
@@ -17,7 +21,7 @@ var _was_wrapped := false
 
 func _ready() -> void:
 	# These follow the hand as drawn, so they mustn't be smoothed a second time.
-	for node: Node3D in [$Hold, $Wind, $Fizz]:
+	for node: Node3D in [$Hold, $Wind, $Fizz, $Cream]:
 		node.top_level = true
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
@@ -53,6 +57,9 @@ func _process(_delta: float) -> void:
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
 		$Fizz.global_transform = $Hold.global_transform
+	$Cream.visible = _dummy.is_pied
+	if _dummy.is_pied:
+		$Cream.global_transform = _dummy.face_drawn_at()
 	$Bubble.visible = _dummy.is_wrapped
 	if _dummy.is_wrapped:
 		$Bubble.global_position = _dummy.kart.get_global_transform_interpolated().origin + Vector3.UP * 0.55 if _dummy.kart else global_position

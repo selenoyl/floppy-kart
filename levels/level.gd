@@ -27,6 +27,7 @@ var crowd: Crowd
 @onready var _progress_fill: StyleBoxFlat = _progress.get_theme_stylebox("fill")
 @onready var _item_slot: Panel = $HUD/Item
 @onready var _item_icon: TextureRect = $HUD/Item/Icon
+@onready var _pie: PieSplat = $HUD/Pie
 @onready var _online_label: Label = $HUD/Online
 
 
@@ -64,6 +65,7 @@ func _process(_delta: float) -> void:
 
 
 func _show_item() -> void:
+	_pie.is_on = player.is_pied
 	var kind := player.item
 	if player.is_blowing:
 		kind = Item.Kind.BLOWER

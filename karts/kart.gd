@@ -5,6 +5,8 @@ extends RigidBody3D
 
 ## Hit something hard enough to throw the driver out.
 signal crashed
+## Bumped once too often.
+signal lost_wheel(at: Vector3)
 
 enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
@@ -53,6 +55,22 @@ const SECONDS_BEFORE_DRIVER_FALLS_OUT := 0.5
 const CRASH_SPEED_LOST := 8.0
 ## Walls are more forgiving, so scraping along one is fine.
 const WALL_CRASH_SPEED_LOST := 15.0
+## Losing this much in one step dents the kart. A full helping of dents pops a
+## wheel off.
+const DENT_SPEED_LOST := 3.0
+const FULL_DENT_SPEED := 22.0
+const SECONDS_BETWEEN_DENTS := 0.5
+const MOST_WHEELS_OFF := 2
+## A spare turns up after this long.
+const WHEEL_SECONDS := 15.0
+const SPEED_PER_WHEEL_OFF := 0.12
+const SAG := 0.17
+const LIMP_PULL := 0.09
+const LIMP_WOBBLE := 0.26
+## Spinning on grease.
+const SLIP_SECONDS := 1.1
+const SLIP_SPIN := 8.5
+const SLIP_GRIP := 0.12
 ## How long the kart remembers scraping a wall.
 const SCRAPE_SECONDS := 0.35
 ## How fast the nose swings away from a wall it is pushed against.
@@ -101,6 +119,17 @@ var is_puppet := false:
 ## True while waiting for a race to start: the engine does nothing.
 var is_held := false
 var wheels_on_ground := 0
+## Which wheels have come off, one bit each.
+var wheels_off := 0:
+	set(value):
+		for i in 4:
+			if (value & ~wheels_off) >> i & 1:
+				_throw_wheel(i)
+			elif (wheels_off & ~value) >> i & 1:
+				_put_wheel_back(i)
+		wheels_off = value
+## 0 is good as new. At 1 a wheel comes off. Below 0 is tougher than new.
+var dents := 0.0
 ## Which road this races on, if any.
 var road: TrackRoad
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
@@ -142,6 +171,10 @@ var _scrape_left := 0.0
 var _body: Node3D
 var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
+var _until_dent := 0.0
+var _until_wheel := 0.0
+var _slip_left := 0.0
+var _slip_side := 1.0
 
 ## The part of the kart that people can touch, climb into and be hit by.
 @onready var shell: AnimatableBody3D = $Shell
@@ -200,6 +233,46 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 	global_transform = Transform3D(Basis(turn * quaternion).orthonormalized(), global_position + offset)
 	linear_velocity += push
 	_last_velocity += push
+
+
+## Knocks some of the kart's health off. Only the host's opinion counts.
+func dent(amount: float) -> void:
+	if obeys_host or is_puppet:
+		return
+	dents += amount
+	if dents >= 1.0:
+		dents = 0.0
+		pop_wheel()
+
+
+func pop_wheel() -> void:
+	if obeys_host or is_puppet or wheels_lost() >= MOST_WHEELS_OFF:
+		return
+	var on := range(4).filter(func(i: int) -> bool: return not wheels_off >> i & 1)
+	var wheel: int = on.pick_random()
+	wheels_off |= 1 << wheel
+	_until_wheel = WHEEL_SECONDS
+	lost_wheel.emit(_wheels[wheel].global_position)
+
+
+func fix() -> void:
+	dents = 0.0
+	wheels_off = 0
+
+
+func wheels_lost() -> int:
+	return (wheels_off & 1) + (wheels_off >> 1 & 1) + (wheels_off >> 2 & 1) + (wheels_off >> 3 & 1)
+
+
+## Spins the kart round, out of control.
+func slip(side: float) -> void:
+	_slip_left = SLIP_SECONDS
+	_slip_side = side
+	_end_drift()
+
+
+func is_slipping() -> bool:
+	return _slip_left > 0.0
 
 
 func is_on_ground() -> bool:
@@ -276,7 +349,8 @@ func _physics_process(delta: float) -> void:
 		_stick(_wheel_normal(), delta)
 		_move_wheel_visuals(delta)
 		return
-	_check_for_crash()
+	_check_for_crash(delta)
+	_slip_left -= delta
 	var ground_normal := _push_springs()
 	_stick(ground_normal, delta)
 	for i in _boosts.size():
@@ -286,7 +360,10 @@ func _physics_process(delta: float) -> void:
 	if wheels_on_ground > 0:
 		var traction := wheels_on_ground / 4.0
 		_drive(ground_normal, traction, delta)
-		if _is_against_wall():
+		if _slip_left > 0.0:
+			_hold_sideways(ground_normal, traction * SLIP_GRIP)
+			_spin_towards(SLIP_SPIN * _slip_side, ground_normal, traction)
+		elif _is_against_wall():
 			_turn_from_wall(ground_normal, traction)
 		elif drift_side != 0:
 			_slide_through_corner(ground_normal, traction)
@@ -299,7 +376,12 @@ func _physics_process(delta: float) -> void:
 	_move_wheel_visuals(delta)
 
 
-func _check_for_crash() -> void:
+func _check_for_crash(delta: float) -> void:
+	_until_dent -= delta
+	if wheels_off and not obeys_host:
+		_until_wheel -= delta
+		if _until_wheel <= 0.0:
+			fix()
 	var lost := _last_velocity - linear_velocity
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := lost.slide(up).length()
@@ -309,6 +391,9 @@ func _check_for_crash() -> void:
 	if driver and not obeys_host and hit > limit:
 		crashed.emit()
 		driver.kart_crashed(_last_velocity)
+	if driver and hit > DENT_SPEED_LOST and _until_dent <= 0.0:
+		_until_dent = SECONDS_BETWEEN_DENTS
+		dent(clampf(hit / FULL_DENT_SPEED, 0.15, 0.55))
 	_last_velocity = linear_velocity
 
 
@@ -319,7 +404,8 @@ func _push_springs() -> Vector3:
 	var damping := mass / 4.0 * 2.0 * stats.spring_damping * omega
 	var normal_sum := Vector3.ZERO
 	wheels_on_ground = 0
-	for wheel in _wheels:
+	for i in _wheels.size():
+		var wheel := _wheels[i]
 		wheel.force_raycast_update()
 		if not wheel.is_colliding():
 			continue
@@ -327,7 +413,7 @@ func _push_springs() -> Vector3:
 		var normal := wheel.get_collision_normal()
 		normal_sum += normal
 		var length := wheel.global_position.distance_to(wheel.get_collision_point())
-		var squash := SPRING_LENGTH + WHEEL_RADIUS - length
+		var squash := SPRING_LENGTH + WHEEL_RADIUS - length - (SAG if wheels_off >> i & 1 else 0.0)
 		var offset := wheel.global_position - global_position
 		var point_velocity := linear_velocity + angular_velocity.cross(offset)
 		var push := squash * stiffness - point_velocity.dot(normal) * damping
@@ -472,7 +558,9 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 		speed = linear_velocity.slide(normal).length()
 	var target := 0.0
 	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
-	if boost_left > 0.0:
+	if _slip_left > 0.0:
+		pass
+	elif boost_left > 0.0:
 		target = stats.top_speed * stats.boost_power * STACK_POWER[boost_stack()]
 		if _sticky_left > 0.0:
 			target = minf(target, FASTEST_STICKING)
@@ -488,6 +576,8 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	elif throttle < 0.0:
 		target = stats.reverse_speed * throttle
 		rate = stats.braking if speed > 0.5 else stats.acceleration
+	if wheels_off:
+		target *= 1.0 - SPEED_PER_WHEEL_OFF * wheels_lost()
 	var change := move_toward(speed, target, rate * delta) - speed
 	var push := forward * change / delta
 	if _is_against_wall() and push.dot(_wall_normal) < 0.0:
@@ -505,8 +595,19 @@ func _hold_sideways(normal: Vector3, traction: float) -> void:
 func _turn(normal: Vector3, traction: float) -> void:
 	var speed := forward_speed()
 	# No turning on the spot, and steering flips in reverse like a real car.
-	var target := steer * _turn_rate_at(speed) * clampf(speed / 5.0, -1.0, 1.0)
+	var target := (steer + _limp()) * _turn_rate_at(speed) * clampf(speed / 5.0, -1.0, 1.0)
 	_spin_towards(target, normal, traction)
+
+
+## With a wheel missing, the kart pulls to that side and wobbles.
+func _limp() -> float:
+	if wheels_off == 0:
+		return 0.0
+	var pull := 0.0
+	for i in 4:
+		if wheels_off >> i & 1:
+			pull += LIMP_PULL if i % 2 == 0 else -LIMP_PULL
+	return pull + LIMP_WOBBLE * sin(Engine.get_physics_frames() * 0.16)
 
 
 ## Bends the kart's path around the corner without losing speed, while the body
@@ -543,10 +644,47 @@ func is_scraping() -> bool:
 
 
 func _show_scraping() -> void:
-	_scrape_sparks.emitting = is_scraping()
-	if _scrape_sparks.emitting:
+	var bare := _bare_corner()
+	_scrape_sparks.emitting = is_scraping() or bare != Vector3.ZERO
+	if bare != Vector3.ZERO and not is_scraping():
+		_scrape_sparks.global_position = bare
+		_scrape_sparks.direction = global_basis.z + up * 0.4
+	elif _scrape_sparks.emitting:
 		_scrape_sparks.global_position = _scrape_point + Vector3.UP * 0.15
 		_scrape_sparks.direction = _wall_normal * 0.5 + linear_velocity.normalized() * 0.6 + Vector3.UP * 0.5
+
+
+## Where a corner without its wheel drags along the ground, if one does.
+func _bare_corner() -> Vector3:
+	if wheels_off and linear_velocity.length() > SPARK_SPEED:
+		for i in 4:
+			if wheels_off >> i & 1 and _wheels[i].is_colliding():
+				return _wheels[i].get_collision_point() + up * 0.05
+	return Vector3.ZERO
+
+
+## The wheel bounces away for show. It touches nobody, so every PC has its own.
+func _throw_wheel(i: int) -> void:
+	if not is_node_ready():
+		return
+	var visual: Node3D = _wheels[i].get_node("Visual")
+	visual.hide()
+	var loose: RigidBody3D = preload("res://karts/loose_wheel.tscn").instantiate()
+	get_parent().add_child(loose)
+	loose.global_transform = Transform3D(global_basis.orthonormalized(), visual.global_position + up * 0.3)
+	var side := global_basis.x * (-1.0 if i % 2 == 0 else 1.0)
+	loose.linear_velocity = linear_velocity * 0.9 + side * randf_range(3.0, 6.0) + up * randf_range(6.0, 9.0)
+	loose.angular_velocity = -global_basis.x * randf_range(12.0, 25.0)
+
+
+func _put_wheel_back(i: int) -> void:
+	if not is_node_ready():
+		return
+	var visual: Node3D = _wheels[i].get_node("Visual")
+	visual.show()
+	for part: Node3D in visual.get_children():
+		create_tween().tween_property(part, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	$Sounds/Fixed.play()
 
 
 ## Whether the kart is being driven nose first into a wall.

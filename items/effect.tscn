@@ -121,11 +121,36 @@ point_count = 2
 
 [sub_resource type="StandardMaterial3D" id="s23"]
 shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s24"]
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+material = SubResource("s23")
+
+[sub_resource type="Curve" id="s25"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s26"]
+albedo_color = Color(0.97, 0.97, 1, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="s27"]
+material = SubResource("s26")
+radius = 1.0
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="s28"]
+shading_mode = 0
 transparency = 1
 albedo_color = Color(1.6, 1.4, 1, 0.8)
 
-[sub_resource type="SphereMesh" id="s24"]
-material = SubResource("s23")
+[sub_resource type="SphereMesh" id="s29"]
+material = SubResource("s28")
 radius = 1.0
 height = 2.0
 
@@ -257,10 +282,32 @@ color = Color(0.97, 0.97, 0.95, 1)
 one_shot = true
 explosiveness = 1.0
 
+[node name="Cream" type="CPUParticles3D" parent="."]
+emitting = false
+cast_shadow = 0
+amount = 34
+lifetime = 0.9
+local_coords = false
+mesh = SubResource("s24")
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, -14, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+scale_amount_curve = SubResource("s25")
+color = Color(1, 0.96, 0.86, 1)
+one_shot = true
+explosiveness = 1.0
+
+[node name="Bag" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s27")
+
 [node name="Flash" type="MeshInstance3D" parent="."]
 visible = false
 cast_shadow = 0
-mesh = SubResource("s24")
+mesh = SubResource("s29")
 
 [node name="Word" type="Label3D" parent="."]
 visible = false

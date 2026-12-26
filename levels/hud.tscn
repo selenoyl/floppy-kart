@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e0"]
+[ext_resource type="Script" path="res://levels/pie_splat.gd" id="e1"]
 
 [sub_resource type="StyleBoxFlat" id="s0"]
 bg_color = Color(0.05, 0.06, 0.08, 0.65)
@@ -91,6 +92,13 @@ offset_top = -164.0
 offset_right = 164.0
 offset_bottom = -24.0
 theme_override_styles/panel = SubResource("s2")
+
+[node name="Pie" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+visible = false
+script = ExtResource("e1")
 
 [node name="Icon" type="TextureRect" parent="Item"]
 anchor_right = 1.0

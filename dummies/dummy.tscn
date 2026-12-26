@@ -301,25 +301,79 @@ rim_enabled = true
 rim = 1.0
 cull_mode = 2
 
-[sub_resource type="SphereMesh" id="s52"]
+[sub_resource type="StandardMaterial3D" id="s52"]
+albedo_color = Color(1, 0.96, 0.86, 1)
+metallic = 0
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="s53"]
+material = SubResource("s52")
+radius = 0.13
+height = 0.221
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s54"]
+material = SubResource("s52")
+radius = 0.08
+height = 0.136
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s55"]
+material = SubResource("s52")
+radius = 0.09
+height = 0.153
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s56"]
+material = SubResource("s52")
+radius = 0.08
+height = 0.136
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s57"]
+material = SubResource("s52")
+radius = 0.06
+height = 0.102
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s58"]
+material = SubResource("s52")
+radius = 0.08
+height = 0.136
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s59"]
+material = SubResource("s52")
+radius = 0.06
+height = 0.102
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s60"]
 material = SubResource("s51")
 radius = 1.5
 height = 2.7
 radial_segments = 14
 rings = 7
 
-[sub_resource type="StandardMaterial3D" id="s53"]
+[sub_resource type="StandardMaterial3D" id="s61"]
 shading_mode = 0
 vertex_color_use_as_albedo = true
 
-[sub_resource type="SphereMesh" id="s54"]
+[sub_resource type="SphereMesh" id="s62"]
 radius = 0.15
 height = 0.3
 radial_segments = 6
 rings = 3
-material = SubResource("s53")
+material = SubResource("s61")
 
-[sub_resource type="Curve" id="s55"]
+[sub_resource type="Curve" id="s63"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -767,11 +821,42 @@ initial_velocity_max = 11.0
 scale_amount_curve = SubResource("s50")
 color = Color(1, 0.93, 0.82, 1)
 
+[node name="Cream" type="Node3D" parent="Parts/Torso/ItemView"]
+visible = false
+
+[node name="Blob0" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.15)
+mesh = SubResource("s53")
+
+[node name="Blob1" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.08, -0.13)
+mesh = SubResource("s54")
+
+[node name="Blob2" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.05, -0.13)
+mesh = SubResource("s55")
+
+[node name="Blob3" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.09, -0.14)
+mesh = SubResource("s56")
+
+[node name="Blob4" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.12, -0.13)
+mesh = SubResource("s57")
+
+[node name="Blob5" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.1)
+mesh = SubResource("s58")
+
+[node name="Blob6" type="MeshInstance3D" parent="Parts/Torso/ItemView/Cream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.04, -0.1)
+mesh = SubResource("s59")
+
 [node name="Bubble" type="MeshInstance3D" parent="Parts/Torso/ItemView"]
 top_level = true
 visible = false
 cast_shadow = 0
-mesh = SubResource("s52")
+mesh = SubResource("s60")
 
 [node name="Blower" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
 volume_db = -5.0
@@ -791,13 +876,13 @@ cast_shadow = 0
 amount = 9
 lifetime = 0.5
 local_coords = false
-mesh = SubResource("s54")
+mesh = SubResource("s62")
 direction = Vector3(0, 1, 0)
 spread = 85.0
 gravity = Vector3(0, 1, 0)
 initial_velocity_min = 1.2
 initial_velocity_max = 3.2
-scale_amount_curve = SubResource("s55")
+scale_amount_curve = SubResource("s63")
 color = Color(0.86, 0.82, 0.74, 1)
 one_shot = true
 explosiveness = 1.0

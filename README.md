@@ -50,6 +50,9 @@ Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
 
+Every hard bump dents your kart. Enough of them and a wheel pops off: the kart is slower, pulls to one
+side and wobbles until a spare turns up after 15 seconds, or you use a toolbox.
+
 ## People beside the track
 
 | Who | What they do | When hit |
@@ -120,6 +123,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/robot_race_test.gd -- 1
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/gadget_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/fight_test.gd
@@ -153,6 +157,13 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Soda crate | A long boost. Behind you, it's a mine. On foot, it's a bomb | Hit a wall while boosting and it explodes |
 | Angry goose | Chases and pecks the nearest driver | That may be you |
 | Bubble wrap | Saves you from the next hit | You bounce |
+| Axle grease | Leaves a puddle behind you that spins karts round and trips people | It doesn't care whose kart |
+| Airbag | Throws everyone near you back | On foot, it launches you too |
+| Bowling ball | Rolls off down the road, flattening people and taking a wheel off each kart it hits | It keeps going round the bend |
+| Spring | Leaps over trouble, and squashes whoever is under you when you land | Mind where you land |
+| Toolbox | Puts lost wheels back, toughens the kart and gives a short boost. On foot, it mends the kart next to you | |
+| Boxing glove | Knocks the driver ahead out of their kart | Short reach |
+| Cream pie | Homes in on a driver's face. They can't see much for a while | |
 
 After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 

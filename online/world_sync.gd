@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 8
+const VERSION := 9
 ## Keeps an update small enough to travel in one piece.
 const MOST_PEOPLE_SENT := 22
 const STEPS_BETWEEN_UPDATES := 2
@@ -80,6 +80,7 @@ class DummyState:
 	var item: int
 	## Which item is running, one bit each.
 	var item_flags: int
+	var is_pied: bool
 	var place: Vector3
 	var yaw: float
 	var look: Vector2
@@ -97,6 +98,7 @@ class KartState:
 	var boosts: int
 	var boost_level: int
 	var is_tricking: bool
+	var wheels_off: int
 
 ## Everything the host says about one moment.
 class Update:
@@ -315,8 +317,8 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(dummy.fists.to_byte())
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
-		out.put_u8(int(dummy.pull_progress * 100.0))
-		out.put_u8(dummy.item | int(dummy.is_blowing) << 3 | int(dummy.is_fizzing) << 4 | int(dummy.is_wrapped) << 5 | int(dummy.aims_back) << 6)
+		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
+		out.put_u8(dummy.item | int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
 		out.put_8(roundi(dummy.look_wanted.x * 100.0))
@@ -328,7 +330,7 @@ func _pack_update() -> PackedByteArray:
 		_put_turn(out, kart.quaternion)
 		_put_small(out, kart.linear_velocity)
 		_put_small(out, kart.angular_velocity)
-		out.put_u8(level.garage.find(kart.stats))
+		out.put_u8(level.garage.find(kart.stats) | kart.wheels_off << 4)
 		out.put_8(roundi(kart.steer * 100.0))
 		out.put_8(roundi(kart.throttle * 100.0))
 		out.put_u8(kart.drift_side + 1 | kart.boost_level() << 2 | kart.boost_stack() << 4 | int(kart.trick > 0) << 7)
@@ -451,6 +453,8 @@ func _take_update(message: PackedByteArray) -> void:
 		var stats: KartStats = level.garage[update.karts[i].stats]
 		if _karts[i].stats != stats:
 			_karts[i].stats = stats
+		if _karts[i].wheels_off != update.karts[i].wheels_off:
+			_karts[i].wheels_off = update.karts[i].wheels_off
 	var mine: DummyState = update.dummies.get(multiplayer.get_unique_id())
 	if mine:
 		_compare_me(mine)
@@ -478,10 +482,12 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.fists = from.get_u8()
 		state.kart = from.get_u8()
 		state.hanging_on = from.get_u8()
-		state.pull_progress = from.get_u8() / 100.0
+		var progress := from.get_u8()
+		state.pull_progress = (progress & 127) / 100.0
+		state.is_pied = progress & 128
 		var item := from.get_u8()
-		state.item = item & 7
-		state.item_flags = item >> 3
+		state.item = item & 15
+		state.item_flags = item >> 4
 		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
 		state.look.x = from.get_8() / 100.0
@@ -494,7 +500,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		kart.turn = _get_turn(from)
 		kart.speed = _get_small(from)
 		kart.spin = _get_small(from)
-		kart.stats = from.get_u8()
+		var body := from.get_u8()
+		kart.stats = body & 15
+		kart.wheels_off = body >> 4
 		kart.steer = from.get_8() / 100.0
 		kart.throttle = from.get_8() / 100.0
 		var drift := from.get_u8()
@@ -710,6 +718,7 @@ func _show_items_of(dummy: Dummy, host: DummyState) -> void:
 	dummy.is_fizzing = host.item_flags & 2
 	dummy.is_wrapped = host.item_flags & 4
 	dummy.aims_back = host.item_flags & 8
+	dummy.is_pied = host.is_pied
 
 
 func _show_kart(kart: Kart, from: KartState, to: KartState, share: float, gap: float, overdue: float) -> void:

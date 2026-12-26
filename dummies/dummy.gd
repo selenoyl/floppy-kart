@@ -186,6 +186,9 @@ var is_blowing := false
 var is_fizzing := false
 ## Safe from the next thing that would throw this dummy out.
 var is_wrapped := false
+## Has a pie in the face, for this many more seconds.
+var is_pied := false
+var pied_left := 0.0
 ## Using the item behind instead of in front.
 var aims_back := false
 ## Seconds left of whichever item is running.
@@ -629,6 +632,11 @@ func has_item_in_hand() -> bool:
 ## The middle of the right hand, as drawn.
 func hand_drawn_at() -> Vector3:
 	return _parts["ForearmR"].get_global_transform_interpolated() * Vector3(0, -0.16, 0)
+
+
+## Where the face is, as drawn.
+func face_drawn_at() -> Transform3D:
+	return _parts["Head"].get_global_transform_interpolated()
 
 
 func _raise_arms(angles: Dictionary, angle: float) -> void:

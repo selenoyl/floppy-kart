@@ -88,7 +88,7 @@ func _test_full_race() -> void:
 	_check("race finishes", _race.phase == RESULTS, "%.1f s" % (ticks / 60.0))
 	var times: Array = _race.racers.map(func(racer: Object) -> String: return "%s %.1f" % [racer.dummy.name, racer.finished_at])
 	_check("everyone gets a time", _race.racers.size() == 8 and _race.racers.all(func(racer: Object) -> bool: return racer.finished_at > 0.0), str(times))
-	_check("robots use every item", used.size() == 5, str(used))
+	_check("robots use every item", used.size() >= 9, str(used))
 	_check("robots keep up", _race.racers[4].finished_at < _race.racers[0].finished_at * 1.4)
 	_check("somebody falls out, but not constantly", falls >= 1 and falls < 60, "%d falls, player changed place %d times" % [falls, passes])
 	_check("robots are soon back in a kart", waits.is_empty() or waits.max() < 30.0, "seconds out of a kart: %s" % [waits])

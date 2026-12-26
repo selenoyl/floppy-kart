@@ -69,7 +69,7 @@ func _test_crates() -> void:
 	for i in 600:
 		var item := Item.draw(i % 2)
 		counts[item] = counts.get(item, 0) + 1
-	_check("every item turns up", counts.size() == 5, str(counts))
+	_check("every item turns up", counts.size() == 12, str(counts))
 
 
 func _test_plunger() -> void:

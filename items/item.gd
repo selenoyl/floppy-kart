@@ -1,20 +1,28 @@
 class_name Item
 ## The things that come out of item crates.
 
-enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP }
+enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP, GREASE, AIRBAG, BOWLING, SPRING, TOOLBOX, GLOVE, PIE }
 
-const COUNT := 5
+const COUNT := 12
 const MODELS: Array[PackedScene] = [
 	null, preload("res://items/plunger.tscn"), preload("res://items/blower.tscn"), preload("res://items/soda.tscn"),
 	preload("res://items/goose.tscn"), preload("res://items/wrap.tscn"),
+	preload("res://items/grease.tscn"), preload("res://items/airbag.tscn"), preload("res://items/bowling.tscn"),
+	preload("res://items/spring.tscn"), preload("res://items/toolbox.tscn"), preload("res://items/glove.tscn"),
+	preload("res://items/pie.tscn"),
 ]
+## Spilled grease looks nothing like the can.
+const PUDDLE := preload("res://items/puddle.tscn")
 const ICONS: Array[Texture2D] = [
 	null, preload("res://items/icons/plunger.png"), preload("res://items/icons/blower.png"),
 	preload("res://items/icons/soda.png"), preload("res://items/icons/goose.png"), preload("res://items/icons/wrap.png"),
+	preload("res://items/icons/grease.png"), preload("res://items/icons/airbag.png"), preload("res://items/icons/bowling.png"),
+	preload("res://items/icons/spring.png"), preload("res://items/icons/toolbox.png"), preload("res://items/icons/glove.png"),
+	preload("res://items/icons/pie.png"),
 ]
 ## How often each comes up, for whoever is first and whoever is last.
-const ODDS_FIRST: Array[float] = [0.0, 1.0, 1.5, 1.0, 0.7, 2.0]
-const ODDS_LAST: Array[float] = [0.0, 2.0, 0.8, 2.2, 1.6, 0.6]
+const ODDS_FIRST: Array[float] = [0.0, 1.0, 1.5, 1.0, 0.7, 2.0, 2.0, 1.5, 0.6, 0.8, 1.2, 0.6, 0.8]
+const ODDS_LAST: Array[float] = [0.0, 2.0, 0.8, 2.2, 1.6, 0.6, 0.4, 0.8, 1.6, 1.4, 0.9, 1.7, 1.5]
 
 
 ## Picks an item. place_share is 0 for the leader and 1 for whoever is last.
