@@ -18,6 +18,8 @@ const COASTING_LANE := 4.0
 
 ## For 1st place, 2nd and so on.
 const PRIZES: Array[int] = [80, 60, 45, 35, 25, 20, 15, 10]
+## For everyone after those.
+const LAST_PRIZE := 5
 const COINS_IN_A_ROW := 5
 const COIN_GAP := 3.0
 const COIN_ROWS_EVERY := 58.0
@@ -42,7 +44,7 @@ var _has_won_prize := false
 
 
 func _enter_tree() -> void:
-	for i in MOST_KARTS:
+	for i in _grid_size():
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
 		kart.stats = garage[i % garage.size()]
@@ -121,7 +123,7 @@ func _give_prize() -> void:
 		var racer := _race.racer_for(player)
 		if racer:
 			_has_won_prize = true
-			coins.win(PRIZES[racer.place - 1])
+			coins.win(PRIZES[racer.place - 1] if racer.place <= PRIZES.size() else LAST_PRIZE)
 
 
 func make_room(slot: int) -> void:
@@ -255,7 +257,7 @@ func _fill_grid() -> void:
 	var taken := [0]
 	if sync:
 		taken = online.members.values()
-	for slot in MOST_KARTS:
+	for slot in _karts.size():
 		if _robots.size() < Settings.robots and slot not in taken and slot not in _robots:
 			_add_robot(slot)
 
@@ -328,12 +330,24 @@ func _park_spares() -> void:
 			_karts[slot].place_at(Vector3(place.origin.x, _road.ground_height + 0.65, place.origin.z), place.basis.get_euler().y - PI / 2.0)
 
 
+func _grid_size() -> int:
+	if online:
+		return online.grid
+	return clampi(Settings.robots + 1 if has_robots else 1, Online.SMALLEST_GRID, Online.BIGGEST_GRID)
+
+
+## Two abreast, or three when there are many.
 func _grid_distance(slot: int) -> float:
-	return -4.0 - slot * GRID_ROW * 0.5
+	if _karts.size() <= Online.SMALLEST_GRID:
+		return -4.0 - slot * GRID_ROW * 0.5
+	@warning_ignore("integer_division")
+	return -4.0 - (slot / 3) * GRID_ROW - (slot % 3) * 1.6
 
 
 func _grid_side(slot: int) -> float:
-	return 3.0 if slot % 2 else -3.0
+	if _karts.size() <= Online.SMALLEST_GRID:
+		return 3.0 if slot % 2 else -3.0
+	return (slot % 3 - 1) * 4.8
 
 
 func _rescue_kart(kart: Kart) -> void:

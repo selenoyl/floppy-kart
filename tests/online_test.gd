@@ -35,7 +35,7 @@ func _run() -> void:
 	root.add_child(_game)
 	var settings: GDScript = load("res://menu/settings.gd")
 	settings.keeps_changes = false
-	settings.robots = settings.MOST_ROBOTS
+	settings.robots = _robots()
 	# Routers have their own test.
 	_game.online.doorway.is_used = false
 	await _wait(0.3)
@@ -266,3 +266,7 @@ func _check(what: String, passed: bool, detail := "") -> void:
 	if not passed:
 		_failures += 1
 	print("  %s %s  %s" % ["ok  " if passed else "FAIL", what, detail])
+
+
+func _robots() -> int:
+	return 6

@@ -28,10 +28,12 @@ var _scenes := {}
 func _ready() -> void:
 	Settings.load_saved()
 	Wallet.load_saved()
+	Feats.load_saved()
 	Settings.apply_screen()
 	Settings.apply_sound()
 	add_child(_music)
 	add_child(_loading)
+	add_child(FeatToast.new())
 	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)

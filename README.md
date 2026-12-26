@@ -43,7 +43,8 @@ If the game runs slowly, turn on **Low detail** in Settings. It also turns off t
 ## Race
 
 Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots, unless
-you pick other numbers. Online, the host picks them in the lobby and presses Start.
+you pick other numbers. Up to 20 can race, players and robots together. With more than 8 they line up three
+abreast, and it takes about twice the work of a race of 8, so turn the number down if the game slows. Online, the host picks them in the lobby and presses Start.
 Hit the accelerator right on GO for a boost. Hold it down too early and the engine chokes.
 Boosts stack: an item, a boost pad, a drift, a good start and a trick can all run at once, and each
 one on top makes you faster.
@@ -115,6 +116,12 @@ jackets and kart upgrades. Point at something to try it on. Everyone online sees
 `outfits/outfit.gd` lists the clothes and prices, and `tools/make_outfits.gd` makes them.
 `karts/upgrades.gd` has the upgrades.
 
+## Achievements
+
+There are 59, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
+what they count, how many it takes and what they pay. To add one, add a line there. `feats/feat_watcher.gd` does
+the counting; for something it doesn't count yet, call `Feats.add("name")` where it happens.
+
 ## Play together
 
 One player picks **Host game**, which opens the Break Room, and reads out the join code in the corner.
@@ -124,6 +131,9 @@ race doors. After the results, everyone goes back to the Break Room with their p
 join in the middle of a race too.
 
 Type a **username** in Settings and everyone sees it in the lobby, the standings and the results.
+
+Up to 20 can play. The host's PC sends everyone their own copy of the race, so with many friends the one with the
+best upload speed should host.
 
 Everyone needs the same version of the game.
 
@@ -176,6 +186,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/gadget_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/chaos_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/break_room_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/feats_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/fight_test.gd

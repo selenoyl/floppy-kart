@@ -306,6 +306,7 @@ func _ready() -> void:
 		Outfit.dress(self, look)
 	_pose(_standing_angles(), global_transform)
 	_reset_interpolation()
+	_rest_parts()
 
 
 ## What was picked at the wardrobe, or else the color it came in.
@@ -587,6 +588,9 @@ func go_limp(launch: Vector3) -> void:
 		part.collision_layer = PARTS if part.visible else 0
 		part.collision_mask = PART_HITS if part.visible else 0
 		part.freeze = false
+	for part: RigidBody3D in _parts.values():
+		PhysicsServer3D.body_set_state(part.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, part.global_transform)
+		PhysicsServer3D.body_set_space(part.get_rid(), get_world_3d().space)
 	fling(launch)
 
 
@@ -1523,6 +1527,7 @@ func _stand_up() -> void:
 		part.freeze = true
 		part.collision_layer = 0
 		part.collision_mask = 0
+	_rest_parts()
 	state = State.ON_FOOT
 	_state_time = 0.0
 	_capsule.disabled = false
@@ -1530,6 +1535,12 @@ func _stand_up() -> void:
 	_lean_speed = Vector2.ZERO
 	_last_velocity = velocity
 	_was_on_floor = true
+
+
+## Posed parts are only looked at, so the physics needn't keep up with them.
+func _rest_parts() -> void:
+	for part: RigidBody3D in _parts.values():
+		PhysicsServer3D.body_set_space(part.get_rid(), RID())
 
 
 ## A loose spring that throws the torso and head around when the speed changes.

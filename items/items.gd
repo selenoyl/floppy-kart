@@ -6,6 +6,7 @@ extends Node3D
 enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION }
 
 const CRATE_REACH := 1.7
+const SPOTS_EVERY := 0.1
 ## Places of loose things are sent in steps this small, in parts of a metre.
 const PLACE_STEPS := 64.0
 const NO_KART := 63
@@ -170,6 +171,7 @@ var _was_limp := {}
 var _leaps := {}
 var _shots: Array[Shot] = []
 ## Seconds until each dummy can shoot again.
+var _since_spots := 0.0
 var _reloads := {}
 ## Shots each has left, and how badly each kart was hit lately.
 var _ammo := {}
@@ -243,9 +245,10 @@ func _physics_process(delta: float) -> void:
 #region Picking up and dropping
 
 func _run_crates(delta: float) -> void:
+	var takers := _who_can_take()
 	for crate in _crates:
 		if crate.is_here:
-			var taker := _who_touches(crate.global_position, CRATE_REACH)
+			var taker := _who_touches(crate.global_position, CRATE_REACH, takers)
 			if taker:
 				taker.item = Item.draw(_level.place_share(taker))
 				crate.is_here = false
@@ -258,6 +261,12 @@ func _run_crates(delta: float) -> void:
 
 ## Puts lost weapons back where they belong.
 func _run_spots(delta: float) -> void:
+	# No hurry.
+	_since_spots += delta
+	if _since_spots < SPOTS_EVERY:
+		return
+	delta = _since_spots
+	_since_spots = 0.0
 	for spot in _spots:
 		var is_taken := _things.any(func(thing: Thing) -> bool:
 			return thing.is_waiting and thing.kind == spot.kind and thing.node.global_position.distance_to(spot.global_position) < (0.1 if spot.is_rack else 1.5))
@@ -292,14 +301,21 @@ func weapon_near(point: Vector3, reach: float) -> Node3D:
 	return best
 
 
-func _who_touches(point: Vector3, reach: float) -> Dummy:
-	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		var can_take := dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and dummy.takes_items and not dummy.lost & Dummy.ARM_R
-		if can_take and dummy.item == Item.Kind.NONE and not dummy.is_blowing:
-			var at := dummy.kart.global_position if dummy.kart else dummy.global_position
-			if (at - point).slide(Vector3.UP).length() < reach and absf(at.y - point.y) < 2.0:
-				return dummy
+func _who_touches(point: Vector3, reach: float, takers: Dictionary) -> Dummy:
+	for dummy: Dummy in takers:
+		var gap: Vector3 = takers[dummy] - point
+		if absf(gap.x) < reach and Vector2(gap.x, gap.z).length() < reach and absf(gap.y) < 2.0 and dummy.item == Item.Kind.NONE:
+			return dummy
 	return null
+
+
+## Everyone with a free hand, and where they are.
+func _who_can_take() -> Dictionary:
+	var found := {}
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.takes_items and dummy.item == Item.Kind.NONE and dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and not dummy.lost & Dummy.ARM_R and not dummy.is_blowing:
+			found[dummy] = dummy.kart.global_position if dummy.kart else dummy.global_position
+	return found
 
 
 func _run_dummy(dummy: Dummy, delta: float) -> void:
@@ -637,6 +653,10 @@ func _show_ropes() -> void:
 		rope.node.get_node("End").position.z = -from.distance_to(to)
 
 
+func is_glued(kart: Kart) -> bool:
+	return _ropes.any(func(rope: Rope) -> bool: return rope.other and kart in [rope.to, rope.other])
+
+
 func _show_glue(rope: Rope) -> void:
 	if rope.node == null:
 		rope.node = preload("res://items/glue_rope.tscn").instantiate()
@@ -711,7 +731,7 @@ func _run_thing(thing: Thing, delta: float) -> void:
 		if not thing.is_racked:
 			_fall(thing, delta)
 		if thing.age > SECONDS_BEFORE_DROP_IS_FREE:
-			var taker := _who_touches(thing.node.global_position, RACK_REACH if thing.is_racked else DROP_REACH)
+			var taker := _who_touches(thing.node.global_position, RACK_REACH if thing.is_racked else DROP_REACH, _who_can_take())
 			if taker:
 				taker.item = thing.kind
 			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
@@ -1199,9 +1219,11 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 		elif other.is_unmovable:
 			happen(Event.UNMOVED, other.torso.global_position + Vector3.UP * 0.7)
 		else:
+			var was_limp := other.state == Dummy.State.LIMP
 			other.knock_out(way * BLAST_SPEED * (1.0 + near) + Vector3.UP * (3.0 + 3.0 * near))
 			other.wound(1.5 + 2.0 * near)
 			other.punched.emit(dummy)
+			get_tree().call_group("feats", "judge", dummy, other, was_limp, other.is_in_pieces)
 			get_tree().call_group("crowd", "see_punch", dummy, other)
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
 		var gap := prop.global_position - from
@@ -1325,6 +1347,8 @@ func _land_ball(shot: Shot, what: Node) -> void:
 ## One ball is nothing, but a driver can only take so many.
 func _rattle(kart: Kart, way: Vector3, shot: Shot) -> void:
 	happen(Event.DONK, shot.node.global_position)
+	if _level.feats and is_instance_valid(shot.by):
+		_level.feats.credit(shot.by, "kart_balls")
 	if kart.driver and kart.driver.is_wrapped:
 		return
 	_shove(kart, way * BALL_SHOVE)

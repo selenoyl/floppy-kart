@@ -31,6 +31,7 @@ var _join_code := ""
 @onready var _settings: SettingsPage = %Settings
 @onready var _controls: ControlsPage = %Controls
 @onready var _credits: CreditsPage = %Credits
+@onready var _feats: FeatsPage = %Achievements
 @onready var _message: Label = %Message
 @onready var _code: LineEdit = %Code
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)
 	%OpenCredits.pressed.connect(_open_credits)
+	%OpenFeats.pressed.connect(_open_feats)
 	%Quit.pressed.connect(get_tree().quit)
 	%JoinNow.pressed.connect(_send_code)
 	_code.text_submitted.connect(func(_text: String) -> void: _send_code())
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
 	_credits.closed.connect(open)
+	_feats.closed.connect(open)
 
 
 func open(message := "") -> void:
@@ -127,6 +130,9 @@ func show_lobby(online: Online) -> void:
 	%WaitingForHost.visible = not is_host
 	var ids := online.members.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return online.members[a] < online.members[b])
+	while %Members.get_child_count() < Online.MOST_PLAYERS:
+		%Members.add_child(%Members.get_child(0).duplicate())
+	%Members.columns = 2 if ids.size() <= 8 else 4
 	for i in %Members.get_child_count():
 		var row: Control = %Members.get_child(i)
 		row.visible = i < ids.size()
@@ -180,6 +186,11 @@ func _open_controls() -> void:
 	_controls.open()
 
 
+func _open_feats() -> void:
+	_show_page(_feats, "")
+	_feats.open()
+
+
 func _open_credits() -> void:
 	_show_page(_credits, "")
 	_credits.open()
@@ -187,10 +198,10 @@ func _open_credits() -> void:
 
 func _show_page(page: Control, message: String) -> void:
 	show()
-	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls, _credits]:
+	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls, _credits, _feats]:
 		other.visible = other == page
 	# These need the room.
-	$Screen/Column/Title.visible = page not in [_lobby, _controls, _credits]
+	$Screen/Column/Title.visible = page not in [_lobby, _controls, _credits, _feats]
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page != _lobby
 	_message.text = message

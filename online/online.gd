@@ -15,7 +15,10 @@ signal back_in_lobby
 signal lost(reason: String)
 
 const PORT := 24555
-const MOST_PLAYERS := 8
+const MOST_PLAYERS := 20
+## Places on the starting grid. Small races get spare karts to steal.
+const SMALLEST_GRID := 8
+const BIGGEST_GRID := 20
 const GOODBYES := 3
 const JOIN_SECONDS := 7.0
 ## A friend in the same home asks around for the host first, because many
@@ -39,6 +42,8 @@ var level := 0
 ## How many AI racers the host has chosen.
 var robots := 0
 var laps := Settings.USUAL_LAPS
+## Places on the starting grid of the race that is on.
+var grid := SMALLEST_GRID
 ## Whether the level is on, rather than everyone being in the lobby.
 var is_playing := false
 ## The slot of everyone here, by connection id. Slots decide the colour.
@@ -106,11 +111,12 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, laps, is_playing, members, points)
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, members, points)
 
 
 ## Host only.
 func start_game() -> void:
+	grid = clampi(maxi(members.size() + robots, members.values().max() + 1), SMALLEST_GRID, BIGGEST_GRID)
 	is_playing = true
 	update_lobby()
 	started.emit(level)
@@ -202,7 +208,7 @@ func _ask_to_join(version: int) -> void:
 	if version != WorldSync.VERSION:
 		_refuse.rpc_id(id, "You and the host have different versions of the game.")
 	elif slot < 0:
-		_refuse.rpc_id(id, "That game is full.")
+		_refuse.rpc_id(id, "That race is full. Try again when it's over." if is_playing else "That game is full.")
 	else:
 		members[id] = slot
 		names.erase(slot)
@@ -215,13 +221,14 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, playing: bool, new_members: Dictionary, new_points: Dictionary) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, new_members: Dictionary, new_points: Dictionary) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	_joining_for = -1.0
 	level = new_level
 	robots = new_robots
 	laps = new_laps
+	grid = new_grid
 	is_playing = playing
 	members = new_members
 	points = new_points
@@ -277,7 +284,7 @@ func _tell_names(new_names: Dictionary) -> void:
 
 
 func _free_slot() -> int:
-	for slot in MOST_PLAYERS:
+	for slot in (grid if is_playing else MOST_PLAYERS):
 		if slot not in members.values():
 			return slot
 	return -1
@@ -287,6 +294,9 @@ func _on_peer_connected(id: int) -> void:
 	var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
 	if peer:
 		peer.set_timeout(0, SILENCE_LIMIT / 2, SILENCE_LIMIT)
+		# By default it goes on dropping most updates for seconds after a level
+		# has loaded. One quick answer is enough to stop that.
+		peer.throttle_configure(1000, ENetPacketPeer.PACKET_THROTTLE_SCALE, 2)
 
 
 func _on_peer_disconnected(id: int) -> void:

@@ -79,6 +79,9 @@ func _watch_out(bird: Bird, karts: Array) -> void:
 		var speed := kart.linear_velocity
 		if gap.length() < HIT_REACH and speed.length() > HIT_SPEED:
 			_launch(bird, speed)
+			var level := get_parent() as Level
+			if kart.driver == level.player and level.feats:
+				Feats.add("chickens")
 			return
 		var is_coming := gap.length() < HEARS_FROM and speed.length() > SCARY_SPEED and speed.normalized().dot(gap.normalized()) > 0.8
 		if is_coming and bird.mood in [Mood.STROLLING, Mood.PECKING]:

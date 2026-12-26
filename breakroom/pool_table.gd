@@ -280,6 +280,11 @@ func _pocket_near(place: Vector2) -> Vector2:
 	return Vector2(x * LENGTH, (-1.0 if place.y < 0.0 else 1.0) * (WIDTH + (0.1 if x == 0.0 else 0.0))) / 2.0
 
 
+func _credit(what: String) -> void:
+	if _level.feats:
+		_level.feats.credit(_shooter, what)
+
+
 func _sink(ball: int) -> void:
 	var at := _to_world(_places[ball])
 	_speeds[ball] = Vector2.ZERO
@@ -296,6 +301,7 @@ func _sink(ball: int) -> void:
 		_level.items.happen(Items.Event.POT if is_won else Items.Event.TOO_SOON, at)
 		if is_won and has_shooter:
 			_level.coins.reward(_shooter, CLEAR_PAY)
+			_credit("pool_wins")
 		_until_rack = RACK_SECONDS
 		return
 	_level.items.happen(Items.Event.POT, at)
@@ -303,6 +309,7 @@ func _sink(ball: int) -> void:
 		_pick_group(slot, ball)
 		if _is_for(slot, ball):
 			_level.coins.reward(_shooter, PAY)
+			_credit("balls_sunk")
 			_scores[slot] = _scores.get(slot, 0) + 1
 	_tell(_show_scores, [_scores, _groups])
 

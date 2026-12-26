@@ -3,7 +3,8 @@ class_name Settings
 
 const FILE := "user://settings.cfg"
 const MUSIC_BUS := &"Music"
-const MOST_ROBOTS := 7
+const MOST_ROBOTS := 19
+const USUAL_ROBOTS := 7
 const MOST_LAPS := 9
 const USUAL_LAPS := 2
 const LONGEST_NAME := 14
@@ -19,7 +20,7 @@ static var fullscreen := false
 ## For slower PCs: no shadows, and the world is drawn a bit coarser.
 static var low_detail := false
 ## How many AI racers join in.
-static var robots := MOST_ROBOTS
+static var robots := USUAL_ROBOTS
 static var laps := USUAL_LAPS
 ## Which scene was behind the start menu last.
 static var last_scene := -1
@@ -38,7 +39,7 @@ static func load_saved() -> void:
 	music = clampf(float(file.get_value("sound", "music", 0.5)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	low_detail = bool(file.get_value("screen", "low_detail", false))
-	robots = clampi(int(file.get_value("race", "robots", MOST_ROBOTS)), 0, MOST_ROBOTS)
+	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
 	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
 

@@ -183,7 +183,7 @@ func _finish() -> void:
 	for i in racers.size():
 		var racer := racers[i]
 		racer.place = i + 1
-		racer.points_won = POINTS[i] if racer.finished_at >= 0.0 else 0
+		racer.points_won = POINTS[i] if i < POINTS.size() and racer.finished_at >= 0.0 else 0
 		racer.points += racer.points_won
 		points_so_far[_points_id(racer)] = racer.points
 	_go_to(Phase.RESULTS)

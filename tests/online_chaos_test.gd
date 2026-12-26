@@ -33,6 +33,9 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_check("and sees the balls", _link.notes.most_balls > 3, "%d" % _link.notes.most_balls)
 	_check("looking about doesn't steer", _link.notes.turned < 0.1, "%.2f" % _link.notes.turned)
 
+	var counted: float = _link.notes.balls_counted
+	_check("which count for the guest's achievements, and not the host's", counted > 0.0 and load("res://feats/feats.gd").counts.get("kart_balls", 0.0) == 0.0, "%d hits" % counted)
+
 	guest.item = GLUE
 	await _guest_turn(2)
 	_check("both see the glue", items._ropes.size() == 1 and items._ropes[0].other != null and _link.notes.glued)
@@ -83,7 +86,7 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 		if i == 20:
 			Input.action_release("look_left")
 	Input.action_release("use_item")
-	_link.report.rpc({most_balls = most, turned = absf(angle_difference(facing, me.kart.global_rotation.y))})
+	_link.report.rpc({balls_counted = load("res://feats/feats.gd").counts.get("kart_balls", 0.0), most_balls = most, turned = absf(angle_difference(facing, me.kart.global_rotation.y))})
 
 	await _turn(2)
 	await _wait(0.6)

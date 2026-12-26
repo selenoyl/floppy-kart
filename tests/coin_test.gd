@@ -21,6 +21,9 @@ func _run() -> void:
 
 func _in_the_test_area() -> void:
 	var wallet: GDScript = load("res://coins/wallet.gd")
+	# Achievements pay too, which would spoil the sums.
+	for feat: Array in load("res://feats/feats.gd").ALL:
+		load("res://feats/feats.gd").done[feat[0]] = true
 	var upgrades: GDScript = load("res://karts/upgrades.gd")
 	var level: Node = load("res://levels/test_box.tscn").instantiate()
 	root.add_child(level)

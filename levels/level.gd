@@ -7,7 +7,6 @@ extends Node3D
 const PROGRESS_STARTS := Color(1.0, 0.75, 0.1)
 const PROGRESS_ENDS := Color(0.95, 0.2, 0.15)
 
-const MOST_KARTS := 8
 const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
@@ -23,6 +22,8 @@ var items: Items
 var coins: Coins
 ## People beside the track, if there are any.
 var crowd: Crowd
+## Not there behind the start menu.
+var feats: FeatWatcher
 
 @onready var player: Dummy = $Player
 @onready var _input: PlayerInput = $Player/PlayerInput
@@ -62,6 +63,10 @@ func _ready() -> void:
 			player.position = spot(0)
 	if is_show:
 		_be_a_show()
+	else:
+		feats = FeatWatcher.new()
+		feats.name = "Feats"
+		add_child(feats)
 
 
 func _process(_delta: float) -> void:
@@ -156,6 +161,10 @@ func _add_counter() -> void:
 ## Puts new clothes on the player, for everyone to see.
 func change_look(look: int) -> void:
 	player.look = look
+	Feats.reach("clothes", Wallet.owned.size())
+	Feats.reach("worn_at_once", Outfit.Slot.values().filter(func(slot: Outfit.Slot) -> bool: return Outfit.worn(look, slot) != Outfit.NOTHING).size())
+	Feats.reach("dyes", int(look >> Outfit.DYES_FROM_BIT & (1 << Outfit.DYE_BITS) - 1 != 0))
+	Feats.reach("best_upgrade", Upgrades.Kind.values().map(func(kind: Upgrades.Kind) -> int: return Upgrades.level(look, kind)).max())
 	if sync:
 		sync.change_look(look)
 

@@ -2,7 +2,10 @@ class_name RaceText
 extends CanvasLayer
 ## Everything written on the screen during a race.
 
-const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
+const RESULTS_UP := 60.0
+const RESULTS_TALLER := 150.0
+const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th",
+	"11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th"]
 const GO_SECONDS := 1.0
 const FINAL_LAP_SECONDS := 2.2
 const FINISHED_SECONDS := 4.0
@@ -24,6 +27,7 @@ var _final_lap_left := 0.0
 var _last_big := ""
 var _big_y := 0.0
 var _big_size := 0
+var _awards_y := 0.0
 
 @onready var _place: Label = $Place
 @onready var _lap: Label = $Lap
@@ -39,6 +43,7 @@ var _big_size := 0
 
 func _ready() -> void:
 	_big_y = _big.position.y
+	_awards_y = _awards.position.y
 	_big_size = _big.get_theme_font_size("font_size")
 
 
@@ -143,6 +148,11 @@ func _show_results(delta: float) -> void:
 	if not _results.visible:
 		_final.hide()
 		return
+	# A big race needs the whole height of the screen.
+	var more := clampf((race.racers.size() - 8) / 4.0, 0.0, 1.0)
+	_results.position.y = RESULTS_UP * -more
+	_final.most_height = 340.0 + RESULTS_TALLER * more
+	_awards.position.y = _awards_y + RESULTS_TALLER * more
 	_final.show_racers(race.racers, player, delta)
 	var lines: Array[String] = []
 	var most: Race.Racer = null

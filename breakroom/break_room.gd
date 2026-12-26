@@ -14,6 +14,9 @@ const DOOR_HEIGHT := 2.55
 const THROUGH := 2.6
 ## Regulars this close to a fight may join in.
 const HEARD_FROM := 9.0
+## Where 13 and up start. The wall is right behind the third row.
+const TO_THE_SIDES: Array[Vector2i] = [
+	Vector2i(-1, 0), Vector2i(4, 0), Vector2i(-2, 0), Vector2i(4, 2), Vector2i(-1, 1), Vector2i(4, 1), Vector2i(-2, 1), Vector2i(5, 1)]
 const SIP_SECONDS := 5.5
 
 var _patrons: Array[Dummy] = []
@@ -59,8 +62,10 @@ func first_kart() -> Kart:
 
 ## In a loose crowd by the entrance.
 func spot(slot: int) -> Vector3:
-	@warning_ignore("integer_division")
-	return $Entrance.global_position + Vector3((slot % 4) * 1.4 - 2.1, 0.0, (slot / 4) * 1.4)
+	var place := Vector2i(slot % 4, slot >> 2)
+	if slot >= 12:
+		place = TO_THE_SIDES[slot % TO_THE_SIDES.size()]
+	return $Entrance.global_position + Vector3(place.x * 1.4 - 2.1, 0.0, place.y * 1.4)
 
 
 ## A few to get someone started, and one that takes some reaching.

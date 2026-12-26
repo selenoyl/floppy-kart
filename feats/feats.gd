@@ -1,0 +1,132 @@
+class_name Feats
+## Achievements: what there is, what has been done, and how far along the rest
+## are. Kept in user://feats.cfg.
+
+const FILE := "user://feats.cfg"
+
+## Each is: what to call it in files and on Steam, its name, what to do, what to
+## count, how many it takes, and what it pays. "?" hides it until it is done.
+const ALL := [
+	["race_1", "Roadworthy", "Finish a race", "races", 1, 25],
+	["race_10", "Frequent Crasher", "Finish 10 races", "races", 10, 100],
+	["race_50", "High Mileage", "Finish 50 races", "races", 50, 300],
+	["win_1", "Best in Test", "Win a race", "wins", 1, 50],
+	["win_10", "Quality Assured", "Win 10 races", "wins", 10, 250],
+	["podium_5", "Passed Inspection", "Finish in the top 3 five times", "podiums", 5, 75],
+	["last", "Participation Sticker", "Finish last out of 8 or more", "lasts", 1, 50],
+	["win_20", "Chaos Control", "Win a race of 20", "big_wins", 1, 300],
+	["full_house", "Full House", "Finish a race of 20", "big_races", 1, 100],
+	["belted", "Seat Belt Certified", "Finish a race without falling out", "clean_races", 1, 75],
+	["rocket_5", "Lead Foot", "Boost off the line 5 times", "rocket_starts", 5, 50],
+	["trick_25", "Show-off", "Do 25 tricks", "tricks", 25, 75],
+	["stack_3", "Stack Overflow", "Run 3 boosts at once", "most_boosts", 3, 75],
+	["fast", "Terminal Velocity", "Go 80 mph", "top_speed", 80, 100],
+	["air", "Hang Time", "Stay in the air for 3 seconds in a kart", "longest_air", 3, 75],
+	["drift", "Sideways Is Forwards", "Drift for 5 minutes in all", "drift_seconds", 300, 100],
+	["miles", "Road Trip", "Drive 50 miles", "miles", 50, 300],
+	["three", "Tricycle", "Drive 15 seconds with a wheel missing", "three_wheels", 15, 50],
+	["bare", "Barely a Kart", "Lose 3 wheels at once", "most_wheels_lost", 3, 100],
+	["punch_1", "First Contact", "Punch someone", "punches", 1, 10],
+	["punch_100", "Percussive Maintenance", "Land 100 punches", "punches", 100, 100],
+	["knock_1", "Lights Out", "Knock someone out", "knockouts", 1, 25],
+	["knock_50", "Night Shift", "Knock out 50", "knockouts", 50, 200],
+	["pieces_1", "Some Disassembly Required", "Punch someone to pieces", "blowups", 1, 50],
+	["pieces_25", "Disassembly Line", "Punch 25 to pieces", "blowups", 25, 250],
+	["launch_1", "Right of Way", "Launch someone with your kart", "launches", 1, 25],
+	["launch_100", "Pedestrian Problem", "Launch 100", "launches", 100, 200],
+	["steal_1", "Grand Theft Kart", "Pull a driver out and take their kart", "steals", 1, 50],
+	["steal_20", "Repo Man", "Take 20 karts", "steals", 20, 200],
+	["chicken_1", "Why Did It Cross?", "Hit a chicken. It's fine", "chickens", 1, 25],
+	["chicken_50", "Poultry in Motion", "Hit 50 chickens. They're fine", "chickens", 50, 150],
+	["zero", "Immovable Object", "Punch Subject Zero", "zeros", 1, 50, "?"],
+	["fall_1", "Crash Test", "Get knocked over", "falls", 1, 10],
+	["fall_100", "It's a Living", "Get knocked over 100 times", "falls", 100, 100],
+	["apart", "Spare Parts", "Come to pieces", "times_apart", 1, 25],
+	["hop", "Hopalong", "Hop 50 yards on one leg", "hop_yards", 50, 75],
+	["pie", "Just Desserts", "Take a pie in the face", "pies", 1, 25],
+	["every_item", "One of Everything", "Hold all 14 powerups", "kinds_held", 14, 150],
+	["gun", "Armed and Floppy", "Find a gun hidden on a track", "guns_found", 1, 50],
+	["ball_100", "Drive-By", "Hit 100 karts with tennis balls", "kart_balls", 100, 100],
+	["jet", "No License", "Light a jetpack", "jets", 1, 50],
+	["high", "Test Pilot", "Climb 30 feet with a jetpack", "jet_feet", 30, 100],
+	["glued", "Bonded", "Get superglued to someone", "glued", 1, 25],
+	["broke_it", "Have You Tried Turning It Off", "Set off a malfunction", "malfunctions", 1, 75],
+	["oops", "Out of Bounds", "Leave the building the wrong way", "falls_out", 1, 25, "?"],
+	["regular", "Regular", "Go to the Break Room 5 times", "visits", 5, 25],
+	["pool_25", "Pool Shark", "Sink 25 balls", "balls_sunk", 25, 100],
+	["pool_win", "Cleared the Table", "Win a game of pool", "pool_wins", 1, 150],
+	["tune", "DJ Dummy", "Pick a tune on the jukebox", "tunes", 1, 10],
+	["buy_1", "New Look", "Buy something to wear", "clothes", 1, 25],
+	["buy_25", "Fashion Victim", "Own 25 things to wear", "clothes", 25, 250],
+	["dressed", "Dressed to Kill", "Wear something in all 6 places at once", "worn_at_once", 6, 100],
+	["painted", "Paint Job", "Change your color", "dyes", 1, 25],
+	["tuned", "Fully Tuned", "Max out a kart upgrade", "best_upgrade", 3, 150],
+	["coins_100", "Pocket Change", "Collect 100 coins", "coins", 100, 25],
+	["coins_5000", "Loaded", "Collect 5000 coins", "coins", 5000, 300],
+	["friend", "Two Dummies", "Finish a race with a friend", "friend_races", 1, 50],
+	["hosted", "Host With the Most", "Host a race for friends", "hosted_races", 1, 50],
+	["fine_print", "The Fine Print", "Read the credits to the end", "credits_read", 1, 50, "?"],
+]
+enum { ID, NAME, WHAT, COUNTS, GOAL, PAYS, HIDDEN }
+
+## How many of each thing so far.
+static var counts := {}
+## Ids of the ones that are done.
+static var done := {}
+## Done but not shown on screen yet, oldest first.
+static var fresh: Array = []
+
+static var _is_changed := false
+## The ones that go with each count.
+static var _by_count := {}
+
+
+static func load_saved() -> void:
+	var file := ConfigFile.new()
+	if not Settings.keeps_changes or file.load(FILE) != OK:
+		return
+	counts = file.get_value("feats", "counts", {})
+	done.clear()
+	for id: String in file.get_value("feats", "done", []):
+		done[id] = true
+
+
+static func save() -> void:
+	if not _is_changed or not Settings.keeps_changes:
+		return
+	var file := ConfigFile.new()
+	file.set_value("feats", "counts", counts)
+	file.set_value("feats", "done", done.keys())
+	if file.save(FILE) == OK:
+		_is_changed = false
+
+
+## This many more of something.
+static func add(what: String, amount := 1.0) -> void:
+	_set_count(what, counts.get(what, 0.0) + amount)
+
+
+## Remembers the most of something at one time.
+static func reach(what: String, amount: float) -> void:
+	if amount > counts.get(what, 0.0):
+		_set_count(what, amount)
+
+
+static func _set_count(what: String, amount: float) -> void:
+	counts[what] = amount
+	_is_changed = true
+	if _by_count.is_empty():
+		for feat: Array in ALL:
+			_by_count.get_or_add(feat[COUNTS], []).append(feat)
+	for feat: Array in _by_count.get(what, []):
+		if amount >= feat[GOAL] and feat[ID] not in done:
+			done[feat[ID]] = true
+			fresh.append(feat)
+			Wallet.add(feat[PAYS])
+			Wallet.save()
+			save()
+
+
+## From 0 to 1.
+static func progress(feat: Array) -> float:
+	return 1.0 if feat[ID] in done else clampf(counts.get(feat[COUNTS], 0.0) / feat[GOAL], 0.0, 1.0)

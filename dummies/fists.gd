@@ -150,6 +150,7 @@ func _go_to(new_mode: Mode) -> void:
 
 
 func _try_to_hit() -> void:
+	var tree := _dummy.get_tree()
 	var query := PhysicsShapeQueryParameters3D.new()
 	var fist := SphereShape3D.new()
 	fist.radius = FIST_SIZE + 0.15 * charge + Weapon.WIDER.get(_dummy.item, 0.0)
@@ -167,9 +168,12 @@ func _try_to_hit() -> void:
 		elif victim == null or _gap(person) < _gap(victim):
 			victim = person
 	var way := (-_dummy.global_basis.z).slide(Vector3.UP).normalized()
+	var was_limp := victim != null and victim.state == Dummy.State.LIMP
+	var was_apart := victim != null and victim.is_in_pieces
 	if victim and victim.is_unmovable:
 		_has_hit = true
 		_tell(Items.Event.UNMOVED, victim)
+		tree.call_group("feats", "credit", _dummy, "zeros")
 		if charge >= KNOCKS_OUT_FROM:
 			_dummy.go_limp(way * -(4.0 + 4.0 * charge) + Vector3.UP * 3.0)
 		else:
@@ -190,7 +194,9 @@ func _try_to_hit() -> void:
 			_tell(Items.Event.BURST, victim)
 		else:
 			_tell(Items.Event.HAYMAKER if charge >= KNOCKS_OUT_FROM else Items.Event.JAB, victim, way)
-		_dummy.get_tree().call_group("crowd", "see_punch", _dummy, victim)
+		tree.call_group("crowd", "see_punch", _dummy, victim)
+		tree.call_group("feats", "credit", _dummy, "punches")
+		tree.call_group("feats", "judge", _dummy, victim, was_limp, was_apart)
 	elif prop and victim == null:
 		_has_hit = true
 		prop.sleeping = false

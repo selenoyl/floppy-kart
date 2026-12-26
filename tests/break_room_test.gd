@@ -84,9 +84,12 @@ func _run() -> void:
 			if patron.item != 0:
 				armed[patron] = true
 	_check("a brawl gets going", fallen.size() >= 1, "%d fell, %d armed" % [fallen.size(), armed.size()])
-	for patron in patrons:
-		patron.get_node("Brain")._calm_down()
-		patron.get_node("Brain")._calm_for = -100.0
+	# Twice, as a last punch on its way starts it all over again.
+	for i in 2:
+		for patron in patrons:
+			patron.get_node("Brain")._calm_down()
+			patron.get_node("Brain")._calm_for = -100.0
+		await _wait(1.5)
 	await _wait(12.0)
 	sitting = patrons.filter(func(p: Node) -> bool: return p.is_sitting()).size()
 	for p: Node in patrons:

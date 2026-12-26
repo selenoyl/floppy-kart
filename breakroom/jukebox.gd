@@ -23,6 +23,7 @@ func _ready() -> void:
 	_music.finished.connect(func() -> void: _music.play())
 	page.place = $Mat
 	page.picked.connect(pick)
+	page.picked.connect(func(_tune: int) -> void: Feats.add("tunes"))
 	if multiplayer.is_server() and not _level.is_show:
 		_play(randi() % 5, 0.0)
 

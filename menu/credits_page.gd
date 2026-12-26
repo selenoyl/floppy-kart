@@ -26,6 +26,9 @@ func open() -> void:
 func _process(delta: float) -> void:
 	if is_visible_in_tree():
 		$Scroll.scroll_vertical += roundi(Input.get_axis("ui_up", "ui_down") * SCROLL_SPEED * delta)
+		var bar: VScrollBar = $Scroll.get_v_scroll_bar()
+		if bar.max_value > bar.page + 100.0 and bar.value >= bar.max_value - bar.page - 4.0:
+			Feats.reach("credits_read", 1)
 
 
 func _all_text() -> String:

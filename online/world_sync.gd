@@ -38,6 +38,9 @@ const NONE := 255
 const PAINTS: Array[Color] = [
 	Color(0.98, 0.78, 0.1), Color(0.3, 0.6, 0.95), Color(0.9, 0.3, 0.25), Color(0.4, 0.8, 0.35),
 	Color(0.75, 0.45, 0.9), Color(1.0, 0.5, 0.1), Color(0.95, 0.95, 0.95), Color(0.95, 0.5, 0.7),
+	Color(0.15, 0.75, 0.7), Color(0.2, 0.3, 0.75), Color(0.55, 0.12, 0.2), Color(0.7, 0.9, 0.2),
+	Color(0.55, 0.36, 0.2), Color(0.45, 0.48, 0.52), Color(0.16, 0.17, 0.2), Color(1.0, 0.75, 0.55),
+	Color(0.72, 0.68, 0.98), Color(0.12, 0.42, 0.25), Color(0.9, 0.15, 0.6), Color(0.6, 0.88, 1.0),
 ]
 const DUMMY := preload("res://dummies/dummy.tscn")
 
@@ -345,11 +348,15 @@ func _play_step(player: Player) -> void:
 
 func _send_update() -> void:
 	var message := _pack_update()
+	var rest := _pack_rest()
 	for id: int in people():
 		if id != 1:
 			_take_update.rpc_id(id, message)
+			_take_rest.rpc_id(id, rest)
 
 
+## Everyone who races and their karts. With 20 of them this just fits in one
+## piece, so everything else goes separately.
 func _pack_update() -> PackedByteArray:
 	var out := StreamPeerBuffer.new()
 	out.put_u32(_step)
@@ -375,7 +382,7 @@ func _pack_update() -> PackedByteArray:
 		_put_small(out, dummy.velocity)
 	out.put_u8(_karts.size())
 	for kart in _karts:
-		_put_place(out, kart.global_position)
+		_put_near_place(out, kart.global_position)
 		_put_turn(out, kart.quaternion)
 		_put_small(out, kart.linear_velocity)
 		_put_small(out, kart.angular_velocity)
@@ -383,6 +390,12 @@ func _pack_update() -> PackedByteArray:
 		out.put_8(roundi(kart.steer * 100.0))
 		out.put_8(roundi(kart.throttle * 100.0))
 		out.put_u8(kart.drift_side + 1 | kart.boost_level() << 2 | kart.boost_stack() << 4 | int(kart.trick > 0) << 7)
+	return out.data_array
+
+
+func _pack_rest() -> PackedByteArray:
+	var out := StreamPeerBuffer.new()
+	out.put_u32(_step)
 	var moving := _props_to_send()
 	out.put_u8(moving.size())
 	for i in moving:
@@ -426,16 +439,24 @@ func _props_to_send() -> Array[int]:
 	return chosen
 
 
+## Tells another player's PC that they did something for an achievement.
+func tell_feat(who: Dummy, number: int) -> void:
+	var id := _id_of(who)
+	if id > 1 and number >= 0:
+		_your_feat.rpc_id(id, number)
+
+
+@rpc("authority", "reliable")
+func _your_feat(number: int) -> void:
+	if level.feats:
+		level.feats.hear(number)
+
+
 func _id_of(dummy: Dummy) -> int:
 	for id: int in players:
 		if players[id].dummy == dummy:
 			return id
 	return 0
-
-
-func _put_place(out: StreamPeerBuffer, place: Vector3) -> void:
-	for axis in 3:
-		out.put_float(place[axis])
 
 
 ## To the centimetre, and only up to 320 m from the middle of the level.
@@ -488,6 +509,9 @@ func _send_step() -> void:
 @rpc("authority", "unreliable_ordered")
 func _take_update(message: PackedByteArray) -> void:
 	var update := _unpack_update(message)
+	if _updates:
+		# Until the rest arrives, which it may not.
+		update.crowd = _updates[-1].crowd
 	_updates.append(update)
 	for id: int in update.dummies:
 		if id not in players:
@@ -509,6 +533,23 @@ func _take_update(message: PackedByteArray) -> void:
 		_compare_me(mine)
 		if mine.kart != NONE and mine.state == Dummy.State.DRIVING:
 			_compare_my_kart(mine.played_step, update.karts[mine.kart])
+
+
+## Loose things, items and the people beside the track.
+@rpc("authority", "unreliable_ordered")
+func _take_rest(message: PackedByteArray) -> void:
+	var from := StreamPeerBuffer.new()
+	from.data_array = message
+	var step := from.get_u32()
+	for i in from.get_u8():
+		var prop := from.get_u8()
+		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_near_place(from))
+		_prop_places[prop].basis = Basis(_get_turn(from))
+	level.items.unpack(from, _dummy_of)
+	var crowd := _get_crowd(from)
+	for update in _updates:
+		if update.step == step:
+			update.crowd = crowd
 
 
 func _unpack_update(message: PackedByteArray) -> Update:
@@ -548,7 +589,7 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		update.dummies[id] = state
 	for i in from.get_u8():
 		var kart := KartState.new()
-		kart.place = _get_place(from)
+		kart.place = _get_near_place(from)
 		kart.turn = _get_turn(from)
 		kart.speed = _get_small(from)
 		kart.spin = _get_small(from)
@@ -563,16 +604,11 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		kart.boosts = drift >> 4 & 7
 		kart.is_tricking = drift & 128
 		update.karts.append(kart)
-	for i in from.get_u8():
-		var prop := from.get_u8()
-		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_near_place(from))
-		_prop_places[prop].basis = Basis(_get_turn(from))
-	level.items.unpack(from, _dummy_of)
-	_get_crowd(from, update)
 	return update
 
 
-func _get_crowd(from: StreamPeerBuffer, update: Update) -> void:
+func _get_crowd(from: StreamPeerBuffer) -> Dictionary:
+	var crowd := {}
 	for i in from.get_u8():
 		var number := from.get_u8()
 		var state := DummyState.new()
@@ -589,7 +625,8 @@ func _get_crowd(from: StreamPeerBuffer, update: Update) -> void:
 		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
 		state.speed = _get_small(from)
-		update.crowd[number] = state
+		crowd[number] = state
+	return crowd
 
 
 func _dummy_of(id: int) -> Dummy:
@@ -598,10 +635,6 @@ func _dummy_of(id: int) -> Dummy:
 
 func _get_near_place(from: StreamPeerBuffer) -> Vector3:
 	return Vector3(from.get_16(), from.get_16(), from.get_16()) / 100.0
-
-
-func _get_place(from: StreamPeerBuffer) -> Vector3:
-	return Vector3(from.get_float(), from.get_float(), from.get_float())
 
 
 func _get_small(from: StreamPeerBuffer) -> Vector3:

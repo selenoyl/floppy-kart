@@ -28,6 +28,11 @@ func _initialize() -> void:
 	super()
 
 
+## For a full grid, run it with ROBOTS=18.
+func _robots() -> int:
+	return int(OS.get_environment("ROBOTS")) if OS.has_environment("ROBOTS") else 6
+
+
 func _test_codes() -> void:
 	pass
 
@@ -41,7 +46,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_press("start_race")
 	await _wait(0.5)
 	_skip_ahead(race)
-	_check("two players and six robots", race.racers.size() == 8 and _players().size() == 2)
+	_check("two players and all the robots", race.racers.size() == 2 + _robots() and _players().size() == 2)
 	await _race_along(race, me)
 	_check("race ends", race.phase == RESULTS)
 	var times := {}
@@ -51,7 +56,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _until(func() -> bool: return _link.notes.has("reports"), 10.0)
 	var notes: Dictionary = _link.notes
 	_check("guest sees the same results", notes.get("times", {}) == times and notes.order == race.racers.map(func(racer: Object) -> int: return racer.id))
-	_check("guest shows every robot but runs none", notes.dummies == 8 + _game._level.crowd.people.size() and notes.brains == 0)
+	_check("guest shows every robot but runs none", notes.dummies == 2 + _robots() + _game._level.crowd.people.size() and notes.brains == 0)
 	_check("guest picks items up and sees everyone's", notes.items > 0 and notes.crates > 0 and notes.things > 0, "%d loose things at once" % notes.things)
 	_check("guest sees people beside the track", notes.crowd > 0, "%d at once" % notes.crowd)
 	print("  guest watched others after finishing: ", notes.watched)

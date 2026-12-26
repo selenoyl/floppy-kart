@@ -77,6 +77,7 @@ var _sound := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	_level = get_parent()
+	add_to_group("coins")
 	# Everything here is placed between steps by hand.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for spot: Array in _level.coin_spots():
