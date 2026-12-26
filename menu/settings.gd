@@ -20,8 +20,8 @@ static var volume := 0.8
 static var music := 0.5
 static var flip_look := false
 static var fullscreen := false
-## For slower PCs: no shadows, and the world is drawn a bit coarser.
-static var low_detail := false
+static var graphics := Graphics.Choice.AUTO
+static var shows_fps := false
 ## Windows only: draws with Direct3D instead of OpenGL, from the next start on.
 ## Some graphics cards freeze or crash with one but not the other.
 static var direct3d := false
@@ -44,7 +44,9 @@ static func load_saved() -> void:
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
 	music = clampf(float(file.get_value("sound", "music", 0.5)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
-	low_detail = bool(file.get_value("screen", "low_detail", false))
+	graphics = clampi(int(file.get_value("screen", "graphics", Graphics.Choice.LOW if file.get_value("screen", "low_detail", false) else Graphics.Choice.AUTO)), 0, Graphics.Choice.size() - 1) as Graphics.Choice
+	Graphics.auto_step = clampi(int(file.get_value("screen", "auto_step", -1)), -1, Graphics.HIGH)
+	shows_fps = bool(file.get_value("screen", "fps", false))
 	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
@@ -61,7 +63,9 @@ static func save() -> void:
 	file.set_value("sound", "volume", volume)
 	file.set_value("sound", "music", music)
 	file.set_value("screen", "fullscreen", fullscreen)
-	file.set_value("screen", "low_detail", low_detail)
+	file.set_value("screen", "graphics", graphics)
+	file.set_value("screen", "auto_step", Graphics.auto_step)
+	file.set_value("screen", "fps", shows_fps)
 	file.set_value("screen", "direct3d", direct3d)
 	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)
@@ -83,17 +87,6 @@ static func apply_sound() -> void:
 		AudioServer.set_bus_name(bus, MUSIC_BUS)
 	AudioServer.set_bus_volume_linear(bus, music)
 	AudioServer.set_bus_mute(bus, music <= 0.0)
-
-
-static func apply_detail(tree: SceneTree) -> void:
-	tree.root.scaling_3d_scale = 0.7 if low_detail else 1.0
-	for light: DirectionalLight3D in tree.root.find_children("*", "DirectionalLight3D", true, false):
-		light.shadow_enabled = not low_detail
-	tree.call_group("fancy", "set_visible", not low_detail)
-	for world: WorldEnvironment in tree.root.find_children("*", "WorldEnvironment", true, false):
-		if not world.has_meta("glows"):
-			world.set_meta("glows", world.environment.glow_enabled)
-		world.environment.glow_enabled = world.get_meta("glows") and not low_detail
 
 
 static func apply_screen() -> void:

@@ -17,6 +17,14 @@ var _age := 0.0
 @onready var _title: Label3D = $Title
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	var parts: Array[Node3D] = []
+	for i in 5:
+		parts.append(get_node("Tube%d" % i))
+	return parts
+
+
 func _ready() -> void:
 	_music.bus = Settings.MUSIC_BUS
 	_music.volume_db = LOUDNESS

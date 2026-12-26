@@ -10,6 +10,7 @@ var _music := Music.new()
 var _loading := LoadingScreen.new()
 var _next := NextMap.new()
 var _away := Away.new()
+var _graphics := Graphics.new()
 ## Goes up whenever something else is opened, so that a load in progress knows
 ## nobody is waiting for it any more.
 var _opened := 0
@@ -33,6 +34,10 @@ func _ready() -> void:
 	add_child(_loading)
 	add_child(FeatToast.new())
 	add_child(Watchdog.new())
+	add_child(_graphics)
+	if OS.has_feature("windows"):
+		# Some PCs show an empty square on the taskbar without this.
+		DisplayServer.set_icon(preload("res://icon.png").get_image())
 	add_child(_away)
 	_away.left.connect(_on_left)
 	_add_clicks()
@@ -113,7 +118,7 @@ func back_to_menu(message := "") -> void:
 		_backdrop.free()
 	_backdrop = Backdrop.next()
 	add_child(_backdrop)
-	Settings.apply_detail(get_tree())
+	Graphics.apply(get_tree())
 	Watchdog.place = "start menu"
 	_music.level = null
 	_music.start(Music.FOR_MENU)
@@ -195,7 +200,8 @@ func _open_lobby() -> void:
 	_room.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_room)
 	_music.start_for(_room)
-	Settings.apply_detail(get_tree())
+	Graphics.apply(get_tree())
+	_graphics.start_over()
 	_room.show_players()
 	await _warm_up(_room)
 
@@ -293,7 +299,8 @@ func _start_level(which: int, with_others: bool) -> void:
 		_level.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_level)
 	_music.start_for(_level)
-	Settings.apply_detail(get_tree())
+	Graphics.apply(get_tree())
+	_graphics.start_over()
 	await _warm_up(_level)
 
 

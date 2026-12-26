@@ -452,6 +452,7 @@ func _add_thing(kind: Item.Kind, at: Vector3, is_dropped := false) -> Thing:
 func _place_thing(thing: Thing, at: Vector3) -> void:
 	var is_puddle := thing.kind == Item.Kind.GREASE and not thing.is_dropped
 	thing.node = (Item.PUDDLE if is_puddle else Item.MODELS[thing.kind]).instantiate()
+	Welder.weld_alike(thing.node)
 	if thing.kind == Item.Kind.BOWLING and not thing.is_dropped:
 		thing.node.scale = Vector3.ONE * BOWLING_SIZE / 0.28
 	thing.place = at
@@ -1425,7 +1426,7 @@ func _show_shot(from: Vector3, packed: int) -> void:
 
 ## Bullets come too fast for the whole circus, so they only make a noise and a
 ## flash.
-func _show_gunfire(from: Vector3, kind: Weapon.Shot) -> void:
+func _show_gunfire(from: Vector3, kind: Weapon.Shot, seat: int) -> void:
 	if _shot_sounds.size() < MOST_SHOT_SOUNDS:
 		var new_sound := AudioStreamPlayer3D.new()
 		new_sound.unit_size = 14.0
@@ -1439,7 +1440,30 @@ func _show_gunfire(from: Vector3, kind: Weapon.Shot) -> void:
 	sound.pitch_scale = randf_range(0.93, 1.08)
 	sound.global_position = from
 	sound.play()
-	add_child(ShotLooks.flash(from, kind))
+	var flash := ShotLooks.flash(from, kind)
+	var kart: Kart = get_tree().get_nodes_in_group("karts")[seat] if seat >= 0 else null
+	if kart and kart.barrel:
+		flash.position = Vector3.FORWARD * ShotLooks.FLASH_AHEAD * flash.scale.x
+		kart.barrel.get_node("Muzzle").add_child(flash)
+		return
+	var gun := _gun_near(from)
+	if gun:
+		gun.light_up(flash)
+	else:
+		add_child(flash)
+
+
+## Whose shot that was, going by who stands there with a gun.
+func _gun_near(from: Vector3) -> Node3D:
+	var nearest: Node3D
+	var best := 2.5
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		var view: Node3D = dummy.get_node_or_null("Parts/Torso/ItemView")
+		var gap := dummy.torso.global_position.distance_to(from)
+		if gap < best and view and view.shows_gun():
+			best = gap
+			nearest = view
+	return nearest
 
 
 func _add_shot(kind: Weapon.Shot, from: Vector3, speed: Vector3) -> void:
@@ -1633,8 +1657,11 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 	if what == Event.SHOT:
 		_show_shot(where, which)
 		if shot_kind(which) > Weapon.Shot.BALL:
-			_show_gunfire(where, shot_kind(which))
+			_show_gunfire(where, shot_kind(which), (which >> 36 & 255) - 1)
 			return
+		var gun := _gun_near(where)
+		if gun:
+			where = gun.tip()
 	if what == Event.MALFUNCTION:
 		Malfunction.start(_level)
 		return

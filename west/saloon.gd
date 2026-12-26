@@ -16,6 +16,14 @@ var _speed: Array[float] = [0.0, 0.0]
 @onready var _level: RaceTrack = owner
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	var parts: Array[Node3D] = []
+	for doors in _doors:
+		parts.append_array([doors.get_node("Left"), doors.get_node("Right")])
+	return parts
+
+
 func _ready() -> void:
 	$Inside.body_entered.connect(_on_someone_inside)
 

@@ -33,6 +33,13 @@ var _was_coming: Array[bool] = []
 @onready var _smoke: CPUParticles3D = $Smoke
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	var parts: Array[Node3D] = []
+	parts.assign($Cars.get_children())
+	return parts
+
+
 func _ready() -> void:
 	_start = position
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

@@ -75,6 +75,11 @@ var _click := AudioStreamPlayer3D.new()
 @onready var _board: Label3D = $Board/Scores
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return []
+
+
 func _ready() -> void:
 	for i in COUNT:
 		var ball := MeshInstance3D.new()

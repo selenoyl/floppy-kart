@@ -14,6 +14,8 @@ enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
 const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
+## Between the ground and the body of a kart, more or less.
+const CLEARANCE := 0.4
 const MAX_WHEEL_ANGLE := 0.5
 const MAX_STEERING_ANGLE := 1.3
 const SIDE_GRIP_RESPONSE := 12.0
@@ -400,6 +402,7 @@ func _apply_stats() -> void:
 		for shape in _body_shapes:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
+	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel"])
 	add_child(_body)
 	_steering = _body.get_node("Steering")
 	_steering_at_rest = _steering.basis
@@ -425,7 +428,12 @@ func _grow(new_size: float) -> void:
 	if _chassis.is_empty():
 		_chassis = $Shape.shape.points
 	var shape := ConvexPolygonShape3D.new()
-	shape.points = Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * _chassis
+	var points := Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * _chassis
+	# Big ones reach down as far as karts do, or karts would fit underneath.
+	for i in points.size():
+		if points[i].y < 0.0:
+			points[i].y -= maxf(CLEARANCE * (size - 1.0), 0.0)
+	shape.points = points
 	$Shape.shape = shape
 	var things: Array[Node3D] = [$Shape, $SparksLeft, $SparksRight, $Halo]
 	things.append_array(_wheels)

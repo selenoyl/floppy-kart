@@ -22,7 +22,7 @@ var _hit := {}
 
 
 static func new_bird() -> Node3D:
-	var bird: Node3D = CHICKEN.instantiate()
+	var bird: Node3D = Chickens.new_chicken()
 	# They are made to vanish early when they are small.
 	for mesh: MeshInstance3D in bird.find_children("*", "MeshInstance3D", true, false):
 		mesh.visibility_range_end = 0.0

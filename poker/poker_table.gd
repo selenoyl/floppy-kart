@@ -89,6 +89,11 @@ var page := PokerPage.new(self)
 @onready var _level: BreakRoom = owner
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return []
+
+
 func _ready() -> void:
 	for i in PokerGame.SEATS:
 		places.append(Place.new())

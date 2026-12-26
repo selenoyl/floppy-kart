@@ -47,11 +47,17 @@ func _ready() -> void:
 			bird.goal = bird.place
 			bird.left = randf_range(0.0, 3.0)
 			bird.time = randf() * 10.0
-			bird.node = CHICKEN.instantiate()
+			bird.node = new_chicken()
 			add_child(bird.node)
 			bird.node.global_transform = road.place_on(bird.place.x, bird.place.y)
 			bird.node.rotate_y(randf() * TAU)
 			_birds.append(bird)
+
+
+static func new_chicken() -> Node3D:
+	var chicken: Node3D = CHICKEN.instantiate()
+	Welder.weld_alike(chicken, ["Body", "Body/Head", "Body/WingL", "Body/WingR", "LegL", "LegR"])
+	return chicken
 
 
 func _physics_process(delta: float) -> void:

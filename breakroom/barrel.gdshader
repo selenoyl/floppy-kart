@@ -15,7 +15,7 @@ void vertex() {
 void fragment() {
 	// Measured round the barrel, so the letters follow it.
 	vec2 at = vec2(atan(skin.x * sign(skin.z), abs(skin.z)) * radius, -skin.y) / label_size + 0.5;
-	bool is_on = all(greaterThan(at, vec2(0.0))) && all(lessThan(at, vec2(1.0))) && length(skin.xz) > radius * 0.97;
+	bool is_on = all(greaterThan(at, vec2(0.0))) && all(lessThan(at, vec2(1.0))) && length(skin.xz) > radius * 0.9;
 	float ink = is_on ? texture(label, at).r : 0.0;
 	float band = smoothstep(0.012, 0.004, abs(abs(skin.y) - 0.36));
 	vec3 color = mix(paint, paint * 0.55, band);

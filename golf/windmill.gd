@@ -29,6 +29,11 @@ func _process(_delta: float) -> void:
 	_blades.rotation.z = time * TURN_SPEED
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return [_blades]
+
+
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return

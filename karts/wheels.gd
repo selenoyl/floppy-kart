@@ -60,16 +60,21 @@ static func icon(which: int) -> Texture2D:
 	return load("res://karts/wheels/%s.png" % SETS[which - 1][0])
 
 
-## Changes the Tire and the Hub in this for another set.
+static var _ordinary: Mesh
+
+
+## Changes the Tire and the Hub in this for another set. The ordinary ones are
+## shown as one mesh too, because there are four on every kart.
 static func put_on(wheel: Node3D, which: int) -> void:
-	for part: String in ["Tire", "Hub"]:
-		wheel.get_node(part).visible = which == ORDINARY
+	var tire: MeshInstance3D = wheel.get_node("Tire")
+	var hub: MeshInstance3D = wheel.get_node("Hub")
+	tire.hide()
+	hub.hide()
+	if _ordinary == null:
+		_ordinary = Welder.merge([tire, hub])
 	var special: MeshInstance3D = wheel.get_node_or_null("Special")
 	if special == null:
-		if which == ORDINARY:
-			return
 		special = MeshInstance3D.new()
 		special.name = "Special"
 		wheel.add_child(special)
-	special.visible = which != ORDINARY
-	special.mesh = mesh(which) if which else null
+	special.mesh = mesh(which) if which else _ordinary

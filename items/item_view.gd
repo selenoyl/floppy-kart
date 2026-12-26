@@ -17,6 +17,12 @@ const GRIPS := {
 	Item.Kind.GLUE: Vector3(0, -0.2, 0), Item.Kind.MALFUNCTION: Vector3(0, -0.24, 0),
 }
 const SCALE := 0.62
+## Where shots leave each gun.
+const TIPS := {
+	Item.Kind.RIFLE: Vector3(0, 0.02, -0.78), Item.Kind.SNIPER: Vector3(0, 0.045, -1.28),
+	Item.Kind.BAZOOKA: Vector3(0, 0.05, -0.9), Item.Kind.BLUNDERBUSS: Vector3(0, 0.05, -0.77),
+	Item.Kind.TENNIS: Vector3(0, 0.02, -0.57),
+}
 ## Where a jetpack sits on the body.
 const BACK := Vector3(0, 0.08, 0.27)
 
@@ -50,6 +56,7 @@ func _process(delta: float) -> void:
 			old.queue_free()
 		if kind != Item.Kind.NONE:
 			var model := Item.MODELS[kind].instantiate()
+			Welder.weld_alike(model)
 			model.scale = Vector3.ONE * _scale(kind)
 			$Hold.add_child(model)
 	$Wind.emitting = _dummy.is_blowing
@@ -102,6 +109,20 @@ func _process(delta: float) -> void:
 		_was_wrapped = _dummy.is_wrapped
 		$Pop.stream = preload("res://sounds/shield.wav") if _was_wrapped else preload("res://sounds/pop.wav")
 		$Pop.play()
+
+
+## Puts a flash on the tip of the gun, where it stays however the gun moves.
+func light_up(flash: Node3D) -> void:
+	flash.position = TIPS.get(_shown, Vector3.ZERO) + Vector3.FORWARD * ShotLooks.FLASH_AHEAD * flash.scale.x
+	$Hold.add_child(flash)
+
+
+func tip() -> Vector3:
+	return $Hold.global_transform * (TIPS.get(_shown, Vector3.ZERO) as Vector3)
+
+
+func shows_gun() -> bool:
+	return _shown in TIPS
 
 
 func _scale(kind: Item.Kind) -> float:

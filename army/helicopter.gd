@@ -14,6 +14,11 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
+## The blades spin by themselves. See Welder.
+func loose_parts() -> Array[Node3D]:
+	return []
+
+
 func _process(_delta: float) -> void:
 	var angle := _level.time * SPEED / ((radius.x + radius.y) / 2.0)
 	var at := middle + Vector3(cos(angle) * radius.x, sin(angle * 3.0) * 2.0, sin(angle) * radius.y)

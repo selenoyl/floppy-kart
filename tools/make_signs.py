@@ -317,5 +317,5 @@ if __name__ == "__main__":
     specials()
     plank("lost_found", "LOST & FOUND", 720, small="mostly found")
     plank("cues", "CUES", 420, small="put them back")
-    plank("wardrobe", "WARDROBE", 720, small="nobody is looking")
+    plank("wardrobe", "WARDROBE", 720)
     incidents()

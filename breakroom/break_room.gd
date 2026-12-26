@@ -42,6 +42,15 @@ var _was_down := {}
 @onready var _sign: Label3D = $Incidents/Count
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	var parts: Array[Node3D] = []
+	for door in _doors:
+		for part: String in ["Shutter", "Light", "ShutLight"]:
+			parts.append(door.get_node(part))
+	return parts
+
+
 func _ready() -> void:
 	has_endless_ammo = true
 	add_to_group("crowd")

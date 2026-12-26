@@ -15,7 +15,9 @@ signal username_changed
 @onready var _music_value: Label = $Music/Value
 @onready var _flip_look: CheckButton = $FlipLook
 @onready var _fullscreen: CheckButton = $Fullscreen
-@onready var _low_detail: CheckButton = $LowDetail
+@onready var _graphics: HSlider = $Graphics/Slider
+@onready var _graphics_value: Label = $Graphics/Value
+@onready var _fps: CheckButton = $Fps
 @onready var _direct3d: CheckButton = $Direct3D
 
 
@@ -27,7 +29,8 @@ func _ready() -> void:
 	_music.value_changed.connect(_on_music_changed)
 	_flip_look.toggled.connect(func(on: bool) -> void: Settings.flip_look = on)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
-	_low_detail.toggled.connect(_on_low_detail_toggled)
+	_graphics.value_changed.connect(_on_graphics_changed)
+	_fps.toggled.connect(func(on: bool) -> void: Settings.shows_fps = on)
 	_direct3d.toggled.connect(Settings.use_direct3d)
 	_direct3d.visible = Settings.can_use_direct3d()
 	$Back.pressed.connect(_close)
@@ -44,7 +47,9 @@ func open() -> void:
 	_music_value.text = "%d%%" % roundi(Settings.music * 100.0)
 	_flip_look.set_pressed_no_signal(Settings.flip_look)
 	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
-	_low_detail.set_pressed_no_signal(Settings.low_detail)
+	_graphics.set_value_no_signal(Settings.graphics)
+	_graphics_value.text = Graphics.CHOICES[Settings.graphics]
+	_fps.set_pressed_no_signal(Settings.shows_fps)
 	_direct3d.set_pressed_no_signal(Settings.direct3d)
 	_mouse_speed.grab_focus()
 
@@ -71,9 +76,10 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	Settings.apply_screen()
 
 
-func _on_low_detail_toggled(on: bool) -> void:
-	Settings.low_detail = on
-	Settings.apply_detail(get_tree())
+func _on_graphics_changed(choice: float) -> void:
+	Settings.graphics = int(choice) as Graphics.Choice
+	_graphics_value.text = Graphics.CHOICES[Settings.graphics]
+	Graphics.apply(get_tree())
 
 
 func _close() -> void:

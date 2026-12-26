@@ -8,6 +8,8 @@ const SOUNDS: Array[AudioStream] = [
 ]
 const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0]
 const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7]
+## Its middle is this far past the muzzle, for each meter it is big.
+const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
 const PUFF_SECONDS := 0.45
 
@@ -37,6 +39,7 @@ static func flash(at: Vector3, kind: Weapon.Shot) -> Node3D:
 	node.mesh = _mesh("flash")
 	node.position = at
 	node.scale = Vector3.ONE * FLASH_SIZE[kind]
+	node.rotation.z = randf() * TAU
 	_goes_after(node, FLASH_SECONDS)
 	return node
 
@@ -87,15 +90,17 @@ static func _mesh(what: Variant) -> Mesh:
 
 
 static func _make(what: Variant) -> Mesh:
+	if what is String and what == "flash":
+		return _burst()
 	if what is String:
 		var glow := StandardMaterial3D.new()
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var blob := SphereMesh.new()
 		blob.radial_segments = 6
 		blob.rings = 3
-		blob.radius = 0.05 if what == "dust" else 0.5
+		blob.radius = 0.05
 		blob.height = blob.radius * 2.0
-		glow.albedo_color = Color(0.72, 0.68, 0.58) if what == "dust" else Color(1.0, 0.85, 0.35)
+		glow.albedo_color = Color(0.72, 0.68, 0.58)
 		blob.material = glow
 		return blob
 	var paint := StandardMaterial3D.new()
@@ -116,6 +121,38 @@ static func _make(what: Variant) -> Mesh:
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.95, 0.7)
 	return _lying(_rod(0.028, 0.028, 1.1 if what == Weapon.Shot.BULLET else 5.0, 5, paint))
+
+
+## Spikes of fire around the muzzle and one long one ahead, orange with a hot
+## middle. It points along -z.
+static func _burst() -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for layer: Array in [[1.0, Color(2.0, 0.75, 0.12)], [0.55, Color(2.4, 2.1, 1.2)]]:
+		_spike(tool, Vector3.FORWARD * 1.35 * layer[0], 0.2 * layer[0], layer[1])
+		for i in 7:
+			var around := Vector3.UP.rotated(Vector3.FORWARD, TAU * i / 7.0)
+			var length := 0.62 if i % 2 else 0.85
+			_spike(tool, (around + Vector3.FORWARD * 0.55).normalized() * length * layer[0], 0.13 * layer[0], layer[1])
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.vertex_color_use_as_albedo = true
+	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glow.albedo_color = Color(2.4, 2.4, 2.4)
+	tool.set_material(glow)
+	return tool.commit()
+
+
+static func _spike(tool: SurfaceTool, tip: Vector3, wide: float, color: Color) -> void:
+	var across := tip.cross(Vector3.RIGHT if absf(tip.normalized().x) < 0.9 else Vector3.UP).normalized() * wide
+	var middle := tip * 0.22
+	for i in 4:
+		var a := across.rotated(tip.normalized(), TAU * i / 4.0)
+		var b := across.rotated(tip.normalized(), TAU * (i + 1) / 4.0)
+		for corners: Array in [[middle + a, middle + b, tip], [middle + a, middle + b, Vector3.ZERO]]:
+			for corner: Vector3 in corners:
+				tool.set_color(Color(color.r, color.g, color.b) / 2.4)
+				tool.add_vertex(corner)
 
 
 static func _ball(radius: float, height: float, paint: Material) -> Mesh:

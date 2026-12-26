@@ -309,7 +309,8 @@ func _rebuild() -> void:
 		]), wall_material, false, true)
 		var inside := edge - 0.03
 		_add_lights(_outline(side, [Vector2(inside, top - 0.2), Vector2(inside, top - 0.08)]))
-		_add_bank(side, outer, top)
+		_add_bank(side, outer, top, false)
+		_add_bank(side, edge, kerb_height, true)
 	_add_strip([Vector2(outer, -THICKNESS), Vector2(-outer, -THICKNESS)], underside_material)
 	_add_ends(outer, top)
 	_add_pillars()
@@ -463,8 +464,9 @@ func _add_piece(tool: SurfaceTool, slice: int, corners: Array[Vector3], left := 
 
 
 ## Slopes from the top of the wall down to the ground, where the road is low and
-## nothing else is in the way.
-func _add_bank(side: float, outer: float, top: float) -> void:
+## nothing else is in the way. Where the wall has openings they start at the
+## sidewalk instead, so that karts can drive off and back on.
+func _add_bank(side: float, outer: float, top: float, in_openings: bool) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var feet: Array[Vector3] = []
@@ -477,7 +479,7 @@ func _add_bank(side: float, outer: float, top: float) -> void:
 		# The closest road to the foot has to be this bit of it.
 		var closest := curve.get_closest_point(Vector3(foot.x, _slices[i].origin.y, foot.z))
 		is_low = is_low and not (loop_to > loop_from and _tightness_of(Vector2(loop_from, loop_to), _distances[i]) > 0.0)
-		is_low = is_low and not is_open(_distances[i], side, 2.0)
+		is_low = is_low and _openings_at(side).any(_is_at.bind(_distances[i], 0.01)) if in_openings else is_low and not _openings_at(side).any(_is_at.bind(_distances[i], -0.01))
 		fits.append(is_low and closest.distance_to(_slices[i].origin) < 3.0)
 	for i in _slices.size() - 1:
 		if fits[i] != fits[i + 1]:
@@ -497,7 +499,12 @@ func _add_bank(side: float, outer: float, top: float) -> void:
 		var low_far := Vector3(far.x, ground_height, far.z)
 		_add_piece(tool, i, [near, far, low_far, low_near])
 		_add_piece(tool, i, [low_near, low_far, far, near])
-	_finish_strip(tool, bank_material, _body)
+	if fits.has(true):
+		_finish_strip(tool, bank_material, _body)
+
+
+static func _is_at(opening: Vector2, distance: float, margin: float) -> bool:
+	return distance > opening.x - margin and distance < opening.y + margin
 
 
 ## A wall under the end of a bank, seen from both sides.

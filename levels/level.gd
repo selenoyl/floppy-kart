@@ -69,6 +69,10 @@ func _ready() -> void:
 			player.get_in(first_kart())
 		else:
 			player.position = spot(0)
+	Welder.weld(self, weld_cell(), loose_parts(), zoom)
+	for prop: Node3D in get_tree().get_nodes_in_group("props"):
+		if is_ancestor_of(prop):
+			Welder.weld_alike(prop)
 	FarThings.hide_in(self, zoom)
 	if is_show:
 		_be_a_show()
@@ -81,6 +85,16 @@ func _ready() -> void:
 		crosshair.level = self
 		$HUD.add_child(crosshair)
 		$HUD.move_child(crosshair, 0)
+
+
+## Scenery that moves or blinks. See Welder.
+func loose_parts() -> Array[Node3D]:
+	return []
+
+
+## Scenery this close together is drawn as one.
+func weld_cell() -> float:
+	return 45.0
 
 
 func _process(_delta: float) -> void:

@@ -10,5 +10,10 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return []
+
+
 func _process(delta: float) -> void:
 	rotate_object_local(axis, speed * TAU * delta)

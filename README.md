@@ -39,7 +39,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
 
-If the game runs slowly, turn on **Low detail** in Settings. It also turns off the glow and the dark edges.
+**Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show frames per second** tells how fast it goes.
 
 ## Race
 

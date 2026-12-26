@@ -25,6 +25,11 @@ var _up_speed := UP_SPEED
 @onready var _sound: AudioStreamPlayer3D = $Sound
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return [_net]
+
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	# From a deep canyon it takes more.

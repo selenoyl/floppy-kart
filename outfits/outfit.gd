@@ -28,7 +28,6 @@ const NOTHING := 0
 const HIDES := {Slot.EYES: ["EyeL", "EyeR"], Slot.MOUTH: ["Mouth"]}
 const SLEEVES := {"ArmL": "arm", "ArmR": "arm", "ForearmL": "forearm", "ForearmR": "forearm"}
 const FOLDER := "res://outfits/"
-const NODE := "Worn%d"
 
 
 ## What is worn in a slot, counting from 1. 0 is nothing.
@@ -87,46 +86,19 @@ static func random(chance: float, seed_number := randi()) -> int:
 	return look
 
 
-## Puts on whatever is in the look, and takes off everything else.
-static func dress(dummy: Dummy, look: int) -> void:
+## What is worn on each part of the body, as pairs of the slot and the mesh's
+## file. See DummySkin.
+static func clothes(look: int) -> Dictionary:
+	var parts := {}
 	for slot: Slot in Slot.values():
 		var thing := worn(look, slot)
-		if thing > THINGS[slot].size() or thing and thing_name(slot, thing) in GONE:
-			thing = NOTHING
-		for bare: String in HIDES.get(slot, []):
-			dummy.get_node("Parts/Head/" + bare).visible = thing == NOTHING
-		var file := FOLDER + thing_name(slot, thing) if thing else ""
-		if slot != Slot.JACKET:
-			_put(dummy, "Head", slot, file)
-			if slot in [Slot.HAIR, Slot.WHISKERS] and file:
-				dummy.get_node("Parts/Head/" + NODE % slot).material_override = _dyed_hair(look)
+		if thing == NOTHING or thing > THINGS[slot].size() or thing_name(slot, thing) in GONE:
 			continue
-		_put(dummy, "Torso", slot, file)
-		if file:
-			dummy.get_node("Parts/Torso/" + NODE % slot).material_override = preload("res://outfits/jacket.tres")
-		for part: String in SLEEVES:
-			var sleeve: String = "%s_%s" % [file, SLEEVES[part]]
-			_put(dummy, part, slot, sleeve if file and ResourceLoader.exists(sleeve + ".res") else "")
-
-
-static func _dyed_hair(look: int) -> ShaderMaterial:
-	var color := dyed(look, Dye.HAIR, Color.TRANSPARENT)
-	if color.a == 0.0:
-		return null
-	var hair := ShaderMaterial.new()
-	hair.shader = preload("res://outfits/hair.gdshader")
-	hair.set_shader_parameter("color", color)
-	return hair
-
-
-static func _put(dummy: Dummy, part: String, slot: Slot, file: String) -> void:
-	var place := dummy.get_node("Parts/" + part)
-	var piece: MeshInstance3D = place.get_node_or_null(NODE % slot)
-	if piece == null:
-		if file == "":
-			return
-		piece = MeshInstance3D.new()
-		piece.name = NODE % slot
-		place.add_child(piece)
-	piece.visible = file != ""
-	piece.mesh = load(file + ".res") if file else null
+		var file := FOLDER + thing_name(slot, thing)
+		parts.get_or_add("Torso" if slot == Slot.JACKET else "Head", []).append([slot, file + ".res"])
+		if slot == Slot.JACKET:
+			for part: String in SLEEVES:
+				var sleeve: String = "%s_%s.res" % [file, SLEEVES[part]]
+				if ResourceLoader.exists(sleeve):
+					parts.get_or_add(part, []).append([slot, sleeve])
+	return parts

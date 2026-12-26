@@ -10,6 +10,16 @@ const FLIGHTS := [
 ]
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	var parts: Array[Node3D] = []
+	for crossing in $Train.crossings:
+		for lamps in crossing.get_children():
+			if lamps.has_node("On0"):
+				parts.append_array([lamps.get_node("On0"), lamps.get_node("On1")])
+	return parts
+
+
 func _ready() -> void:
 	$RaceCamera.flights = FLIGHTS
 	# Behind the buildings.

@@ -137,7 +137,7 @@ const CLIMB_ANGLES := {
 	set(value):
 		paint = value
 		if is_node_ready():
-			_apply_paint()
+			DummySkin.put_on(self)
 
 ## How much hitting this dummy slows a kart down.
 @export var hit_cost := 38.0
@@ -152,9 +152,7 @@ var look := 0:
 		if new_look != look:
 			look = new_look
 			if is_node_ready():
-				Outfit.dress(self, look)
-				if skin_color() != _painted:
-					_apply_paint()
+				DummySkin.put_on(self)
 ## Some are too old to sway about much. From 0 to 1.
 @export var bendiness := 1.0
 
@@ -163,8 +161,8 @@ var is_angry := false:
 	set(value):
 		if value != is_angry:
 			is_angry = value
-			for part: Node3D in find_children("Angry*"):
-				part.visible = value
+			if is_node_ready():
+				DummySkin.put_on(self)
 ## Holds on to this driver's kart instead of being knocked down by it.
 var grudge: Dummy
 ## Jumps onto any kart about to run it over.
@@ -227,8 +225,6 @@ var stool := Vector3.INF
 var stool_yaw := 0.0
 ## From 0 to 1, how high the mug is.
 var sip := 0.0
-## The white ball, while this one could take a shot at it.
-var _painted := Color.WHITE
 var pool_ball := Vector3.INF
 var _pelted := 0.0
 ## Using the item behind instead of in front.
@@ -303,9 +299,7 @@ func _ready() -> void:
 			part.add_collision_exception_with(other)
 	for joint: Node3D in $Joints.get_children():
 		_pivots[joint.name] = joint.position
-	_apply_paint()
-	if look:
-		Outfit.dress(self, look)
+	DummySkin.put_on(self)
 	_pose(_standing_angles(), global_transform)
 	_reset_interpolation()
 	_rest_parts()
@@ -314,20 +308,6 @@ func _ready() -> void:
 ## What was picked at the wardrobe, or else the color it came in.
 func skin_color() -> Color:
 	return Outfit.dyed(look, Outfit.Dye.BODY, paint)
-
-
-func _apply_paint() -> void:
-	_painted = skin_color()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = _painted
-	for mesh: MeshInstance3D in find_children("Paint*", "MeshInstance3D"):
-		mesh.material_override = material
-	var chest: MeshInstance3D = get_node_or_null("Parts/Torso/PaintBody")
-	if chest == null:
-		return
-	var skin: ShaderMaterial = chest.mesh.surface_get_material(0).duplicate()
-	skin.set_shader_parameter("paint", _painted)
-	chest.material_override = skin
 
 
 func _physics_process(delta: float) -> void:
