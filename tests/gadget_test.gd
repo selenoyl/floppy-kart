@@ -19,6 +19,8 @@ func _run() -> void:
 	_player = _box.get_node("Player")
 	_kart = _box.get_node("Kart")
 	_items = _box.items
+	# Nothing lying about but what a test puts there.
+	_items._spots.clear()
 	_other = _box.get_node("ParkedKarts/Parked1")
 	_victim = _box.get_node("People/Person0")
 	_box.get_node("People/BadDriver/Brain").set_physics_process(false)

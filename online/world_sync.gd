@@ -80,6 +80,7 @@ class DummyState:
 	var item: int
 	## Which item is running, one bit each.
 	var item_flags: int
+	var is_jetting: bool
 	var lost: int
 	var is_pied: bool
 	var place: Vector3
@@ -365,7 +366,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
-		out.put_u8(dummy.item)
+		out.put_u8(dummy.item | int(dummy.is_jetting) << 5)
 		out.put_u8(dummy.lost | int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
@@ -533,7 +534,9 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		var progress := from.get_u8()
 		state.pull_progress = (progress & 127) / 100.0
 		state.is_pied = progress & 128
-		state.item = from.get_u8()
+		var pocket := from.get_u8()
+		state.item = pocket & 31
+		state.is_jetting = pocket & 32
 		var item_byte := from.get_u8()
 		state.item_flags = item_byte >> 4
 		state.lost = item_byte & 15
@@ -763,6 +766,7 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 
 func _show_items_of(dummy: Dummy, host: DummyState) -> void:
 	dummy.item = host.item as Item.Kind
+	dummy.is_jetting = host.is_jetting
 	dummy.is_blowing = host.item_flags & 1
 	dummy.is_fizzing = host.item_flags & 2
 	dummy.is_wrapped = host.item_flags & 4

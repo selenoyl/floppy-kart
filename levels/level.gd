@@ -16,6 +16,8 @@ const KART := preload("res://karts/kart.tscn")
 var online: Online
 ## Only something to look at behind the start menu. Nobody plays it.
 var is_show := false
+## Guns run dry out on the tracks.
+var has_endless_ammo := false
 var sync: WorldSync
 var items: Items
 var coins: Coins
@@ -98,6 +100,8 @@ func _show_item() -> void:
 		kind = Item.Kind.BLOWER
 	elif player.is_fizzing:
 		kind = Item.Kind.SODA
+	elif player.is_jetting:
+		kind = Item.Kind.JETPACK
 	elif player.is_wrapped and kind == Item.Kind.NONE:
 		kind = Item.Kind.WRAP
 	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player)
@@ -119,6 +123,11 @@ func _physics_process(_delta: float) -> void:
 ## The kart the player starts in when alone.
 func first_kart() -> Kart:
 	return $Kart
+
+
+## What goes wrong here when someone sets off a malfunction.
+func malfunction_kind() -> Malfunction.Kind:
+	return Malfunction.Kind.GRAVITY
 
 
 ## Where coins lie, each with what it is worth.
@@ -194,7 +203,8 @@ func press(dummy: Dummy, presses: int) -> void:
 		dummy.flop()
 	if presses & PlayerInput.USE:
 		# Does nothing with full hands.
-		dummy.fists.wind_up()
+		if dummy.item != Item.Kind.JETPACK:
+			dummy.fists.wind_up()
 	if dummy.obeys_host:
 		return
 	if presses & PlayerInput.INTERACT:

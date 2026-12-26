@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.45, 0.95, 0.4, 1)
+roughness = 0.12
+emission_enabled = true
+emission = Color(0.05, 0.25, 0.04, 1)
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = SubResource("s0")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 1.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = SubResource("s0")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 1.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = SubResource("s0")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 1.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = SubResource("s0")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 1.02
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = SubResource("s0")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 1.02
+radial_segments = 8
+rings = 1
+
+[node name="GlueRope" type="Node3D"]
+
+[node name="Strand0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("s1")
+
+[node name="Strand1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.88722, 0.45406, 0.08173, 0, 0.17715, -0.98418, -0.46135, 0.87318, 0.15717, -0.04, 0.01, 0)
+cast_shadow = 0
+mesh = SubResource("s2")
+
+[node name="Strand2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.89443, -0.44089, -0.07495, 0, 0.1676, -0.98586, 0.44721, 0.88178, 0.1499, 0.05, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("s3")
+
+[node name="Strand3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91192, 0.39413, -0.1143, 0, -0.27852, -0.96043, -0.41036, 0.87584, -0.25399, 0.075, -0.005, 0)
+cast_shadow = 0
+mesh = SubResource("s4")
+
+[node name="Strand4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91532, -0.38782, 0.10859, 0, -0.26963, -0.96296, 0.40274, 0.88142, -0.2468, -0.1, -0.02, 0)
+cast_shadow = 0
+mesh = SubResource("s5")

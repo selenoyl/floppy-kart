@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks the Break Room: weapons, blocking, guns, regulars and the doors.
 ## Run: godot --headless --path . -s tests/break_room_test.gd
 
-const Kinds := {"club": 13, "lid": 14, "chicken": 15, "blunderbuss": 16, "tennis": 17}
+const Kinds := {"club": 15, "lid": 16, "chicken": 17, "blunderbuss": 18, "tennis": 19}
 
 var _failures := 0
 var _room: Node

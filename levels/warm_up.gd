@@ -79,7 +79,7 @@ func _gather() -> void:
 	var stars := Dizzy.new_stars()
 	for star in stars:
 		_things.add_child(star)
-	for model in Item.MODELS + [Item.PUDDLE, preload("res://items/rope.tscn"), preload("res://items/glove_rope.tscn")]:
+	for model in Item.MODELS + [Item.PUDDLE, preload("res://items/rope.tscn"), preload("res://items/glove_rope.tscn"), preload("res://items/glue_rope.tscn"), preload("res://levels/road_chicken.tscn")]:
 		if model:
 			_things.add_child(model.instantiate())
 	var wheel := preload("res://karts/loose_wheel.tscn").instantiate()

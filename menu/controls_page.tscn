@@ -124,6 +124,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "X"
 
+[node name="CellAim0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Aim a gun while driving"
+
+[node name="CellAim1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Mouse"
+
+[node name="CellAim2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Right stick"
+
 [node name="Cell42" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21

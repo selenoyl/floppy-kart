@@ -8,7 +8,8 @@
 [ext_resource type="Script" path="res://items/item_view.gd" id="e5"]
 [ext_resource type="AudioStream" path="res://sounds/blower.wav" id="e6"]
 [ext_resource type="AudioStream" path="res://sounds/pop.wav" id="e7"]
-[ext_resource type="Script" path="res://dummies/dizzy.gd" id="e8"]
+[ext_resource type="AudioStream" path="res://sounds/jet.wav" id="e8"]
+[ext_resource type="Script" path="res://dummies/dizzy.gd" id="e9"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_color = Color(0.98, 0.78, 0.1, 1)
@@ -378,6 +379,36 @@ rings = 3
 material = SubResource("s62")
 
 [sub_resource type="Curve" id="s64"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s65"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s66"]
+radius = 0.21
+height = 0.42
+radial_segments = 6
+rings = 3
+material = SubResource("s65")
+
+[sub_resource type="Curve" id="s67"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="s68"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="s69"]
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+material = SubResource("s68")
+
+[sub_resource type="Curve" id="s70"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
@@ -874,19 +905,55 @@ unit_size = 6.0
 max_distance = 60.0
 stream = ExtResource("e7")
 
+[node name="Jet" type="AudioStreamPlayer3D" parent="Parts/Torso/ItemView"]
+volume_db = -3.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e8")
+
+[node name="Flames" type="CPUParticles3D" parent="Parts/Torso/ItemView"]
+emitting = false
+cast_shadow = 0
+amount = 50
+lifetime = 0.3
+local_coords = false
+mesh = SubResource("s63")
+direction = Vector3(0, -1, 0)
+spread = 10.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 7.0
+initial_velocity_max = 11.0
+scale_amount_curve = SubResource("s64")
+color = Color(1, 0.55, 0.1, 1)
+
+[node name="Smoke" type="CPUParticles3D" parent="Parts/Torso/ItemView"]
+emitting = false
+cast_shadow = 0
+amount = 40
+lifetime = 1.1
+local_coords = false
+mesh = SubResource("s66")
+direction = Vector3(0, -1, 0)
+spread = 30.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+scale_amount_curve = SubResource("s67")
+color = Color(0.75, 0.75, 0.78, 1)
+
 [node name="Puff" type="CPUParticles3D" parent="."]
 emitting = false
 cast_shadow = 0
 amount = 9
 lifetime = 0.5
 local_coords = false
-mesh = SubResource("s63")
+mesh = SubResource("s69")
 direction = Vector3(0, 1, 0)
 spread = 85.0
 gravity = Vector3(0, 1, 0)
 initial_velocity_min = 1.2
 initial_velocity_max = 3.2
-scale_amount_curve = SubResource("s64")
+scale_amount_curve = SubResource("s70")
 color = Color(0.86, 0.82, 0.74, 1)
 one_shot = true
 explosiveness = 1.0
@@ -894,4 +961,4 @@ top_level = true
 
 [node name="Dizzy" type="Node3D" parent="."]
 top_level = true
-script = ExtResource("e8")
+script = ExtResource("e9")

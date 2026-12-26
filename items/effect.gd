@@ -13,6 +13,7 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/clang.wav"), preload("res://sounds/fore.wav"), preload("res://sounds/squawk.wav"),
 	preload("res://sounds/blast.wav"), preload("res://sounds/plunk.wav"), preload("res://sounds/nope.wav"), preload("res://sounds/nope.wav"),
 	preload("res://sounds/pop.wav"), preload("res://sounds/pop.wav"),
+	preload("res://sounds/donk.wav"), preload("res://sounds/splat.wav"), preload("res://sounds/ignite.wav"), null,
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -37,6 +38,8 @@ const WORDS := {
 	Items.Event.CLANG: ["CLANG!", "DENIED!", "BLOCKED!", "TRY AGAIN!"],
 	Items.Event.FORE: ["FORE!", "HOLE IN ONE!", "NICE DRIVE!", "INTO THE ROUGH!"],
 	Items.Event.SQUAWK: ["SQUEAK!", "BAWK!", "HONK?"],
+	Items.Event.GLUED: ["STUCK!", "BEST FRIENDS!", "BONDED FOR LIFE!", "THAT'S NOT COMING OFF!"],
+	Items.Event.IGNITE: ["LIFTOFF!", "BAD IDEA!", "NO LICENSE!", "WHERE ARE THE BRAKES?"],
 	Items.Event.FIXED: ["GOOD AS NEW-ISH!", "NOT TO CODE!"],
 }
 ## No point in showing the small stuff to people further away than this.
@@ -50,7 +53,7 @@ func _ready() -> void:
 func show_event(what: Items.Event, which := -1) -> void:
 	$Sound.stream = SOUNDS[what]
 	# Tennis balls come too fast for the big bang.
-	if what == Items.Event.SHOT and which >= 1000000:
+	if what == Items.Event.SHOT and Items.is_ball_shot(which):
 		$Sound.stream = preload("res://sounds/thwop.wav")
 	$Sound.pitch_scale = randf_range(0.92, 1.1)
 	$Sound.volume_db = 4.0 if what in [Items.Event.BANG, Items.Event.BURST, Items.Event.AIRBAG] else -4.0
@@ -67,7 +70,7 @@ func show_event(what: Items.Event, which := -1) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
 		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG]
-		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE] or what == Items.Event.SHOT and which < 1000000
+		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE] or what == Items.Event.SHOT and not Items.is_ball_shot(which) or what == Items.Event.IGNITE
 		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.WHEEL, Items.Event.SPROING, Items.Event.FIXED]
 		$Cream.emitting = what == Items.Event.SPLAT
 		$Bolts.emitting = what in [Items.Event.WHEEL, Items.Event.FIXED]
@@ -93,6 +96,16 @@ func show_event(what: Items.Event, which := -1) -> void:
 		_show_word(JABS.pick_random())
 	elif what == Items.Event.HAYMAKER:
 		_show_word(HAYMAKERS.pick_random())
+	get_tree().create_timer(2.5, false).timeout.connect(queue_free)
+
+
+## Only for show: a kart met a chicken.
+func show_chicken() -> void:
+	$Sound.stream = preload("res://sounds/cluck.wav")
+	$Sound.pitch_scale = randf_range(0.85, 1.25)
+	$Sound.play()
+	$Feathers.emitting = true
+	_show_word(["BAWK!", "BUKAWK!", "FOWL PLAY!", "WHY DID IT CROSS?", "CLUCK!"].pick_random())
 	get_tree().create_timer(2.5, false).timeout.connect(queue_free)
 
 

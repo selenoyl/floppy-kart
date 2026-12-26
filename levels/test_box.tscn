@@ -13,7 +13,8 @@
 [ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e10"]
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e11"]
 [ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e12"]
-[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e13"]
+[ext_resource type="Script" path="res://items/weapon_spot.gd" id="e13"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e14"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
 shader = ExtResource("e7")
@@ -429,4 +430,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 24)
 [node name="Crate5" parent="ItemCrates" instance=ExtResource("e12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 24)
 
-[node name="HUD" parent="." instance=ExtResource("e13")]
+[node name="Weapons" type="Node3D" parent="."]
+
+[node name="Spot0" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.3, 31)
+script = ExtResource("e13")
+kind = 19
+seconds = 12.0
+
+[node name="Spot1" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.3, 31)
+script = ExtResource("e13")
+kind = 18
+seconds = 12.0
+
+[node name="Spot2" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.3, 31)
+script = ExtResource("e13")
+kind = 21
+seconds = 12.0
+
+[node name="Spot3" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.3, -46)
+script = ExtResource("e13")
+kind = 21
+seconds = 12.0
+
+[node name="HUD" parent="." instance=ExtResource("e14")]

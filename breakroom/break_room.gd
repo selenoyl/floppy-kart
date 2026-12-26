@@ -29,6 +29,7 @@ var _was_down := {}
 
 
 func _ready() -> void:
+	has_endless_ammo = true
 	add_to_group("crowd")
 	var stools := $PatronStools.get_children()
 	for i in stools.size():

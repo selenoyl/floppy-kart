@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks coins, spilling them, the shop, kart upgrades, lost limbs and pool.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/coin_test.gd
 
-const CUE := 18
+const CUE := 20
 
 var _failures := 0
 

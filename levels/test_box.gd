@@ -10,6 +10,10 @@ func spot(slot: int) -> Vector3:
 	return START + Vector3(side * ((slot + 1) / 2) * 1.5, -0.9, 8)
 
 
+func malfunction_kind() -> Malfunction.Kind:
+	return Malfunction.Kind.FLOOR
+
+
 func coin_spots() -> Array:
 	var found := []
 	for i in 24:

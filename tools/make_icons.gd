@@ -2,8 +2,8 @@ extends SceneTree
 ## Photographs the item models for the on-screen slot. Needs a window.
 ## Run: godot --path . -s tools/make_icons.gd
 
-const ANGLES := {"plunger": 60.0, "blower": 60.0, "soda": 35.0, "goose": 50.0, "wrap": 25.0, "grease": 25.0, "airbag": 30.0, "bowling": 20.0, "spring": 20.0, "toolbox": 30.0, "glove": 60.0, "pie": 20.0, "club": 60.0, "lid": 205.0, "chicken": 60.0, "blunderbuss": 60.0, "tennis": 55.0, "cue": 60.0}
-const SIZES := {"plunger": 0.72, "blower": 0.85, "soda": 0.75, "goose": 1.25, "wrap": 0.7, "grease": 1.0, "airbag": 0.68, "bowling": 0.68, "spring": 0.78, "toolbox": 0.95, "glove": 0.85, "pie": 0.7, "club": 1.3, "lid": 1.1, "chicken": 1.35, "blunderbuss": 1.3, "tennis": 1.05, "cue": 1.7}
+const ANGLES := {"plunger": 60.0, "blower": 60.0, "soda": 35.0, "goose": 50.0, "wrap": 25.0, "grease": 25.0, "airbag": 30.0, "bowling": 20.0, "spring": 20.0, "toolbox": 30.0, "glove": 60.0, "pie": 20.0, "club": 60.0, "lid": 205.0, "chicken": 60.0, "blunderbuss": 60.0, "tennis": 55.0, "cue": 60.0, "glue": 20.0, "malfunction": 30.0, "jetpack": 205.0}
+const SIZES := {"plunger": 0.72, "blower": 0.85, "soda": 0.75, "goose": 1.25, "wrap": 0.7, "grease": 1.0, "airbag": 0.68, "bowling": 0.68, "spring": 0.78, "toolbox": 0.95, "glove": 0.85, "pie": 0.7, "club": 1.3, "lid": 1.1, "chicken": 1.35, "blunderbuss": 1.3, "tennis": 1.05, "cue": 1.7, "glue": 0.85, "malfunction": 0.7, "jetpack": 0.85}
 
 
 func _initialize() -> void:

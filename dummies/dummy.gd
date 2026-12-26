@@ -30,6 +30,12 @@ const CAMERA_TILT := 0.25
 const KNOCKDOWN_SPEED := 5.0
 ## Landing faster than this knocks the dummy down.
 const HARD_LANDING_SPEED := 15.0
+const JET_SPEED := 13.0
+const JET_CLIMB := 3.6
+const JET_ACCELERATION := 24.0
+const JET_SWERVE := 4.5
+## Losing this much speed at once hurts.
+const JET_CRASH := 7.0
 const MIN_LIMP_SECONDS := 1.5
 const MAX_LIMP_SECONDS := 6.0
 const GET_UP_SECONDS := 0.45
@@ -208,6 +214,8 @@ var item := Item.Kind.NONE
 var takes_items := false
 var is_blowing := false
 var is_fizzing := false
+## Strapped to a burning jetpack.
+var is_jetting := false
 ## Safe from the next thing that would throw this dummy out.
 var is_wrapped := false
 ## Has a pie in the face, for this many more seconds.
@@ -338,6 +346,8 @@ func _physics_process(delta: float) -> void:
 		State.ON_FOOT:
 			if is_puppet:
 				_pose_on_foot(_puppet_on_floor, delta)
+			elif is_jetting:
+				_jet_about(delta)
 			else:
 				_walk(delta)
 			if not obeys_host:
@@ -558,6 +568,7 @@ func empty_pockets() -> void:
 	is_blowing = false
 	is_fizzing = false
 	is_wrapped = false
+	is_jetting = false
 
 
 ## Turns into a ragdoll flying at the given velocity.
@@ -606,6 +617,24 @@ func _walk(delta: float) -> void:
 	elif follows_aim:
 		_turn_to_aim(delta)
 	_pose_on_foot(is_on_floor(), delta)
+
+
+## Flies where the camera looks, more or less. Any wall ends it.
+func _jet_about(delta: float) -> void:
+	# Depends only on where it is, so that every PC swerves the same way.
+	var swerve := Vector3(sin(global_position.y * 1.7), 0.0, cos(global_position.x * 0.5 + global_position.z * 0.4)) * JET_SWERVE
+	var wanted := aim.slide(Vector3.UP).normalized() * JET_SPEED + move_input * 4.0 + swerve
+	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wanted, JET_ACCELERATION * delta)
+	velocity = Vector3(flat.x, move_toward(velocity.y, JET_CLIMB + aim.y * 6.0, JET_ACCELERATION * delta), flat.z)
+	var before := velocity
+	move_and_slide()
+	if before.distance_to(velocity) > JET_CRASH and get_slide_collision_count():
+		is_jetting = false
+		go_limp(before.bounce(get_slide_collision(0).get_normal()) * 0.6)
+		return
+	var facing := atan2(-aim.x, -aim.z)
+	global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
+	_pose_on_foot(false, delta)
 
 
 func _slowdown() -> float:
@@ -744,7 +773,7 @@ func is_sitting() -> bool:
 
 ## Whether the right hand has an item in it, waiting or in use.
 func has_item_in_hand() -> bool:
-	return item != Item.Kind.NONE or is_blowing or is_fizzing
+	return item not in [Item.Kind.NONE, Item.Kind.JETPACK] or is_blowing or is_fizzing
 
 
 ## The lower right arm, as drawn. It points down along its own y.
@@ -1568,7 +1597,10 @@ func _driving_angles() -> Dictionary:
 		"ThighL": Vector3(1.5, 0.15, 0), "ShinL": Vector3(-kart.stats.knee_bend, 0, 0),
 		"ThighR": Vector3(1.5, -0.15, 0), "ShinR": Vector3(-kart.stats.knee_bend, 0, 0),
 	}
-	if is_blowing:
+	if Weapon.is_gun(item):
+		angles["ArmR"] = Vector3(1.5 - _lean.x, 0, 0.25)
+		angles["ForearmR"] = Vector3(0.1, 0, 0)
+	elif is_blowing:
 		angles["ArmR"] = Vector3(1.6 - _lean.x, 0, 0.3)
 		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	elif has_item_in_hand():

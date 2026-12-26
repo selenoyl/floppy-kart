@@ -13,6 +13,7 @@ const STICK_SPEED := 3.0
 const BLEND_SECONDS := 0.55
 const POOL_PITCH := -0.6
 const LEAN_SECONDS := 0.45
+const LOOK_BACK_SECONDS := 1.6
 
 @export var target: Dummy
 @export var kart_distance := 5.5
@@ -40,6 +41,9 @@ var _focus := Vector3.ZERO
 var _walk_focus := Vector3.ZERO
 ## How far it leans over the pool table, and to where.
 var _lean := 0.0
+## How far a driver with a gun looks away from the road, and since when.
+var _aside := Vector2.ZERO
+var _since_look := 0.0
 var _leans_to := Vector3.ZERO
 var _was_in_kart := false
 var _blend := 1.0
@@ -97,6 +101,11 @@ func _process(delta: float) -> void:
 			_rush += BOOST_KICK
 		_boosts = target.kart.boosts_shown
 		_rush = lerpf(_rush, RUSHES[_boosts], 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
+		_since_look += delta
+		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
+		if not _can_look_about() or _since_look > LOOK_BACK_SECONDS:
+			_aside = _aside.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * delta))
+		heading *= Basis.from_euler(Vector3(_aside.y, _aside.x, 0.0))
 		offset = heading * Vector3(0, kart_height, kart_distance + boost_distance * _rush)
 		look_ahead = heading * Vector3(0, 0.4, -2.0)
 		wide = clampf(target.kart.forward_speed() / target.kart.stats.top_speed, 0.0, 1.0)
@@ -139,10 +148,18 @@ func _roll_with(kart: Kart, heading: Basis, delta: float) -> Basis:
 	return Basis.looking_at(_forward, _up)
 
 
+## With a gun, drivers can look where they shoot.
+func _can_look_about() -> bool:
+	return target.kart != null and Weapon.is_gun(target.item)
+
+
 func _look(turn: Vector2) -> void:
+	if Settings.flip_look:
+		turn.y = -turn.y
+	if _can_look_about() and turn != Vector2.ZERO:
+		_since_look = 0.0
+		_aside = Vector2(clampf(_aside.x + turn.x, -2.8, 2.8), clampf(_aside.y + turn.y, -0.3, 0.25))
 	if target.kart == null:
-		if Settings.flip_look:
-			turn.y = -turn.y
 		yaw = wrapf(yaw + turn.x, -PI, PI)
 		_pitch = clampf(_pitch + turn.y, -1.2, 0.6)
 

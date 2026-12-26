@@ -22,6 +22,8 @@ func _run() -> void:
 	_player = _box.get_node("Player")
 	_kart = _box.get_node("Kart")
 	_items = _box.items
+	# Nothing lying about but what a test puts there.
+	_items._spots.clear()
 	_other = _box.get_node("ParkedKarts/Parked1")
 	_victim = _box.get_node("People/Person0")
 	_box.get_node("People/BadDriver/Brain").set_physics_process(false)
@@ -69,7 +71,7 @@ func _test_crates() -> void:
 	for i in 600:
 		var item := Item.draw(i % 2)
 		counts[item] = counts.get(item, 0) + 1
-	_check("every item turns up", counts.size() == 12, str(counts))
+	_check("every item turns up", counts.size() == 14, str(counts))
 
 
 func _test_plunger() -> void:

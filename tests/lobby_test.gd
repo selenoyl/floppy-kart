@@ -38,9 +38,9 @@ func _in_lobby() -> void:
 	_check("both are in the room", _players().size() == 2)
 	var guest: Node = _dummy(_players().keys().max())
 	var from: Vector3 = guest.global_position
-	guest.item = 13
-	await _until(func() -> bool: return _link.notes.get("item", 0) == 13, 5.0)
-	_check("the guest sees the club in hand", _link.notes.get("item", 0) == 13)
+	guest.item = 15
+	await _until(func() -> bool: return _link.notes.get("item", 0) == 15, 5.0)
+	_check("the guest sees the club in hand", _link.notes.get("item", 0) == 15)
 	await _until(func() -> bool: return guest.global_position.distance_to(from) > 2.0, 8.0)
 	_check("the guest walks about in it", guest.global_position.distance_to(from) > 2.0)
 	_game._open_lobby_page()

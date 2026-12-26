@@ -12,9 +12,12 @@ const GRIPS := {
 	Item.Kind.PIE: Vector3(0, -0.1, 0),
 	Item.Kind.CLUB: Vector3(0, 0, 0.05), Item.Kind.LID: Vector3(0, 0, 0.06), Item.Kind.CHICKEN: Vector3(0, 0, 0.2),
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
-	Item.Kind.CUE: Vector3(0, 0, 0.1),
+	Item.Kind.CUE: Vector3(0, 0, 0.1), Item.Kind.JETPACK: Vector3.ZERO,
+	Item.Kind.GLUE: Vector3(0, -0.2, 0), Item.Kind.MALFUNCTION: Vector3(0, -0.24, 0),
 }
 const SCALE := 0.62
+## Where a jetpack sits on the body.
+const BACK := Vector3(0, 0.08, 0.27)
 
 var _shown := Item.Kind.NONE
 var _was_wrapped := false
@@ -27,7 +30,7 @@ var _points_at := Vector3.ZERO
 
 func _ready() -> void:
 	# These follow the hand as drawn, so they mustn't be smoothed a second time.
-	for node: Node3D in [$Hold, $Wind, $Fizz, $Cream]:
+	for node: Node3D in [$Hold, $Wind, $Fizz, $Cream, $Flames, $Smoke]:
 		node.top_level = true
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
@@ -38,6 +41,8 @@ func _process(delta: float) -> void:
 		kind = Item.Kind.BLOWER
 	elif _dummy.is_fizzing:
 		kind = Item.Kind.SODA
+	elif _dummy.is_jetting:
+		kind = Item.Kind.JETPACK
 	if kind != _shown:
 		_shown = kind
 		for old in $Hold.get_children():
@@ -48,6 +53,10 @@ func _process(delta: float) -> void:
 			$Hold.add_child(model)
 	$Wind.emitting = _dummy.is_blowing
 	$Fizz.emitting = _dummy.is_fizzing
+	$Flames.emitting = _dummy.is_jetting
+	$Smoke.emitting = _dummy.is_jetting
+	if _dummy.is_jetting != $Jet.playing:
+		$Jet.playing = _dummy.is_jetting
 	if _dummy.is_blowing != $Blower.playing:
 		$Blower.playing = _dummy.is_blowing
 	if kind != Item.Kind.NONE:
@@ -56,6 +65,8 @@ func _process(delta: float) -> void:
 			facing = _dummy.kart.get_global_transform_interpolated().basis.orthonormalized()
 		else:
 			facing = Basis.looking_at(Items.way_of(_dummy))
+		if _dummy.kart and Weapon.is_gun(kind) and _dummy.follows_aim and _dummy.aim.length() > 0.1:
+			facing = Basis.looking_at(_dummy.aim.slide(Vector3.UP))
 		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
 			facing = facing.rotated(facing.y, PI)
 		var hand := _dummy.hand_drawn_at()
@@ -73,6 +84,11 @@ func _process(delta: float) -> void:
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
 		$Fizz.global_transform = $Hold.global_transform
+		if kind == Item.Kind.JETPACK:
+			# On the back, not in the hand.
+			$Hold.global_transform = _dummy.torso.get_global_transform_interpolated() * Transform3D(Basis.IDENTITY, BACK)
+			$Flames.global_transform = $Hold.global_transform.translated_local(Vector3.DOWN * 0.3)
+			$Smoke.global_transform = $Flames.global_transform
 	$Cream.visible = _dummy.is_pied
 	if _dummy.is_pied:
 		$Cream.global_transform = _dummy.face_drawn_at()

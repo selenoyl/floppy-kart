@@ -27,6 +27,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Pick up, press again to drop. Hold to lift someone or hang on to a kart | Right click | Right bumper |
 | Use item, or throw what you're carrying | Left click | X |
 | Punch with empty hands, hold for a haymaker | Left click | X |
+| Aim a gun while driving | Mouse | Right stick |
 | Drop the item you have | Q | D-pad down |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
@@ -57,6 +58,9 @@ Every hard bump dents your kart. Enough of them and a wheel pops off: the kart i
 side and wobbles until a spare turns up after 15 seconds, or you use a toolbox.
 
 ## People beside the track
+
+Chickens live on the road. They get out of the way, or they don't. They are fine. They are only for show, so
+each PC has its own (`levels/chickens.gd`).
 
 | Who | What they do | When hit |
 | --- | --- | --- |
@@ -170,6 +174,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/gadget_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/chaos_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/break_room_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
@@ -184,6 +189,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --path . -s tests/lobby_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
+    godot --headless --path . -s tests/online_chaos_test.gd
     godot --headless --path . -s tests/online_race_test.gd
     godot --headless --path . -s tests/online_race_test.gd -- lag
 
@@ -211,6 +217,16 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Toolbox | Puts lost wheels back, toughens the kart and gives a short boost. On foot, it mends the kart next to you | |
 | Boxing glove | Knocks the driver ahead out of their kart | Short reach |
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
+| Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps | For everyone |
+
+Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
+what can go wrong; each level picks one with `malfunction_kind()`.
+
+- **Tennis ball gun** and **nut blunderbuss**: they work from the driver's seat too. Move the mouse to look and
+  aim. Enough tennis balls in a row spin a kart out. Out here they run empty.
+- **Jetpack**: left click lights it and there is no off switch. On foot you go where you look, and hitting a wall
+  ends it. In a kart, the kart comes along.
 
 After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 

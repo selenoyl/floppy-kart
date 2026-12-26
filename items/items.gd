@@ -3,9 +3,12 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION }
 
 const CRATE_REACH := 1.7
+## Places of loose things are sent in steps this small, in parts of a metre.
+const PLACE_STEPS := 64.0
+const NO_KART := 63
 const DROP_REACH := 1.5
 const RACK_REACH := 1.0
 const UPRIGHT := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
@@ -72,7 +75,6 @@ const PIE_REACH := 1.6
 const PIE_SECONDS := 4.0
 const PIED_SECONDS := 5.0
 
-const SPOT_SECONDS := 5.0
 const BLAST_RANGE := 8.0
 const BLAST_AIM := 0.8
 const BLAST_SPEED := 9.0
@@ -82,6 +84,28 @@ const NUT_SPEED := 30.0
 const BALL_SPEED := 27.0
 const BALL_FALL := 9.0
 const BALL_SECONDS := 2.5
+## From the driver's seat, balls look for someone this far away and this close
+## to straight ahead.
+const DRIVE_BY_RANGE := 38.0
+const DRIVE_BY_AIM := 0.95
+const BALL_SHOVE := 1.5
+## Hits in a row that spin a kart out, and how many wear off each second.
+const RATTLED_AT := 6.0
+const RATTLES_OFF := 1.4
+
+const JET_SECONDS := 5.0
+const JET_KART_PUSH := 15.0
+const JET_KART_CLIMB := 2.6
+
+const GLUE_RANGE := 18.0
+const GLUE_AIM := 0.6
+## How far apart two karts may be to get stuck to each other.
+const GLUE_REACH := 16.0
+const GLUE_SECONDS := 10.0
+const GLUE_LENGTH := 2.7
+const GLUE_SPRING := 14.0
+const GLUE_DAMPING := 3.0
+const GLUE_MOST := 42.0
 
 ## Something loose in the world: a dropped item, a flying soda crate or a goose.
 class Thing:
@@ -119,6 +143,8 @@ class Rope:
 	var node: Node3D
 	## A boxing glove instead of a plunger.
 	var is_glove := false
+	## Superglue between "to" and this one.
+	var other: Kart
 	var age := 0.0
 
 ## A nut or tennis ball in flight. Every PC flies its own; only the host's hurt.
@@ -129,6 +155,8 @@ class Shot:
 	var is_ball := false
 	var by: Dummy
 	var bounces := 0
+	## Whoever shot it, and what they sit in.
+	var skips: Array[RID] = []
 
 var road: TrackRoad
 var is_host := true
@@ -143,6 +171,9 @@ var _leaps := {}
 var _shots: Array[Shot] = []
 ## Seconds until each dummy can shoot again.
 var _reloads := {}
+## Shots each has left, and how badly each kart was hit lately.
+var _ammo := {}
+var _rattled := {}
 var _spots: Array[WeaponSpot] = []
 
 static var _shot_meshes: Array[Mesh] = []
@@ -156,7 +187,7 @@ func _ready() -> void:
 	_crates.assign(get_tree().get_nodes_in_group("item_crates"))
 	_spots.assign(get_tree().get_nodes_in_group("weapon_spots"))
 	for spot in _spots:
-		spot.away_for = SPOT_SECONDS
+		spot.away_for = spot.seconds
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		kart.crashed.connect(_on_kart_crashed.bind(kart))
 		kart.lost_wheel.connect(func(at: Vector3) -> void: happen(Event.WHEEL, at + Vector3.UP * 0.6))
@@ -202,6 +233,10 @@ func _physics_process(delta: float) -> void:
 		rope.age += delta
 		_run_rope(rope, delta)
 	_run_leaps(delta)
+	for kart: Kart in _rattled.keys():
+		_rattled[kart] -= RATTLES_OFF * delta
+		if _rattled[kart] <= 0.0:
+			_rattled.erase(kart)
 	_show_ropes()
 
 
@@ -232,7 +267,7 @@ func _run_spots(delta: float) -> void:
 		if _count(spot.kind) >= _spots.filter(func(other: WeaponSpot) -> bool: return other.kind == spot.kind).size():
 			continue
 		spot.away_for += delta
-		if spot.away_for > SPOT_SECONDS:
+		if spot.away_for > spot.seconds:
 			var thing := _add_thing(spot.kind, spot.global_position, true)
 			thing.is_waiting = true
 			thing.is_racked = spot.is_rack
@@ -275,11 +310,23 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 		dummy.is_blowing = false
 		dummy.is_wrapped = false
 		dummy.is_fizzing = false
+		dummy.is_jetting = false
 	_was_limp[dummy] = is_limp
+	if _reloads.has(dummy):
+		_reloads[dummy] -= delta
+		if _reloads[dummy] <= 0.0:
+			_reloads.erase(dummy)
 	if Weapon.is_gun(dummy.item):
-		_reloads[dummy] = _reloads.get(dummy, 0.0) - delta
 		if dummy.item == Item.Kind.TENNIS and dummy.swing_held:
 			_shoot(dummy)
+	else:
+		_ammo.erase(dummy)
+	if dummy.is_jetting:
+		_push_jet(dummy)
+		dummy.item_left -= delta
+		if dummy.item_left <= 0.0:
+			dummy.is_jetting = false
+			happen(Event.POP, dummy.torso.global_position)
 	if dummy.is_pied:
 		dummy.pied_left -= delta
 		dummy.is_pied = dummy.pied_left > 0.0
@@ -353,12 +400,20 @@ func use(dummy: Dummy, backwards := false) -> void:
 	if Weapon.is_one(kind):
 		if Weapon.is_gun(kind):
 			_shoot(dummy)
+		elif kind == Item.Kind.JETPACK and not (dummy.is_wrapped or dummy.is_blowing or dummy.is_fizzing or dummy.is_jetting):
+			dummy.item = Item.Kind.NONE
+			dummy.is_jetting = true
+			dummy.item_left = JET_SECONDS
+			happen(Event.IGNITE, dummy.torso.global_position)
 		return
 	if kind == Item.Kind.WRAP and dummy.kart == null:
 		return
 	if kind == Item.Kind.TOOLBOX and _kart_to_mend(dummy) == null:
 		return
-	if dummy.is_wrapped or dummy.is_blowing or dummy.is_fizzing:
+	if dummy.is_wrapped or dummy.is_blowing or dummy.is_fizzing or dummy.is_jetting:
+		return
+	var pair := _pair_to_glue(dummy) if kind == Item.Kind.GLUE else []
+	if kind == Item.Kind.GLUE and pair.is_empty() or kind == Item.Kind.MALFUNCTION and Malfunction.is_on(_level):
 		return
 	dummy.item = Item.Kind.NONE
 	dummy.aims_back = backwards
@@ -395,6 +450,10 @@ func use(dummy: Dummy, backwards := false) -> void:
 			_punch_with_glove(dummy)
 		Item.Kind.PIE:
 			_throw_pie(dummy)
+		Item.Kind.GLUE:
+			_glue(dummy, pair)
+		Item.Kind.MALFUNCTION:
+			happen(Event.MALFUNCTION, _start_of(dummy))
 
 
 ## The kart a dummy would hit by firing now, if any.
@@ -441,6 +500,13 @@ func _fire_plunger(dummy: Dummy) -> void:
 
 func _run_rope(rope: Rope, delta: float) -> void:
 	rope.left -= delta
+	if rope.other:
+		if rope.left <= 0.0 or not is_instance_valid(rope.from) or not is_instance_valid(rope.to):
+			happen(Event.POP, rope.point)
+			_cut(rope)
+		else:
+			_pull_rope(rope)
+		return
 	var is_gone := not is_instance_valid(rope.from) or rope.from.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]
 	if is_gone or rope.left <= 0.0:
 		_cut(rope)
@@ -458,10 +524,69 @@ func _run_rope(rope: Rope, delta: float) -> void:
 
 
 func _pull_rope(rope: Rope) -> void:
+	if rope.other:
+		_pull_glue(rope)
+		return
 	var end := rope.to.global_position if rope.to else rope.point
 	var pull := (end - _start_of(rope.from)).normalized()
 	_push_kart(rope.from.kart, pull * ROPE_PULL)
 	_push_kart(rope.to, -pull * (ROPE_DRAG if rope.from.kart else ROPE_PULL))
+
+
+## Two karts that want to be one.
+func _pull_glue(rope: Rope) -> void:
+	var gap := rope.other.global_position - rope.to.global_position
+	if gap.length() < 0.1:
+		return
+	var way := gap.normalized()
+	var apart := (rope.other.linear_velocity - rope.to.linear_velocity).dot(way)
+	var pull := clampf((gap.length() - GLUE_LENGTH) * GLUE_SPRING + apart * GLUE_DAMPING, -GLUE_MOST, GLUE_MOST)
+	# The heavier one is pulled about less.
+	var share := rope.other.mass / (rope.other.mass + rope.to.mass)
+	_push_kart(rope.to, way * pull * share)
+	_push_kart(rope.other, -way * pull * (1.0 - share))
+
+
+func _push_jet(dummy: Dummy) -> void:
+	if dummy.kart:
+		var lift := 24.0 if dummy.kart.linear_velocity.y < JET_KART_CLIMB else 12.0
+		_push_kart(dummy.kart, -dummy.kart.global_basis.z.slide(Vector3.UP) * JET_KART_PUSH + Vector3.UP * lift)
+
+
+## The kart in front, or else the closest one, and whatever is next to it.
+func _pair_to_glue(dummy: Dummy) -> Array:
+	var free := get_tree().get_nodes_in_group("karts").filter(func(kart: Kart) -> bool:
+		return kart.is_visible_in_tree() and not _ropes.any(func(rope: Rope) -> bool: return rope.other and kart in [rope.to, rope.other]))
+	var first := dummy.kart
+	if first == null or first not in free:
+		first = _closest(free, dummy.global_position, GLUE_REACH)
+	if first == null:
+		return []
+	free.erase(first)
+	var second := kart_in_sight(dummy, GLUE_RANGE, GLUE_AIM)
+	if second == null or second not in free:
+		second = _closest(free, first.global_position, GLUE_REACH)
+	return [first, second] if second else []
+
+
+func _closest(karts: Array, to: Vector3, reach: float) -> Kart:
+	var best: Kart = null
+	for kart: Kart in karts:
+		var gap := kart.global_position.distance_to(to)
+		if gap < reach:
+			best = kart
+			reach = gap
+	return best
+
+
+func _glue(dummy: Dummy, pair: Array) -> void:
+	var rope := Rope.new()
+	rope.from = dummy
+	rope.to = pair[0]
+	rope.other = pair[1]
+	rope.left = GLUE_SECONDS
+	_ropes.append(rope)
+	happen(Event.GLUED, (rope.to.global_position + rope.other.global_position) / 2.0 + Vector3.UP)
 
 
 ## Karts copied from the host already move the way it says.
@@ -479,6 +604,8 @@ func _push_own_kart() -> void:
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.is_blowing:
 			_blow_karts(dummy)
+		if dummy.is_jetting:
+			_push_jet(dummy)
 
 
 func _cut(rope: Rope) -> void:
@@ -490,6 +617,9 @@ func _cut(rope: Rope) -> void:
 func _show_ropes() -> void:
 	for rope in _ropes:
 		if not is_instance_valid(rope.from):
+			continue
+		if rope.other:
+			_show_glue(rope)
 			continue
 		if rope.node == null:
 			rope.node = (preload("res://items/glove_rope.tscn") if rope.is_glove else preload("res://items/rope.tscn")).instantiate()
@@ -505,6 +635,23 @@ func _show_ropes() -> void:
 		rope.node.global_transform = Transform3D(Basis.looking_at(to - from, up), from)
 		rope.node.get_node("Line").scale.z = from.distance_to(to)
 		rope.node.get_node("End").position.z = -from.distance_to(to)
+
+
+func _show_glue(rope: Rope) -> void:
+	if rope.node == null:
+		rope.node = preload("res://items/glue_rope.tscn").instantiate()
+		add_child(rope.node)
+	var from := rope.to.global_position + Vector3.UP * 0.3
+	var to := rope.other.global_position + Vector3.UP * 0.3
+	rope.point = (from + to) / 2.0
+	if from.distance_to(to) < 0.1:
+		return
+	var up := Vector3.UP if absf((to - from).normalized().y) < 0.95 else Vector3.RIGHT
+	rope.node.global_transform = Transform3D(Basis.looking_at(to - from, up), rope.point)
+	# Thinner the further it is stretched.
+	var far := from.distance_to(to)
+	var thick := clampf(GLUE_LENGTH / far, 0.35, 1.3)
+	rope.node.scale = Vector3(thick, thick, far)
 
 
 func _blow(dummy: Dummy, delta: float) -> void:
@@ -991,22 +1138,52 @@ func _run_pie(pie: Thing, delta: float) -> void:
 #region Guns
 
 func _shoot(dummy: Dummy) -> void:
-	if dummy.state != Dummy.State.ON_FOOT or _reloads.get(dummy, 0.0) > 0.0:
+	if dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] or dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
 	_reloads[dummy] = Weapon.RELOAD[dummy.item]
+	var gun := dummy.item
+	if not _level.has_endless_ammo:
+		_ammo[dummy] = _ammo.get(dummy, Weapon.AMMO[gun]) - 1
+		if _ammo[dummy] <= 0:
+			dummy.item = Item.Kind.NONE
 	var way := way_of(dummy)
 	# The camera looks down from behind, so level is a bit above where it points.
 	way.y = clampf(dummy.aim.y + Dummy.CAMERA_TILT, -0.4, 0.9) if dummy.aim.length() > 0.1 else 0.06
 	way = way.normalized()
 	var from := dummy.global_position + Vector3.UP * 0.95 + way * 0.75 + way.cross(Vector3.UP).normalized() * 0.2
-	var is_ball := dummy.item == Item.Kind.TENNIS
-	# Degrees left and up, and what kind of shot.
-	var packed := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z))), 360) + (roundi(rad_to_deg(asin(way.y))) + 90) * 1000 + int(is_ball) * 1000000
+	if dummy.kart:
+		from = dummy.torso.global_position + Vector3.UP * 0.35
+		way = _drive_by_way(dummy, from)
+		from += way * 0.75
+	var is_ball := gun == Item.Kind.TENNIS
+	# Degrees left and up, what kind of shot, and the kart it came from.
+	var packed := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z))), 360) + (roundi(rad_to_deg(asin(way.y))) + 90) * 1000 + int(is_ball) * 1000000 + (get_tree().get_nodes_in_group("karts").find(dummy.kart) + 1 if dummy.kart else 0) * 10000000
 	happen(Event.SHOT, from, packed)
 	if is_ball:
 		_shots.back().by = dummy
+		_shots.back().skips.append(dummy.get_rid())
 	else:
 		_blast(dummy, from, way)
+
+
+## Where the driver looks, bent towards whoever is about there.
+func _drive_by_way(dummy: Dummy, from: Vector3) -> Vector3:
+	var way := dummy.aim.slide(Vector3.UP).normalized() if dummy.follows_aim and dummy.aim.length() > 0.1 else way_of(dummy).slide(Vector3.UP).normalized()
+	var best := DRIVE_BY_AIM
+	var found := way + Vector3.UP * 0.05
+	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if other == dummy or other.state == Dummy.State.LIMP and other.is_in_pieces:
+			continue
+		var gap := other.torso.global_position - from
+		var straight := gap.normalized().dot(way)
+		if gap.length() > DRIVE_BY_RANGE or straight < best:
+			continue
+		best = straight
+		# Where they will be by then, seen from this kart.
+		var speed := (other.kart.linear_velocity if other.kart else other.velocity) - dummy.kart.linear_velocity
+		var seconds := gap.length() / BALL_SPEED
+		found = gap + speed * seconds + Vector3.UP * (0.5 * BALL_FALL * seconds * seconds)
+	return found.normalized()
 
 
 ## Everyone in front of the blunderbuss leaves, and so does whoever fired it.
@@ -1031,18 +1208,42 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 		if gap.length() < BLAST_RANGE and gap.normalized().dot(way) > BLAST_AIM:
 			prop.sleeping = false
 			prop.linear_velocity += way * BLAST_SPEED + Vector3.UP * 3.0
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		var gap := kart.global_position - from
+		if kart != dummy.kart and gap.length() < BLAST_RANGE and gap.normalized().dot(way) > BLAST_AIM:
+			_shove(kart, way * BLAST_SPEED * 0.6)
+			kart.dent(0.5)
+	if dummy.kart:
+		_shove(dummy.kart, -way * BLAST_RECOIL * 0.6)
+		return
 	dummy.velocity -= way * BLAST_RECOIL
 	dummy.velocity.y += 2.0
 
 
 func _show_shot(from: Vector3, packed: int) -> void:
 	var turn := Basis.from_euler(Vector3(deg_to_rad(packed / 1000 % 1000 - 90), deg_to_rad(packed % 1000), 0.0))
-	if packed >= 1000000:
-		_add_shot(true, from, -turn.z * BALL_SPEED)
+	@warning_ignore("integer_division")
+	var seat := packed / 10000000 - 1
+	var kart: Kart = get_tree().get_nodes_in_group("karts")[seat] if seat >= 0 else null
+	var speed := kart.linear_velocity if kart else Vector3.ZERO
+	if is_ball_shot(packed):
+		_add_shot(true, from, -turn.z * BALL_SPEED + speed)
+		if kart:
+			_shots.back().skips.append(kart.get_rid())
+			if kart.driver:
+				_shots.back().skips.append(kart.driver.get_rid())
+				for part: RigidBody3D in kart.driver.get_node("Parts").get_children():
+					_shots.back().skips.append(part.get_rid())
 		return
 	for i in NUTS:
 		var spread := Vector3(randf_range(-0.22, 0.22), randf_range(-0.16, 0.16), -1.0).normalized()
-		_add_shot(false, from, turn * spread * NUT_SPEED * randf_range(0.7, 1.0))
+		_add_shot(false, from, turn * spread * NUT_SPEED * randf_range(0.7, 1.0) + speed)
+
+
+## Tennis balls rather than nuts.
+static func is_ball_shot(packed: int) -> bool:
+	@warning_ignore("integer_division")
+	return packed / 1000000 % 10 == 1
 
 
 func _add_shot(is_ball: bool, from: Vector3, speed: Vector3) -> void:
@@ -1091,10 +1292,10 @@ func _fly(shot: Shot, delta: float) -> void:
 	shot.speed.y -= BALL_FALL * delta
 	var from := shot.node.global_position
 	var step := shot.speed * delta
-	var mask := Dummy.WORLD | (Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS if shot.is_ball and shot.bounces == 0 else 0)
+	var mask := Dummy.WORLD | (Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS | Dummy.KARTS if shot.is_ball and shot.bounces == 0 else 0)
 	var ray := PhysicsRayQueryParameters3D.create(from, from + step + step.normalized() * 0.09, mask)
-	if is_instance_valid(shot.by) and shot.bounces == 0:
-		ray.exclude = [shot.by.get_rid()]
+	if shot.bounces == 0:
+		ray.exclude = shot.skips
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	if not hit:
 		shot.node.global_position = from + step
@@ -1108,6 +1309,9 @@ func _fly(shot: Shot, delta: float) -> void:
 
 func _land_ball(shot: Shot, what: Node) -> void:
 	var way := shot.speed.slide(Vector3.UP).normalized()
+	if what is Kart:
+		_rattle(what, way, shot)
+		return
 	var person := (what if what is Dummy else what.owner) as Dummy
 	if person == null:
 		if what is RigidBody3D:
@@ -1117,6 +1321,23 @@ func _land_ball(shot: Shot, what: Node) -> void:
 		happen(Event.CLANG, shot.node.global_position)
 	elif is_instance_valid(shot.by):
 		person.pelt(shot.by, way)
+
+## One ball is nothing, but a driver can only take so many.
+func _rattle(kart: Kart, way: Vector3, shot: Shot) -> void:
+	happen(Event.DONK, shot.node.global_position)
+	if kart.driver and kart.driver.is_wrapped:
+		return
+	_shove(kart, way * BALL_SHOVE)
+	if kart.driver == null:
+		return
+	_rattled[kart] = _rattled.get(kart, 0.0) + 1.0
+	if _rattled[kart] < RATTLED_AT or kart.is_slipping():
+		return
+	_rattled.erase(kart)
+	happen(Event.SLIP, kart.global_position, get_tree().get_nodes_in_group("karts").find(kart))
+	kart.slip(_slip_side(kart.global_position))
+	if is_instance_valid(shot.by):
+		kart.driver.punched.emit(shot.by)
 
 #endregion
 #region Shown to everyone
@@ -1140,6 +1361,9 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 		return
 	if what == Event.SHOT:
 		_show_shot(where, which)
+	if what == Event.MALFUNCTION:
+		Malfunction.start(_level)
+		return
 	if which >= 0 and what in [Event.SHOVE, Event.SLIP]:
 		var hit: Kart = get_tree().get_nodes_in_group("karts")[which]
 		if not is_host and not hit.is_puppet:
@@ -1189,13 +1413,16 @@ func pack(out: StreamPeerBuffer, id_of: Callable) -> void:
 		out.put_u8(thing.id)
 		out.put_u8(thing.kind | int(thing.is_racked) << 6 | int(thing.is_dropped) << 7)
 		for axis in 3:
-			out.put_float(thing.node.global_position[axis])
+			out.put_16(clampi(roundi(thing.node.global_position[axis] * PLACE_STEPS), -32768, 32767))
 		out.put_half(thing.node.global_rotation.y)
 	out.put_u8(_ropes.size())
 	var karts := get_tree().get_nodes_in_group("karts")
 	for rope in _ropes:
 		out.put_32(id_of.call(rope.from))
-		out.put_u8((karts.find(rope.to) if rope.to else 127) | int(rope.is_glove) << 7)
+		out.put_u8((karts.find(rope.to) if rope.to else NO_KART) | int(rope.other != null) << 6 | int(rope.is_glove) << 7)
+		if rope.other:
+			out.put_u8(karts.find(rope.other))
+			continue
 		for axis in 3:
 			out.put_float(rope.point[axis])
 
@@ -1211,7 +1438,7 @@ func unpack(from: StreamPeerBuffer, dummy_of: Callable) -> void:
 	for i in from.get_u8():
 		var id := from.get_u8()
 		var kind := from.get_u8()
-		var place := Vector3(from.get_float(), from.get_float(), from.get_float())
+		var place := Vector3(from.get_16(), from.get_16(), from.get_16()) / PLACE_STEPS
 		var yaw := from.get_half()
 		seen.append(id)
 		var known := _things.filter(func(thing: Thing) -> bool: return thing.id == id and thing.kind == kind & 63 and thing.is_dropped == bool(kind & 128) and thing.is_racked == bool(kind & 64))
@@ -1237,10 +1464,14 @@ func unpack(from: StreamPeerBuffer, dummy_of: Callable) -> void:
 		rope.from = dummy_of.call(from.get_32())
 		var kart := from.get_u8()
 		rope.is_glove = kart & 128
-		kart &= 127
+		var is_glue := bool(kart & 64)
+		kart &= 63
 		rope.to = karts[kart] if kart < karts.size() else null
-		rope.point = Vector3(from.get_float(), from.get_float(), from.get_float())
-		if i < _ropes.size() and _ropes[i].is_glove == rope.is_glove:
+		if is_glue:
+			rope.other = karts[from.get_u8()]
+		else:
+			rope.point = Vector3(from.get_float(), from.get_float(), from.get_float())
+		if i < _ropes.size() and _ropes[i].is_glove == rope.is_glove and (_ropes[i].other == null) == (rope.other == null):
 			rope.node = _ropes[i].node
 			rope.age = _ropes[i].age
 			_ropes[i].node = null

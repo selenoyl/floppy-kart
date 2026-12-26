@@ -272,6 +272,7 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 ## Waits a little after getting an item, then for a good moment, but not forever.
 func _use_item(delta: float) -> void:
 	if _dummy.item == Item.Kind.NONE:
+		_dummy.swing_held = false
 		_until_item = randf_range(1.5, 6.0)
 		_item_patience = randf_range(8.0, 16.0)
 		return
@@ -313,6 +314,18 @@ func _use_item(delta: float) -> void:
 			is_good = gap < 10.0
 		Item.Kind.PIE:
 			is_good = gap < 32.0
+		Item.Kind.GLUE:
+			is_good = gap < 10.0
+		Item.Kind.TENNIS:
+			_dummy.swing_held = gap < 30.0
+			return
+		Item.Kind.BLUNDERBUSS:
+			if gap < 7.0:
+				level.items.use(_dummy)
+				_until_item = randf_range(1.5, 4.0)
+			return
+		Item.Kind.JETPACK:
+			is_good = absf(_dummy.kart.steer) < 0.15 and _dummy.kart.is_on_ground()
 	if is_good or _item_patience < 0.0:
 		level.items.use(_dummy)
 
