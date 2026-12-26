@@ -5,6 +5,7 @@ shader_type spatial;
 uniform vec3 concrete : source_color = vec3(0.33, 0.33, 0.31);
 uniform vec3 paint : source_color = vec3(0.22, 0.29, 0.28);
 uniform vec3 lines : source_color = vec3(0.85, 0.66, 0.16);
+uniform sampler2D specks : filter_linear, repeat_enable;
 varying vec3 world;
 
 void vertex() {
@@ -20,8 +21,8 @@ float hash(vec2 p) {
 float noise(vec2 p) {
 	vec2 cell = floor(p);
 	vec2 f = smoothstep(0.0, 1.0, fract(p));
-	return mix(mix(hash(cell), hash(cell + vec2(1, 0)), f.x),
-			mix(hash(cell + vec2(0, 1)), hash(cell + vec2(1, 1)), f.x), f.y);
+	// The texture blends the four corners by itself.
+	return textureLod(specks, (cell + f + 0.5) / 256.0, 0.0).r;
 }
 
 // A pair of curved tyre marks somewhere in each big square.

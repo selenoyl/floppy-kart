@@ -10,6 +10,7 @@ signal closed
 @onready var _volume_value: Label = $Volume/Value
 @onready var _flip_look: CheckButton = $FlipLook
 @onready var _fullscreen: CheckButton = $Fullscreen
+@onready var _low_detail: CheckButton = $LowDetail
 
 
 func _ready() -> void:
@@ -17,6 +18,7 @@ func _ready() -> void:
 	_volume.value_changed.connect(_on_volume_changed)
 	_flip_look.toggled.connect(func(on: bool) -> void: Settings.flip_look = on)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
+	_low_detail.toggled.connect(_on_low_detail_toggled)
 	$Back.pressed.connect(_close)
 
 
@@ -28,6 +30,7 @@ func open() -> void:
 	_volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)
 	_flip_look.set_pressed_no_signal(Settings.flip_look)
 	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
+	_low_detail.set_pressed_no_signal(Settings.low_detail)
 	_mouse_speed.grab_focus()
 
 
@@ -45,6 +48,11 @@ func _on_volume_changed(value: float) -> void:
 func _on_fullscreen_toggled(on: bool) -> void:
 	Settings.fullscreen = on
 	Settings.apply_screen()
+
+
+func _on_low_detail_toggled(on: bool) -> void:
+	Settings.low_detail = on
+	Settings.apply_detail(get_tree())
 
 
 func _close() -> void:

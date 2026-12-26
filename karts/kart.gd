@@ -520,7 +520,7 @@ func show_effects(drifting: bool, stack: int, level: int) -> void:
 	_halo.visible = is_boosting
 	if stack != boosts_shown:
 		boosts_shown = stack
-		_halo.material_override = _glow_for(stack) if stack > 1 else null
+		_halo.material_override = glow_for(stack) if stack > 1 else null
 		_halo.scale = Vector3.ONE * (1.0 + 0.2 * maxi(stack - 1, 0))
 	for spark in _sparks:
 		spark.emitting = drifting or is_boosting
@@ -536,7 +536,7 @@ func show_trick(is_tricking: bool) -> void:
 		trick = 0
 
 
-func _glow_for(stack: int) -> ShaderMaterial:
+func glow_for(stack: int) -> ShaderMaterial:
 	if stack not in _stack_glows:
 		var glow: ShaderMaterial = _halo.mesh.surface_get_material(0).duplicate()
 		glow.set_shader_parameter("paint", STACK_COLORS[stack])

@@ -77,6 +77,7 @@ func _close_level() -> void:
 		_backdrop.free()
 	_backdrop = BACKDROP.instantiate()
 	add_child(_backdrop)
+	Settings.apply_detail(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -140,6 +141,17 @@ func _start_level(which: int, with_others: bool) -> void:
 	if with_others:
 		_level.online = online
 	add_child(_level)
+	Settings.apply_detail(get_tree())
+	_warm_up()
+
+
+## Nothing to prepare when nothing is drawn, as in tests.
+func _warm_up() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var warm_up := WarmUp.new()
+	warm_up.level = _level
+	_level.add_child(warm_up)
 
 
 func _open_pause() -> void:

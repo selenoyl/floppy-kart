@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="e3"]
 [ext_resource type="AudioStream" path="res://sounds/click.wav" id="e4"]
 [ext_resource type="AudioStream" path="res://sounds/tick.wav" id="e5"]
+[ext_resource type="Script" path="res://menu/speed_readout.gd" id="e6"]
 
 
 [node name="Game" type="Node"]
@@ -26,3 +27,17 @@ stream = ExtResource("e4")
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 volume_db = -10.0
 stream = ExtResource("e5")
+
+[node name="Speed" type="CanvasLayer" parent="."]
+layer = 101
+
+[node name="Readout" type="Label" parent="Speed"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -34.0
+offset_bottom = -8.0
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Measuring"
+script = ExtResource("e6")

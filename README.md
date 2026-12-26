@@ -35,6 +35,9 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Start the race, skip the tour, or skip to the results | Enter | D-pad up |
 | Watch someone else after finishing | A / D | Left stick |
 | Menu | Esc | Start |
+| Show the frame rate | F3 | |
+
+If the game runs slowly, turn on **Low detail** in Settings.
 
 ## Race
 

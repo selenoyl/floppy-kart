@@ -69,6 +69,10 @@ text = "Invert vertical look"
 layout_mode = 2
 text = "Fullscreen"
 
+[node name="LowDetail" type="CheckButton" parent="."]
+layout_mode = 2
+text = "Low detail (faster)"
+
 [node name="Back" type="Button" parent="."]
 layout_mode = 2
 text = "Back"

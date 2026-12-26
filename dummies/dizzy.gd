@@ -1,8 +1,11 @@
+class_name Dizzy
 extends Node3D
 ## Stars that circle over the head of anyone who has been knocked down.
 
 const STARS := 5
 const APPEAR_AFTER := 0.5
+
+static var _paints: Array[StandardMaterial3D] = []
 
 var _limp_for := 0.0
 var _turn := randf() * TAU
@@ -14,17 +17,24 @@ func _ready() -> void:
 	hide()
 
 
-func _add_stars() -> void:
+## Paint is shared, so nothing new has to be prepared when someone falls over.
+static func new_stars() -> Array[MeshInstance3D]:
+	if _paints.is_empty():
+		for color: Color in [Color(1.0, 0.85, 0.15), Color(1.0, 0.98, 0.8)]:
+			var paint := StandardMaterial3D.new()
+			paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+			paint.albedo_color = color
+			_paints.append(paint)
+	var stars: Array[MeshInstance3D] = []
 	for i in STARS:
 		var star := MeshInstance3D.new()
 		star.mesh = StarMesh.small()
-		star.material_override = StandardMaterial3D.new()
-		star.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		star.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
-		star.material_override.albedo_color = Color(1.0, 0.85, 0.15) if i % 2 == 0 else Color(1.0, 0.98, 0.8)
+		star.material_override = _paints[i % 2]
 		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		star.visibility_range_end = 45.0
-		add_child(star)
+		stars.append(star)
+	return stars
 
 
 func _process(delta: float) -> void:
@@ -34,7 +44,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	if get_child_count() == 0:
-		_add_stars()
+		for star in new_stars():
+			add_child(star)
 	_turn += delta * 5.0
 	var head: Node3D = _dummy.get_node("Parts/Head")
 	global_transform = Transform3D(Basis.IDENTITY, head.get_global_transform_interpolated().origin + Vector3.UP * 0.42)

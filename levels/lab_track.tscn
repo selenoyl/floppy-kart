@@ -19,31 +19,32 @@
 [ext_resource type="Shader" path="res://levels/panels.gdshader" id="e16"]
 [ext_resource type="Shader" path="res://levels/kerb.gdshader" id="e17"]
 [ext_resource type="Shader" path="res://levels/floor.gdshader" id="e18"]
-[ext_resource type="Shader" path="res://levels/led_strip.gdshader" id="e19"]
-[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e20"]
-[ext_resource type="PackedScene" path="res://levels/ramp.tscn" id="e21"]
-[ext_resource type="PackedScene" path="res://levels/speed_bump.tscn" id="e22"]
-[ext_resource type="Script" path="res://levels/bounce_net.gd" id="e23"]
-[ext_resource type="Shader" path="res://levels/net.gdshader" id="e24"]
-[ext_resource type="AudioStream" path="res://sounds/boing.wav" id="e25"]
-[ext_resource type="Shader" path="res://levels/leds.gdshader" id="e26"]
-[ext_resource type="Shader" path="res://levels/screen.gdshader" id="e27"]
-[ext_resource type="Script" path="res://people/crowd.gd" id="e28"]
-[ext_resource type="PackedScene" path="res://people/bystander.tscn" id="e29"]
-[ext_resource type="PackedScene" path="res://people/inspector.tscn" id="e30"]
-[ext_resource type="PackedScene" path="res://people/subject_zero.tscn" id="e31"]
-[ext_resource type="Script" path="res://levels/race_camera.gd" id="e32"]
-[ext_resource type="Script" path="res://levels/rocket_start.gd" id="e33"]
-[ext_resource type="Script" path="res://levels/race_text.gd" id="e34"]
-[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e35"]
-[ext_resource type="Theme" path="res://menu/theme.tres" id="e36"]
-[ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e37"]
-[ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e38"]
-[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e39"]
-[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e40"]
-[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e41"]
-[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e42"]
-[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e43"]
+[ext_resource type="Texture2D" path="res://levels/noise.png" id="e19"]
+[ext_resource type="Shader" path="res://levels/led_strip.gdshader" id="e20"]
+[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e21"]
+[ext_resource type="PackedScene" path="res://levels/ramp.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://levels/speed_bump.tscn" id="e23"]
+[ext_resource type="Script" path="res://levels/bounce_net.gd" id="e24"]
+[ext_resource type="Shader" path="res://levels/net.gdshader" id="e25"]
+[ext_resource type="AudioStream" path="res://sounds/boing.wav" id="e26"]
+[ext_resource type="Shader" path="res://levels/leds.gdshader" id="e27"]
+[ext_resource type="Shader" path="res://levels/screen.gdshader" id="e28"]
+[ext_resource type="Script" path="res://people/crowd.gd" id="e29"]
+[ext_resource type="PackedScene" path="res://people/bystander.tscn" id="e30"]
+[ext_resource type="PackedScene" path="res://people/inspector.tscn" id="e31"]
+[ext_resource type="PackedScene" path="res://people/subject_zero.tscn" id="e32"]
+[ext_resource type="Script" path="res://levels/race_camera.gd" id="e33"]
+[ext_resource type="Script" path="res://levels/rocket_start.gd" id="e34"]
+[ext_resource type="Script" path="res://levels/race_text.gd" id="e35"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e36"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="e37"]
+[ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e38"]
+[ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e39"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e40"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e41"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e42"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e43"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e44"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -106,6 +107,7 @@ roughness = 0.6
 
 [sub_resource type="ShaderMaterial" id="s8"]
 shader = ExtResource("e18")
+shader_parameter/specks = ExtResource("e19")
 
 [sub_resource type="BoxMesh" id="s9"]
 material = SubResource("s8")
@@ -154,13 +156,13 @@ shader = ExtResource("e10")
 shader = ExtResource("e17")
 
 [sub_resource type="ShaderMaterial" id="s21"]
-shader = ExtResource("e19")
+shader = ExtResource("e20")
 shader_parameter/is_ring = true
 shader_parameter/chasers = 3.0
 shader_parameter/paint = Color(0.1, 0.75, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="s22"]
-shader = ExtResource("e19")
+shader = ExtResource("e20")
 
 [sub_resource type="BoxShape3D" id="s23"]
 size = Vector3(23, 1.9, 21.4)
@@ -171,7 +173,7 @@ subdivide_width = 14
 subdivide_depth = 14
 
 [sub_resource type="ShaderMaterial" id="s25"]
-shader = ExtResource("e24")
+shader = ExtResource("e25")
 
 [sub_resource type="BoxMesh" id="s26"]
 material = SubResource("s18")
@@ -494,7 +496,7 @@ material = SubResource("s93")
 size = Vector3(3, 3, 3)
 
 [sub_resource type="ShaderMaterial" id="s104"]
-shader = ExtResource("e26")
+shader = ExtResource("e27")
 
 [sub_resource type="StandardMaterial3D" id="s105"]
 albedo_color = Color(0.13, 0.14, 0.17, 1)
@@ -511,55 +513,55 @@ material = SubResource("s104")
 size = Vector2(2.6, 4.6)
 
 [sub_resource type="ShaderMaterial" id="s108"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 0
 shader_parameter/seed = 0.0
 shader_parameter/paint = Color(0.2, 1, 0.6, 1)
 
 [sub_resource type="ShaderMaterial" id="s109"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 0
 shader_parameter/seed = 1.0
 shader_parameter/paint = Color(0.25, 0.75, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="s110"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 0
 shader_parameter/seed = 2.0
 shader_parameter/paint = Color(1, 0.65, 0.15, 1)
 
 [sub_resource type="ShaderMaterial" id="s111"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 1
 shader_parameter/seed = 3.0
 shader_parameter/paint = Color(0.2, 1, 0.6, 1)
 
 [sub_resource type="ShaderMaterial" id="s112"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 1
 shader_parameter/seed = 4.0
 shader_parameter/paint = Color(0.25, 0.75, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="s113"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 1
 shader_parameter/seed = 5.0
 shader_parameter/paint = Color(1, 0.65, 0.15, 1)
 
 [sub_resource type="ShaderMaterial" id="s114"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 2
 shader_parameter/seed = 6.0
 shader_parameter/paint = Color(0.2, 1, 0.6, 1)
 
 [sub_resource type="ShaderMaterial" id="s115"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 2
 shader_parameter/seed = 7.0
 shader_parameter/paint = Color(0.25, 0.75, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="s116"]
-shader = ExtResource("e27")
+shader = ExtResource("e28")
 shader_parameter/kind = 2
 shader_parameter/seed = 8.0
 shader_parameter/paint = Color(1, 0.65, 0.15, 1)
@@ -746,7 +748,8 @@ light_color = Color(1, 0.95, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = true
 shadow_blur = 1.5
-directional_shadow_max_distance = 100.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 80.0
 
 [node name="Floor" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, -0.9, 12.5)
@@ -1434,171 +1437,171 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.114, 0.52, -154.785)
 
 [node name="ItemCrates" type="Node3D" parent="."]
 
-[node name="Crate0" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate0" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.207, 0.5, -167.781)
 
-[node name="Crate1" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate1" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.691, 0.5, -170.386)
 
-[node name="Crate2" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate2" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119.176, 0.5, -172.992)
 
-[node name="Crate3" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate3" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.66, 0.5, -175.597)
 
-[node name="Crate4" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate4" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.81933, 11.8541, -83.1146)
 
-[node name="Crate5" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate5" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9722, 11.8541, -80.2293)
 
-[node name="Crate6" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate6" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1251, 11.8541, -77.344)
 
-[node name="Crate7" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate7" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.2781, 11.8541, -74.4587)
 
-[node name="Crate8" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate8" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120.18, 0.5, -53.4749)
 
-[node name="Crate9" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate9" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -116.726, 0.5, -54.4902)
 
-[node name="Crate10" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate10" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -113.272, 0.5, -55.5056)
 
-[node name="Crate11" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate11" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.819, 0.5, -56.521)
 
-[node name="Crate12" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate12" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186.799, 1.56591, 38.4973)
 
-[node name="Crate13" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate13" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.404, 1.56591, 40.9826)
 
-[node name="Crate14" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate14" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192.008, 1.56591, 43.4679)
 
-[node name="Crate15" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate15" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -194.612, 1.56591, 45.9532)
 
-[node name="Crate16" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate16" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9656, 7.81196, 190.754)
 
-[node name="Crate17" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate17" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.41094, 7.81196, 188.218)
 
-[node name="Crate18" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate18" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85628, 7.81196, 185.681)
 
-[node name="Crate19" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate19" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.69838, 7.81196, 183.145)
 
-[node name="Crate20" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate20" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.6225, 0.5, 105.899)
 
-[node name="Crate21" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate21" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.903, 0.5, 109.264)
 
-[node name="Crate22" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate22" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.1835, 0.5, 112.628)
 
-[node name="Crate23" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate23" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.464, 0.5, 115.993)
 
-[node name="Crate24" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate24" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.395, 0.5, 201.351)
 
-[node name="Crate25" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate25" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.499, 0.5, 203.489)
 
-[node name="Crate26" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate26" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.6035, 0.5, 205.628)
 
-[node name="Crate27" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate27" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.7076, 0.5, 207.766)
 
-[node name="Crate28" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate28" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.767, 2.8, -79.0724)
 
-[node name="Crate29" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate29" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.164, 2.8, -79.1905)
 
-[node name="Crate30" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate30" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.226, 3.90766, -10.2249)
 
-[node name="Crate31" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate31" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.7247, 3.90766, -12.5725)
 
-[node name="Crate32" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate32" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.056, 2.8, 106.164)
 
-[node name="Crate33" parent="ItemCrates" instance=ExtResource("e20")]
+[node name="Crate33" parent="ItemCrates" instance=ExtResource("e21")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.167, 2.8, 108.561)
 
 [node name="Bumps" type="Node3D" parent="."]
 
-[node name="Ramp0" parent="Bumps" instance=ExtResource("e21")]
+[node name="Ramp0" parent="Bumps" instance=ExtResource("e22")]
 transform = Transform3D(0.99885, 0, 0.04799, 0, 1, 0, -0.04799, 0, 0.99885, 153.853, 0.5, -64.1538)
 
-[node name="Ramp1" parent="Bumps" instance=ExtResource("e21")]
+[node name="Ramp1" parent="Bumps" instance=ExtResource("e22")]
 transform = Transform3D(-0.28253, -0.08835, 0.95518, 0, 0.99575, 0.09211, -0.95926, 0.02602, -0.28133, -50.958, 3.07068, -15.7445)
 
-[node name="Ramp2" parent="Bumps" instance=ExtResource("e21")]
+[node name="Ramp2" parent="Bumps" instance=ExtResource("e22")]
 transform = Transform3D(0.10397, 0, -0.99458, 0, 1, 0, 0.99458, 0, 0.10397, -118.093, 0.5, 107.756)
 
-[node name="Bump0_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump0_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.81378, 0, 0.58117, 0, 1, 0, -0.58117, 0, 0.81378, 129.693, 0.5, -158.095)
 
-[node name="Bump0_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump0_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.78606, 0, 0.61814, 0, 1, 0, -0.61814, 0, 0.78606, 126.679, 0.5, -162.084)
 
-[node name="Bump0_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump0_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.74597, 0, 0.66598, 0, 1, 0, -0.66598, 0, 0.74597, 123.468, 0.5, -165.916)
 
-[node name="Bump1_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump1_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(-0.66663, 0.00134, 0.74539, 0, 1, -0.00179, -0.74539, -0.0012, -0.66663, 87.2485, 0.29861, 15.1546)
 
-[node name="Bump1_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump1_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(-0.60104, 0.00487, 0.7992, 0, 0.99998, -0.0061, -0.79922, -0.00367, -0.60103, 83.3926, 0.31717, 18.3349)
 
-[node name="Bump1_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump1_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(-0.52888, 0.00735, 0.84866, 0, 0.99996, -0.00866, -0.8487, -0.00458, -0.52886, 79.2715, 0.35356, 21.1627)
 
-[node name="Bump2_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump2_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.87187, 0, 0.48973, 0, 1, 0, -0.48973, 0, 0.87187, -120.048, 0.5, -151.806)
 
-[node name="Bump2_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump2_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.84468, 0, 0.53527, 0, 1, 0, -0.53527, 0, 0.84468, -122.605, 0.5, -156.102)
 
-[node name="Bump2_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump2_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.80158, 0, 0.59789, 0, 1, 0, -0.59789, 0, 0.80158, -125.419, 0.5, -160.234)
 
-[node name="Bump3_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump3_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.20813, -0.05821, -0.97637, 0, 0.99823, -0.05952, 0.9781, 0.01239, 0.20776, -130.958, 5.33894, 55.2404)
 
-[node name="Bump3_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump3_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.2025, -0.05677, -0.97764, 0, 0.99832, -0.05797, 0.97928, 0.01174, 0.20216, -126.074, 5.63433, 54.2126)
 
-[node name="Bump3_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump3_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.17974, -0.05526, -0.98216, 0, 0.99842, -0.05618, 0.98371, 0.0101, 0.17946, -121.174, 5.92116, 53.26)
 
-[node name="Bump4_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump4_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.9289, 0, -0.37033, 0, 1, 0, 0.37033, 0, 0.9289, -177.415, 0.5, 147.932)
 
-[node name="Bump4_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump4_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.87498, 0, -0.48416, 0, 1, 0, 0.48416, 0, 0.87498, -175.241, 0.5, 143.432)
 
-[node name="Bump4_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump4_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.81839, 0, -0.57466, 0, 1, 0, 0.57466, 0, 0.81839, -172.615, 0.5, 139.18)
 
-[node name="Bump5_0" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump5_0" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.99814, 0, 0.06095, 0, 1, 0, -0.06095, 0, 0.99814, 162.459, 0.5, 165.594)
 
-[node name="Bump5_1" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump5_1" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.98946, 0, 0.14477, 0, 1, 0, -0.14477, 0, 0.98946, 161.936, 0.5, 160.622)
 
-[node name="Bump5_2" parent="Bumps" instance=ExtResource("e22")]
+[node name="Bump5_2" parent="Bumps" instance=ExtResource("e23")]
 transform = Transform3D(0.98142, 0, 0.19185, 0, 1, 0, -0.19185, 0, 0.98142, 161.118, 0.5, 155.69)
 
 [node name="BoostPads" type="Node3D" parent="."]
@@ -1644,7 +1647,7 @@ transform = Transform3D(-0.99931, 0, -0.03701, 0, 1, 0, 0.03701, 0, -0.99931, 11
 collision_layer = 0
 collision_mask = 14
 
-script = ExtResource("e23")
+script = ExtResource("e24")
 road = NodePath("../Road")
 
 [node name="Shape" type="CollisionShape3D" parent="BounceNet"]
@@ -1673,7 +1676,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.7)
 mesh = SubResource("s27")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="BounceNet"]
-stream = ExtResource("e25")
+stream = ExtResource("e26")
 unit_size = 18.0
 max_distance = 90.0
 
@@ -5042,7 +5045,7 @@ mesh = SubResource("s132")
 cast_shadow = 0
 
 [node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]
-script = ExtResource("e28")
+script = ExtResource("e29")
 road = NodePath("../Road")
 race = NodePath("../Race")
 
@@ -5088,19 +5091,19 @@ transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 156.
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person0" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person0" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.00042, 0, 1, 0, 1, 0, -1, 0, 0.00042, 158.7, 0.66, 0.4049)
 paint = Color(0.6, 0.62, 0.65, 1)
 
-[node name="Person1" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person1" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.00174, 0, -1, 0, 1, 0, 1, 0, -0.00174, 141.302, 0.66, -1.2139)
 paint = Color(0.82, 0.74, 0.58, 1)
 
-[node name="Person2" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person2" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.00503, 0, 0.99999, 0, 1, 0, -0.99999, 0, 0.00503, 158.708, 0.66, -2.75501)
 paint = Color(0.45, 0.62, 0.6, 1)
 
-[node name="Person3" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person3" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.00806, 0, -0.99997, 0, 1, 0, 0.99997, 0, -0.00806, 141.319, 0.66, -4.46884)
 paint = Color(0.66, 0.5, 0.42, 1)
 
@@ -5144,11 +5147,11 @@ transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person4" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person4" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.93901, 0, 0.34388, 0, 1, 0, -0.34388, 0, -0.93901, 92.2374, 0.61002, -198.002)
 paint = Color(0.66, 0.5, 0.42, 1)
 
-[node name="Person5" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person5" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.94523, 0, -0.32642, 0, 1, 0, 0.32642, 0, 0.94523, 84.8959, 0.59775, -182.139)
 paint = Color(0.55, 0.6, 0.45, 1)
 
@@ -5192,11 +5195,11 @@ transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.233
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person6" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person6" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.23393, 0, -0.97225, 0, 1, 0, 0.97225, 0, -0.23393, -42.1332, 7.49302, -139.399)
 paint = Color(0.72, 0.58, 0.62, 1)
 
-[node name="Person7" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person7" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.21258, 0, 0.97714, 0, 1, 0, -0.97714, 0, 0.21258, -25.5341, 7.63561, -133.962)
 paint = Color(0.4, 0.42, 0.45, 1)
 
@@ -5240,15 +5243,15 @@ transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.7891
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person8" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person8" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.79335, 0, 0.60877, 0, 1, 0, -0.60877, 0, -0.79335, 4.16098, 1.59172, -5.43465)
 paint = Color(0.82, 0.74, 0.58, 1)
 
-[node name="Person9" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person9" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.78918, 0, -0.61416, 0, 1, 0, 0.61416, 0, 0.78918, -7.74219, 1.71841, 7.36022)
 paint = Color(0.45, 0.62, 0.6, 1)
 
-[node name="Person10" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person10" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.78588, 0, 0.61838, 0, 1, 0, -0.61838, 0, -0.78588, 1.7243, 1.84814, -7.32465)
 paint = Color(0.66, 0.5, 0.42, 1)
 
@@ -5292,15 +5295,15 @@ transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.6362
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person11" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person11" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.65187, 0, 0.75833, 0, 1, 0, -0.75833, 0, -0.65187, -95.7062, 0.40179, -37.5313)
 paint = Color(0.55, 0.6, 0.45, 1)
 
-[node name="Person12" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person12" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.63622, 0, -0.77151, 0, 1, 0, 0.77151, 0, 0.63622, -110.043, 0.41861, -27.5513)
 paint = Color(0.5, 0.52, 0.66, 1)
 
-[node name="Person13" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person13" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.62025, 0, 0.7844, 0, 1, 0, -0.7844, 0, -0.62025, -97.5055, 0.43674, -39.7325)
 paint = Color(0.72, 0.58, 0.62, 1)
 
@@ -5344,11 +5347,11 @@ transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -1
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person14" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person14" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.99786, 0, -0.06537, 0, 1, 0, 0.06537, 0, -0.99786, -171.894, 0.66, -193.422)
 paint = Color(0.4, 0.42, 0.45, 1)
 
-[node name="Person15" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person15" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.99041, 0, 0.13818, 0, 1, 0, -0.13818, 0, 0.99041, -171.714, 0.66, -175.95)
 paint = Color(0.6, 0.62, 0.65, 1)
 
@@ -5392,11 +5395,11 @@ transform = Transform3D(-0.43238, -0.01248, -0.90161, 0, 0.9999, -0.01385, 0.901
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person16" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person16" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.90169, 0, -0.43238, 0, 1, 0, 0.43238, 0, 0.90169, -53.3481, 8.52103, 74.9489)
 paint = Color(0.45, 0.62, 0.6, 1)
 
-[node name="Person17" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person17" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.89811, 0, 0.43976, 0, 1, 0, -0.43976, 0, -0.89811, -44.3191, 8.54319, 59.9849)
 paint = Color(0.66, 0.5, 0.42, 1)
 
@@ -5440,11 +5443,11 @@ transform = Transform3D(-0.08369, -0.06795, 0.99417, 0, 0.99767, 0.06819, -0.996
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person18" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person18" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.99576, 0, -0.09204, 0, 1, 0, 0.09204, 0, -0.99576, -60.8197, 3.64184, 205.203)
 paint = Color(0.5, 0.52, 0.66, 1)
 
-[node name="Person19" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person19" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.99649, 0, 0.08369, 0, 1, 0, -0.08369, 0, 0.99649, -60.8813, 3.53246, 222.672)
 paint = Color(0.72, 0.58, 0.62, 1)
 
@@ -5488,15 +5491,15 @@ transform = Transform3D(0.8508, 0.00231, 0.52549, 0, 0.99999, -0.0044, -0.52549,
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person20" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person20" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.54772, 0, 0.83666, 0, 1, 0, -0.83666, 0, -0.54772, -165.499, 0.58907, 177.943)
 paint = Color(0.6, 0.62, 0.65, 1)
 
-[node name="Person21" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person21" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.52549, 0, -0.8508, 0, 1, 0, 0.8508, 0, 0.52549, -181.026, 0.59605, 185.921)
 paint = Color(0.82, 0.74, 0.58, 1)
 
-[node name="Person22" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person22" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.50212, 0, 0.8648, 0, 1, 0, -0.8648, 0, -0.50212, -166.906, 0.60312, 175.599)
 paint = Color(0.45, 0.62, 0.6, 1)
 
@@ -5540,11 +5543,11 @@ transform = Transform3D(-0.98176, 0, 0.19014, 0, 1, 0, -0.19014, 0, -0.98176, 88
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person23" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person23" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(-0.20925, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20925, 86.5807, 0.66, 178.476)
 paint = Color(0.66, 0.5, 0.42, 1)
 
-[node name="Person24" parent="Crowd" instance=ExtResource("e29")]
+[node name="Person24" parent="Crowd" instance=ExtResource("e30")]
 transform = Transform3D(0.19014, 0, 0.98176, 0, 1, 0, -0.98176, 0, 0.19014, 103.313, 0.66, 183.519)
 paint = Color(0.55, 0.6, 0.45, 1)
 
@@ -5588,19 +5591,19 @@ transform = Transform3D(0.0098, 0, -0.99995, 0, 1, 0, 0.99995, 0, 0.0098, 5.7484
 mesh = SubResource("s154")
 cast_shadow = 0
 
-[node name="Person25" parent="Crowd" instance=ExtResource("e30")]
+[node name="Person25" parent="Crowd" instance=ExtResource("e31")]
 transform = Transform3D(-0.04965, 0, 0.99877, 0, 1, 0, -0.99877, 0, -0.04965, 157.637, 0.66, -90.3788)
 
-[node name="Person26" parent="Crowd" instance=ExtResource("e30")]
+[node name="Person26" parent="Crowd" instance=ExtResource("e31")]
 transform = Transform3D(0.8487, 0, 0.52888, 0, 1, 0, -0.52888, 0, 0.8487, 83.8727, 0.51356, 28.5464)
 
-[node name="Person27" parent="Crowd" instance=ExtResource("e30")]
+[node name="Person27" parent="Crowd" instance=ExtResource("e31")]
 transform = Transform3D(-0.2239, 0, 0.97461, 0, 1, 0, -0.97461, 0, -0.2239, -101.162, 0.66, -125.725)
 
-[node name="Person28" parent="Crowd" instance=ExtResource("e30")]
+[node name="Person28" parent="Crowd" instance=ExtResource("e31")]
 transform = Transform3D(-0.99893, 0, -0.04621, 0, 1, 0, 0.04621, 0, -0.99893, -113.51, 0.66, 98.6956)
 
-[node name="Person29" parent="Crowd" instance=ExtResource("e31")]
+[node name="Person29" parent="Crowd" instance=ExtResource("e32")]
 transform = Transform3D(-0.99995, 0, -0.0098, 0, 1, 0, 0.0098, 0, -0.99995, 5.62789, 0.66, 134.199)
 
 [node name="Karts" type="Node3D" parent="."]
@@ -5625,19 +5628,19 @@ road = NodePath("../Road")
 
 [node name="RaceCamera" type="Camera3D" parent="." node_paths=PackedStringArray("road", "race", "player", "behind_player")]
 far = 750.0
-script = ExtResource("e32")
+script = ExtResource("e33")
 road = NodePath("../Road")
 race = NodePath("../Race")
 player = NodePath("../Player")
 behind_player = NodePath("../FollowCamera")
 
 [node name="RocketStart" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e33")
+script = ExtResource("e34")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="RaceText" type="CanvasLayer" parent="." node_paths=PackedStringArray("race", "camera", "player")]
-script = ExtResource("e34")
+script = ExtResource("e35")
 race = NodePath("../Race")
 camera = NodePath("../RaceCamera")
 player = NodePath("../Player")
@@ -5675,11 +5678,11 @@ offset_left = 26.0
 offset_top = 14.0
 offset_right = 300.0
 offset_bottom = 94.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 72
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5694,11 +5697,11 @@ offset_left = -300.0
 offset_top = 16.0
 offset_right = 300.0
 offset_bottom = 56.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 28
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5713,11 +5716,11 @@ offset_left = -500.0
 offset_top = -180.0
 offset_right = 500.0
 offset_bottom = -50.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 92
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5732,11 +5735,11 @@ offset_left = -500.0
 offset_top = 60.0
 offset_right = 500.0
 offset_bottom = 110.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 32
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5751,11 +5754,11 @@ offset_left = -500.0
 offset_top = -66.0
 offset_right = 500.0
 offset_bottom = -10.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 30
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5781,11 +5784,11 @@ offset_left = 48.0
 offset_top = -220.0
 offset_right = 900.0
 offset_bottom = -130.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 84
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
@@ -5800,17 +5803,17 @@ offset_left = 52.0
 offset_top = -134.0
 offset_right = 900.0
 offset_bottom = -94.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 32
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
-[node name="Standings" parent="RaceText" instance=ExtResource("e37")]
+[node name="Standings" parent="RaceText" instance=ExtResource("e38")]
 anchor_left = 0.0
 anchor_right = 0.0
 anchor_top = 0.0
@@ -5842,18 +5845,18 @@ offset_left = 44.0
 offset_top = -268.0
 offset_right = 734.0
 offset_bottom = -198.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 text = "Results"
 
-[node name="Board" parent="RaceText/Results" instance=ExtResource("e38")]
+[node name="Board" parent="RaceText/Results" instance=ExtResource("e39")]
 anchor_left = 0.0
 anchor_right = 0.0
 anchor_top = 0.5
@@ -5872,33 +5875,33 @@ offset_left = 46.0
 offset_top = 186.0
 offset_right = 730.0
 offset_bottom = 262.0
-theme = ExtResource("e36")
+theme = ExtResource("e37")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e35")
+theme_override_fonts/font = ExtResource("e36")
 theme_override_font_sizes/font_size = 24
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
 [node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e39")
+script = ExtResource("e40")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e40")
+stream = ExtResource("e41")
 
 [node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e41")
+stream = ExtResource("e42")
 
 [node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e42")
+stream = ExtResource("e43")
 
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e43")
+stream = ExtResource("e44")

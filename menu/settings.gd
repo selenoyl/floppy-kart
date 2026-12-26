@@ -11,6 +11,8 @@ static var mouse_speed := 1.0
 static var volume := 0.8
 static var flip_look := false
 static var fullscreen := false
+## For slower PCs: no shadows, and the world is drawn a bit coarser.
+static var low_detail := false
 ## How many AI racers join in.
 static var robots := MOST_ROBOTS
 static var laps := USUAL_LAPS
@@ -26,6 +28,7 @@ static func load_saved() -> void:
 	flip_look = bool(file.get_value("look", "flip", false))
 	volume = clampf(float(file.get_value("sound", "volume", 0.8)), 0.0, 1.0)
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
+	low_detail = bool(file.get_value("screen", "low_detail", false))
 	robots = clampi(int(file.get_value("race", "robots", MOST_ROBOTS)), 0, MOST_ROBOTS)
 	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
 
@@ -38,6 +41,7 @@ static func save() -> void:
 	file.set_value("look", "flip", flip_look)
 	file.set_value("sound", "volume", volume)
 	file.set_value("screen", "fullscreen", fullscreen)
+	file.set_value("screen", "low_detail", low_detail)
 	file.set_value("race", "robots", robots)
 	file.set_value("race", "laps", laps)
 	file.save(FILE)
@@ -45,6 +49,12 @@ static func save() -> void:
 
 static func apply_sound() -> void:
 	AudioServer.set_bus_volume_linear(0, volume)
+
+
+static func apply_detail(tree: SceneTree) -> void:
+	tree.root.scaling_3d_scale = 0.7 if low_detail else 1.0
+	for light: DirectionalLight3D in tree.root.find_children("*", "DirectionalLight3D", true, false):
+		light.shadow_enabled = not low_detail
 
 
 static func apply_screen() -> void:
