@@ -93,7 +93,7 @@ func _test_jet_kart() -> void:
 		highest = maxf(highest, _kart.global_position.y)
 		fastest = maxf(fastest, _kart.linear_velocity.length())
 	_check("a jetpack lifts a kart", highest > 3.0 and highest < 16.0 and fastest > 12.0, "%.1f m up, %.1f m/s" % [highest, fastest])
-	await _wait(5.0)
+	await _wait(13.0)
 	_check("and burns out", not _player.is_jetting)
 
 
@@ -111,7 +111,7 @@ func _test_jet_on_foot() -> void:
 		await physics_frame
 		highest = maxf(highest, _player.torso.global_position.y)
 	_check("a jetpack flies on foot", highest > 3.0 and _player.global_position.distance_to(start) > 10.0, "%.1f m up, %.1f m away" % [highest, _player.global_position.distance_to(start)])
-	await _wait(5.0)
+	await _wait(16.0)
 	_check("and ends", not _player.is_jetting and _player.torso.global_position.y < 3.0)
 
 

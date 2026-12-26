@@ -138,8 +138,22 @@ text = "Choose a level"
 [node name="LabTrack" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Lab track"
+text = "Crash Lab"
 alignment = 0
+
+[node name="GolfTrack" type="Button" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mini golf"
+alignment = 0
+
+[node name="HowToOpen" type="Label" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Finish a race on Crash Lab to open it"
 
 [node name="BreakRoom" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true

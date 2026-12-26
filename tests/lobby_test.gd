@@ -46,8 +46,8 @@ func _in_lobby() -> void:
 	_game._open_lobby_page()
 	_check("Esc shows the race settings", menu.visible)
 	menu.lobby_edited.emit(1, -2, 3)
-	await _until(func() -> bool: return _link.notes.get("level", "") == "Test area", 5.0)
-	_check("the guest sees what the host picks", _link.notes.get("level", "") == "Test area" and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
+	await _until(func() -> bool: return _link.notes.get("level", "") == Tracks.NAMES[_game.online.level], 5.0)
+	_check("the guest sees what the host picks", _game.online.level != 0 and _link.notes.get("level", "") == Tracks.NAMES[_game.online.level] and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
 	_check("but can't start or change it", not _link.notes.get("can_start", true))
 
 
@@ -63,7 +63,7 @@ func _host_plays(_me: Node, guest: Node) -> void:
 	_check("after the results, back to the Break Room", _game._level == null and _game._room != null and _shown_members() == 2 and _game.online.members.size() == 2)
 	await _until(func() -> bool: return _link.notes.get("rounds", 0) == 1 and _link.notes.get("points", 0) == 12, 5.0)
 	_check("the guest comes along, and sees the points", _link.notes.get("points", 0) == 12)
-	_game.online.level = 1
+	_game.online.level = 2
 	_game.get_node("StartMenu").start.emit()
 	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 10.0)
 	_check("and everyone can play again", _players().size() == 2)

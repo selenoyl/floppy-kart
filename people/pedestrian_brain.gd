@@ -301,7 +301,7 @@ func _go_joyriding(delta: float) -> void:
 	_dummy.is_angry = false
 	kart.steer = clampf(road.turn_needed(kart, sin(_joyride * 2.0) * 4.0) * 2.5, -1.0, 1.0)
 	kart.throttle = 0.8
-	if _joyride > JOYRIDE_SECONDS and not road.is_in_corkscrew(road.distance_along(kart.global_position)):
+	if _joyride > JOYRIDE_SECONDS and not road.is_in_stunt(road.distance_along(kart.global_position)):
 		_dummy.flop()
 
 

@@ -11,7 +11,7 @@ const SECONDS_BETWEEN_SAVES := 30.0
 const BIG := 20
 const ROCKET_SECONDS := 0.5
 const THEFT_SECONDS := 1.5
-const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins"]
+const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes"]
 
 var _level: Level
 var _me: Dummy
@@ -198,7 +198,12 @@ func _watch_race() -> void:
 	if _phase != Race.Phase.RESULTS or mine == null or mine.finished_at < 0.0:
 		return
 	var count := race.racers.size()
+	var had_golf := Tracks.is_open(Tracks.GOLF)
+	if _level.has_node("Windmill"):
+		Feats.add("golf_races")
 	Feats.add("races")
+	if not had_golf and Tracks.is_open(Tracks.GOLF):
+		Feats.announce("New track: Mini golf", "It's open in the Break Room and the menu")
 	if count > 1 and mine.place == 1:
 		Feats.add("wins")
 	if count > 3 and mine.place <= 3:

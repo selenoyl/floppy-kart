@@ -86,6 +86,9 @@ func _gather() -> void:
 	wheel.set_script(null)
 	wheel.freeze = true
 	_things.add_child(wheel)
+	if level is GolfTrack:
+		_things.add_child(level.get_node("Spray").duplicate(0))
+		_things.add_child(BallRain.new_balls(1))
 	# Clothes all share one material, and jackets another.
 	var hat := MeshInstance3D.new()
 	hat.mesh = load("res://outfits/%s.res" % Outfit.thing_name(Outfit.Slot.HAT, 1).to_snake_case())

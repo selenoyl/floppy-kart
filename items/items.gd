@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT }
 
 const CRATE_REACH := 1.7
 const SPOTS_EVERY := 0.1
@@ -94,7 +94,7 @@ const BALL_SHOVE := 1.5
 const RATTLED_AT := 6.0
 const RATTLES_OFF := 1.4
 
-const JET_SECONDS := 5.0
+const JET_SECONDS := 15.0
 const JET_KART_PUSH := 15.0
 const JET_KART_CLIMB := 2.6
 
@@ -443,7 +443,7 @@ func use(dummy: Dummy, backwards := false) -> void:
 			if dummy.kart and not backwards:
 				dummy.is_fizzing = true
 				dummy.item_left = FIZZ_SECONDS
-				_boost(dummy.kart, FIZZ_SECONDS)
+				boost(dummy.kart, FIZZ_SECONDS)
 			else:
 				_throw_soda(dummy, backwards)
 		Item.Kind.GOOSE:
@@ -533,7 +533,7 @@ func _run_rope(rope: Rope, delta: float) -> void:
 	var gap := end - _start_of(rope.from)
 	if gap.length() < ROPE_ENDS_AT:
 		if rope.from.kart and rope.to:
-			_boost(rope.from.kart, SLINGSHOT_SECONDS)
+			boost(rope.from.kart, SLINGSHOT_SECONDS)
 		_cut(rope)
 		return
 	_pull_rope(rope)
@@ -708,7 +708,7 @@ func _blow_strength(from: Vector3, way: Vector3, at: Vector3) -> float:
 	return 1.0 - 0.6 * gap.length() / BLOW_RANGE
 
 
-func _boost(kart: Kart, seconds: float) -> void:
+func boost(kart: Kart, seconds: float) -> void:
 	kart.boost(Kart.Boost.ITEM, seconds)
 	if _level.sync:
 		happen(Event.BOOST, Vector3(seconds, 0, 0), get_tree().get_nodes_in_group("karts").find(kart))
@@ -945,7 +945,7 @@ func _set_off_airbag(dummy: Dummy) -> void:
 	happen(Event.AIRBAG, at)
 	_throw_back(at, dummy, 1.15, AIRBAG_THROWS_OUT)
 	if dummy.kart:
-		_shove(dummy.kart, dummy.kart.up * AIRBAG_HOP)
+		shove(dummy.kart, dummy.kart.up * AIRBAG_HOP)
 	else:
 		dummy.knock_out(Vector3.UP * 11.0)
 
@@ -958,7 +958,7 @@ func _throw_back(at: Vector3, but: Dummy, strength: float, throws_out: float) ->
 			continue
 		if kart.driver and kart.global_position.distance_to(at) < throws_out:
 			kart.driver.knock_out(kart.linear_velocity * 0.6 + push)
-		_shove(kart, push)
+		shove(kart, push)
 		kart.dent(0.4)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _bang_push(at, dummy.torso.global_position) * strength
@@ -972,7 +972,7 @@ func _throw_back(at: Vector3, but: Dummy, strength: float, throws_out: float) ->
 
 
 ## Changes a kart's speed at once, on the PC that drives it too.
-func _shove(kart: Kart, push: Vector3) -> void:
+func shove(kart: Kart, push: Vector3) -> void:
 	kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push)
 	if _level.sync:
 		happen(Event.SHOVE, push, get_tree().get_nodes_in_group("karts").find(kart))
@@ -1030,7 +1030,7 @@ func _knock_pins(ball: Thing, speed: Vector3) -> void:
 			kart.driver.is_wrapped = false
 		else:
 			kart.pop_wheel()
-		_shove(kart, speed * 0.25 + aside + kart.up * 6.0)
+		shove(kart, speed * 0.25 + aside + kart.up * 6.0)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.kart == null and dummy not in ball.hits and dummy.torso.global_position.distance_to(at) < BOWLING_REACH:
 			ball.hits.append(dummy)
@@ -1051,7 +1051,7 @@ func _roll(ball: Node3D, step: Vector3) -> void:
 func _leap(dummy: Dummy) -> void:
 	happen(Event.SPROING, _start_of(dummy))
 	if dummy.kart:
-		_shove(dummy.kart, dummy.kart.up * LEAP - dummy.kart.global_basis.z * LEAP_FORWARD)
+		shove(dummy.kart, dummy.kart.up * LEAP - dummy.kart.global_basis.z * LEAP_FORWARD)
 		_leaps[dummy.kart] = 0.0
 	else:
 		dummy.velocity.y = LEAP
@@ -1081,7 +1081,7 @@ func _mend(kart: Kart) -> void:
 	kart.dents = -TOUGHNESS
 	happen(Event.FIXED, kart.global_position + Vector3.UP)
 	if kart.driver:
-		_boost(kart, REPAIR_BOOST_SECONDS)
+		boost(kart, REPAIR_BOOST_SECONDS)
 
 
 func _punch_with_glove(dummy: Dummy) -> void:
@@ -1097,7 +1097,7 @@ func _punch_with_glove(dummy: Dummy) -> void:
 		var push := ((rope.to.global_position - _start_of(dummy)).normalized() + Vector3.UP * 0.35) * GLOVE_SPEED
 		if rope.to.driver:
 			rope.to.driver.knock_out(rope.to.linear_velocity * 0.6 + push)
-		_shove(rope.to, push * 0.7)
+		shove(rope.to, push * 0.7)
 		rope.to.dent(0.7)
 		happen(Event.GLOVE, rope.to.global_position + Vector3.UP * 0.5)
 	elif victim:
@@ -1233,10 +1233,10 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var gap := kart.global_position - from
 		if kart != dummy.kart and gap.length() < BLAST_RANGE and gap.normalized().dot(way) > BLAST_AIM:
-			_shove(kart, way * BLAST_SPEED * 0.6)
+			shove(kart, way * BLAST_SPEED * 0.6)
 			kart.dent(0.5)
 	if dummy.kart:
-		_shove(dummy.kart, -way * BLAST_RECOIL * 0.6)
+		shove(dummy.kart, -way * BLAST_RECOIL * 0.6)
 		return
 	dummy.velocity -= way * BLAST_RECOIL
 	dummy.velocity.y += 2.0
@@ -1351,7 +1351,7 @@ func _rattle(kart: Kart, way: Vector3, shot: Shot) -> void:
 		_level.feats.credit(shot.by, "kart_balls")
 	if kart.driver and kart.driver.is_wrapped:
 		return
-	_shove(kart, way * BALL_SHOVE)
+	shove(kart, way * BALL_SHOVE)
 	if kart.driver == null:
 		return
 	_rattled[kart] = _rattled.get(kart, 0.0) + 1.0

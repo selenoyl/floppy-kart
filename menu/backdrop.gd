@@ -44,7 +44,7 @@ func _ready() -> void:
 			$Driver.look = Wallet.look
 			$Driver.get_in($Kart)
 		Scene.RACE:
-			_add_level("res://levels/lab_track.tscn")
+			_add_level(Tracks.SCENES[Tracks.GOLF if Tracks.is_open(Tracks.GOLF) and randf() < 0.5 else Tracks.LAB])
 		Scene.BAR:
 			_add_level("res://breakroom/break_room.tscn")
 			_level.player.place_at(Vector3(6.1, 0.05, -5.3), -0.5)

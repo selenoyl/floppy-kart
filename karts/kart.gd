@@ -64,7 +64,7 @@ const FULL_DENT_SPEED := 22.0
 const SECONDS_BETWEEN_DENTS := 0.5
 const MOST_WHEELS_OFF := 2
 ## A spare turns up after this long.
-const WHEEL_SECONDS := 15.0
+const WHEEL_SECONDS := 45.0
 const SPEED_PER_WHEEL_OFF := 0.12
 const SAG := 0.17
 const LIMP_PULL := 0.09
@@ -73,6 +73,9 @@ const LIMP_WOBBLE := 0.26
 const SLIP_SECONDS := 1.1
 const SLIP_SPIN := 8.5
 const SLIP_GRIP := 0.12
+## In sand, karts without a boost are held to this share of their top speed.
+const SAND_SPEED := 0.42
+const SAND_BRAKING := 16.0
 ## How long the kart remembers scraping a wall.
 const SCRAPE_SECONDS := 0.35
 ## How fast the nose swings away from a wall it is pushed against.
@@ -177,6 +180,9 @@ var _steering_at_rest := Basis.IDENTITY
 var _steered := 0.0
 var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
+## Set by the level every step.
+var is_in_sand := false
+
 var _until_dent := 0.0
 var _until_wheel := 0.0
 var _slip_left := 0.0
@@ -460,7 +466,7 @@ func _stick(ground_normal: Vector3, delta: float) -> void:
 		return ground != null and ground.is_in_group(TrackRoad.STICKY))
 	var above := Vector3.ZERO
 	if not is_on_sticky and wheels_on_ground == 0 and _sticky_left > 0.0 and road:
-		above = road.up_in_corkscrew(global_position)
+		above = road.up_in_stunt(global_position)
 	_sticky_left = STICKY_SECONDS if is_on_sticky or above != Vector3.ZERO else _sticky_left - delta
 	if _sticky_left <= 0.0 or linear_velocity.length() < SLOWEST_STICKING:
 		up = Vector3.UP
@@ -603,7 +609,12 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	elif throttle < 0.0:
 		target = stats.reverse_speed * throttle
 		rate = stats.braking if speed > 0.5 else acceleration
-	if wheels_off:
+	if is_in_sand and boost_left <= 0.0:
+		target *= SAND_SPEED
+		if absf(speed) > absf(target):
+			rate = SAND_BRAKING
+	# Boosts make up for it, or nobody would make a jump until the spare turns up.
+	if wheels_off and boost_left <= 0.0:
 		target *= 1.0 - SPEED_PER_WHEEL_OFF * wheels_lost()
 	var change := move_toward(speed, target, rate * delta) - speed
 	var push := forward * change / delta

@@ -42,7 +42,7 @@ If the game runs slowly, turn on **Low detail** in Settings. It also turns off t
 
 ## Race
 
-Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots, unless
+Pick **Single player**, then **Crash Lab**. The race starts by itself: 2 laps against 7 robots, unless
 you pick other numbers. Up to 20 can race, players and robots together. With more than 8 they line up three
 abreast, and it takes about twice the work of a race of 8, so turn the number down if the game slows. Online, the host picks them in the lobby and presses Start.
 Hit the accelerator right on GO for a boost. Hold it down too early and the engine chokes.
@@ -51,12 +51,13 @@ one on top makes you faster.
 Hop just as you leave a ramp to do a trick, which gives a boost when you land.
 Come up short on the big jump and the net throws you back to try again.
 Cutting the course counts, as long as you skip less than half a lap at a time.
+Finish a race on Crash Lab and **Mini golf** opens. Online, it goes by what the host has opened.
 Points add up from race to race: 15 for 1st, then 12, 10, 8, 6, 4, 2 and 1.
 If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
 
 Every hard bump dents your kart. Enough of them and a wheel pops off: the kart is slower, pulls to one
-side and wobbles until a spare turns up after 15 seconds, or you use a toolbox.
+side and wobbles until a spare turns up after 45 seconds, or you use a toolbox.
 
 ## People beside the track
 
@@ -204,6 +205,19 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --path . -s tests/online_race_test.gd
     godot --headless --path . -s tests/online_race_test.gd -- lag
 
+## The mini golf track
+
+Finishing a race on Crash Lab opens it (`menu/tracks.gd`). Everything on it is in `golf/`.
+
+- **Sand** slows you to a crawl, unless you're boosting.
+- **The loop** needs no run-up, but don't stop at the top.
+- **The windmill**'s blades swat whatever is under them.
+- **Giant balls** roll across the road in three places. The signs say "Fore!" for a reason.
+- **The holes** are pipes. The green flag comes out further ahead and the red one further back. They swap every
+  11 seconds.
+- **The pond** throws you back if you miss the jump.
+- A malfunction here makes the ball machine overflow.
+
 ## The lab track
 
 `levels/track_road.gd` builds the road from its curve. `jump_from` and `jump_to` are the ends of the gap in the big jump. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
@@ -229,7 +243,7 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Boxing glove | Knocks the driver ahead out of their kart | Short reach |
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps | For everyone |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the test area the floor thumps, and at mini golf it rains balls | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.
@@ -237,7 +251,7 @@ what can go wrong; each level picks one with `malfunction_kind()`.
 - **Tennis ball gun** and **nut blunderbuss**: they work from the driver's seat too. Move the mouse to look and
   aim. Enough tennis balls in a row spin a kart out. Out here they run empty.
 - **Jetpack**: left click lights it and there is no off switch. On foot you go where you look, and hitting a wall
-  ends it. In a kart, the kart comes along.
+  ends it. In a kart, the kart comes along. It burns for 15 seconds.
 
 After changing an item's model, `godot --path . -s tools/make_icons.gd` takes its picture again.
 

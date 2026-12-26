@@ -11,6 +11,7 @@ const TRICK_CHANCE := 0.5
 const WIDEST_LANE := 5.2
 ## Looks for traffic once in this many steps.
 const STEPS_BETWEEN_LOOKS := 4
+const NUISANCE_NOTICED := 32.0
 const KART_GAP := 13.0
 const KART_WIDTH := 2.0
 const STUCK_SPEED := 1.5
@@ -212,7 +213,7 @@ func _make_peace() -> void:
 func _is_good_spot(kart: Kart) -> bool:
 	var distance := road.distance_along(kart.global_position)
 	var ahead := distance + 50.0
-	return kart.wheels_on_ground > 2 and not road.is_near_jump(distance, 110.0) and not road.is_in_corkscrew(distance) and not road.is_in_corkscrew(ahead)
+	return kart.wheels_on_ground > 2 and not road.is_near_jump(distance, 110.0) and not road.is_in_stunt(distance) and not road.is_in_stunt(ahead)
 
 
 func _drive(kart: Kart, delta: float) -> void:
@@ -226,7 +227,7 @@ func _drive(kart: Kart, delta: float) -> void:
 	if road.is_near_jump(distance, JUMP_NOTICED):
 		# Lines up with the boost pads and doesn't fool around.
 		_lane = clampf(_lane, -JUMP_LANE, JUMP_LANE)
-	elif not road.is_in_corkscrew(distance):
+	elif not road.is_in_stunt(distance):
 		_make_mistakes(kart, delta)
 	_do_tricks(kart)
 	_get_unstuck(kart, speed, delta)
@@ -258,6 +259,11 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 		if ahead > 0.0 and ahead < KART_GAP and is_in_way and other.linear_velocity.length() < kart.linear_velocity.length() + 1.0:
 			var side := 1.0 if them.x < 0.0 else -1.0
 			_lane = clampf(them.x + side * (KART_WIDTH + 0.6), -WIDEST_LANE, WIDEST_LANE)
+			_lane_time = 1.0
+	for nuisance in road.nuisances:
+		if fposmod(nuisance.x - distance, road.length) < NUISANCE_NOTICED and absf(_lane - nuisance.y) < nuisance.z + KART_WIDTH / 2.0:
+			# Past it on the roomier side.
+			_lane = clampf(nuisance.y + (nuisance.z + KART_WIDTH) * (1.0 if nuisance.y < 0.0 else -1.0), -WIDEST_LANE, WIDEST_LANE)
 			_lane_time = 1.0
 	# Even robots know better than to hit Subject Zero.
 	for person in level.crowd.people:
@@ -307,7 +313,7 @@ func _use_item(delta: float) -> void:
 		Item.Kind.BOWLING:
 			is_good = gap > 6.0 and ahead != null
 		Item.Kind.SPRING:
-			is_good = gap < 12.0 and not road.is_in_corkscrew(road.distance_along(_dummy.kart.global_position))
+			is_good = gap < 12.0 and not road.is_in_stunt(road.distance_along(_dummy.kart.global_position))
 		Item.Kind.TOOLBOX:
 			is_good = _dummy.kart.wheels_off != 0
 		Item.Kind.GLOVE:

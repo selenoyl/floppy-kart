@@ -51,6 +51,7 @@ func _test_tour() -> void:
 
 func _test_rocket_start() -> void:
 	var went := {}
+	var is_choking := false
 	# Pressed this long into the countdown, so 3.0 is GO.
 	for wait: float in [0.0, 1.3, 2.2, 3.1, 3.6]:
 		_race._go_to(RESULTS)
@@ -68,10 +69,13 @@ func _test_rocket_start() -> void:
 			await physics_frame
 		await _wait(0.8)
 		went[wait] = start.distance_to(_kart.global_position)
+		if wait == 0.0:
+			is_choking = _box.get_node("RocketStart").is_choking(_kart)
 		Input.action_release("accelerate")
 	_check("good timing gives a rocket start", went[2.2] > went[1.3] * 1.3 and went[3.1] > went[1.3] * 1.3, "just before %.1f m, right on GO %.1f m, neither %.1f m" % [went[2.2], went[3.1], went[1.3]])
 	_check("being slow off the line doesn't", went[3.6] < went[3.1] * 0.75, "%.1f m" % went[3.6])
-	_check("too early chokes the engine", went[0.0] < went[1.3] * 0.5, "%.1f m" % went[0.0])
+	# Whoever is behind may still bump it along.
+	_check("too early chokes the engine", is_choking and went[0.0] < went[1.3], "%.1f m" % went[0.0])
 
 
 func _test_finish() -> void:

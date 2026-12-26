@@ -52,6 +52,11 @@ const STICKY := "sticky"
 ## Where the road rolls over, in metres along it. It should be straight there.
 @export var corkscrew_from := 0.0
 @export var corkscrew_to := 0.0
+## Where the curve goes round a loop-the-loop.
+@export var loop_from := 0.0
+@export var loop_to := 0.0
+## Where the walls have gaps in them, from and to, in metres along the road.
+@export var openings: Array[Vector2] = []
 ## A gap in the road to jump over, in metres along it.
 @export var jump_from := 0.0
 @export var jump_to := 0.0
@@ -65,10 +70,16 @@ const STICKY := "sticky"
 ## Lights along the tops of the walls.
 @export var led_material: Material
 
+## Things on the road that robots would rather drive around, each as metres
+## along, metres to the right of the middle, and half its width.
+var nuisances: Array[Vector3] = []
 var length := 0.0
 ## From the middle to the wall.
 var edge := 0.0
 
+## What stays to the right all the way round the loop.
+var _loop_right := Vector3.RIGHT
+var _stunts: Array[Vector2] = []
 var _known := {}
 var _known_at := -1
 var _body: StaticBody3D
@@ -113,24 +124,27 @@ func has_on_it(point: Vector3) -> bool:
 
 ## How wide the road is here, compared to usual.
 func width_share(distance: float) -> float:
-	return lerpf(1.0, TWIST_WIDTH, _lift_at(fposmod(distance, length)))
+	return lerpf(1.0, TWIST_WIDTH, _tightness(fposmod(distance, length)))
 
 
-## Karts put down inside the corkscrew or right before the jump would just fall
+## Karts put down inside a stunt or right before the jump would just fall
 ## off, so this gives a spot in front of it instead. Other distances stay as they
 ## are.
 func before_stunts(distance: float) -> float:
 	distance = fposmod(distance, length)
 	if has_jump() and distance > jump_from - RAMP_LENGTH - RUN_UP and distance < jump_to + 2.0:
 		return jump_from - RAMP_LENGTH - RUN_UP
-	return corkscrew_from - TWIST_APPROACH if _lift_at(distance) > 0.0 else distance
+	for stunt in _stunts:
+		if _tightness_of(stunt, distance) > 0.0:
+			return stunt.x - TWIST_APPROACH
+	return distance
 
 
-## How far ahead to aim at this speed. Aiming far through the corkscrew would
+## How far ahead to aim at this speed. Aiming far through a stunt would
 ## point at road that faces another way.
 func look_ahead(distance: float, speed: float) -> float:
 	var ahead := 7.0 + speed * 0.45
-	return minf(ahead, 11.0) if is_in_corkscrew(distance) else ahead
+	return minf(ahead, 11.0) if is_in_stunt(distance) else ahead
 
 
 ## How far a kart must turn, in radians, to follow the road so many metres to
@@ -150,15 +164,26 @@ func is_near_jump(distance: float, ahead: float) -> bool:
 	return has_jump() and distance > jump_from - ahead and distance < jump_to
 
 
-func is_in_corkscrew(distance: float) -> bool:
-	return _lift_at(fposmod(distance, length)) > 0.0
+## The corkscrew and the loop, where there are any, each as from and to.
+func stunts() -> Array[Vector2]:
+	return _stunts
 
 
-## Which way is up for something flying just over the corkscrew, or zero for
+## Where the road is sticky, and may be upside down.
+func is_in_stunt(distance: float) -> bool:
+	return _tightness(fposmod(distance, length)) > 0.0
+
+
+## Whether the walls are missing here.
+func is_open(distance: float) -> bool:
+	return openings.any(func(opening: Vector2) -> bool: return distance >= opening.x - 0.001 and distance < opening.y - 0.001)
+
+
+## Which way is up for something flying just over a stunt, or zero for
 ## anything that isn't.
-func up_in_corkscrew(point: Vector3) -> Vector3:
+func up_in_stunt(point: Vector3) -> Vector3:
 	var distance := distance_along(point)
-	if not is_in_corkscrew(distance):
+	if not is_in_stunt(distance):
 		return Vector3.ZERO
 	var frame := place_on(distance)
 	var local := frame.affine_inverse() * point
@@ -166,7 +191,7 @@ func up_in_corkscrew(point: Vector3) -> Vector3:
 	return frame.basis.y if is_over else Vector3.ZERO
 
 
-## Keeps karts that bounce in the corkscrew from missing the road, which has
+## Keeps karts that bounce in a stunt from missing the road, which has
 ## twisted away by the time they come down.
 func pull_to_middle(point: Vector3) -> Vector3:
 	var frame := place_on(distance_along(point))
@@ -176,9 +201,19 @@ func pull_to_middle(point: Vector3) -> Vector3:
 
 ## 0 on normal road, rising to 1 for the whole corkscrew.
 func _lift_at(distance: float) -> float:
-	if corkscrew_to <= corkscrew_from:
-		return 0.0
-	var outside := maxf(corkscrew_from - distance, distance - corkscrew_to)
+	return _tightness_of(Vector2(corkscrew_from, corkscrew_to), distance) if corkscrew_to > corkscrew_from else 0.0
+
+
+## The same for the corkscrew and the loop, which are both narrow.
+func _tightness(distance: float) -> float:
+	var most := 0.0
+	for stunt in _stunts:
+		most = maxf(most, _tightness_of(stunt, distance))
+	return most
+
+
+func _tightness_of(stunt: Vector2, distance: float) -> float:
+	var outside := maxf(stunt.x - distance, distance - stunt.y)
 	return smoothstep(TWIST_APPROACH, 0.0, maxf(outside, 0.0))
 
 
@@ -215,7 +250,11 @@ func _frame(distance: float) -> Transform3D:
 		to = minf(to, jump_from)
 	elif has_jump() and distance >= jump_to:
 		from = maxf(from, minf(jump_to, distance - 0.01))
-	var frame := Transform3D(Basis.looking_at(_middle_at(to) - _middle_at(from)), _middle_at(distance))
+	var way := (_middle_at(to) - _middle_at(from)).normalized()
+	if loop_to > loop_from and distance > loop_from and distance < loop_to:
+		var above := _loop_right.cross(way).normalized()
+		return Transform3D(Basis(way.cross(above), above, -way), _middle_at(distance))
+	var frame := Transform3D(Basis.looking_at(way), _middle_at(distance))
 	var lift := _lift_at(distance)
 	if lift > 0.0:
 		var middle := frame.origin + Vector3.UP * (TWIST_LIFT * lift + TWIST_RADIUS)
@@ -229,6 +268,12 @@ func _rebuild() -> void:
 		return
 	length = curve.get_baked_length()
 	_known.clear()
+	_stunts.clear()
+	if corkscrew_to > corkscrew_from:
+		_stunts.append(Vector2(corkscrew_from, corkscrew_to))
+	if loop_to > loop_from:
+		_stunts.append(Vector2(loop_from, loop_to))
+		_loop_right = (curve.sample_baked(loop_from) - curve.sample_baked(loop_from - 1.0)).cross(Vector3.UP).normalized()
 	if _body:
 		_body.queue_free()
 		_sticky_body.queue_free()
@@ -253,7 +298,7 @@ func _rebuild() -> void:
 		_add_strip(_outline(side, [Vector2(kerb, kerb_height), Vector2(edge, kerb_height)]), sidewalk_material, true)
 		_add_strip(_outline(side, [
 			Vector2(edge, kerb_height), Vector2(edge, top), Vector2(outer, top), Vector2(outer, -THICKNESS),
-		]), wall_material)
+		]), wall_material, false, true)
 		var inside := edge - 0.03
 		_add_lights(_outline(side, [Vector2(inside, top - 0.2), Vector2(inside, top - 0.08)]))
 		_add_bank(side, outer, top)
@@ -267,12 +312,16 @@ func _rebuild() -> void:
 ## end of the ramp and the gap.
 func _next_slice(distance: float) -> float:
 	var next := distance + SPACING
-	if _lift_at(distance) > 0.0:
+	if _tightness(distance) > 0.0:
 		next = distance + TWIST_SPACING
 	elif is_near_jump(distance, RAMP_LENGTH + 0.1):
 		next = distance + RAMP_SPACING
 	if has_jump():
 		for stop: float in [jump_from - RAMP_LENGTH, jump_from, jump_to]:
+			if distance < stop - 0.001 and next > stop:
+				next = stop
+	for opening in openings:
+		for stop: float in [opening.x, opening.y]:
 			if distance < stop - 0.001 and next > stop:
 				next = stop
 	return next
@@ -341,16 +390,16 @@ func _outline(side: float, points: Array[Vector2]) -> Array[Vector2]:
 
 ## Pulls an outline along the whole road. Where the road twists it is cut into
 ## columns, because big twisted squares would be bumpy.
-func _add_strip(outline: Array[Vector2], material: Material, is_driven_on := false) -> void:
+func _add_strip(outline: Array[Vector2], material: Material, is_driven_on := false, is_wall := false) -> void:
 	var plain := SurfaceTool.new()
 	var sticky := SurfaceTool.new()
 	plain.begin(Mesh.PRIMITIVE_TRIANGLES)
 	sticky.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var has_sticky := false
 	for i in _slices.size() - 1:
-		if _is_in_gap(i):
+		if _is_in_gap(i) or is_wall and is_open(_distances[i]):
 			continue
-		var is_twisted := is_in_corkscrew(_distances[i])
+		var is_twisted := is_in_stunt(_distances[i])
 		has_sticky = has_sticky or is_twisted and is_driven_on
 		var columns := TWIST_COLUMNS if is_twisted and is_driven_on else 1
 		for side in outline.size() - 1:
@@ -368,10 +417,10 @@ func _add_strip(outline: Array[Vector2], material: Material, is_driven_on := fal
 		_finish_strip(sticky, material, _sticky_body)
 
 
-## A point of an outline on a slice. The corkscrew has almost no kerb, because
+## A point of an outline on a slice. Stunts have almost no kerb, because
 ## leaning karts would catch on it, and taller walls.
 func _corner(slice: int, point: Vector2) -> Vector3:
-	var lift := _lift_at(_distances[slice] if slice < _slices.size() - 1 else 0.0)
+	var lift := _tightness(_distances[slice] if slice < _slices.size() - 1 else 0.0)
 	var kerb := clampf(point.y, 0.0, kerb_height)
 	var height := point.y - kerb + kerb * (1.0 - 0.9 * lift)
 	if point.y > kerb_height:
@@ -383,7 +432,7 @@ func _add_lights(outline: Array[Vector2]) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in _slices.size() - 1:
-		if _is_in_gap(i):
+		if _is_in_gap(i) or is_open(_distances[i]):
 			continue
 		_add_piece(tool, i, [
 			_corner(i, outline[0]), _corner(i + 1, outline[0]), _corner(i + 1, outline[1]), _corner(i, outline[1]),
@@ -419,6 +468,8 @@ func _add_bank(side: float, outer: float, top: float) -> void:
 		var is_low := _slices[i].origin.y + top - ground_height < TALLEST_BANK
 		# The closest road to the foot has to be this bit of it.
 		var closest := curve.get_closest_point(Vector3(foot.x, _slices[i].origin.y, foot.z))
+		is_low = is_low and not (loop_to > loop_from and _tightness_of(Vector2(loop_from, loop_to), _distances[i]) > 0.0)
+		is_low = is_low and not openings.any(func(opening: Vector2) -> bool: return _distances[i] > opening.x - 2.0 and _distances[i] < opening.y + 2.0)
 		fits.append(is_low and closest.distance_to(_slices[i].origin) < 3.0)
 	for i in _slices.size() - 1:
 		if fits[i] != fits[i + 1]:
@@ -471,7 +522,7 @@ func _add_pillars() -> void:
 	for i in floori(length / PILLAR_SPACING):
 		var frame := _frame(i * PILLAR_SPACING)
 		var height := frame.origin.y - THICKNESS - ground + 1.0
-		if height < 2.5 or is_in_corkscrew(i * PILLAR_SPACING) or _is_road_below(frame.origin) or is_near_jump(i * PILLAR_SPACING, RAMP_LENGTH):
+		if height < 2.5 or is_in_stunt(i * PILLAR_SPACING) or _is_road_below(frame.origin) or is_near_jump(i * PILLAR_SPACING, RAMP_LENGTH):
 			continue
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = BoxMesh.new()

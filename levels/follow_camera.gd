@@ -53,7 +53,11 @@ var _blend_from := Transform3D.IDENTITY
 func _ready() -> void:
 	# This moves every drawn frame, so it must not be interpolated as well.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Behind the start menu, the mouse is for the menu.
+	if owner is Level and owner.is_show:
+		set_process_unhandled_input(false)
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	snap.call_deferred()
 
 

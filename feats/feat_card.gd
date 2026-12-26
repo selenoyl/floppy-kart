@@ -50,6 +50,7 @@ func show_feat(feat: Array, is_done: bool) -> void:
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pay.add_child(coin)
+	pay.visible = feat[Feats.PAYS] > 0
 	_say(pay, str(feat[Feats.PAYS]), 19, Color.WHITE if is_done else DIM, true)
 
 

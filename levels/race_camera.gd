@@ -19,7 +19,7 @@ const ROOM_FOR_RESULTS := -2.6
 const ROOM_FOR_MENU := -1.1
 ## Flights before the grid is shown. Places are metres along the road, height
 ## above it, and metres to the right of its middle.
-const FLIGHTS := [
+var flights: Array = [
 	{from = Vector3(22, 6.5, 6), to = Vector3(84, 2.4, -3), look_from = Vector3(58, 1, 0), look_to = Vector3(125, 1.5, 0)},
 	{from = Vector3(1150, 7, -5), to = Vector3(1172, 9, 6), look_from = Vector3(1210, 3, 0), look_to = Vector3(1240, 3, 0)},
 	{from = Vector3(812, 2, 8), to = Vector3(838, 7, 7), look_from = Vector3(850, 2, -3), look_to = Vector3(880, 1, -2)},
@@ -137,9 +137,9 @@ func _go_back_to_player(delta: float) -> void:
 
 func _fly() -> void:
 	var share := race.tour_share()
-	var flying := share / (1.0 - GRID_SHARE) * FLIGHTS.size()
-	if flying < FLIGHTS.size():
-		var flight: Dictionary = FLIGHTS[int(flying)]
+	var flying := share / (1.0 - GRID_SHARE) * flights.size()
+	if flying < flights.size():
+		var flight: Dictionary = flights[int(flying)]
 		var part := fmod(flying, 1.0)
 		var from := _on_road(flight.from).lerp(_on_road(flight.to), part)
 		look_at_from_position(from, _on_road(flight.look_from).lerp(_on_road(flight.look_to), part))
@@ -223,7 +223,7 @@ func _choose_shot() -> void:
 	var distance := road.distance_along(target.global_position)
 	var ahead := distance + clampf(target.velocity.length() * 1.8, 14.0, 42.0)
 	var shots: Array[Shot] = [Shot.FRONT]
-	if not road.is_in_corkscrew(distance) and not road.is_in_corkscrew(ahead):
+	if not road.is_in_stunt(distance) and not road.is_in_stunt(ahead):
 		shots = [Shot.TRACKSIDE, Shot.TRACKSIDE, Shot.FRONT, Shot.ABOVE]
 	shots.shuffle()
 	for shot in shots:

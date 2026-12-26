@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The first thing you see: play alone, host, join, settings or quit. Also the
 ## lobby, where everyone waits for the host to start.
 
-## Levels are numbered as in Game.LEVELS.
+## Levels are numbered as in Tracks.
 signal play_alone(level: int)
 signal host
 signal join(code: String)
@@ -18,8 +18,6 @@ signal back_to_room
 
 const OPEN_TEXT := "Friends can join from anywhere."
 const CLOSED_TEXT := "Friends elsewhere may not get in, because your router didn't open up by itself. Turn on UPnP in its settings, or forward UDP port %d to %s. Or have a friend host."
-
-const LEVEL_NAMES: Array[String] = ["Lab track", "Test area"]
 
 var _join_code := ""
 
@@ -40,9 +38,10 @@ func _ready() -> void:
 	%Credit.text += "   v" + ProjectSettings.get_setting("application/config/version")
 	%PlayAlone.pressed.connect(_choose_where)
 	%Host.pressed.connect(host.emit)
-	%LabTrack.pressed.connect(play_alone.emit.bind(0))
-	%TestBox.pressed.connect(play_alone.emit.bind(1))
-	%BreakRoom.pressed.connect(play_alone.emit.bind(2))
+	%LabTrack.pressed.connect(play_alone.emit.bind(Tracks.LAB))
+	%GolfTrack.pressed.connect(play_alone.emit.bind(Tracks.GOLF))
+	%TestBox.pressed.connect(play_alone.emit.bind(Tracks.TEST_AREA))
+	%BreakRoom.pressed.connect(play_alone.emit.bind(Tracks.BREAK_ROOM))
 	%BackToRoom.pressed.connect(back_to_room.emit)
 	%WhereBack.pressed.connect(open)
 	%Fewer.pressed.connect(_change_robots.bind(-1))
@@ -120,11 +119,10 @@ func show_lobby(online: Online) -> void:
 	%LobbyCode.disabled = online.code == ""
 	%Reach.visible = is_host and online.code != ""
 	%Reach.text = OPEN_TEXT if online.is_open_to_internet else CLOSED_TEXT % [Online.PORT, online.home_address()]
-	%LobbyLevel.text = LEVEL_NAMES[online.level]
+	%LobbyLevel.text = Tracks.NAMES[online.level]
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(online.laps)
-	# The test area has no race.
-	%LobbyLapsRow.visible = online.level == 0
+	%LobbyLapsRow.visible = Tracks.has_race(online.level)
 	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %StartRace]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
@@ -159,6 +157,9 @@ func _choose_where() -> void:
 	_show_page(_where, "")
 	_change_robots(0)
 	_change_laps(0)
+	%GolfTrack.disabled = not Tracks.is_open(Tracks.GOLF)
+	%HowToOpen.visible = %GolfTrack.disabled
+	%HowToOpen.text = Tracks.TO_OPEN[Tracks.GOLF] + " to open it"
 	%LabTrack.grab_focus()
 
 

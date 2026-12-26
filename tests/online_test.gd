@@ -15,9 +15,9 @@ var _notes := {}
 var _notes_file := "user://online_test_%d.json" % _port
 
 
-## Which level to play, numbered as in Game.LEVELS.
+## Which level to play, numbered as in Tracks.
 func _level() -> int:
-	return 1
+	return Tracks.TEST_AREA
 
 
 ## Tests running at the same time need different ports.

@@ -14,6 +14,8 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/blast.wav"), preload("res://sounds/plunk.wav"), preload("res://sounds/nope.wav"), preload("res://sounds/nope.wav"),
 	preload("res://sounds/pop.wav"), preload("res://sounds/pop.wav"),
 	preload("res://sounds/donk.wav"), preload("res://sounds/splat.wav"), preload("res://sounds/ignite.wav"), null,
+	preload("res://sounds/strike.wav"), preload("res://sounds/splash.wav"), preload("res://sounds/plunk.wav"),
+	preload("res://sounds/thwop.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -40,6 +42,10 @@ const WORDS := {
 	Items.Event.SQUAWK: ["SQUEAK!", "BAWK!", "HONK?"],
 	Items.Event.GLUED: ["STUCK!", "BEST FRIENDS!", "BONDED FOR LIFE!", "THAT'S NOT COMING OFF!"],
 	Items.Event.IGNITE: ["LIFTOFF!", "BAD IDEA!", "NO LICENSE!", "WHERE ARE THE BRAKES?"],
+	Items.Event.SWATTED: ["SWATTED!", "MIND THE BLADES!", "RETURN TO SENDER!", "THWACK!"],
+	Items.Event.SPLASH: ["SPLASH!", "WATER HAZARD!", "PLUS ONE STROKE!", "BLOOP!"],
+	Items.Event.HOLED: ["PLUNK!", "HOLE IN ONE!", "SUNK IT!"],
+	Items.Event.SPAT: ["PTOOEY!", "FOOMP!", "SPECIAL DELIVERY!"],
 	Items.Event.FIXED: ["GOOD AS NEW-ISH!", "NOT TO CODE!"],
 }
 ## No point in showing the small stuff to people further away than this.
@@ -69,10 +75,10 @@ func show_event(what: Items.Event, which := -1) -> void:
 		tween.tween_callback($Flash.hide)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
-		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG]
-		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE] or what == Items.Event.SHOT and not Items.is_ball_shot(which) or what == Items.Event.IGNITE
+		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG, Items.Event.SWATTED]
+		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE, Items.Event.SPAT] or what == Items.Event.SHOT and not Items.is_ball_shot(which) or what == Items.Event.IGNITE
 		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.WHEEL, Items.Event.SPROING, Items.Event.FIXED]
-		$Cream.emitting = what == Items.Event.SPLAT
+		$Cream.emitting = what in [Items.Event.SPLAT, Items.Event.SPLASH]
 		$Bolts.emitting = what in [Items.Event.WHEEL, Items.Event.FIXED]
 	if what == Items.Event.AIRBAG:
 		_puff_up()

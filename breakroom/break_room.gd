@@ -27,7 +27,8 @@ var _pages: Array[StandPage] = []
 var _incidents := 0
 var _was_down := {}
 
-@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/TestArea]
+## As Tracks numbers them.
+@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/TestArea]
 @onready var _sign: Label3D = $Incidents/Count
 
 
@@ -47,6 +48,7 @@ func _ready() -> void:
 	$Bartender/Brain.free()
 	super()
 	_shop.place = $Wardrobe
+	_show_locks()
 	_pages = [_shop, $Jukebox.page]
 	for page in _pages:
 		add_child(page)
@@ -101,7 +103,7 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server() or _has_left:
 		return
 	for i in _doors.size():
-		if _doors[i].to_local(player.torso.global_position).z < -THROUGH and _is_in_tunnel(player, _doors[i]):
+		if _is_open(i) and _doors[i].to_local(player.torso.global_position).z < -THROUGH and _is_in_tunnel(player, _doors[i]):
 			_has_left = true
 			door_taken.emit(i)
 
@@ -118,11 +120,30 @@ func _is_in_tunnel(dummy: Dummy, door: Node3D) -> bool:
 	return absf(local.x) < 1.6 and local.z < -0.4 and local.z > -7.0
 
 
+## In games online it goes by what the host has opened.
+func _is_open(which: int) -> bool:
+	if sync and not multiplayer.is_server():
+		return online.open_tracks >> which & 1
+	return Tracks.is_open(which)
+
+
+func _show_locks() -> void:
+	for i in _doors.size():
+		var is_open := _is_open(i)
+		_doors[i].get_node("Light").visible = is_open
+		_doors[i].get_node("ShutLight").visible = not is_open
+		if not is_open:
+			_doors[i].get_node("What").text = Tracks.TO_OPEN[i]
+		elif i in Tracks.TO_OPEN:
+			_doors[i].get_node("What").text = "Race"
+
+
 ## They stay up while somebody is underneath or behind.
 func _move_shutters(delta: float) -> void:
 	var leader := _leader()
-	for door in _doors:
-		var is_open := leader != null and leader.torso.global_position.distance_to(door.global_position) < DOOR_REACH
+	for i in _doors.size():
+		var door := _doors[i]
+		var is_open := _is_open(i) and leader != null and leader.torso.global_position.distance_to(door.global_position) < DOOR_REACH
 		for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 			is_open = is_open or _is_in_tunnel(dummy, door)
 		var shutter: Node3D = door.get_node("Shutter")
@@ -172,4 +193,5 @@ func _rescue_dummy(dummy: Dummy) -> void:
 
 func show_players() -> void:
 	super()
+	_show_locks()
 	_online_label.text += "\nEsc: race settings and start" if multiplayer.is_server() else "\nWaiting for the host to pick a race"

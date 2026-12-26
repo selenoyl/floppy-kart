@@ -14,7 +14,7 @@ var _link: Node
 
 
 func _level() -> int:
-	return 0
+	return int(OS.get_environment("LEVEL"))
 
 
 func _first_port() -> int:

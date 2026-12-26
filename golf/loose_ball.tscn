@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/loose_thing.gd" id="e0"]
+[ext_resource type="Material" path="res://golf/ball.tres" id="e1"]
+[ext_resource type="AudioStream" path="res://sounds/pool.wav" id="e2"]
+
+[sub_resource type="PhysicsMaterial" id="s0"]
+bounce = 0.55
+friction = 0.6
+
+[sub_resource type="SphereMesh" id="s1"]
+material = ExtResource("e1")
+radius = 0.6
+height = 1.2
+radial_segments = 20
+rings = 10
+
+[sub_resource type="SphereShape3D" id="s2"]
+radius = 0.6
+
+[node name="LooseBall" type="RigidBody3D" groups=["props"]]
+script = ExtResource("e0")
+collision_layer = 32
+collision_mask = 63
+mass = 2.0
+angular_damp = 0.6
+physics_material_override = SubResource("s0")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("s1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("s2")
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 40.0
+stream = ExtResource("e2")

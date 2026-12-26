@@ -52,6 +52,12 @@ const ALL := [
 	["glued", "Bonded", "Get superglued to someone", "glued", 1, 25],
 	["broke_it", "Have You Tried Turning It Off", "Set off a malfunction", "malfunctions", 1, 75],
 	["oops", "Out of Bounds", "Leave the building the wrong way", "falls_out", 1, 25, "?"],
+	["hole_1", "Hole in One", "Drive into a hole", "holes", 1, 25],
+	["hole_18", "Back Nine", "Go down 18 holes", "holes", 18, 150],
+	["swat", "Gone With the Windmill", "Get swatted by the windmill", "swats", 1, 25],
+	["fore", "Fore!", "Get flattened by a giant golf ball", "fores", 1, 25],
+	["splash", "Water Hazard", "End up in the pond", "splashes", 1, 25],
+	["golf_1", "Under Par", "Finish a race on the mini golf course", "golf_races", 1, 100],
 	["regular", "Regular", "Go to the Break Room 5 times", "visits", 5, 25],
 	["pool_25", "Pool Shark", "Sink 25 balls", "balls_sunk", 25, 100],
 	["pool_win", "Cleared the Table", "Win a game of pool", "pool_wins", 1, 150],
@@ -125,6 +131,11 @@ static func _set_count(what: String, amount: float) -> void:
 			Wallet.add(feat[PAYS])
 			Wallet.save()
 			save()
+
+
+## Shows a notice the way achievements are shown.
+static func announce(title: String, text: String) -> void:
+	fresh.append(["", title, text, "", 1, 0])
 
 
 ## From 0 to 1.

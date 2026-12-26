@@ -2,12 +2,6 @@ class_name Game
 extends Node
 ## Switches between the start menu and playing.
 
-const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn"]
-## The first levels are races to pick from. The Break Room comes after them.
-const RACES := 2
-const BREAK_ROOM := 2
-const PLACES: Array[String] = ["Crash Lab", "Test Area", "The Break Room"]
-
 var _level: Node
 ## The Break Room, while everyone online is in the lobby.
 var _room: BreakRoom
@@ -131,7 +125,7 @@ func _open_lobby() -> void:
 	if _backdrop:
 		_backdrop.free()
 		_backdrop = null
-	var scene := await _load(BREAK_ROOM)
+	var scene := await _load(Tracks.BREAK_ROOM)
 	if scene == null:
 		return
 	_room = scene.instantiate()
@@ -183,7 +177,7 @@ func _show_lobby() -> void:
 
 ## Host only: the arrows in the lobby.
 func _edit_lobby(level_step: int, robots_step: int, laps_step: int) -> void:
-	online.level = posmod(online.level + level_step, RACES)
+	online.level = Tracks.step(online.level, level_step)
 	Settings.robots = clampi(Settings.robots + robots_step, 0, Settings.MOST_ROBOTS)
 	Settings.laps = clampi(Settings.laps + laps_step, 1, Settings.MOST_LAPS)
 	Settings.save()
@@ -233,11 +227,11 @@ func _start_level(which: int, with_others: bool) -> void:
 ## Loads a level behind the loading screen. Returns null if something else was
 ## opened in the meantime. Tests, which draw nothing, get it at once.
 func _load(which: int) -> PackedScene:
-	var path := LEVELS[which]
+	var path := Tracks.SCENES[which]
 	if DisplayServer.get_name() == "headless":
 		return load(path)
 	var mine := _opened
-	_loading.open(PLACES[which])
+	_loading.open(Tracks.NAMES[which])
 	if path not in _scenes:
 		ResourceLoader.load_threaded_request(path, "", true)
 	while path not in _scenes:

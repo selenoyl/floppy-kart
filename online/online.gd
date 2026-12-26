@@ -39,6 +39,8 @@ var is_open_to_internet := false
 var doorway := Doorway.new()
 ## Which level the host has chosen.
 var level := 0
+## Which tracks the host has opened, as Tracks.open_ones() gives them.
+var open_tracks := 0
 ## How many AI racers the host has chosen.
 var robots := 0
 var laps := Settings.USUAL_LAPS
@@ -111,7 +113,7 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, members, points)
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, members, points, Tracks.open_ones())
 
 
 ## Host only.
@@ -221,7 +223,7 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, new_members: Dictionary, new_points: Dictionary) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, new_members: Dictionary, new_points: Dictionary, new_open: int) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	_joining_for = -1.0
@@ -232,6 +234,7 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 	is_playing = playing
 	members = new_members
 	points = new_points
+	open_tracks = new_open
 	if playing and not was_playing:
 		started.emit(level)
 	elif was_playing and not playing:

@@ -10,6 +10,8 @@ const MOST_SECONDS := 7.0
 const SPRING_BACK_SECONDS := 0.9
 
 @export var road: TrackRoad
+## Water instead of a net.
+@export var is_wet := false
 
 ## Karts and people on their way back: how long for, and whether they have
 ## cleared the ramp yet.
@@ -41,6 +43,9 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_wobble = 1.0
 	_sound.play()
+	if is_wet and multiplayer.is_server():
+		(owner as Level).items.happen(Items.Event.SPLASH, Vector3(body.global_position.x, global_position.y + 0.5, body.global_position.z), get_tree().get_nodes_in_group("karts").find(who))
+		get_tree().call_group("feats", "credit", who if who is Dummy else who.driver, "splashes")
 	if who is Kart and who.is_puppet or dummy and (dummy.is_puppet or dummy.obeys_host):
 		return
 	_flying[who] = [0.0, false]

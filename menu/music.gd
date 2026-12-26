@@ -13,6 +13,7 @@ const TITLES: Array[String] = [
 ]
 const FOR_MENU := 5
 const FOR_RACES: Array[int] = [6, 7, 8]
+const FOR_GOLF := 9
 const FOR_MESSING_ABOUT := 4
 const LOUDNESS := -5.0
 const FADE_SECONDS := 0.6
@@ -61,7 +62,9 @@ func start_for(new_level: Level) -> void:
 	level = new_level
 	if level is BreakRoom:
 		hush()
-	elif level is LabTrack:
+	elif level is GolfTrack:
+		start(FOR_GOLF)
+	elif level is RaceTrack:
 		# Never the same one twice in a row.
 		var choices := FOR_RACES.filter(func(tune: int) -> bool: return tune != _last_race_tune)
 		_last_race_tune = choices.pick_random()
@@ -71,7 +74,7 @@ func start_for(new_level: Level) -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(level) or not level is LabTrack:
+	if not is_instance_valid(level) or not level is RaceTrack:
 		return
 	var racer: Race.Racer = level._race.racer_for(level.player)
 	var is_last_lap: bool = racer != null and level._race.laps > 1 and racer.lap >= level._race.laps and racer.finished_at < 0.0
