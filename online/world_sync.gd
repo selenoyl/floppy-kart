@@ -806,6 +806,8 @@ func _show_everything() -> void:
 	if level.crowd:
 		level.crowd.show_awake(from.crowd.keys())
 		for i: int in from.crowd:
+			# What these hold isn't sent. Whatever gives them something does so on every PC.
+			from.crowd[i].item = level.crowd.people[i].item
 			_show_dummy(level.crowd.people[i], from.crowd[i], to.crowd.get(i, from.crowd[i]), share, gap)
 	for i: int in _prop_places:
 		var prop := _props[i]

@@ -13,9 +13,13 @@ const FALL_FROM := 60.0
 const RADIUS := 4.2
 const WIDEST := 5.5
 const POWER := 0.75
-## For a drill everywhere at once.
-const RAID_SHELLS := 64
-const RAID_SECONDS := 7.0
+## When the base is after the racers. Each player gets one this often, and each
+## robot less so.
+const HUNT_SECONDS := 3.2
+const ROBOT_SECONDS := 7.0
+const LEAST_BETWEEN := 0.16
+## How far off they are: a share of the way someone will go, and to the side.
+const MISSES := Vector2(0.16, 3.5)
 const RINGS := 30
 
 @export var road: TrackRoad
@@ -23,7 +27,11 @@ const RINGS := 30
 @export var zones: Array[Vector2] = []
 @export var ring: Material
 
-var _raid_time := -1.0
+var _hunt_left := 0.0
+var _until_shell := 0.0
+var _next_target := 0
+## Shells for racers, as where they land and when, by the level's clock.
+var _aimed: Array[Vector4] = []
 var _rings: Array[MeshInstance3D] = []
 var _shells: Array[MeshInstance3D] = []
 var _whistles: Array[AudioStreamPlayer3D] = []
@@ -71,9 +79,68 @@ func _piece(mesh: Mesh) -> MeshInstance3D:
 	return piece
 
 
-## A malfunction: everything they have, everywhere.
-func raid() -> void:
-	_raid_time = 0.0
+## Host only: goes after the racers for this long.
+func hunt(seconds: float) -> void:
+	_hunt_left = seconds
+	_until_shell = 1.0
+
+
+func stop() -> void:
+	_hunt_left = 0.0
+
+
+func _hunt(delta: float) -> void:
+	_hunt_left -= delta
+	_until_shell -= delta
+	if _until_shell > 0.0:
+		return
+	var prey: Array[Dummy] = []
+	var share := 0.0
+	for racer in _level._race.racers:
+		if racer.finished_at < 0.0 and is_instance_valid(racer.dummy):
+			prey.append(racer.dummy)
+			share += 1.0 / (HUNT_SECONDS if racer.id > 0 else ROBOT_SECONDS)
+	if prey.is_empty():
+		prey.append(_level.player)
+		share = 1.0 / HUNT_SECONDS
+	_until_shell = maxf(randf_range(0.7, 1.3) / share, LEAST_BETWEEN)
+	# Players come up more often, by the same shares.
+	var pick := randf() * share
+	for dummy in prey:
+		pick -= 1.0 / (ROBOT_SECONDS if dummy.has_node("Brain") else HUNT_SECONDS)
+		if pick <= 0.0:
+			_aim_at(dummy)
+			return
+
+
+## Where they will be if they carry on like this.
+func _aim_at(dummy: Dummy) -> void:
+	var speed := dummy.kart.linear_velocity if dummy.kart else dummy.velocity
+	var from := dummy.torso.global_position
+	var goal := from + speed * WARNING_SECONDS
+	if road.has_on_it(from):
+		var along := road.distance_along(from)
+		var here := road.place_on(along)
+		var pace := -speed.dot(here.basis.z) * WARNING_SECONDS
+		along += pace * (1.0 + randf_range(-MISSES.x, MISSES.x))
+		if road.is_near_jump(fposmod(along, road.length), 5.0) or road.is_in_stunt(along):
+			return
+		goal = road.place_on(along, clampf((here.affine_inverse() * from).x + randf_range(-MISSES.y, MISSES.y), -WIDEST, WIDEST)).origin
+	var ray := PhysicsRayQueryParameters3D.create(goal + Vector3.UP * 6.0, goal + Vector3.DOWN * 30.0, Dummy.WORLD)
+	var ground := get_world_3d().direct_space_state.intersect_ray(ray)
+	if ground.is_empty():
+		return
+	var shell: Vector3 = ground.position
+	_send_shell(shell)
+	if _level.sync:
+		for id: int in _level.sync.people():
+			if id != 1:
+				_send_shell.rpc_id(id, shell)
+
+
+@rpc("authority", "reliable")
+func _send_shell(place: Vector3) -> void:
+	_aimed.append(Vector4(place.x, place.y, place.z, _level.time + WARNING_SECONDS))
 
 
 func _physics_process(delta: float) -> void:
@@ -87,20 +154,25 @@ func _physics_process(delta: float) -> void:
 		for i in SHELLS:
 			var luck := _luck(round_ * 31 + i)
 			var at := lerpf(zone.x, zone.y, (i + 0.5) / SHELLS)
-			shown = _run_shell([round_, i], at, (luck * 2.0 - 1.0) * WIDEST, WARNING_SECONDS + i * BETWEEN_SHELLS, since, before, shown)
-	if _raid_time >= 0.0:
-		var before := _raid_time
-		_raid_time += delta
-		for i in RAID_SHELLS:
-			var at := road.length * (i + 0.5) / RAID_SHELLS
-			if not road.is_near_jump(at, 5.0):
-				shown = _run_shell([-1, i], at, (_luck(i) * 2.0 - 1.0) * WIDEST, WARNING_SECONDS + RAID_SECONDS * _luck(i * 7 + 3), _raid_time, before, shown)
-		if _raid_time > WARNING_SECONDS + RAID_SECONDS + 1.0:
-			_raid_time = -1.0
+			shown = _run_shell([round_, i], road.place_on(at, (luck * 2.0 - 1.0) * WIDEST, 0.06), WARNING_SECONDS + i * BETWEEN_SHELLS, since, before, shown)
+	if _hunt_left > 0.0:
+		_hunt(delta)
+	for shell: Vector4 in _aimed.duplicate():
+		shown = _run_shell([shell], _flat_on(Vector3(shell.x, shell.y, shell.z)), shell.w, time, _last_time, shown)
+		if time > shell.w:
+			_aimed.erase(shell)
 	for i in range(shown, RINGS):
 		_rings[i].hide()
 		_shells[i].hide()
 	_last_time = time
+
+
+## Lying on whatever is there, at the road's slope if that is it.
+func _flat_on(place: Vector3) -> Transform3D:
+	var basis_ := Basis.IDENTITY
+	if road.has_on_it(place):
+		basis_ = road.place_on(road.distance_along(place)).basis
+	return Transform3D(basis_, place + basis_.y * 0.06)
 
 
 static func _luck(number: int) -> float:
@@ -109,11 +181,10 @@ static func _luck(number: int) -> float:
 
 ## Shows one shell and its ring, and sets it off the moment it lands. Returns
 ## how many are showing.
-func _run_shell(which: Array, along: float, side: float, lands_at: float, since: float, before: float, shown: int) -> int:
+func _run_shell(which: Array, place: Transform3D, lands_at: float, since: float, before: float, shown: int) -> int:
 	var left := lands_at - since
 	if left > WARNING_SECONDS or left < -0.2:
 		return shown
-	var place := road.place_on(along, side, 0.06)
 	if left <= 0.0:
 		_whistled.erase(which)
 		if before < lands_at and multiplayer.is_server():

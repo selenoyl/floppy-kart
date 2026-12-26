@@ -3,12 +3,13 @@ extends CanvasLayer
 ## Something in the building breaks for a while, for everyone at once. What it
 ## is depends on the level.
 
-enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, RAID, OWN }
+enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, OWN }
 
 const SECONDS := 9.0
-const NAMES: Array[String] = ["Gravity offline", "Floor test running", "Ball machine overflowing", "Chicken stampede", "Artillery drill"]
+const NAMES: Array[String] = ["Gravity offline", "Floor test running", "Ball machine overflowing", "Chicken stampede"]
 ## The name and the red light don't need to stay for a long one.
 const SHOWN_SECONDS := 7.0
+const SECONDS_BETWEEN_SIRENS := 14.0
 const LOW_GRAVITY := 4.0
 const SECONDS_BETWEEN_THUMPS := 1.5
 const THUMP := 7.0
@@ -26,6 +27,7 @@ var _gravity := 0.0
 var _shade := ColorRect.new()
 var _siren := AudioStreamPlayer.new()
 var _label := Label.new()
+var _until_siren := SECONDS_BETWEEN_SIRENS
 
 
 static func is_on(level: Level) -> bool:
@@ -80,8 +82,6 @@ func _ready() -> void:
 	if _kind == Kind.OWN:
 		_seconds = _level.malfunction_seconds()
 		_level.begin_malfunction(self)
-	if _kind == Kind.RAID:
-		_level.get_node("Barrage").raid()
 	if _kind == Kind.GRAVITY:
 		_gravity = PhysicsServer3D.area_get_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY)
 		PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, LOW_GRAVITY)
@@ -105,6 +105,11 @@ func _physics_process(delta: float) -> void:
 	if _time > _seconds:
 		queue_free()
 		return
+	_until_siren -= delta
+	if _until_siren < 0.0 and _seconds - _time > 5.0:
+		_until_siren = SECONDS_BETWEEN_SIRENS
+		_siren.volume_db = -20.0
+		_siren.play()
 	if _kind == Kind.FLOOR:
 		_until_thump -= delta
 		if _until_thump <= 0.0:

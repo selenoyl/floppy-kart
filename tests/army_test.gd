@@ -151,10 +151,10 @@ func _test_mortars() -> void:
 	var event: Dictionary = load("res://items/items.gd").get_script_constant_map().Event
 	_items.child_entered_tree.connect(func(node: Node) -> void: hits[0] += int(node.scene_file_path.contains("effect")))
 	_kart.place_at(place.origin, 0.0)
-	barrage.raid()
+	barrage.hunt(9.0)
 	await _wait(11.0)
 	print("   %d shells went off" % hits[0])
-	_check("a drill drops shells on the whole road", hits[0] > 40)
+	_check("a drill drops shells", hits[0] > 1)
 
 
 func _test_jump() -> void:

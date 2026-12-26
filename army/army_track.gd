@@ -45,13 +45,34 @@ func _ready() -> void:
 
 
 func malfunction_kind() -> Malfunction.Kind:
-	return Malfunction.Kind.RAID
+	return Malfunction.Kind.OWN
+
+
+func malfunction_name() -> String:
+	return "Red alert"
+
+
+func malfunction_seconds() -> float:
+	return Alert.SECONDS
+
+
+func begin_malfunction(malfunction: Malfunction) -> void:
+	var alert := Alert.new()
+	alert.level = self
+	malfunction.add_child(alert)
 
 
 func _start_race() -> void:
+	Malfunction.stop(self)
 	super()
 	for i in _vehicles.size():
 		_tow(i)
+
+
+## The ones nobody has taken yet.
+func parked_vehicles() -> Array[Kart]:
+	return _vehicles.filter(func(kart: Kart) -> bool:
+		return kart.driver == null and kart.global_position.distance_to(_spots[_vehicles.find(kart)].global_position) < PARKED_WELL and not kart.is_tipped())
 
 
 func _tow(i: int) -> void:

@@ -46,6 +46,9 @@ const SECONDS_BEFORE_GOING_BACK := 6.0
 
 var crowd: Crowd
 var road: TrackRoad
+## Goes before anything else this one had in mind, as long as it is set.
+## Only soldiers get any, but saying so here would go round in circles.
+var orders: RefCounted
 
 ## Where on the road this one belongs.
 var home := 0.0
@@ -125,6 +128,8 @@ func _physics_process(delta: float) -> void:
 	_dummy.pace = 1.0
 	if _dummy.grudge and not is_instance_valid(_dummy.grudge):
 		_dummy.grudge = null
+	if orders and orders.run(delta):
+		return
 	match _dummy.state:
 		Dummy.State.ON_FOOT:
 			if _dummy.held:
