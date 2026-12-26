@@ -75,7 +75,7 @@ for x0,x1 in((X0-1,DX0),(DX1,X1+1)): look('Skirt',(x1-x0,.34,.12),((x0+x1)/2,.17
 # The roof is steep, or the walls of the room would come through it.
 look('Roof',(W_+2.6,.2,3.5),((X0+X1)/2,6.08,12.66),roof,'Club',rx=74.5,cast=False); look('RoofTop',(W_+2.6,.2,2.0),((X0+X1)/2,8.0,11.35),roof,'Club',rx=22,cast=False);
 look('Eave',(W_+2.6,.24,.22),((X0+X1)/2,4.42,13.05),trim,'Club',cast=False); look('Ridge',(W_+2.6,.25,.6),((X0+X1)/2,8.35,10.5),roof,'Club',cast=False)
-for i in range(6): look('Batten',(W_+2.6,.05,.07),((X0+X1)/2,4.8+i*.54,13.07-i*.15),s.mat((.15,.145,.18),0,.9),'Club',rx=74.5,cast=False)
+for i in range(6): look('Batten',(W_+2.6,.05,.07),((X0+X1)/2,4.8+i*.54,13.14-i*.15),s.mat((.15,.145,.18),0,.9),'Club',rx=74.5,cast=False)
 warm=glowm((1,.62,.26),1.15); pane=s.mat((.72,.7,.62),0,.7)
 def window(x,y=1.95,lit=True,boards=False,shut=(1,1)):
     look('Frame',(1.5,1.7,.08),(x,y,12.32),pane,'Club',cast=False); look('Glass',(1.3,1.5,.02),(x,y,12.37),warm if lit else s.mat((.09,.1,.15),.2,.15),'Club',cast=False)

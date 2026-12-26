@@ -540,7 +540,7 @@ func _write_board() -> void:
 		var column := _columns[i]
 		column.text = "\n".join(lines.map(func(line: Array) -> String: return line[i]))
 		column.pixel_size = high / column.font.get_height(column.font_size)
-		var across := -BOARD_SIZE.x / 2.0 if i == 0 else BOARD_SIZE.x * (0.36 + 0.092 * i - 0.5 + (0.0 if i < COLUMNS - 1 else 0.018))
+		var across := -BOARD_SIZE.x / 2.0 if i == 0 else BOARD_SIZE.x * (0.36 + 0.083 * i - 0.5 + (0.0 if i < COLUMNS - 1 else 0.018))
 		column.position = Vector3(across, BOARD_SIZE.y / 2.0, 0.045)
 
 
