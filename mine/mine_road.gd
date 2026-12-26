@@ -16,6 +16,12 @@ func _openings_at(side: float) -> Array[Vector2]:
 	return super(side) if side < 0.0 else openings + right_openings
 
 
+## The way down the shaft isn't road, or the bridge across would be part of it.
+func has_on_it(point: Vector3) -> bool:
+	var distance := distance_along(point)
+	return (distance <= jump_from or distance >= jump_to) and super(point)
+
+
 ## The slices also have to stop at the openings on the right.
 func _next_slice(distance: float) -> float:
 	var next := super(distance)

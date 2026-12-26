@@ -25,7 +25,10 @@ const SQUASH_SPEED := 22.0
 ## Seconds in the air on the way out, and how far past the end of the road.
 const FLIGHT_SECONDS := 2.0
 const LANDS_PAST := 14.0
-const WIDEST_OUT := 4.6
+const WIDEST_OUT := 3.6
+## The last bit down is cushioned, or half of them would break on landing.
+const SOFT_FROM := 3.0
+const SOFTEST := -7.0
 const LONGEST_FLIGHT := 5.0
 const BOOST_SECONDS := 1.0
 ## Someone who fell in without having climbed all the way up goes back.
@@ -179,6 +182,8 @@ func _go_on(who: Node3D, fall: Fall, delta: float) -> void:
 				_falls.erase(who)
 			elif who is Kart:
 				_tumble(who, fall, 1.0)
+				if at.z > 50.0 and at.y < SOFT_FROM and speed.y < SOFTEST:
+					_set_speed(who, Vector3(speed.x, SOFTEST, speed.z))
 
 
 ## Rolls over and over with the nose down, and levels out in time to land.
@@ -193,7 +198,7 @@ func _tumble(kart: Kart, fall: Fall, share: float) -> void:
 
 
 func _throw_out(who: Node3D, at: Vector3) -> void:
-	var goal := road.place_on(road.jump_to + LANDS_PAST, clampf((at.x - MIDDLE.x) * 0.8, -WIDEST_OUT, WIDEST_OUT), 0.7).origin
+	var goal := road.place_on(road.jump_to + LANDS_PAST, clampf((at.x - MIDDLE.x) * 0.6, -WIDEST_OUT, WIDEST_OUT), 0.7).origin
 	# Air slows things down a little.
 	var damping: float = ProjectSettings.get_setting("physics/3d/default_linear_damp")
 	var slowed := (1.0 - exp(-damping * FLIGHT_SECONDS)) / damping
