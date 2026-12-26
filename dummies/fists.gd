@@ -40,7 +40,7 @@ func _init(dummy: Dummy) -> void:
 
 func wind_up() -> void:
 	if mode == Mode.IDLE and _dummy.has_free_hands():
-		_hand = -_hand
+		_hand = 1.0 if _dummy.has_item_in_hand() else -_hand
 		charge = 0.0
 		_go_to(Mode.WINDING)
 
@@ -133,9 +133,9 @@ func _go_to(new_mode: Mode) -> void:
 func _try_to_hit() -> void:
 	var query := PhysicsShapeQueryParameters3D.new()
 	var fist := SphereShape3D.new()
-	fist.radius = FIST_SIZE + 0.15 * charge
+	fist.radius = FIST_SIZE + 0.15 * charge + Weapon.WIDER.get(_dummy.item, 0.0)
 	query.shape = fist
-	query.transform.origin = _dummy.to_global(Vector3(0, 0.85, -REACH))
+	query.transform.origin = _dummy.to_global(Vector3(0, 0.85, -REACH - Weapon.REACH.get(_dummy.item, 0.0)))
 	query.collision_mask = Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS
 	var victim: Dummy = null
 	var prop: RigidBody3D = null
@@ -155,9 +155,19 @@ func _try_to_hit() -> void:
 			_dummy.go_limp(way * -(4.0 + 4.0 * charge) + Vector3.UP * 3.0)
 		else:
 			_dummy.velocity -= way * 5.0
+	elif victim and victim.blocks(way):
+		_has_hit = true
+		_tell(Items.Event.CLANG, victim)
+		_dummy.reel(-way, charge)
 	elif victim and victim.take_punch(_dummy, way, charge):
 		_has_hit = true
-		if victim.is_in_pieces:
+		if _dummy.item == Item.Kind.CLUB and charge >= KNOCKS_OUT_FROM:
+			var drive := Weapon.DRIVE + Weapon.DRIVE_CHARGED * charge
+			victim.fling(way * drive.x + Vector3.UP * drive.y)
+			_tell(Items.Event.FORE, victim)
+		elif _dummy.item == Item.Kind.CHICKEN and not victim.is_in_pieces:
+			_tell(Items.Event.SQUAWK, victim, way)
+		elif victim.is_in_pieces:
 			_tell(Items.Event.BURST, victim)
 		else:
 			_tell(Items.Event.HAYMAKER if charge >= KNOCKS_OUT_FROM else Items.Event.JAB, victim, way)
@@ -165,7 +175,8 @@ func _try_to_hit() -> void:
 	elif prop and victim == null:
 		_has_hit = true
 		prop.sleeping = false
-		prop.linear_velocity += way * (3.0 + 7.0 * charge) + Vector3.UP * 2.0
+		var force := 2.2 if _dummy.item == Item.Kind.CLUB else 1.0
+		prop.linear_velocity += (way * (3.0 + 7.0 * charge) + Vector3.UP * 2.0) * force
 
 
 func _gap(person: Dummy) -> float:

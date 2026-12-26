@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.8, 0.82, 0.86, 1)
+metallic = 0.7
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = SubResource("s0")
+top_radius = 0.016
+bottom_radius = 0.02
+height = 0.95
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+metallic = 0
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="s3"]
+material = SubResource("s2")
+top_radius = 0.028
+bottom_radius = 0.034
+height = 0.26
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("s0")
+size = Vector3(0.07, 0.24, 0.11)
+
+[sub_resource type="StandardMaterial3D" id="s5"]
+albedo_color = Color(0.85, 0.12, 0.1, 1)
+metallic = 0
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="s6"]
+material = SubResource("s5")
+size = Vector3(0.075, 0.12, 0.03)
+
+[node name="Club" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.42)
+mesh = SubResource("s1")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.06)
+mesh = SubResource("s3")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.97815, -0.20791, 0, 0.20791, 0.97815, 0, -0.09, -0.9)
+mesh = SubResource("s4")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.97815, -0.20791, 0, 0.20791, 0.97815, 0, -0.12, -0.95)
+mesh = SubResource("s6")

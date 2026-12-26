@@ -46,7 +46,10 @@ func _ready() -> void:
 		player.position = spot(0)
 		_start_online()
 	else:
-		player.get_in(first_kart())
+		if first_kart():
+			player.get_in(first_kart())
+		else:
+			player.position = spot(0)
 
 
 func _process(_delta: float) -> void:
@@ -187,12 +190,12 @@ func _start_online() -> void:
 	sync.level = self
 	sync.me = player
 	sync.my_input = _input
-	sync.players_changed.connect(_show_players)
+	sync.players_changed.connect(show_players)
 	sync.refused.connect(func(reason: String) -> void: online.lost.emit(reason))
 	add_child(sync)
 
 
-func _show_players() -> void:
+func show_players() -> void:
 	var count := sync.people().size()
 	_online_label.text = "%d player%s" % [count, "" if count == 1 else "s"]
 	if online.code:

@@ -199,3 +199,42 @@ save("airbag", fade_out(noise(0.7, 60, 1400), 9) * 1.6 + 0.6 * fade_out(tone(0.7
 save("strike", sum(np.pad(fade_out(tone(0.3, f, f * 0.8), 28) + 0.5 * fade_out(noise(0.3, 600, 4500), 45), (int(RATE * d), int(RATE * (0.4 - d)))) for d, f in ((0, 820), (0.05, 1010), (0.09, 700), (0.16, 930), (0.25, 760), (0.36, 880))), 0.85)
 save("splat", fade_out(noise(0.45, 150, 2200), 16) + 0.5 * fade_out(tone(0.45, 210, 70), 12) + 0.35 * np.pad(fade_out(noise(0.25, 300, 1500), 14), (int(RATE * 0.2), 0)), 0.85)
 save("fixed", sum(np.pad(fade_out(tone(0.12, 1900, 1500), 40), (int(RATE * d), int(RATE * (0.5 - d)))) for d in (0, 0.09, 0.18)) + np.pad(fade_out(tone(0.32, 700, 1250, soft_square), 8), (int(RATE * 0.3), 0)) * 0.6, 0.55)
+save("fore", np.pad(whoosh(0.2, 500, 3200) * 0.6, (0, int(RATE * 0.4))) + np.pad(fade_out(noise(0.4, 700, 6000), 34) + 0.8 * fade_out(tone(0.4, 1150, 900), 18), (int(RATE * 0.2), 0)), 0.9)
+t = times(0.35)
+save("squawk", np.sin(2 * np.pi * np.cumsum(900 + 700 * np.sin(np.pi * t / 0.35) + 120 * np.sin(2 * np.pi * 38 * t)) / RATE) * np.hanning(len(t)) + 0.15 * noise(0.35, 1500, 5000) * np.hanning(len(t)), 0.7)
+save("blast", fade_out(noise(0.8, 40, 3500), 10) * 1.6 + fade_out(tone(0.8, 140, 35), 7) + 0.25 * sum(np.pad(fade_out(tone(0.1, f), 45), (int(RATE * d), int(RATE * 0.7) - int(RATE * d))) for d, f in ((0.15, 2100), (0.22, 2700), (0.33, 2300), (0.45, 2900))), 0.95)
+save("thwop", fade_out(tone(0.14, 520, 180), 24) + 0.6 * fade_out(noise(0.14, 300, 2400), 45), 0.6)
+
+
+def cantina():
+    """A jaunty little tune in the style of a wheezy bar organ, for the jukebox."""
+    beat = 60 / 168
+    tune = [
+        (0, 69, 1), (1, 72, .5), (1.5, 71, .5), (2, 69, 1), (3, 64, 1), (4, 65, .5), (4.5, 67, .5), (5, 68, 1), (6, 69, 2),
+        (8, 69, 1), (9, 72, .5), (9.5, 71, .5), (10, 69, 1), (11, 76, 1), (12, 75, .5), (12.5, 74, .5), (13, 72, 1), (14, 71, 2),
+        (16, 72, .5), (16.5, 74, .5), (17, 76, 1), (18, 72, 1), (19, 69, 1), (20, 71, .5), (20.5, 72, .5), (21, 74, 1), (22, 71, 1), (23, 67, 1),
+        (24, 69, .5), (24.5, 71, .5), (25, 72, 1), (26, 76, 1), (27, 75, 1), (28, 76, .5), (28.5, 72, .5), (29, 71, 1), (30, 69, 1.5),
+    ]
+    chords = [(45, 57, 60, 64), (45, 57, 60, 64), (41, 57, 60, 65), (40, 56, 59, 64), (45, 57, 60, 64), (45, 57, 60, 64), (41, 57, 60, 65), (40, 56, 59, 62),
+              (45, 57, 60, 64), (45, 57, 60, 64), (43, 55, 59, 62), (43, 55, 59, 62), (45, 57, 60, 64), (41, 57, 60, 65), (40, 56, 59, 62), (45, 57, 60, 64)]
+    out = np.zeros(int(RATE * beat * 32))
+    hertz = lambda note: 440 * 2 ** ((note - 69) / 12)
+
+    def put(at, wave):
+        start = int(RATE * beat * at)
+        end = min(start + len(wave), len(out))
+        out[start:end] += wave[:end - start]
+
+    for at, note, length in tune:
+        t = times(beat * length * 0.85)
+        wobble = 2 * np.pi * hertz(note) * t + 0.25 * np.sin(2 * np.pi * 6 * t)
+        put(at, 0.5 * (soft_square(wobble) + 0.4 * np.sin(2 * wobble)) * np.minimum(1, 60 * t) * np.exp(-2.2 * t))
+    for bar, chord in enumerate(chords):
+        put(bar * 2, fade_out(tone(beat * 0.9, hertz(chord[0] - 5 * (bar % 2) * (chord[0] == 45)), shape=soft_square), 5) * 0.5)
+        put(bar * 2 + 1, sum(fade_out(tone(beat * 0.45, hertz(note), shape=soft_square), 11) for note in chord[1:]) * 0.17)
+        put(bar * 2 + 1, fade_out(noise(0.09, 2500, 9000), 45) * 0.25)
+        put(bar * 2, fade_out(tone(0.16, 120, 50), 20) * 0.7)
+    return out
+
+
+save("cantina", cantina(), 0.7, loop=True)

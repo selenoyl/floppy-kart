@@ -10,6 +10,8 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/wheel.wav"), null, preload("res://sounds/slip.wav"), preload("res://sounds/airbag.wav"),
 	preload("res://sounds/thud.wav"), preload("res://sounds/strike.wav"), preload("res://sounds/haymaker.wav"),
 	preload("res://sounds/splat.wav"), preload("res://sounds/boing.wav"), preload("res://sounds/fixed.wav"),
+	preload("res://sounds/clang.wav"), preload("res://sounds/fore.wav"), preload("res://sounds/squawk.wav"),
+	preload("res://sounds/blast.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -26,6 +28,9 @@ const WORDS := {
 	Items.Event.GLOVE: ["SOCKO!", "SPECIAL DELIVERY!", "PA-DOW!"],
 	Items.Event.SPLAT: ["SPLAT!", "DESSERT!", "CREAMED!"],
 	Items.Event.SPROING: ["SPROING!"],
+	Items.Event.CLANG: ["CLANG!", "DENIED!", "BLOCKED!", "TRY AGAIN!"],
+	Items.Event.FORE: ["FORE!", "HOLE IN ONE!", "NICE DRIVE!", "INTO THE ROUGH!"],
+	Items.Event.SQUAWK: ["SQUEAK!", "BAWK!", "HONK?"],
 	Items.Event.FIXED: ["GOOD AS NEW-ISH!", "NOT TO CODE!"],
 }
 ## No point in showing the small stuff to people further away than this.
@@ -36,8 +41,11 @@ func _ready() -> void:
 	$Stars.mesh = StarMesh.small()
 
 
-func show_event(what: Items.Event) -> void:
+func show_event(what: Items.Event, which := -1) -> void:
 	$Sound.stream = SOUNDS[what]
+	# Tennis balls come too fast for the big bang.
+	if what == Items.Event.SHOT and which >= 1000000:
+		$Sound.stream = preload("res://sounds/thwop.wav")
 	$Sound.pitch_scale = randf_range(0.92, 1.1)
 	$Sound.volume_db = 4.0 if what in [Items.Event.BANG, Items.Event.BURST, Items.Event.AIRBAG] else -4.0
 	$Sound.play()
@@ -52,8 +60,8 @@ func show_event(what: Items.Event) -> void:
 		tween.tween_callback($Flash.hide)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
-		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP]
-		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING]
+		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG]
+		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE] or what == Items.Event.SHOT and which < 1000000
 		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.WHEEL, Items.Event.SPROING, Items.Event.FIXED]
 		$Cream.emitting = what == Items.Event.SPLAT
 		$Bolts.emitting = what in [Items.Event.WHEEL, Items.Event.FIXED]

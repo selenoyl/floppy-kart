@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT }
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
@@ -70,12 +70,25 @@ const PIE_REACH := 1.6
 const PIE_SECONDS := 4.0
 const PIED_SECONDS := 5.0
 
+const SPOT_SECONDS := 5.0
+const BLAST_RANGE := 8.0
+const BLAST_AIM := 0.8
+const BLAST_SPEED := 9.0
+const BLAST_RECOIL := 8.0
+const NUTS := 10
+const NUT_SPEED := 30.0
+const BALL_SPEED := 27.0
+const BALL_FALL := 9.0
+const BALL_SECONDS := 2.5
+
 ## Something loose in the world: a dropped item, a flying soda crate or a goose.
 class Thing:
 	var id: int
 	var kind: Item.Kind
 	## Waiting to be picked up, rather than doing its job.
 	var is_dropped := false
+	## Lying in its own place, so it stays.
+	var is_waiting := false
 	var node: Node3D
 	var speed := Vector3.ZERO
 	var age := 0.0
@@ -104,6 +117,15 @@ class Rope:
 	var is_glove := false
 	var age := 0.0
 
+## A nut or tennis ball in flight. Every PC flies its own; only the host's hurt.
+class Shot:
+	var node: MeshInstance3D
+	var speed: Vector3
+	var left: float
+	var is_ball := false
+	var by: Dummy
+	var bounces := 0
+
 var road: TrackRoad
 var is_host := true
 
@@ -114,6 +136,12 @@ var _next_id := 0
 var _was_limp := {}
 ## Karts in the middle of a leap, and for how long.
 var _leaps := {}
+var _shots: Array[Shot] = []
+## Seconds until each dummy can shoot again.
+var _reloads := {}
+var _spots: Array[WeaponSpot] = []
+
+static var _shot_meshes: Array[Mesh] = []
 
 @onready var _level: Level = get_parent()
 
@@ -122,6 +150,9 @@ func _ready() -> void:
 	is_host = multiplayer.is_server()
 	add_to_group("items")
 	_crates.assign(get_tree().get_nodes_in_group("item_crates"))
+	_spots.assign(get_tree().get_nodes_in_group("weapon_spots"))
+	for spot in _spots:
+		spot.away_for = SPOT_SECONDS
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		kart.crashed.connect(_on_kart_crashed.bind(kart))
 		kart.lost_wheel.connect(func(at: Vector3) -> void: happen(Event.WHEEL, at + Vector3.UP * 0.6))
@@ -147,6 +178,8 @@ func clear() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for shot: Shot in _shots.duplicate():
+		_fly(shot, delta)
 	if not is_host:
 		for thing in _things:
 			_glide(thing)
@@ -156,6 +189,7 @@ func _physics_process(delta: float) -> void:
 		_show_ropes()
 		return
 	_run_crates(delta)
+	_run_spots(delta)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		_run_dummy(dummy, delta)
 	for thing: Thing in _things.duplicate():
@@ -183,6 +217,38 @@ func _run_crates(delta: float) -> void:
 				crate.is_here = true
 
 
+## Puts lost weapons back where they belong.
+func _run_spots(delta: float) -> void:
+	for spot in _spots:
+		var is_taken := _things.any(func(thing: Thing) -> bool:
+			return thing.is_waiting and thing.kind == spot.kind and thing.node.global_position.distance_to(spot.global_position) < 1.5)
+		if is_taken:
+			spot.away_for = 0.0
+			continue
+		if _count(spot.kind) >= _spots.filter(func(other: WeaponSpot) -> bool: return other.kind == spot.kind).size():
+			continue
+		spot.away_for += delta
+		if spot.away_for > SPOT_SECONDS:
+			_add_thing(spot.kind, spot.global_position, true).is_waiting = true
+
+
+## How many of a weapon there are, held or lying about.
+func _count(kind: Item.Kind) -> int:
+	var held := get_tree().get_nodes_in_group("dummies").filter(func(dummy: Dummy) -> bool: return dummy.item == kind)
+	return held.size() + _things.filter(func(thing: Thing) -> bool: return thing.kind == kind).size()
+
+
+## The closest weapon lying within reach, or null.
+func weapon_near(point: Vector3, reach: float) -> Node3D:
+	var best: Node3D = null
+	for thing in _things:
+		var gap := thing.node.global_position.distance_to(point)
+		if thing.is_dropped and Weapon.is_one(thing.kind) and gap < reach:
+			best = thing.node
+			reach = gap
+	return best
+
+
 func _who_touches(point: Vector3, reach: float) -> Dummy:
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var can_take := dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and dummy.takes_items
@@ -202,6 +268,10 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 		dummy.is_wrapped = false
 		dummy.is_fizzing = false
 	_was_limp[dummy] = is_limp
+	if Weapon.is_gun(dummy.item):
+		_reloads[dummy] = _reloads.get(dummy, 0.0) - delta
+		if dummy.item == Item.Kind.TENNIS and dummy.swing_held:
+			_shoot(dummy)
 	if dummy.is_pied:
 		dummy.pied_left -= delta
 		dummy.is_pied = dummy.pied_left > 0.0
@@ -267,6 +337,10 @@ func use(dummy: Dummy, backwards := false) -> void:
 	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
 		return
 	var kind := dummy.item
+	if Weapon.is_one(kind):
+		if Weapon.is_gun(kind):
+			_shoot(dummy)
+		return
 	if kind == Item.Kind.WRAP and dummy.kart == null:
 		return
 	if kind == Item.Kind.TOOLBOX and _kart_to_mend(dummy) == null:
@@ -479,7 +553,7 @@ func _run_thing(thing: Thing, delta: float) -> void:
 			var taker := _who_touches(thing.node.global_position, DROP_REACH)
 			if taker:
 				taker.item = thing.kind
-			if taker or thing.age > DROPPED_SECONDS:
+			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
 				_remove_thing(thing)
 	else:
 		match thing.kind:
@@ -900,6 +974,136 @@ func _run_pie(pie: Thing, delta: float) -> void:
 		_remove_thing(pie)
 
 #endregion
+#region Guns
+
+func _shoot(dummy: Dummy) -> void:
+	if dummy.state != Dummy.State.ON_FOOT or _reloads.get(dummy, 0.0) > 0.0:
+		return
+	_reloads[dummy] = Weapon.RELOAD[dummy.item]
+	var way := way_of(dummy)
+	# The camera looks down from behind, so level is a bit above where it points.
+	way.y = clampf(dummy.aim.y + Dummy.CAMERA_TILT, -0.4, 0.9) if dummy.aim.length() > 0.1 else 0.06
+	way = way.normalized()
+	var from := dummy.global_position + Vector3.UP * 0.95 + way * 0.75 + way.cross(Vector3.UP).normalized() * 0.2
+	var is_ball := dummy.item == Item.Kind.TENNIS
+	# Degrees left and up, and what kind of shot.
+	var packed := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z))), 360) + (roundi(rad_to_deg(asin(way.y))) + 90) * 1000 + int(is_ball) * 1000000
+	happen(Event.SHOT, from, packed)
+	if is_ball:
+		_shots.back().by = dummy
+	else:
+		_blast(dummy, from, way)
+
+
+## Everyone in front of the blunderbuss leaves, and so does whoever fired it.
+func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
+	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
+		var gap := other.torso.global_position - from
+		if other == dummy or gap.length() > BLAST_RANGE or gap.length() > 0.8 and gap.normalized().dot(way) < BLAST_AIM:
+			continue
+		var near := 1.0 - gap.length() / BLAST_RANGE
+		if other.blocks(way):
+			happen(Event.CLANG, other.torso.global_position + Vector3.UP * 0.5)
+			other.reel(way.slide(Vector3.UP).normalized(), 0.6)
+		elif other.is_unmovable:
+			happen(Event.UNMOVED, other.torso.global_position + Vector3.UP * 0.7)
+		else:
+			other.knock_out(way * BLAST_SPEED * (1.0 + near) + Vector3.UP * (3.0 + 3.0 * near))
+			other.punched.emit(dummy)
+			get_tree().call_group("crowd", "see_punch", dummy, other)
+	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
+		var gap := prop.global_position - from
+		if gap.length() < BLAST_RANGE and gap.normalized().dot(way) > BLAST_AIM:
+			prop.sleeping = false
+			prop.linear_velocity += way * BLAST_SPEED + Vector3.UP * 3.0
+	dummy.velocity -= way * BLAST_RECOIL
+	dummy.velocity.y += 2.0
+
+
+func _show_shot(from: Vector3, packed: int) -> void:
+	var turn := Basis.from_euler(Vector3(deg_to_rad(packed / 1000 % 1000 - 90), deg_to_rad(packed % 1000), 0.0))
+	if packed >= 1000000:
+		_add_shot(true, from, -turn.z * BALL_SPEED)
+		return
+	for i in NUTS:
+		var spread := Vector3(randf_range(-0.22, 0.22), randf_range(-0.16, 0.16), -1.0).normalized()
+		_add_shot(false, from, turn * spread * NUT_SPEED * randf_range(0.7, 1.0))
+
+
+func _add_shot(is_ball: bool, from: Vector3, speed: Vector3) -> void:
+	if _shot_meshes.is_empty():
+		_shot_meshes = [_shot_mesh(false), _shot_mesh(true)]
+	var shot := Shot.new()
+	shot.is_ball = is_ball
+	shot.speed = speed
+	shot.left = BALL_SECONDS if is_ball else 0.7
+	shot.node = MeshInstance3D.new()
+	shot.node.mesh = _shot_meshes[int(is_ball)]
+	shot.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shot.node)
+	shot.node.global_position = from
+	shot.node.reset_physics_interpolation()
+	_shots.append(shot)
+
+
+static func _shot_mesh(is_ball: bool) -> Mesh:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(0.8, 0.95, 0.15) if is_ball else Color(0.6, 0.62, 0.68)
+	if is_ball:
+		var ball := SphereMesh.new()
+		ball.radius = 0.09
+		ball.height = 0.18
+		ball.radial_segments = 10
+		ball.rings = 5
+		ball.material = paint
+		return ball
+	var nut := CylinderMesh.new()
+	nut.top_radius = 0.07
+	nut.bottom_radius = 0.07
+	nut.height = 0.05
+	nut.radial_segments = 6
+	nut.rings = 0
+	nut.material = paint
+	return nut
+
+
+func _fly(shot: Shot, delta: float) -> void:
+	shot.left -= delta
+	if shot.left <= 0.0:
+		shot.node.queue_free()
+		_shots.erase(shot)
+		return
+	shot.speed.y -= BALL_FALL * delta
+	var from := shot.node.global_position
+	var step := shot.speed * delta
+	var mask := Dummy.WORLD | (Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS if shot.is_ball and shot.bounces == 0 else 0)
+	var ray := PhysicsRayQueryParameters3D.create(from, from + step + step.normalized() * 0.09, mask)
+	if is_instance_valid(shot.by) and shot.bounces == 0:
+		ray.exclude = [shot.by.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit:
+		shot.node.global_position = from + step
+		return
+	shot.node.global_position = hit.position + hit.normal * 0.09
+	if is_host and shot.is_ball and shot.bounces == 0:
+		_land_ball(shot, hit.collider)
+	shot.bounces += 1
+	shot.speed = shot.speed.bounce(hit.normal) * 0.55
+
+
+func _land_ball(shot: Shot, what: Node) -> void:
+	var way := shot.speed.slide(Vector3.UP).normalized()
+	var person := (what if what is Dummy else what.owner) as Dummy
+	if person == null:
+		if what is RigidBody3D:
+			what.sleeping = false
+			what.linear_velocity += way * 3.0 + Vector3.UP
+	elif person.blocks(way):
+		happen(Event.CLANG, shot.node.global_position)
+	elif is_instance_valid(shot.by):
+		person.pelt(shot.by, way)
+
+#endregion
 #region Shown to everyone
 
 ## Something everyone should see and hear. Host only.
@@ -919,6 +1123,8 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 		if not is_host and not boosted.is_puppet:
 			boosted.boost(Kart.Boost.ITEM, where.x)
 		return
+	if what == Event.SHOT:
+		_show_shot(where, which)
 	if which >= 0 and what in [Event.SHOVE, Event.SLIP]:
 		var hit: Kart = get_tree().get_nodes_in_group("karts")[which]
 		if not is_host and not hit.is_puppet:
@@ -934,13 +1140,13 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 		for near: Kart in get_tree().get_nodes_in_group("karts"):
 			if not near.is_puppet:
 				near.shift(Vector3.ZERO, Quaternion.IDENTITY, _bang_push(where, near.global_position))
-	elif what == Event.JAB and not is_host:
+	elif what in [Event.JAB, Event.SQUAWK] and not is_host:
 		@warning_ignore("integer_division")
 		_show_reeling(where, deg_to_rad(which % 1000), (which / 1000) / 10.0)
 	var effect: Node3D = preload("res://items/effect.tscn").instantiate()
 	add_child(effect)
 	effect.global_position = where
-	effect.show_event(what)
+	effect.show_event(what, which)
 
 
 ## Online: the host only says where a punch landed, which way it went and how
@@ -966,7 +1172,7 @@ func pack(out: StreamPeerBuffer, id_of: Callable) -> void:
 	out.put_u8(_things.size())
 	for thing in _things:
 		out.put_u8(thing.id)
-		out.put_u8(thing.kind | int(thing.is_dropped) << 4)
+		out.put_u8(thing.kind | int(thing.is_dropped) << 7)
 		for axis in 3:
 			out.put_float(thing.node.global_position[axis])
 		out.put_half(thing.node.global_rotation.y)
@@ -993,12 +1199,12 @@ func unpack(from: StreamPeerBuffer, dummy_of: Callable) -> void:
 		var place := Vector3(from.get_float(), from.get_float(), from.get_float())
 		var yaw := from.get_half()
 		seen.append(id)
-		var known := _things.filter(func(thing: Thing) -> bool: return thing.id == id and thing.kind == kind & 15 and thing.is_dropped == bool(kind & 16))
+		var known := _things.filter(func(thing: Thing) -> bool: return thing.id == id and thing.kind == kind & 127 and thing.is_dropped == bool(kind & 128))
 		var thing: Thing = known[0] if known else Thing.new()
 		if known.is_empty():
 			thing.id = id
-			thing.kind = kind & 15 as Item.Kind
-			thing.is_dropped = kind & 16
+			thing.kind = kind & 127 as Item.Kind
+			thing.is_dropped = kind & 128
 			_place_thing(thing, place)
 			_things.append(thing)
 		thing.place = place

@@ -259,6 +259,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "Left stick"
 
+[node name="Cell42" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Block with a trash can lid"
+
+[node name="Cell43" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Face it, don't swing"
+
+[node name="Cell44" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Face it, don't swing"
+
 [node name="Back" type="Button" parent="."]
 layout_mode = 2
 text = "Back"

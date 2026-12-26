@@ -12,6 +12,8 @@ signal cancel_joining
 signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
 signal leave_lobby
+## Puts the lobby page away and goes back to brawling.
+signal back_to_room
 
 const OPEN_TEXT := "Friends can join from anywhere."
 const CLOSED_TEXT := "Friends elsewhere may not get in, because your router didn't open up by itself. Turn on UPnP in its settings, or forward UDP port %d to %s. Or have a friend host."
@@ -37,6 +39,8 @@ func _ready() -> void:
 	%Host.pressed.connect(host.emit)
 	%LabTrack.pressed.connect(play_alone.emit.bind(0))
 	%TestBox.pressed.connect(play_alone.emit.bind(1))
+	%BreakRoom.pressed.connect(play_alone.emit.bind(2))
+	%BackToRoom.pressed.connect(back_to_room.emit)
 	%WhereBack.pressed.connect(open)
 	%Fewer.pressed.connect(_change_robots.bind(-1))
 	%More.pressed.connect(_change_robots.bind(1))
@@ -85,13 +89,19 @@ func close() -> void:
 
 
 func is_in_lobby() -> bool:
-	return visible and _lobby.visible
+	return _lobby.visible
 
 
 func open_lobby(online: Online) -> void:
 	_show_page(_lobby, "")
 	show_lobby(online)
-	(%StartRace if online.is_host() else %LeaveLobby).grab_focus()
+	hide()
+
+
+## The page over the Break Room, with the code and the race settings.
+func show_lobby_page(online: Online) -> void:
+	show()
+	(%StartRace if online.is_host() else %BackToRoom).grab_focus()
 
 
 func show_lobby(online: Online) -> void:
@@ -169,6 +179,8 @@ func _show_page(page: Control, message: String) -> void:
 	show()
 	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls]:
 		other.visible = other == page
+	# The lobby needs the room.
+	$Screen/Column/Title.visible = page != _lobby
 	_message.text = message
 	_message.visible = message != ""
 

@@ -90,7 +90,7 @@ func _be_host() -> void:
 	await _in_lobby()
 	_game.online.level = _level()
 	_game.get_node("StartMenu").start.emit()
-	await _until(func() -> bool: return _players().size() == 2, 15.0)
+	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 15.0)
 	_check("guest arrives", _players().size() == 2)
 	if _players().size() < 2:
 		OS.kill(guest_process)
@@ -163,7 +163,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 func _be_guest() -> void:
 	_game.online.port = _port + (1 if _lag else 0)
 	_game.get_node("StartMenu").join.emit(load("res://online/join_code.gd").from_address("127.0.0.1"))
-	await _until(func() -> bool: return _players().size() == 2, 20.0)
+	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 20.0)
 	if _players().size() < 2:
 		return
 	await _wait(1.0)
@@ -229,6 +229,8 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 
 func _players() -> Dictionary:
 	var sync := _game.get_node_or_null("Level/WorldSync")
+	if sync == null:
+		sync = _game.get_node_or_null("BreakRoom/WorldSync")
 	var found := {}
 	if sync:
 		for id: int in sync.people():

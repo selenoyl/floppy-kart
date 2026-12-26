@@ -10,6 +10,8 @@ const GRIPS := {
 	Item.Kind.BOWLING: Vector3(0, -0.28, 0), Item.Kind.SPRING: Vector3(0, -0.3, 0),
 	Item.Kind.TOOLBOX: Vector3(0, 0.24, 0), Item.Kind.GLOVE: Vector3(0, 0, 0.3),
 	Item.Kind.PIE: Vector3(0, -0.1, 0),
+	Item.Kind.CLUB: Vector3(0, 0, 0.05), Item.Kind.LID: Vector3(0, 0, 0.06), Item.Kind.CHICKEN: Vector3(0, 0, 0.2),
+	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
 }
 const SCALE := 0.62
 
@@ -38,7 +40,7 @@ func _process(_delta: float) -> void:
 			old.queue_free()
 		if kind != Item.Kind.NONE:
 			var model := Item.MODELS[kind].instantiate()
-			model.scale = Vector3.ONE * SCALE
+			model.scale = Vector3.ONE * _scale(kind)
 			$Hold.add_child(model)
 	$Wind.emitting = _dummy.is_blowing
 	$Fizz.emitting = _dummy.is_fizzing
@@ -53,7 +55,10 @@ func _process(_delta: float) -> void:
 		if _dummy.kart and _dummy.aims_back and _dummy.is_blowing:
 			facing = facing.rotated(facing.y, PI)
 		var hand := _dummy.hand_drawn_at()
-		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * SCALE)
+		if kind in [Item.Kind.CLUB, Item.Kind.CHICKEN]:
+			# Sticks out along the arm, so that it goes where the swing goes.
+			facing = _dummy.forearm_drawn_at().basis.orthonormalized() * Basis(Vector3.RIGHT, -PI / 2.0 + 0.6)
+		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * _scale(kind))
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
 		$Fizz.global_transform = $Hold.global_transform
@@ -67,3 +72,7 @@ func _process(_delta: float) -> void:
 		_was_wrapped = _dummy.is_wrapped
 		$Pop.stream = preload("res://sounds/shield.wav") if _was_wrapped else preload("res://sounds/pop.wav")
 		$Pop.play()
+
+
+func _scale(kind: Item.Kind) -> float:
+	return 1.0 if Weapon.is_one(kind) else SCALE

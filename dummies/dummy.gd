@@ -44,6 +44,7 @@ const BAIL_OUT_SPEED := 7.0
 const SAFE_SECONDS_IN_KART := 3.0
 const HIP_HEIGHT := 0.6
 const STUNT_HEIGHT := 0.95
+const STOOL_LIFT := 0.24
 const SEATED_HIP_HEIGHT := 0.09
 const WORLD := 1
 const KARTS := 2
@@ -78,6 +79,7 @@ const JAB_PUSH := 6.5
 const JAB_LIFT := 2.4
 ## A jab hurts 1, a haymaker 2 to 3.5. This much at once and a dummy comes apart.
 const MOST_HURT := 6.0
+const MOST_PELTED := 6.0
 const HEALS_PER_SECOND := 0.35
 const SECONDS_IN_PIECES := 2.3
 ## Getting back together takes a bit longer than getting up.
@@ -189,6 +191,11 @@ var is_wrapped := false
 ## Has a pie in the face, for this many more seconds.
 var is_pied := false
 var pied_left := 0.0
+## Where this one sits down for a drink, if anywhere.
+var stool := Vector3.INF
+## From 0 to 1, how high the mug is.
+var sip := 0.0
+var _pelted := 0.0
 ## Using the item behind instead of in front.
 var aims_back := false
 ## Seconds left of whichever item is running.
@@ -268,6 +275,7 @@ func _physics_process(delta: float) -> void:
 	_grab_wait = maxf(_grab_wait - delta, 0.0)
 	_stagger = maxf(_stagger - delta, 0.0)
 	_hurt = maxf(_hurt - HEALS_PER_SECOND * delta, 0.0)
+	_pelted = maxf(_pelted - delta, 0.0)
 	_update_grab(delta)
 	if state == State.ON_FOOT:
 		fists.run(delta)
@@ -586,6 +594,9 @@ func _turn_head(delta: float) -> void:
 func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	_wobble(velocity, delta)
 	_turn_head(delta)
+	if is_sitting():
+		_pose(_bendy.follow(_sitting_angles(), delta, false), global_transform.translated(Vector3.UP * STOOL_LIFT), false)
+		return
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_stride += speed * delta * 2.1
 	var angles := _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
@@ -594,7 +605,10 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 		_raise_arms(angles, 3.0)
 	elif grab_held:
 		_raise_arms(angles, 1.5)
-	elif has_item_in_hand():
+	elif item == Item.Kind.LID and fists.mode == Fists.Mode.IDLE:
+		angles["ArmR"] = Vector3(1.25 - _lean.x, 0, -0.35)
+		angles["ForearmR"] = Vector3(0.55, 0, 0)
+	elif has_item_in_hand() and fists.mode == Fists.Mode.IDLE:
 		angles["ArmR"] = Vector3(1.15 - _lean.x, 0, 0.05)
 		angles["ForearmR"] = Vector3(0.3, 0, 0)
 	else:
@@ -621,12 +635,42 @@ func _squash(on_floor: bool, delta: float) -> void:
 
 ## Whether there is nothing to stop a punch.
 func has_free_hands() -> bool:
-	return state == State.ON_FOOT and not (held or is_holding or _lifting or has_item_in_hand())
+	return state == State.ON_FOOT and not (held or is_holding or _lifting or has_item_in_hand() and not Weapon.is_swung(item))
+
+
+## Whether a trash can lid is in the way of something flying in this direction.
+func blocks(way: Vector3) -> bool:
+	return item == Item.Kind.LID and state == State.ON_FOOT and fists.mode != Fists.Mode.SWINGING and global_basis.z.dot(way) > 0.35
+
+
+## Hit by a tennis ball. One is nothing, but enough of them in a row are.
+func pelt(by: Dummy, way: Vector3) -> void:
+	if state == State.LIMP:
+		torso.linear_velocity += way * 2.0
+	if state != State.ON_FOOT or is_unmovable or _state_time < SAFE_SECONDS_ON_FEET:
+		return
+	_pelted += 1.0
+	velocity += way * 2.2
+	_bendy.kick("Head", global_basis.inverse() * way.cross(Vector3.UP) * -5.0 * bendiness)
+	if _pelted > MOST_PELTED:
+		_pelted = 0.0
+		knock_out(way * 7.0 + Vector3.UP * 4.0)
+	punched.emit(by)
+
+
+## Whether this one is up on its barstool.
+func is_sitting() -> bool:
+	return stool.is_finite() and state == State.ON_FOOT and not has_item_in_hand() and fists.mode == Fists.Mode.IDLE and velocity.length() < 0.6 and (global_position - stool).slide(Vector3.UP).length() < 0.25
 
 
 ## Whether the right hand has an item in it, waiting or in use.
 func has_item_in_hand() -> bool:
 	return item != Item.Kind.NONE or is_blowing or is_fizzing
+
+
+## The lower right arm, as drawn. It points down along its own y.
+func forearm_drawn_at() -> Transform3D:
+	return _parts["ForearmR"].get_global_transform_interpolated()
 
 
 ## The middle of the right hand, as drawn.
@@ -1363,6 +1407,18 @@ func _running_angles(effort: float) -> Dictionary:
 		"ArmR": Vector3(0.9 * swing + drag.x, 0, 0.18 + 0.5 * effort + drag.y * 0.6), "ForearmR": Vector3(0.2 + 0.8 * effort, 0, 0),
 		"ThighL": Vector3(1.0 * swing, 0, 0), "ShinL": Vector3(-0.7 * effort * (1.0 - cos(_stride)), 0, 0),
 		"ThighR": Vector3(-1.0 * swing, 0, 0), "ShinR": Vector3(-0.7 * effort * (1.0 + cos(_stride)), 0, 0),
+	}
+
+
+## Hunched over the bar, with one hand on a mug.
+func _sitting_angles() -> Dictionary:
+	var sway := sin(_sway * 0.8) * 0.06
+	return {
+		"Torso": Vector3(-0.32 + 0.35 * sip, 0, sway), "Head": Vector3(-0.12 + 0.6 * sip + _look.x, _look.y, -sway),
+		"ArmL": Vector3(0.85, 0, -0.15), "ForearmL": Vector3(0.9, 0, 0.3),
+		"ArmR": Vector3(0.75 + 0.55 * sip, 0, 0.1), "ForearmR": Vector3(0.8 + 1.15 * sip, 0, -0.35 * sip),
+		"ThighL": Vector3(1.35, 0.12, 0), "ShinL": Vector3(-1.2, 0, 0),
+		"ThighR": Vector3(1.35, -0.12, 0), "ShinR": Vector3(-1.2, 0, 0),
 	}
 
 

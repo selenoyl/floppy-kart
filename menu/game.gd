@@ -2,10 +2,15 @@ class_name Game
 extends Node
 ## Switches between the start menu and playing.
 
-const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test_box.tscn"]
+const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn"]
+## The first levels are races to pick from. The Break Room comes after them.
+const RACES := 2
+const BREAK_ROOM := 2
 const BACKDROP := preload("res://menu/backdrop.tscn")
 
 var _level: Node
+## The Break Room, while everyone online is in the lobby.
+var _room: BreakRoom
 var _backdrop: Node
 
 @onready var online: Online = $Online
@@ -27,6 +32,7 @@ func _ready() -> void:
 	_menu.start.connect(online.start_game)
 	_menu.leave_lobby.connect(back_to_menu)
 	_menu.lobby_edited.connect(_edit_lobby)
+	_menu.back_to_room.connect(_close_lobby_page)
 	_pause.to_lobby.connect(online.return_to_lobby)
 	online.started.connect(_start_level.bind(true))
 	online.joined_lobby.connect(_open_lobby)
@@ -53,7 +59,12 @@ func _highlight(button: BaseButton) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and _level:
+	if event.is_action_pressed("pause") and _room:
+		if _menu.visible:
+			_close_lobby_page()
+		else:
+			_open_lobby_page()
+	elif event.is_action_pressed("pause") and _level:
 		if _pause.visible:
 			_pause.close()
 		else:
@@ -73,6 +84,7 @@ func _close_level() -> void:
 	if _level:
 		_level.free()
 		_level = null
+	_close_room()
 	if _backdrop:
 		_backdrop.free()
 	_backdrop = BACKDROP.instantiate()
@@ -97,17 +109,56 @@ func _open_lobby() -> void:
 	_close_level()
 	_menu.open_lobby(online)
 	_show_lobby()
+	_backdrop.free()
+	_backdrop = null
+	_room = load(LEVELS[BREAK_ROOM]).instantiate()
+	# Not the same name as a race, so messages never end up in the wrong one.
+	_room.name = "BreakRoom"
+	_room.online = online
+	_room.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
+	add_child(_room)
+	Settings.apply_detail(get_tree())
+	_warm_up(_room)
+
+
+func _close_room() -> void:
+	if _room:
+		_room.free()
+		_room = null
+
+
+func _open_lobby_page() -> void:
+	_room.set_listening(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_menu.show_lobby_page(online)
+
+
+func _close_lobby_page() -> void:
+	_menu.hide()
+	_room.set_listening(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Host only, or a player alone.
+func _start_through_door(which: int) -> void:
+	if _room:
+		online.level = which
+		online.start_game()
+	elif _level:
+		_close_level()
+		_start_level(which, false)
 
 
 func _show_lobby() -> void:
 	if _level == null and _menu.is_in_lobby():
 		_menu.show_lobby(online)
-		_backdrop.show_members(online.members.values())
+		if _room:
+			_room.show_players()
 
 
 ## Host only: the arrows in the lobby.
 func _edit_lobby(level_step: int, robots_step: int, laps_step: int) -> void:
-	online.level = posmod(online.level + level_step, LEVELS.size())
+	online.level = posmod(online.level + level_step, RACES)
 	Settings.robots = clampi(Settings.robots + robots_step, 0, Settings.MOST_ROBOTS)
 	Settings.laps = clampi(Settings.laps + laps_step, 1, Settings.MOST_LAPS)
 	Settings.save()
@@ -131,27 +182,31 @@ func _cancel_joining() -> void:
 
 func _start_level(which: int, with_others: bool) -> void:
 	_menu.close()
+	_close_room()
 	# Its karts and people would get mixed up with the level's.
-	_backdrop.free()
-	_backdrop = null
+	if _backdrop:
+		_backdrop.free()
+		_backdrop = null
 	_level = load(LEVELS[which]).instantiate()
 	_level.name = "Level"
 	# This node keeps running while paused, but the level must not.
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if with_others:
 		_level.online = online
+	if _level is BreakRoom:
+		_level.door_taken.connect(_start_through_door, CONNECT_DEFERRED)
 	add_child(_level)
 	Settings.apply_detail(get_tree())
-	_warm_up()
+	_warm_up(_level)
 
 
 ## Nothing to prepare when nothing is drawn, as in tests.
-func _warm_up() -> void:
+func _warm_up(level: Level) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var warm_up := WarmUp.new()
-	warm_up.level = _level
-	_level.add_child(warm_up)
+	warm_up.level = level
+	level.add_child(warm_up)
 
 
 func _open_pause() -> void:

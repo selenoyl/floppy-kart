@@ -74,12 +74,27 @@ They live under Crowd in `levels/lab_track.tscn`. To add one, drag in a scene fr
 AI racers who lose their kart run for another, jump onto passing ones, or use soda to fly to one.
 Be rough with one while you're both on foot and it throws you.
 
+## Break Room
+
+Where everyone waits between races. Also under **Single player**. The regulars drink oil at the bar until
+someone starts a fight. Walk over a weapon to take it and press Q to drop it. Weapons come back by themselves.
+
+| Weapon | What it does |
+| --- | --- |
+| Golf club | Hold left click, let go, and someone leaves |
+| Trash can lid | Stops punches, clubs, nuts and tennis balls from the front. Also good for hitting people |
+| Rubber chicken | Squeaks. Reaches further than a fist |
+| Nut blunderbuss | Blows away everyone in front of it, and kicks |
+| Tennis ball gun | Hold left click. Enough balls in a row knock people over |
+
+`items/weapon.gd` has their numbers. `breakroom/patron_brain.gd` runs the regulars.
+
 ## Play together
 
-One player picks **Host game**, which opens the lobby, and reads out the join code. Click the code to
-copy it. Everyone else picks **Join game** and types it in. The host chooses the track and the number
-of AI racers, and presses **Start** when everyone is there. After the results, everyone goes back to
-the lobby with their points. The host can also take everyone back from the pause menu. Friends can
+One player picks **Host game**, which opens the Break Room, and reads out the join code in the corner.
+Everyone else picks **Join game** and types it in. Esc shows the code and the race settings. The host
+chooses the track and the number of AI racers there and presses **Start**, or just stands in one of the
+race doors. After the results, everyone goes back to the Break Room with their points. The host can also take everyone back from the pause menu. Friends can
 join in the middle of a race too.
 
 Everyone needs the same version of the game.
@@ -127,6 +142,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/gadget_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/break_room_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/fight_test.gd

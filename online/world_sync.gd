@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 9
+const VERSION := 10
 ## Keeps an update small enough to travel in one piece.
 const MOST_PEOPLE_SENT := 22
 const STEPS_BETWEEN_UPDATES := 2
@@ -318,7 +318,8 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
-		out.put_u8(dummy.item | int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
+		out.put_u8(dummy.item)
+		out.put_u8(int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
 		out.put_8(roundi(dummy.look_wanted.x * 100.0))
@@ -485,9 +486,8 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		var progress := from.get_u8()
 		state.pull_progress = (progress & 127) / 100.0
 		state.is_pied = progress & 128
-		var item := from.get_u8()
-		state.item = item & 15
-		state.item_flags = item >> 4
+		state.item = from.get_u8()
+		state.item_flags = from.get_u8() >> 4
 		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
 		state.look.x = from.get_8() / 100.0

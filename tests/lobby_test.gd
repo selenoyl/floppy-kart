@@ -33,6 +33,18 @@ func _in_lobby() -> void:
 	var menu: Node = _game.get_node("StartMenu")
 	_check("the host sees both players", _shown_members() == 2 and menu.get_node("%StartRace").visible)
 	_check("nothing starts by itself", _game._level == null)
+	_check("they wait in the Break Room", _game._room != null and not menu.visible)
+	await _until(func() -> bool: return _players().size() == 2, 10.0)
+	_check("both are in the room", _players().size() == 2)
+	var guest: Node = _dummy(_players().keys().max())
+	var from: Vector3 = guest.global_position
+	guest.item = 13
+	await _until(func() -> bool: return _link.notes.get("item", 0) == 13, 5.0)
+	_check("the guest sees the club in hand", _link.notes.get("item", 0) == 13)
+	await _until(func() -> bool: return guest.global_position.distance_to(from) > 2.0, 8.0)
+	_check("the guest walks about in it", guest.global_position.distance_to(from) > 2.0)
+	_game._open_lobby_page()
+	_check("Esc shows the race settings", menu.visible)
 	menu.lobby_edited.emit(1, -2, 3)
 	await _until(func() -> bool: return _link.notes.get("level", "") == "Test area", 5.0)
 	_check("the guest sees what the host picks", _link.notes.get("level", "") == "Test area" and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
@@ -48,12 +60,12 @@ func _host_plays(_me: Node, guest: Node) -> void:
 	race._go_to(RESULTS)
 	race.start_in(0.5)
 	await _until(func() -> bool: return _game._level == null, 5.0)
-	_check("after the results, back to the lobby", _game._level == null and _shown_members() == 2 and _game.online.members.size() == 2)
+	_check("after the results, back to the Break Room", _game._level == null and _game._room != null and _shown_members() == 2 and _game.online.members.size() == 2)
 	await _until(func() -> bool: return _link.notes.get("rounds", 0) == 1 and _link.notes.get("points", 0) == 12, 5.0)
 	_check("the guest comes along, and sees the points", _link.notes.get("points", 0) == 12)
 	_game.online.level = 1
 	_game.get_node("StartMenu").start.emit()
-	await _until(func() -> bool: return _players().size() == 2, 10.0)
+	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 10.0)
 	_check("and everyone can play again", _players().size() == 2)
 	if _players().size() == 2:
 		var again: Node = _dummy(_players().keys().max())
@@ -96,6 +108,11 @@ func _be_guest() -> void:
 				_game.back_to_menu()
 				await _wait(0.5)
 				return
+		if _game._room and notes.rounds == 0:
+			Input.action_press("steer_left")
+			notes.item = _game._room.player.item
+		elif notes.rounds == 0:
+			Input.action_release("steer_left")
 		if _game._level == null and menu.is_in_lobby():
 			notes.level = menu.get_node("%LobbyLevel").text
 			notes.laps = menu.get_node("%LobbyLaps").text

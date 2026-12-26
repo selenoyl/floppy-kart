@@ -127,6 +127,12 @@ layout_mode = 2
 text = "Lab track"
 alignment = 0
 
+[node name="BreakRoom" type="Button" parent="Screen/Column/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Break Room"
+alignment = 0
+
 [node name="Robots" type="HBoxContainer" parent="Screen/Column/Where"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -506,9 +512,21 @@ layout_mode = 2
 text = "Start"
 alignment = 0
 
-[node name="LeaveLobby" type="Button" parent="Screen/Column/Lobby"]
+[node name="Ways" type="HBoxContainer" parent="Screen/Column/Lobby"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackToRoom" type="Button" parent="Screen/Column/Lobby/Ways"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Back"
+alignment = 0
+
+[node name="LeaveLobby" type="Button" parent="Screen/Column/Lobby/Ways"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Leave"
 alignment = 0
 
