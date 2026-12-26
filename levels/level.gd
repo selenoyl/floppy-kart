@@ -12,6 +12,8 @@ const KART := preload("res://karts/kart.tscn")
 var online: Online
 var sync: WorldSync
 var items: Items
+## People beside the track, if there are any.
+var crowd: Crowd
 
 @onready var player: Dummy = $Player
 @onready var _input: PlayerInput = $Player/PlayerInput
@@ -55,7 +57,7 @@ func _show_item() -> void:
 		kind = Item.Kind.SODA
 	elif player.is_wrapped and kind == Item.Kind.NONE:
 		kind = Item.Kind.WRAP
-	_item_slot.visible = kind != Item.Kind.NONE
+	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player)
 	_item_slot.modulate.a = 1.0 if kind == player.item else 0.55
 	_item_icon.texture = Item.ICONS[kind]
 
@@ -99,6 +101,16 @@ func give_kart(_dummy: Dummy) -> void:
 ## Host only: someone has just joined.
 func player_arrived(_id: int, _dummy: Dummy, _slot: int) -> void:
 	pass
+
+
+## Whether this one's race is over, so their buttons do nothing.
+func is_done(_dummy: Dummy) -> bool:
+	return false
+
+
+## Steering and throttle for a kart whose driver is done.
+func drive_itself(_kart: Kart) -> Vector2:
+	return Vector2.ZERO
 
 
 ## Does what a player's buttons ask for. The host does this for everyone.

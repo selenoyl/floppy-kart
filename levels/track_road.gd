@@ -110,6 +110,14 @@ func look_ahead(distance: float, speed: float) -> float:
 	return minf(ahead, 11.0) if is_in_corkscrew(distance) else ahead
 
 
+## How far a kart must turn, in radians, to follow the road so many metres to
+## the right of its middle.
+func turn_needed(kart: Kart, side: float) -> float:
+	var distance := distance_along(kart.global_position)
+	var goal := place_on(distance + look_ahead(distance, kart.linear_velocity.length()), side).origin
+	return (-kart.global_basis.z).slide(kart.up).signed_angle_to((goal - kart.global_position).slide(kart.up), kart.up)
+
+
 func is_in_corkscrew(distance: float) -> bool:
 	return _lift_at(fposmod(distance, length)) > 0.0
 

@@ -83,9 +83,7 @@ func _drive(kart: Kart, delta: float) -> void:
 	var speed := kart.linear_velocity.length()
 	var distance := road.distance_along(kart.global_position)
 	_choose_lane(kart, distance, delta)
-	var goal := road.place_on(distance + road.look_ahead(distance, speed), _lane).origin
-	var to_goal := (goal - kart.global_position).slide(kart.up)
-	var angle := (-kart.global_basis.z).slide(kart.up).signed_angle_to(to_goal, kart.up)
+	var angle := road.turn_needed(kart, _lane)
 	kart.steer = clampf(angle * 2.5, -1.0, 1.0)
 	kart.throttle = _wanted_speed() * (1.0 if absf(angle) < 0.5 else 0.5)
 	if not road.is_in_corkscrew(distance):
@@ -112,6 +110,14 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 			var side := 1.0 if them.x < 0.0 else -1.0
 			_lane = clampf(them.x + side * (KART_WIDTH + 0.6), -WIDEST_LANE, WIDEST_LANE)
 			_lane_time = 1.0
+	# Even robots know better than to hit Subject Zero.
+	for person in level.crowd.people:
+		if person.is_unmovable:
+			var them := here * person.global_position
+			var ahead := me.z - them.z
+			if ahead > 0.0 and ahead < 40.0 and absf(them.y - me.y) < 2.0 and absf(them.x - _lane) < 2.6:
+				_lane = them.x + (3.2 if them.x < 0.0 else -3.2)
+				_lane_time = 1.0
 
 
 ## Waits a little after getting an item, then for a good moment, but not forever.

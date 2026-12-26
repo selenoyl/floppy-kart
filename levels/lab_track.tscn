@@ -24,11 +24,22 @@
 [ext_resource type="PackedScene" path="res://levels/speed_bump.tscn" id="e21"]
 [ext_resource type="Shader" path="res://levels/leds.gdshader" id="e22"]
 [ext_resource type="Shader" path="res://levels/screen.gdshader" id="e23"]
-[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e24"]
-[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e25"]
-[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e26"]
-[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e27"]
-[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e28"]
+[ext_resource type="Script" path="res://people/crowd.gd" id="e24"]
+[ext_resource type="PackedScene" path="res://people/cardboard.tscn" id="e25"]
+[ext_resource type="PackedScene" path="res://people/clipbot.tscn" id="e26"]
+[ext_resource type="PackedScene" path="res://people/subject_zero.tscn" id="e27"]
+[ext_resource type="Script" path="res://levels/race_camera.gd" id="e28"]
+[ext_resource type="Script" path="res://levels/rocket_start.gd" id="e29"]
+[ext_resource type="Script" path="res://levels/race_text.gd" id="e30"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e31"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="e32"]
+[ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e33"]
+[ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e34"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e35"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e36"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e37"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e38"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e39"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -650,6 +661,15 @@ size = Vector3(2.4, 1.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="s137"]
 size = Vector3(8, 3.4, 2)
+
+[sub_resource type="StandardMaterial3D" id="s138"]
+albedo_color = Color(0.88, 0.88, 0.84, 1)
+metallic = 0
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="s139"]
+material = SubResource("s138")
+size = Vector3(0.9, 0.02, 3.6)
 
 [node name="LabTrack" type="Node3D"]
 script = ExtResource("e0")
@@ -4793,6 +4813,568 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -170, 14, 263.65)
 mesh = SubResource("s117")
 cast_shadow = 0
 
+[node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]
+script = ExtResource("e24")
+road = NodePath("../Road")
+race = NodePath("../Race")
+
+[node name="Crossings" type="Node3D" parent="."]
+
+[node name="Stripe0_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 143.704, 0.512, -2.03048)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 145.504, 0.512, -2.02143)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 147.304, 0.512, -2.01237)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 149.104, 0.512, -2.00331)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 150.904, 0.512, -1.99426)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 152.704, 0.512, -1.9852)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 154.504, 0.512, -1.97615)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe0_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.99999, 0, -0.00503, 0, 1, 0, 0.00503, 0, 0.99999, 156.304, 0.512, -1.96709)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person0" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.00042, 0, 1, 0, 1, 0, -1, 0, 0.00042, 158.7, 0.66, 0.4049)
+paint = Color(0.85, 0.3, 0.25, 1)
+
+[node name="Person1" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.00174, 0, -1, 0, 1, 0, 1, 0, -0.00174, 141.302, 0.66, -1.2139)
+paint = Color(0.3, 0.5, 0.8, 1)
+
+[node name="Person2" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.00503, 0, 0.99999, 0, 1, 0, -0.99999, 0, 0.00503, 158.708, 0.66, -2.75501)
+paint = Color(0.35, 0.65, 0.35, 1)
+
+[node name="Person3" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.00806, 0, -0.99997, 0, 1, 0, 0.99997, 0, -0.00806, 141.319, 0.66, -4.46884)
+paint = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Stripe1_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 86.4355, 0.45599, -184.146)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 87.023, 0.45599, -185.847)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 87.6106, 0.45599, -187.549)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 88.1981, 0.45599, -189.25)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 88.7857, 0.45599, -190.952)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 89.3732, 0.45599, -192.653)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 89.9608, 0.45599, -194.354)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe1_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.32642, -0.00724, 0.9452, 0, 0.99997, 0.00766, -0.94523, -0.0025, 0.32641, 90.5483, 0.45599, -196.056)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person4" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.93901, 0, 0.34388, 0, 1, 0, -0.34388, 0, -0.93901, 92.2374, 0.61002, -198.002)
+paint = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Person5" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.94523, 0, -0.32642, 0, 1, 0, 0.32642, 0, 0.94523, 84.8959, 0.59775, -182.139)
+paint = Color(0.55, 0.4, 0.7, 1)
+
+[node name="Stripe2_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -27.7358, 7.41634, -135.115)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -29.4859, 7.41634, -135.536)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -31.2359, 7.41634, -135.957)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -32.986, 7.41634, -136.379)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -34.736, 7.41634, -136.8)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -36.4861, 7.41634, -137.221)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -38.2362, 7.41634, -137.642)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe2_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.97225, 0.02077, 0.23301, 0, 0.99605, -0.08877, -0.23393, -0.0863, -0.96842, -39.9862, 7.41634, -138.063)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person6" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.23393, 0, -0.97225, 0, 1, 0, 0.97225, 0, -0.23393, -42.1332, 7.49302, -139.399)
+paint = Color(0.3, 0.65, 0.7, 1)
+
+[node name="Person7" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.21258, 0, 0.97714, 0, 1, 0, -0.97714, 0, 0.21258, -25.5341, 7.63561, -133.962)
+paint = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Stripe3_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -6.26821, 1.57041, 5.46619)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -5.16272, 1.57041, 4.04566)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -4.05723, 1.57041, 2.62514)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -2.95174, 1.57041, 1.20461)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -1.84625, 1.57041, -0.21592)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, -0.74076, 1.57041, -1.63644)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, 0.36473, 1.57041, -3.05697)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe3_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.61416, 0.06302, 0.78666, 0, 0.99681, -0.07986, -0.78918, 0.04905, 0.6122, 1.47022, 1.57041, -4.47749)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person8" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.79335, 0, 0.60877, 0, 1, 0, -0.60877, 0, -0.79335, 4.16098, 1.59172, -5.43465)
+paint = Color(0.3, 0.5, 0.8, 1)
+
+[node name="Person9" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.78918, 0, -0.61416, 0, 1, 0, 0.61416, 0, 0.78918, -7.74219, 1.71841, 7.36022)
+paint = Color(0.35, 0.65, 0.35, 1)
+
+[node name="Person10" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.78588, 0, 0.61838, 0, 1, 0, -0.61838, 0, -0.78588, 1.7243, 1.84814, -7.32465)
+paint = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Stripe4_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -108.192, 0.27061, -29.0783)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -106.803, 0.27061, -30.2235)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -105.414, 0.27061, -31.3686)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -104.025, 0.27061, -32.5138)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -102.637, 0.27061, -33.659)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -101.248, 0.27061, -34.8042)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -99.8593, 0.27061, -35.9494)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe4_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.77151, 0.00695, 0.63618, 0, 0.99994, -0.01093, -0.63622, 0.00843, 0.77146, -98.4706, 0.27061, -37.0946)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person11" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.65187, 0, 0.75833, 0, 1, 0, -0.75833, 0, -0.65187, -95.7062, 0.40179, -37.5313)
+paint = Color(0.55, 0.4, 0.7, 1)
+
+[node name="Person12" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.63622, 0, -0.77151, 0, 1, 0, 0.77151, 0, 0.63622, -110.043, 0.41861, -27.5513)
+paint = Color(0.9, 0.55, 0.25, 1)
+
+[node name="Person13" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.62025, 0, 0.7844, 0, 1, 0, -0.7844, 0, -0.62025, -97.5055, 0.43674, -39.7325)
+paint = Color(0.3, 0.65, 0.7, 1)
+
+[node name="Stripe5_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -171.483, 0.512, -178.394)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -171.666, 0.512, -180.184)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -171.848, 0.512, -181.975)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -172.03, 0.512, -183.766)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -172.213, 0.512, -185.557)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -172.395, 0.512, -187.347)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -172.578, 0.512, -189.138)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe5_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.10135, 0, 0.99485, 0, 1, 0, -0.99485, 0, -0.10135, -172.76, 0.512, -190.929)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person14" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.99786, 0, -0.06537, 0, 1, 0, 0.06537, 0, -0.99786, -171.894, 0.66, -193.422)
+paint = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Person15" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.99041, 0, 0.13818, 0, 1, 0, -0.13818, 0, 0.99041, -171.714, 0.66, -175.95)
+paint = Color(0.85, 0.3, 0.25, 1)
+
+[node name="Stripe6_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -45.9312, 8.37861, 61.4485)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -46.7466, 8.37861, 63.0532)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -47.562, 8.37861, 64.658)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -48.3773, 8.37861, 66.2627)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -49.1927, 8.37861, 67.8674)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -50.0081, 8.37861, 69.4722)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -50.8234, 8.37861, 71.0769)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe6_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.45298, -0.0126, -0.89143, 0, 0.9999, -0.01414, 0.89152, -0.0064, -0.45294, -51.6388, 8.37861, 72.6817)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person16" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.89152, 0, -0.45298, 0, 1, 0, 0.45298, 0, 0.89152, -53.4391, 8.51526, 74.459)
+paint = Color(0.35, 0.65, 0.35, 1)
+
+[node name="Person17" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.88584, 0, 0.464, 0, 1, 0, -0.464, 0, -0.88584, -44.0364, 8.53788, 59.7232)
+paint = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Stripe7_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -71.8296, 2.7008, 220.913)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -71.9031, 2.7008, 219.114)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -71.9767, 2.7008, 217.316)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -72.0502, 2.7008, 215.517)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -72.1237, 2.7008, 213.719)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -72.1973, 2.7008, 211.92)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -72.2708, 2.7008, 210.122)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe7_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.04086, -0.05953, 0.99739, 0, 0.99822, 0.05958, -0.99917, 0.00243, -0.04078, -72.3444, 2.7008, 208.323)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person18" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.99917, 0, -0.04086, 0, 1, 0, 0.04086, 0, -0.99917, -71.6445, 2.89667, 205.893)
+paint = Color(0.9, 0.55, 0.25, 1)
+
+[node name="Person19" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.99932, 0, 0.03695, 0, 1, 0, -0.03695, 0, 0.99932, -72.5635, 2.80118, 223.344)
+paint = Color(0.3, 0.65, 0.7, 1)
+
+[node name="Stripe8_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -184.318, 0.49476, 172.98)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -182.602, 0.49476, 172.436)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -180.886, 0.49476, 171.893)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -179.17, 0.49476, 171.349)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -177.454, 0.49476, 170.806)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -175.738, 0.49476, 170.262)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -174.022, 0.49476, 169.719)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe8_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.95334, 0.001, 0.30191, 0, 0.99999, -0.00332, -0.30191, 0.00317, 0.95333, -172.306, 0.49476, 169.176)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person20" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.33471, 0, 0.94232, 0, 1, 0, -0.94232, 0, -0.33471, -169.606, 0.63714, 169.683)
+paint = Color(0.85, 0.3, 0.25, 1)
+
+[node name="Person21" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.30191, 0, -0.95334, 0, 1, 0, 0.95334, 0, 0.30191, -186.606, 0.64276, 173.704)
+paint = Color(0.3, 0.5, 0.8, 1)
+
+[node name="Person22" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.26767, 0, 0.96351, 0, 1, 0, -0.96351, 0, -0.26767, -170.378, 0.64777, 167.213)
+paint = Color(0.35, 0.65, 0.35, 1)
+
+[node name="Stripe9_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 100.474, 0.512, 191.288)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 98.6987, 0.512, 191.584)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 96.9232, 0.512, 191.879)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 95.1476, 0.512, 192.175)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 93.3721, 0.512, 192.471)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 91.5965, 0.512, 192.766)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 89.8209, 0.512, 193.062)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe9_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(-0.98642, 0, -0.16425, 0, 1, 0, 0.16425, 0, -0.98642, 88.0454, 0.512, 193.358)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person23" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(0.10783, 0, -0.99417, 0, 1, 0, 0.99417, 0, 0.10783, 85.5165, 0.66, 192.467)
+paint = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Person24" parent="Crowd" instance=ExtResource("e25")]
+transform = Transform3D(-0.16425, 0, 0.98642, 0, 1, 0, -0.98642, 0, -0.16425, 102.973, 0.66, 191.683)
+paint = Color(0.55, 0.4, 0.7, 1)
+
+[node name="Stripe10_0" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 14.9776, 0.512, 132.648)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_1" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 15.5144, 0.512, 134.367)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_2" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 16.0513, 0.512, 136.085)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_3" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 16.5882, 0.512, 137.803)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_4" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 17.125, 0.512, 139.521)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_5" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 17.6619, 0.512, 141.239)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_6" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 18.1988, 0.512, 142.957)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Stripe10_7" type="MeshInstance3D" parent="Crossings"]
+transform = Transform3D(0.29826, 0, -0.95448, 0, 1, 0, 0.95448, 0, 0.29826, 18.7357, 0.512, 144.675)
+mesh = SubResource("s139")
+cast_shadow = 0
+
+[node name="Person25" parent="Crowd" instance=ExtResource("e26")]
+transform = Transform3D(-0.04965, 0, 0.99877, 0, 1, 0, -0.99877, 0, -0.04965, 157.637, 0.66, -90.3788)
+
+[node name="Person26" parent="Crowd" instance=ExtResource("e26")]
+transform = Transform3D(0.8487, 0, 0.52888, 0, 1, 0, -0.52888, 0, 0.8487, 83.8727, 0.51356, 28.5464)
+
+[node name="Person27" parent="Crowd" instance=ExtResource("e26")]
+transform = Transform3D(-0.2239, 0, 0.97461, 0, 1, 0, -0.97461, 0, -0.2239, -101.162, 0.66, -125.725)
+
+[node name="Person28" parent="Crowd" instance=ExtResource("e26")]
+transform = Transform3D(-0.99827, 0, 0.05885, 0, 1, 0, -0.05885, 0, -0.99827, -101.282, 0.66, 98.7416)
+
+[node name="Person29" parent="Crowd" instance=ExtResource("e27")]
+transform = Transform3D(-0.95448, 0, -0.29826, 0, 1, 0, 0.29826, 0, -0.95448, 15.067, 0.66, 132.935)
+
 [node name="Karts" type="Node3D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("e5")]
@@ -4813,100 +5395,282 @@ road = NodePath("../Road")
 
 [node name="HUD" parent="." instance=ExtResource("e6")]
 
-[node name="RaceText" type="CanvasLayer" parent="."]
+[node name="RaceCamera" type="Camera3D" parent="." node_paths=PackedStringArray("road", "race", "player", "behind_player")]
+far = 750.0
+script = ExtResource("e28")
+road = NodePath("../Road")
+race = NodePath("../Race")
+player = NodePath("../Player")
+behind_player = NodePath("../FollowCamera")
+
+[node name="RocketStart" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
+script = ExtResource("e29")
+race = NodePath("../Race")
+player = NodePath("../Player")
+
+[node name="RaceText" type="CanvasLayer" parent="." node_paths=PackedStringArray("race", "camera", "player")]
+script = ExtResource("e30")
+race = NodePath("../Race")
+camera = NodePath("../RaceCamera")
+player = NodePath("../Player")
+
+[node name="BarTop" type="ColorRect" parent="RaceText"]
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+color = Color(0, 0, 0, 1)
+mouse_filter = 2
+
+[node name="BarBottom" type="ColorRect" parent="RaceText"]
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+color = Color(0, 0, 0, 1)
+mouse_filter = 2
 
 [node name="Place" type="Label" parent="RaceText"]
 anchor_left = 0.0
 anchor_right = 0.0
 anchor_top = 0.0
 anchor_bottom = 0.0
-offset_left = 24
-offset_top = 16
-offset_right = 400
-offset_bottom = 86
+offset_left = 26.0
+offset_top = 14.0
+offset_right = 300.0
+offset_bottom = 94.0
+theme = ExtResource("e32")
 horizontal_alignment = 0
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 56
-theme_override_constants/outline_size = 12
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 72
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
 [node name="Lap" type="Label" parent="RaceText"]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.0
 anchor_bottom = 0.0
-offset_left = -300
-offset_top = 16
-offset_right = 300
-offset_bottom = 56
+offset_left = -300.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 56.0
+theme = ExtResource("e32")
 horizontal_alignment = 1
 vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
 theme_override_font_sizes/font_size = 28
-theme_override_constants/outline_size = 12
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
 [node name="Big" type="Label" parent="RaceText"]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = -500
-offset_top = -170
-offset_right = 500
-offset_bottom = -50
+offset_left = -500.0
+offset_top = -180.0
+offset_right = 500.0
+offset_bottom = -50.0
+theme = ExtResource("e32")
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 88
-theme_override_constants/outline_size = 12
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-
-[node name="Results" type="Label" parent="RaceText"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -400
-offset_top = -60
-offset_right = 400
-offset_bottom = 200
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 32
-theme_override_constants/outline_size = 12
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 92
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
 [node name="StartsIn" type="Label" parent="RaceText"]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.0
 anchor_bottom = 0.0
-offset_left = -500
-offset_top = 60
-offset_right = 500
-offset_bottom = 110
+offset_left = -500.0
+offset_top = 60.0
+offset_right = 500.0
+offset_bottom = 110.0
+theme = ExtResource("e32")
 horizontal_alignment = 1
 vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
 theme_override_font_sizes/font_size = 32
-theme_override_constants/outline_size = 12
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
+
+[node name="Watching" type="Label" parent="RaceText"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -66.0
+offset_right = 500.0
+offset_bottom = -10.0
+theme = ExtResource("e32")
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 30
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
+
+[node name="Title" type="Control" parent="RaceText"]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="RaceText/Title"]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 48.0
+offset_top = -220.0
+offset_right = 900.0
+offset_bottom = -130.0
+theme = ExtResource("e32")
+horizontal_alignment = 0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 84
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
+
+[node name="Laps" type="Label" parent="RaceText/Title"]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 52.0
+offset_top = -134.0
+offset_right = 900.0
+offset_bottom = -94.0
+theme = ExtResource("e32")
+horizontal_alignment = 0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 32
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
+
+[node name="Standings" parent="RaceText" instance=ExtResource("e33")]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 24.0
+offset_top = 102.0
+offset_right = 214.0
+offset_bottom = 120.0
+visible = false
+
+[node name="Results" type="Control" parent="RaceText"]
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+visible = false
+
+[node name="Heading" type="Label" parent="RaceText/Results"]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -268.0
+offset_right = 734.0
+offset_bottom = -198.0
+theme = ExtResource("e32")
+horizontal_alignment = 0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 60
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
+text = "Results"
+
+[node name="Board" parent="RaceText/Results" instance=ExtResource("e34")]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 40.0
+offset_top = -186.0
+offset_right = 730.0
+offset_bottom = 170.0
+
+[node name="Awards" type="Label" parent="RaceText/Results"]
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 46.0
+offset_top = 186.0
+offset_right = 730.0
+offset_bottom = 262.0
+theme = ExtResource("e32")
+horizontal_alignment = 0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e31")
+theme_override_font_sizes/font_size = 24
+theme_override_constants/outline_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
 [node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e24")
+script = ExtResource("e35")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e25")
+stream = ExtResource("e36")
 
 [node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e26")
+stream = ExtResource("e37")
 
 [node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e27")
+stream = ExtResource("e38")
 
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e28")
+stream = ExtResource("e39")

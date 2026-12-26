@@ -29,12 +29,19 @@ func _ready() -> void:
 	back_to_menu()
 
 
-## Every button in the menus ticks when chosen and clicks when pressed.
+## Every button in the menus ticks when highlighted and clicks when pressed.
 func _add_clicks() -> void:
 	for button: BaseButton in find_children("*", "BaseButton", true, false):
 		button.focus_entered.connect($Tick.play)
-		button.mouse_entered.connect($Tick.play)
+		button.mouse_entered.connect(_highlight.bind(button))
 		button.pressed.connect($Click.play)
+
+
+## The mouse moves the same highlight as the keys and controller, so only one
+## button is ever lit up. It doesn't interrupt typing a join code.
+func _highlight(button: BaseButton) -> void:
+	if get_viewport().gui_get_focus_owner() is not LineEdit:
+		button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

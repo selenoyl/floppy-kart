@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e0"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="e1"]
+[ext_resource type="Script" path="res://levels/leaderboard.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://levels/leaderboard_row.tscn" id="e3"]
+
+[sub_resource type="StyleBoxEmpty" id="s0"]
+
+[node name="Leaderboard" type="PanelContainer"]
+theme = ExtResource("e1")
+mouse_filter = 2
+script = ExtResource("e2")
+row_height = 27.0
+arrives_in_turn = false
+theme_override_styles/panel = SubResource("s0")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+
+[node name="List" type="Control" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Row0" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row1" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row2" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row3" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row4" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row5" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row6" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row7" parent="Column/List" instance=ExtResource("e3")]

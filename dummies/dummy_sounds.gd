@@ -1,12 +1,17 @@
 extends Node
 ## Squeaks when knocked over, thuds when landing, and grabs and throws.
 
-const SQUEAKS: Array[AudioStream] = [
-	preload("res://sounds/squeak1.wav"), preload("res://sounds/squeak2.wav"), preload("res://sounds/squeak3.wav"),
-]
 const THUD_SPEED := 3.5
 const SECONDS_BETWEEN_THUDS := 0.2
 
+@export var squeaks: Array[AudioStream] = [
+	preload("res://sounds/squeak1.wav"), preload("res://sounds/squeak2.wav"), preload("res://sounds/squeak3.wav"),
+]
+## For people who put their arms up out of fear, and for losing their temper.
+@export var yelps: Array[AudioStream] = []
+@export var grumble: AudioStream
+
+var _was_angry := false
 var _last_state := Dummy.State.ON_FOOT
 var _last_velocity := Vector3.ZERO
 var _was_holding := false
@@ -21,7 +26,7 @@ var _until_thud := 0.0
 func _physics_process(delta: float) -> void:
 	if _dummy.state != _last_state:
 		if _dummy.state == Dummy.State.LIMP:
-			_voice.stream = SQUEAKS.pick_random()
+			_voice.stream = squeaks.pick_random()
 			_voice.pitch_scale = randf_range(0.9, 1.1)
 			_voice.play()
 		_last_state = _dummy.state
@@ -38,5 +43,16 @@ func _physics_process(delta: float) -> void:
 	var is_holding := _dummy.held != null or _dummy.is_holding
 	if is_holding != _was_holding:
 		_was_holding = is_holding
-		_hands.stream = preload("res://sounds/grab.wav") if is_holding else preload("res://sounds/throw.wav")
+		if yelps.is_empty():
+			_hands.stream = preload("res://sounds/grab.wav") if is_holding else preload("res://sounds/throw.wav")
+			_hands.play()
+		elif is_holding and not _dummy.is_angry:
+			_voice.stream = yelps.pick_random()
+			_voice.pitch_scale = randf_range(0.8, 1.35)
+			_voice.play()
+	var is_fuming := _dummy.is_angry and _dummy.state == Dummy.State.ON_FOOT
+	if is_fuming and not _was_angry and grumble:
+		_hands.stream = grumble
+		_hands.pitch_scale = randf_range(0.8, 1.3)
 		_hands.play()
+	_was_angry = is_fuming

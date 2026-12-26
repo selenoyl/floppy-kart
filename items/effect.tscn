@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://items/effect.gd" id="e0"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e1"]
 
 [sub_resource type="StandardMaterial3D" id="s0"]
 shading_mode = 0
@@ -117,3 +118,17 @@ explosiveness = 1.0
 visible = false
 cast_shadow = 0
 mesh = SubResource("s10")
+
+[node name="Word" type="Label3D" parent="."]
+visible = false
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+font = ExtResource("e1")
+fixed_size = true
+font_size = 96
+outline_size = 28
+pixel_size = 0.0007
+outline_modulate = Color(0.05, 0.05, 0.08, 1)
+text = "BONK!"

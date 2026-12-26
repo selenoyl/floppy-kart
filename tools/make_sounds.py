@@ -157,3 +157,31 @@ save("honk", honk(), 0.75)
 save("blower", blower(), 0.6, loop=True)
 save("plunk", fade_out(tone(0.2, 260, 640), 14) + 0.5 * fade_out(noise(0.2, 200, 1500), 40), 0.75)
 save("pop", sum(np.pad(fade_out(noise(0.05, 700, 6000), 90), (int(RATE * d), int(RATE * (0.2 - d)))) for d in (0, 0.04, 0.07, 0.12, 0.16)), 0.8)
+
+
+def voice(seconds, pitch, vowels, rough=0.0):
+    """A buzz shaped by two mouth resonances, like a cartoon voice."""
+    t = times(seconds)
+    hertz = np.interp(t / seconds, np.linspace(0, 1, len(pitch)), pitch)
+    phase = np.cumsum(hertz) / RATE
+    buzz = 2 * (phase % 1) - 1 + rough * rng.standard_normal(len(t))
+    low, high = vowels
+    wave = band(buzz, low * 0.8, low * 1.2) + 0.7 * band(buzz, high * 0.88, high * 1.12) + 0.12 * buzz
+    return wave * np.minimum(t * 40, 1) * np.minimum((seconds - t) * 12, 1)
+
+
+def grumble():
+    t = times(0.9)
+    wave = voice(0.9, [170, 230, 150, 210, 140, 190, 110], (520, 1050), 0.25)
+    return wave * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 4.4 * t)))
+
+
+save("yelp1", voice(0.42, [380, 760, 700, 420], (850, 1300)), 0.7)
+save("yelp2", voice(0.55, [520, 640, 540, 660, 520, 300], (700, 1150)), 0.7)
+save("yelp3", voice(0.3, [450, 900, 820], (900, 1700)), 0.7)
+save("grumble", grumble(), 0.7)
+save("bonk", fade_out(tone(0.28, 330, 120), 13) + 0.6 * fade_out(noise(0.28, 300, 2200), 45) + 0.4 * fade_out(tone(0.28, 660, 250), 20), 0.85)
+save("clang", sum(fade_out(tone(1.0, f), 4 + i) / (i + 1) for i, f in enumerate((410, 655, 1130, 1790, 2470))), 0.85)
+save("cardboard1", 0.8 * fade_out(noise(0.22, 250, 1600), 22) + fade_out(tone(0.22, 210, 130), 18), 0.75)
+save("cardboard2", 0.8 * fade_out(noise(0.3, 400, 2600), 16) + 0.6 * fade_out(tone(0.3, 160, 110), 14), 0.7)
+save("beepboop", notes([880, 660, 990, 440], 0.09, 0.08), 0.5)

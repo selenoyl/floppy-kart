@@ -37,6 +37,7 @@ func _run() -> void:
 	await _test_goose()
 	await _test_wrap()
 	await _test_dropping()
+	await _test_on_foot()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -195,3 +196,26 @@ func _test_dropping() -> void:
 	_other.throttle = 0.0
 	_check("and someone else can take it", _victim.item == GOOSE)
 	_victim.takes_items = false
+
+
+## Items go the way the dummy faces, wherever the camera is looking.
+func _test_on_foot() -> void:
+	for item in [BLOWER, PLUNGER, SODA]:
+		await _set_up(20.0, 0)
+		var gap := 14.0 if item == SODA else 6.0
+		_other.place_at(Vector3(12 + gap, 1, 10), 0.0)
+		_player.place_at(Vector3(12, 0.1, 10), -PI / 2.0)
+		await _wait(3.2)
+		_player.item = item
+		_press("use_item")
+		await _wait(0.5)
+		var moved: float = _other.global_position.x - 12.0 - gap
+		if item == BLOWER:
+			_check("on foot, the blower blows where the dummy faces", moved > 0.3, "%.1f m" % moved)
+			var wind: Vector3 = -_player.get_node("Parts/Torso/ItemView/Wind").global_basis.z
+			_check("and so does the wind you can see", wind.dot(Vector3.RIGHT) > 0.95)
+		elif item == PLUNGER:
+			_check("the plunger sticks to what the dummy faces", _items._ropes.size() == 1 and _items._ropes[0].to == _other)
+		else:
+			await _wait(0.5)
+			_check("and soda is thrown at it", _victim.kart == null or absf(moved) > 0.5, "%.1f m" % moved)

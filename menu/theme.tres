@@ -14,28 +14,6 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="h"]
-content_margin_left = 26.0
-content_margin_top = 11.0
-content_margin_right = 26.0
-content_margin_bottom = 11.0
-bg_color = Color(0.2, 0.22, 0.28, 0.95)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="p"]
-content_margin_left = 26.0
-content_margin_top = 11.0
-content_margin_right = 26.0
-content_margin_bottom = 11.0
-bg_color = Color(0.05, 0.06, 0.08, 0.95)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
 [sub_resource type="StyleBoxFlat" id="f"]
 content_margin_left = 26.0
 content_margin_top = 11.0
@@ -52,23 +30,12 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="yn"]
+[sub_resource type="StyleBoxFlat" id="y"]
 content_margin_left = 26.0
 content_margin_top = 11.0
 content_margin_right = 26.0
 content_margin_bottom = 11.0
 bg_color = Color(0.98, 0.78, 0.1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="yh"]
-content_margin_left = 26.0
-content_margin_top = 11.0
-content_margin_right = 26.0
-content_margin_bottom = 11.0
-bg_color = Color(1, 0.87, 0.35, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -85,56 +52,29 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="yf"]
-content_margin_left = 26.0
-content_margin_top = 11.0
-content_margin_right = 26.0
-content_margin_bottom = 11.0
-draw_center = false
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
 [resource]
 default_font = ExtResource("1")
 default_font_size = 26
 Button/colors/font_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/styles/focus = SubResource("f")
-Button/styles/hover = SubResource("h")
-Button/styles/hover_pressed = SubResource("h")
+Button/colors/font_hover_color = Color(0.09, 0.1, 0.13, 1)
+Button/colors/font_pressed_color = Color(0.09, 0.1, 0.13, 1)
+Button/colors/font_hover_pressed_color = Color(0.09, 0.1, 0.13, 1)
+Button/colors/font_focus_color = Color(0.09, 0.1, 0.13, 1)
+Button/styles/focus = SubResource("y")
+Button/styles/hover = SubResource("y")
+Button/styles/hover_pressed = SubResource("y")
 Button/styles/normal = SubResource("n")
-Button/styles/pressed = SubResource("p")
+Button/styles/pressed = SubResource("yp")
 CheckButton/colors/font_color = Color(1, 1, 1, 1)
-CheckButton/colors/font_hover_color = Color(1, 1, 1, 1)
+CheckButton/colors/font_hover_color = Color(0.09, 0.1, 0.13, 1)
 CheckButton/colors/font_pressed_color = Color(1, 1, 1, 1)
-CheckButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-CheckButton/colors/font_focus_color = Color(1, 1, 1, 1)
-CheckButton/styles/focus = SubResource("f")
-CheckButton/styles/hover = SubResource("h")
-CheckButton/styles/hover_pressed = SubResource("h")
+CheckButton/colors/font_hover_pressed_color = Color(0.09, 0.1, 0.13, 1)
+CheckButton/colors/font_focus_color = Color(0.09, 0.1, 0.13, 1)
+CheckButton/styles/focus = SubResource("y")
+CheckButton/styles/hover = SubResource("y")
+CheckButton/styles/hover_pressed = SubResource("y")
 CheckButton/styles/normal = SubResource("n")
 CheckButton/styles/pressed = SubResource("n")
-PrimaryButton/base_type = &"Button"
-PrimaryButton/colors/font_color = Color(0.09, 0.1, 0.13, 1)
-PrimaryButton/colors/font_hover_color = Color(0.09, 0.1, 0.13, 1)
-PrimaryButton/colors/font_pressed_color = Color(0.09, 0.1, 0.13, 1)
-PrimaryButton/colors/font_hover_pressed_color = Color(0.09, 0.1, 0.13, 1)
-PrimaryButton/colors/font_focus_color = Color(0.09, 0.1, 0.13, 1)
-PrimaryButton/styles/focus = SubResource("yf")
-PrimaryButton/styles/hover = SubResource("yh")
-PrimaryButton/styles/hover_pressed = SubResource("yh")
-PrimaryButton/styles/normal = SubResource("yn")
-PrimaryButton/styles/pressed = SubResource("yp")
 Heading/base_type = &"Label"
 Heading/font_sizes/font_size = 36
 Heading/fonts/font = ExtResource("2")

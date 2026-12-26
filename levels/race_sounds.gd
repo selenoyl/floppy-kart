@@ -11,7 +11,7 @@ var _has_finished := false
 
 
 func _process(_delta: float) -> void:
-	var count := ceili(race.clock) if race.phase == Race.Phase.COUNTDOWN else 0
+	var count := ceili(race.clock) if race.phase == Race.Phase.COUNTDOWN and not race.is_touring() else 0
 	if count > 0 and count != _last_count:
 		$Beep.play()
 	_last_count = count
@@ -22,6 +22,7 @@ func _process(_delta: float) -> void:
 	if mine == null:
 		return
 	if mine.lap > _last_lap and mine.lap > 1 and mine.finished_at < 0.0:
+		$Lap.pitch_scale = 1.3 if mine.lap == race.laps else 1.0
 		$Lap.play()
 	_last_lap = mine.lap
 	var is_finished := mine.finished_at >= 0.0

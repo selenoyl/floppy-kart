@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 4
+const VERSION := 5
 const STEPS_BETWEEN_UPDATES := 2
 ## Each message repeats the last few steps in case one gets lost.
 const STEPS_PER_MESSAGE := 5
@@ -68,6 +68,7 @@ class DummyState:
 	var on_floor: bool
 	var is_holding: bool
 	var is_carried: bool
+	var is_angry: bool
 	var kart: int
 	var hanging_on: int
 	var pull_progress: float
@@ -94,6 +95,8 @@ class KartState:
 class Update:
 	var step: int
 	var dummies := {}
+	## The people beside the track who are up to something, by number.
+	var crowd := {}
 	var karts: Array[KartState] = []
 
 var players := {}
@@ -127,7 +130,7 @@ func _ready() -> void:
 	_karts.assign(get_tree().get_nodes_in_group("karts"))
 	_props.assign(get_tree().get_nodes_in_group("props"))
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy != me:
+		if dummy != me and not dummy.is_in_group("pedestrians"):
 			var bystander := Player.new()
 			bystander.dummy = dummy
 			players[-players.size() - 1] = bystander
@@ -312,7 +315,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0))
 		out.put_u8(dummy.item | int(dummy.is_blowing) << 3 | int(dummy.is_fizzing) << 4 | int(dummy.is_wrapped) << 5 | int(dummy.aims_back) << 6)
-		_put_place(out, place.origin)
+		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
 		_put_small(out, dummy.velocity)
 	out.put_u8(_karts.size())
@@ -329,10 +332,28 @@ func _pack_update() -> PackedByteArray:
 	out.put_u8(moving.size())
 	for i in moving:
 		out.put_u8(i)
-		_put_place(out, _props[i].global_position)
+		_put_near_place(out, _props[i].global_position)
 		_put_turn(out, _props[i].quaternion)
 	level.items.pack(out, _id_of)
+	_put_crowd(out)
 	return out.data_array
+
+
+## Pedestrians are many, so they get a shorter version.
+func _put_crowd(out: StreamPeerBuffer) -> void:
+	var awake := []
+	if level.crowd:
+		awake = level.crowd.people.filter(level.crowd.is_awake)
+	out.put_u8(awake.size())
+	for dummy: Dummy in awake:
+		out.put_u8(level.crowd.people.find(dummy))
+		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6)
+		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
+		var place := dummy.place_to_share()
+		_put_near_place(out, place.origin)
+		out.put_half(place.basis.get_euler().y)
+		_put_small(out, dummy.velocity)
 
 
 ## Things that are moving, plus a couple that aren't, so everyone catches up.
@@ -359,6 +380,12 @@ func _id_of(dummy: Dummy) -> int:
 func _put_place(out: StreamPeerBuffer, place: Vector3) -> void:
 	for axis in 3:
 		out.put_float(place[axis])
+
+
+## To the centimetre, and only up to 320 m from the middle of the level.
+func _put_near_place(out: StreamPeerBuffer, place: Vector3) -> void:
+	for axis in 3:
+		out.put_16(roundi(clampf(place[axis] * 100.0, -32000.0, 32000.0)))
 
 
 func _put_small(out: StreamPeerBuffer, value: Vector3) -> void:
@@ -447,7 +474,7 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		var item := from.get_u8()
 		state.item = item & 7
 		state.item_flags = item >> 3
-		state.place = _get_place(from)
+		state.place = _get_near_place(from)
 		state.yaw = from.get_half()
 		state.speed = _get_small(from)
 		update.dummies[id] = state
@@ -467,14 +494,37 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		update.karts.append(kart)
 	for i in from.get_u8():
 		var prop := from.get_u8()
-		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_place(from))
+		_prop_places[prop] = Transform3D(Basis.IDENTITY, _get_near_place(from))
 		_prop_places[prop].basis = Basis(_get_turn(from))
 	level.items.unpack(from, _dummy_of)
+	_get_crowd(from, update)
 	return update
+
+
+func _get_crowd(from: StreamPeerBuffer, update: Update) -> void:
+	for i in from.get_u8():
+		var number := from.get_u8()
+		var state := DummyState.new()
+		var flags := from.get_u8()
+		state.state = flags & 7
+		state.on_floor = flags & 8
+		state.is_holding = flags & 16
+		state.is_carried = flags & 32
+		state.is_angry = flags & 64
+		state.kart = from.get_u8()
+		state.hanging_on = from.get_u8()
+		state.place = _get_near_place(from)
+		state.yaw = from.get_half()
+		state.speed = _get_small(from)
+		update.crowd[number] = state
 
 
 func _dummy_of(id: int) -> Dummy:
 	return players[id].dummy if id in players else null
+
+
+func _get_near_place(from: StreamPeerBuffer) -> Vector3:
+	return Vector3(from.get_16(), from.get_16(), from.get_16()) / 100.0
 
 
 func _get_place(from: StreamPeerBuffer) -> Vector3:
@@ -605,6 +655,10 @@ func _show_everything() -> void:
 	for id: int in from.dummies:
 		if id in players and players[id].dummy != me:
 			_show_dummy(players[id].dummy, from.dummies[id], to.dummies.get(id, from.dummies[id]), share, gap)
+	if level.crowd:
+		level.crowd.show_awake(from.crowd.keys())
+		for i: int in from.crowd:
+			_show_dummy(level.crowd.people[i], from.crowd[i], to.crowd.get(i, from.crowd[i]), share, gap)
 	for i: int in _prop_places:
 		var prop := _props[i]
 		var place: Transform3D = _prop_places[i]
@@ -621,6 +675,7 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 	_show_items_of(dummy, from)
 	dummy.is_holding = from.is_holding
 	dummy.is_carried = from.is_carried
+	dummy.is_angry = from.is_angry
 	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
 	dummy.hang_on_to(_kart(from.hanging_on))
 	# Getting up moves a body's middle to its feet; that isn't real movement.

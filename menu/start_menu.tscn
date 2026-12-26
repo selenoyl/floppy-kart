@@ -78,7 +78,6 @@ layout_mode = 2
 [node name="PlayAlone" type="Button" parent="Screen/Column/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Single player"
 alignment = 0
 
@@ -125,7 +124,6 @@ text = "Choose a level"
 [node name="LabTrack" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Lab track"
 alignment = 0
 
@@ -192,7 +190,6 @@ max_length = 12
 [node name="JoinNow" type="Button" parent="Screen/Column/Join"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Join"
 alignment = 0
 

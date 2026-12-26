@@ -15,14 +15,18 @@ const PARTS := 48
 ## Cutting a corner by up to this many parts is forgiven.
 const MOST_SKIPPED := 3
 const COUNTDOWN_SECONDS := 3.0
+## Points for 1st place, 2nd and so on. They add up over the races.
+const POINTS: Array[int] = [15, 12, 10, 8, 6, 4, 2, 1]
 ## After the first racer finishes, everyone else has this long.
 const LAST_CALL_SECONDS := 45.0
 const SECONDS_BETWEEN_UPDATES := 0.2
-## Once every player has finished, nobody waits for the robots.
-const SECONDS_AFTER_PLAYERS := 2.5
+## Once every player has finished, they can watch the robots for this long.
+const SECONDS_AFTER_PLAYERS := 30.0
 
 @export var road: TrackRoad
 @export var laps := 2
+## The countdown starts with a look around the track. 0 for none.
+@export var tour_seconds := 9.0
 
 class Racer:
 	## A player's connection id, or below 0 for a robot.
@@ -37,6 +41,12 @@ class Racer:
 	## Seconds taken, or -1 while still racing.
 	var finished_at := -1.0
 	var progress := 0.0
+	## People launched, and times stopped dead by Subject Zero.
+	var launched := 0
+	var stopped := 0
+	var points := 0
+	## How many of those came from the race that has just ended.
+	var points_won := 0
 
 var phase := Phase.WAITING
 ## Seconds since the start, or until it during the countdown.
@@ -47,6 +57,8 @@ var racers: Array[Racer] = []
 ## Seconds until the next race starts by itself, or -1 if it won't.
 var starts_in := -1.0
 
+## Host only: everyone's points, by id.
+var _points := {}
 var _until_update := 0.0
 var _first_finish := -1.0
 var _players_done_at := -1.0
@@ -98,8 +110,28 @@ func start(entrants: Array[Racer]) -> void:
 	starts_in = -1.0
 	_first_finish = -1.0
 	_players_done_at = -1.0
-	clock = COUNTDOWN_SECONDS
+	clock = COUNTDOWN_SECONDS + tour_seconds
+	for racer in racers:
+		racer.points = _points.get(racer.id, 0)
 	_go_to(Phase.COUNTDOWN)
+
+
+## Whether the cameras are still showing the track off.
+func is_touring() -> bool:
+	return phase == Phase.COUNTDOWN and clock > COUNTDOWN_SECONDS
+
+
+func tour_share() -> float:
+	return clampf(1.0 - (clock - COUNTDOWN_SECONDS) / maxf(tour_seconds, 0.01), 0.0, 1.0)
+
+
+## Host only: gets on with it, before the race or once only robots are left.
+func skip_ahead() -> void:
+	if is_touring():
+		clock = COUNTDOWN_SECONDS
+		_tell_everyone()
+	elif phase == Phase.RACING and best_player_progress() < 0.0:
+		_finish()
 
 
 ## Where to put a racer who needs rescuing: the furthest they fairly got.
@@ -144,13 +176,21 @@ func _follow_racers() -> void:
 		_players_done_at = clock
 	var is_over := still_racing.is_empty() or not players_racing and clock > _players_done_at + SECONDS_AFTER_PLAYERS
 	if is_over or _first_finish >= 0.0 and clock > _first_finish + LAST_CALL_SECONDS:
-		for racer: Racer in still_racing:
-			if racer.id < 0:
-				racer.finished_at = _guess_finish(racer)
-		racers.sort_custom(_is_ahead)
-		for i in racers.size():
-			racers[i].place = i + 1
-		_go_to(Phase.RESULTS)
+		_finish()
+
+
+func _finish() -> void:
+	for racer in racers:
+		if racer.finished_at < 0.0 and racer.id <= 0:
+			racer.finished_at = _guess_finish(racer)
+	racers.sort_custom(_is_ahead)
+	for i in racers.size():
+		var racer := racers[i]
+		racer.place = i + 1
+		racer.points_won = POINTS[i] if racer.finished_at >= 0.0 else 0
+		racer.points += racer.points_won
+		_points[racer.id] = racer.points
+	_go_to(Phase.RESULTS)
 
 
 ## The time a robot would have got, going by its speed so far.
@@ -197,7 +237,7 @@ func _tell_everyone() -> void:
 		return
 	var rows := []
 	for racer in racers:
-		rows.append([racer.id, racer.slot, racer.lap, racer.part, racer.finished_at])
+		rows.append([racer.id, racer.slot, racer.lap, racer.part, racer.finished_at, racer.launched, racer.stopped, racer.points, racer.points_won])
 	_take_news.rpc(phase, clock, laps, starts_in, rows)
 
 
@@ -215,6 +255,10 @@ func _take_news(new_phase: Phase, new_clock: float, new_laps: int, new_starts_in
 		racer.lap = row[2]
 		racer.part = row[3]
 		racer.finished_at = row[4]
+		racer.launched = row[5]
+		racer.stopped = row[6]
+		racer.points = row[7]
+		racer.points_won = row[8]
 		racer.place = racers.size() + 1
 		racer.dummy = _dummy_with(racer.id)
 		racers.append(racer)

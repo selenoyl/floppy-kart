@@ -17,6 +17,7 @@ func _run() -> void:
 	_box.starts_by_itself = false
 	root.add_child(_box)
 	_race = _box.get_node("Race")
+	_race.tour_seconds = 0.0
 	_road = _box.get_node("Road")
 	_player = _box.get_node("Player")
 	await _wait(1.0)
@@ -30,7 +31,7 @@ func _run() -> void:
 
 
 func _test_full_race() -> void:
-	_check("everyone is on the grid", get_nodes_in_group("dummies").all(func(dummy: Node) -> bool: return dummy.state == DRIVING) and get_nodes_in_group("dummies").size() == 8)
+	_check("everyone is on the grid", _racers().all(func(dummy: Node) -> bool: return dummy.state == DRIVING) and _racers().size() == 8)
 	_race.laps = 1
 	_press("start_race")
 	await _wait(3.3)
@@ -50,7 +51,7 @@ func _test_full_race() -> void:
 		await physics_frame
 		slowest += (Time.get_ticks_usec() - began) / 1000.0
 		ticks += 1
-		for dummy in get_nodes_in_group("dummies"):
+		for dummy in _racers():
 			var is_limp: bool = dummy.state == LIMP
 			falls += int(is_limp and not was_limp.get(dummy, false))
 			was_limp[dummy] = is_limp
@@ -105,6 +106,8 @@ func _test_recovery() -> void:
 
 ## A robot on foot next to the player's kart, with nothing else nearby.
 func _test_robbery() -> void:
+	# Or the player's kart would go on driving itself.
+	_race.racers.erase(_race.racer_for(_player))
 	var robot: Node = _box.get_node("Robot3")
 	for i in 8:
 		var other: Node = _box.get_node_or_null("Robot%d" % i)
@@ -128,3 +131,7 @@ func _test_robbery() -> void:
 		await physics_frame
 		ticks += 1
 	_check("robot steals the player's kart", robot.kart == kart and _player.kart == null, "%.1f s" % (ticks / 60.0))
+
+
+func _racers() -> Array:
+	return get_nodes_in_group("dummies").filter(func(dummy: Node) -> bool: return not dummy.is_in_group("pedestrians"))

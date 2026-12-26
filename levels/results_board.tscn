@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e0"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="e1"]
+[ext_resource type="Script" path="res://levels/leaderboard.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://levels/results_row.tscn" id="e3"]
+
+[sub_resource type="StyleBoxEmpty" id="s0"]
+
+[node name="Leaderboard" type="PanelContainer"]
+theme = ExtResource("e1")
+mouse_filter = 2
+script = ExtResource("e2")
+row_height = 42.0
+arrives_in_turn = true
+theme_override_styles/panel = SubResource("s0")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+
+[node name="Head" type="MarginContainer" parent="Column"]
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Line" type="HBoxContainer" parent="Column/Head"]
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Racer" type="Label" parent="Column/Head/Line"]
+custom_minimum_size = Vector2(60, 0)
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("e0")
+theme_override_font_sizes/font_size = 25
+
+[node name="Launched" type="Label" parent="Column/Head/Line"]
+custom_minimum_size = Vector2(96, 0)
+text = "Launched"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e0")
+theme_override_font_sizes/font_size = 18
+
+[node name="Time" type="Label" parent="Column/Head/Line"]
+custom_minimum_size = Vector2(146, 0)
+text = "Time"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e0")
+theme_override_font_sizes/font_size = 18
+
+[node name="Won" type="Label" parent="Column/Head/Line"]
+custom_minimum_size = Vector2(50, 0)
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e0")
+theme_override_font_sizes/font_size = 18
+
+[node name="Points" type="Label" parent="Column/Head/Line"]
+custom_minimum_size = Vector2(84, 0)
+text = "Points"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("e0")
+theme_override_font_sizes/font_size = 18
+
+[node name="List" type="Control" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Row0" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row1" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row2" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row3" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row4" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row5" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row6" parent="Column/List" instance=ExtResource("e3")]
+
+[node name="Row7" parent="Column/List" instance=ExtResource("e3")]

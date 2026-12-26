@@ -242,6 +242,7 @@ func _test_people_are_solid() -> void:
 	person.place_at(Vector3(-40, 0.1, 45), 0.0)
 	await _test_leaving_the_world()
 	await _test_flop()
+	await _test_no_steering_while_limp()
 	await _test_carry_and_throw(person)
 	await _test_hang_on()
 
@@ -273,6 +274,25 @@ func _test_flop() -> void:
 	Input.action_release("go_limp")
 	await _wait(1.2)
 	_check("gets up on release", _player.state == _player.State.ON_FOOT)
+
+
+func _test_no_steering_while_limp() -> void:
+	_player.place_at(Vector3(0, 0.1, 30), 0.0)
+	await _wait(0.3)
+	_player.go_limp(Vector3.ZERO)
+	_player._limp_seconds = 6.0
+	await _wait(3.0)
+	var start: Vector3 = _player.torso.global_position
+	Input.action_press("move_forward")
+	var most := 0.0
+	for i in 90:
+		await physics_frame
+		if _player.state != _player.State.LIMP:
+			break
+		most = maxf(most, (_player.torso.global_position - start).slide(Vector3.UP).length())
+	Input.action_release("move_forward")
+	_check("a limp body can't be steered", most < 0.1, "slid %.2f m" % most)
+	await _wait(1.5)
 
 
 func _test_carry_and_throw(person: Node) -> void:

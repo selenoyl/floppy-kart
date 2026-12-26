@@ -26,9 +26,15 @@ func _process(_delta: float) -> void:
 	if _dummy.is_blowing != $Blower.playing:
 		$Blower.playing = _dummy.is_blowing
 	if _dummy.is_blowing or _dummy.is_fizzing:
-		var way := -_dummy.kart.global_basis.z if _dummy.kart else -_dummy.global_basis.z
-		$Wind.direction = -way if _dummy.aims_back else way
-		$Fizz.direction = -way + Vector3.UP * 0.2
+		var way := Items.way_of(_dummy)
+		var up := _dummy.kart.global_basis.y if _dummy.kart else Vector3.UP
+		# These already turn with the body, which leans about, so point them
+		# in the right direction instead.
+		$Hold.global_basis = Basis.looking_at(way, up)
+		$Wind.global_basis = $Hold.global_basis
+		$Fizz.global_basis = $Hold.global_basis
+	else:
+		$Hold.basis = Basis.IDENTITY
 	$Bubble.visible = _dummy.is_wrapped
 	if _dummy.is_wrapped:
 		$Bubble.global_position = _dummy.kart.get_global_transform_interpolated().origin + Vector3.UP * 0.55 if _dummy.kart else global_position

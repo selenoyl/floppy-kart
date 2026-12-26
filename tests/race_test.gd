@@ -20,6 +20,7 @@ func _run() -> void:
 	_box.starts_by_itself = false
 	root.add_child(_box)
 	_race = _box.get_node("Race")
+	_race.tour_seconds = 0.0
 	_road = _box.get_node("Road")
 	_player = _box.get_node("Player")
 	await _wait(1.0)
@@ -38,8 +39,9 @@ func _test_kart(_stats: Resource) -> void:
 	_press("start_race")
 	await _wait(0.5)
 	var start: Vector3 = _kart.global_position
+	await _wait(1.2)
 	Input.action_press("accelerate")
-	await _wait(1.5)
+	await _wait(0.3)
 	_check("held during the countdown", _race.phase == COUNTDOWN and start.distance_to(_kart.global_position) < 0.3)
 	await _wait(1.5)
 	_check("then the race starts", _race.phase == RACING)

@@ -157,7 +157,7 @@ text = "D-pad right"
 [node name="Cell27" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
-text = "Start the race early"
+text = "Start early, or skip ahead"
 
 [node name="Cell28" type="Label" parent="List"]
 layout_mode = 2
@@ -198,6 +198,36 @@ text = "S + left click"
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "LT + X"
+
+[node name="Cell36" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Boost off the start line"
+
+[node name="Cell37" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Hit W right on GO"
+
+[node name="Cell38" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Hit RT right on GO"
+
+[node name="Cell39" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Watch someone else once finished"
+
+[node name="Cell40" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "A / D"
+
+[node name="Cell41" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Left stick"
 
 [node name="Back" type="Button" parent="."]
 layout_mode = 2

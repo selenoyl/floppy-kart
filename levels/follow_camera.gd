@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = _base_fov + boost_fov * _rush
-	global_position = _clear_of_walls(_focus, _focus + offset)
+	global_position = clear_of_walls(_focus, _focus + offset)
 	look_at(_focus + look_ahead, _up)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
@@ -125,7 +125,7 @@ func _target_point() -> Vector3:
 	return target.torso.get_global_transform_interpolated().origin + Vector3.UP * 0.4
 
 
-func _clear_of_walls(from: Vector3, to: Vector3) -> Vector3:
+func clear_of_walls(from: Vector3, to: Vector3) -> Vector3:
 	var ray := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.position + hit.normal * 0.2 if hit else to

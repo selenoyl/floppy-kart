@@ -32,7 +32,10 @@ var _presses := 0
 func _physics_process(_delta: float) -> void:
 	var stick := Vector2.ZERO
 	var drive := Vector2.ZERO
-	if is_listening:
+	var is_done := _level.is_done(_dummy)
+	if is_done and _dummy.kart:
+		drive = _level.drive_itself(_dummy.kart)
+	elif is_listening and not is_done:
 		stick = Input.get_vector("steer_left", "steer_right", "move_forward", "move_back")
 		drive = Vector2(Input.get_axis("steer_right", "steer_left"), Input.get_axis("brake", "accelerate"))
 	var held := held_buttons()
@@ -47,7 +50,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_listening:
+	if not is_listening or _level.is_done(_dummy):
 		return
 	for action: String in ACTIONS:
 		# Space is both jump and drift, so don't stop at the first match.
@@ -57,7 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func held_buttons() -> int:
-	if not is_listening:
+	if not is_listening or _level.is_done(_dummy):
 		return 0
 	return (int(Input.is_action_pressed("go_limp")) * HOLD_LIMP
 			| int(Input.is_action_pressed("grab")) * HOLD_GRAB

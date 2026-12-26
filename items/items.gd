@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED }
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
@@ -221,7 +221,7 @@ func use(dummy: Dummy, backwards := false) -> void:
 			else:
 				_throw_soda(dummy, backwards)
 		Item.Kind.GOOSE:
-			var goose := _add_thing(kind, _start_of(dummy) + _way(dummy) * 1.8)
+			var goose := _add_thing(kind, _start_of(dummy) + way_of(dummy) * 1.8)
 			goose.owner = dummy
 		Item.Kind.WRAP:
 			dummy.is_wrapped = true
@@ -231,7 +231,7 @@ func use(dummy: Dummy, backwards := false) -> void:
 ## The kart a dummy would hit by firing now, if any.
 func kart_in_sight(dummy: Dummy, reach := ROPE_RANGE, aim := ROPE_AIM) -> Kart:
 	var from := _start_of(dummy)
-	var way := _way(dummy)
+	var way := way_of(dummy)
 	var best: Kart = null
 	var best_distance := reach
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
@@ -246,9 +246,12 @@ func _start_of(dummy: Dummy) -> Vector3:
 	return dummy.kart.global_position + Vector3.UP * 0.5 if dummy.kart else dummy.torso.global_position
 
 
-func _way(dummy: Dummy) -> Vector3:
-	var way := -dummy.kart.global_basis.z if dummy.kart else Vector3(dummy.aim.x, 0.0, dummy.aim.z).normalized()
-	return -way if dummy.aims_back else way
+## Where a dummy's items go: the way the kart points, or the way the dummy is
+## facing on foot.
+static func way_of(dummy: Dummy) -> Vector3:
+	if dummy.kart == null:
+		return -dummy.global_basis.z
+	return dummy.kart.global_basis.z if dummy.aims_back else -dummy.kart.global_basis.z
 
 
 func _fire_plunger(dummy: Dummy) -> void:
@@ -258,7 +261,7 @@ func _fire_plunger(dummy: Dummy) -> void:
 	rope.left = ROPE_SECONDS
 	if rope.to == null:
 		var from := _start_of(dummy)
-		var ray := PhysicsRayQueryParameters3D.create(from, from + _way(dummy) * ROPE_RANGE, Dummy.WORLD)
+		var ray := PhysicsRayQueryParameters3D.create(from, from + way_of(dummy) * ROPE_RANGE, Dummy.WORLD)
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		rope.point = hit.position if hit else ray.to
 		rope.left = ROPE_WALL_SECONDS if hit else 0.25
@@ -331,7 +334,7 @@ func _show_ropes() -> void:
 
 func _blow(dummy: Dummy, delta: float) -> void:
 	var from := _start_of(dummy)
-	var way := _way(dummy)
+	var way := way_of(dummy)
 	_blow_karts(dummy)
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _blow_strength(from, way, other.torso.global_position)
@@ -349,7 +352,7 @@ func _blow(dummy: Dummy, delta: float) -> void:
 
 func _blow_karts(dummy: Dummy) -> void:
 	var from := _start_of(dummy)
-	var way := _way(dummy)
+	var way := way_of(dummy)
 	_push_kart(dummy.kart, -way * BLOW_RECOIL)
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		if kart != dummy.kart:
@@ -372,7 +375,7 @@ func _boost(kart: Kart, seconds: float) -> void:
 #region Soda, geese and things on the ground
 
 func _throw_soda(dummy: Dummy, backwards: bool) -> void:
-	var way := _way(dummy)
+	var way := way_of(dummy)
 	var soda := _add_thing(Item.Kind.SODA, _start_of(dummy) + way * 1.6 + Vector3.UP * 0.4)
 	soda.owner = dummy
 	soda.is_mine = backwards

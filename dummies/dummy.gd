@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Set move_input from outside (player, AI or network).
 
 signal kart_changed(kart: Kart)
+## Hit by a kart. By is whoever was driving it, if anyone.
+signal launched(by: Dummy)
 
 enum State { ON_FOOT, GETTING_IN, DRIVING, GETTING_OUT, LIMP, GETTING_UP }
 
@@ -83,6 +85,22 @@ const CLIMB_ANGLES := {
 		if is_node_ready():
 			_apply_paint()
 
+## How much hitting this dummy slows a kart down.
+@export var hit_cost := 38.0
+## Nothing knocks this one over. Karts come off worse.
+@export var is_unmovable := false
+
+## Shows the parts named "Angry...", such as eyebrows.
+var is_angry := false:
+	set(value):
+		if value != is_angry:
+			is_angry = value
+			for part: Node3D in find_children("Angry*"):
+				part.visible = value
+## Holds on to this driver's kart instead of being knocked down by it.
+var grudge: Dummy
+## Runs this many times faster than usual.
+var pace := 1.0
 ## Direction to run in, flat, length 0 to 1.
 var move_input := Vector3.ZERO
 ## Where the dummy is looking, for throwing.
@@ -173,7 +191,9 @@ func _apply_paint() -> void:
 	material.albedo_color = paint
 	for mesh: MeshInstance3D in find_children("Paint*", "MeshInstance3D"):
 		mesh.material_override = material
-	var chest: MeshInstance3D = $Parts/Torso/PaintBody
+	var chest: MeshInstance3D = get_node_or_null("Parts/Torso/PaintBody")
+	if chest == null:
+		return
 	var skin: ShaderMaterial = chest.mesh.surface_get_material(0).duplicate()
 	skin.set_shader_parameter("paint", paint)
 	chest.material_override = skin
@@ -406,7 +426,7 @@ func empty_pockets() -> void:
 
 ## Turns into a ragdoll flying at the given velocity.
 func go_limp(launch: Vector3) -> void:
-	if state == State.LIMP:
+	if state == State.LIMP or is_unmovable:
 		return
 	_start_clearing(kart)
 	_leave_kart()
@@ -432,7 +452,7 @@ func fling(launch: Vector3) -> void:
 
 
 func _walk(delta: float) -> void:
-	var wanted := move_input.limit_length() * RUN_SPEED * (CARRY_SLOWDOWN if held or is_holding else 1.0)
+	var wanted := move_input.limit_length() * RUN_SPEED * pace * (CARRY_SLOWDOWN if held or is_holding else 1.0)
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
@@ -503,6 +523,8 @@ func _reach() -> void:
 		for hit in state_space.intersect_shape(query, 16):
 			var body := hit.collider as RigidBody3D
 			var person := hit.collider as Dummy
+			if person and person.is_unmovable:
+				continue
 			if person and person != self:
 				body = person.torso
 			if body == null or body.owner == self or body.freeze and person == null:
@@ -668,14 +690,32 @@ func _check_for_karts() -> void:
 		var closing := other.linear_velocity - velocity
 		var towards_me := (middle - other.global_position).slide(Vector3.UP).normalized()
 		if closing.dot(towards_me) > KNOCKDOWN_SPEED:
+			if is_unmovable:
+				_stop_kart(other)
+				return
+			if grudge and other.driver == grudge and other.grabbed_by == null and state == State.ON_FOOT:
+				_grab_kart(other)
+				return
 			var launch := other.linear_velocity * 1.05 + Vector3.UP * (2.0 + closing.length() * 0.2)
 			if state == State.LIMP:
 				fling(launch)
 			else:
 				go_limp(launch)
 			# Hitting people costs the driver some speed.
-			other.apply_central_impulse(-closing * 38.0)
+			other.apply_central_impulse(-closing * hit_cost)
+			launched.emit(other.driver)
 			return
+
+
+## The kart bounces off and its driver carries on without it.
+func _stop_kart(other: Kart) -> void:
+	var driver := other.driver
+	var speed := other.linear_velocity
+	other.shift(Vector3.ZERO, Quaternion.IDENTITY, speed * -1.4 + Vector3.UP * 4.0)
+	other.angular_velocity += other.up * (6.0 if randf() < 0.5 else -6.0)
+	if driver:
+		driver.knock_out(speed * 0.7 + Vector3.UP * 7.0)
+	launched.emit(driver)
 
 
 func _touching(radius: float, mask: int) -> Array[Dictionary]:
@@ -892,8 +932,6 @@ func _flop() -> void:
 	_close_joints()
 	if is_carried or limp_held or obeys_host:
 		return
-	# Wriggling along the floor helps nobody, but it is fun.
-	torso.apply_central_force(move_input * torso.mass * 12.0)
 	var still := velocity.length() < 1.5
 	if _state_time < _limp_seconds or not (still or _state_time > MAX_LIMP_SECONDS):
 		return

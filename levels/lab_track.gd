@@ -1,9 +1,7 @@
 extends Level
 ## The first race: a lap around the lab the dummies are escaping from.
 
-const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
 const GRID_ROW := 5.5
-const GO_SECONDS := 1.0
 const PARKING_GAP := 3.2
 ## Beyond the wall.
 const PARKING_SIDE := 17.0
@@ -12,9 +10,10 @@ const PARKING_SIDE := 17.0
 const SECONDS_ALONE := 1.5
 const SECONDS_FOR_FRIENDS := 45.0
 const SECONDS_AFTER_JOINING := 10.0
-const SECONDS_BETWEEN_RACES := 12.0
-
-const ROBOT_NAMES: Array[String] = ["Dent", "Crumple", "Wobbles", "Buckle", "Skid", "Splat", "Bumper", "Airbag"]
+const SECONDS_BETWEEN_RACES := 15.0
+## How fast a kart goes round by itself once its driver has finished.
+const COASTING := 0.6
+const COASTING_LANE := 4.0
 
 ## Turn off to race only against other players.
 @export var has_robots := true
@@ -30,11 +29,7 @@ var _prop_starts := {}
 
 @onready var _road: TrackRoad = $Road
 @onready var _race: Race = $Race
-@onready var _place_label: Label = $RaceText/Place
-@onready var _lap_label: Label = $RaceText/Lap
-@onready var _big_label: Label = $RaceText/Big
-@onready var _results: Label = $RaceText/Results
-@onready var _starts_in: Label = $RaceText/StartsIn
+@onready var _rocket_start: RocketStart = $RocketStart
 
 
 func _enter_tree() -> void:
@@ -50,6 +45,7 @@ func _ready() -> void:
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
 		if is_ancestor_of(prop):
 			_prop_starts[prop] = prop.global_transform
+	crowd = $Crowd
 	for i in _karts.size():
 		_karts[i].road = _road
 		_line_up(i)
@@ -118,6 +114,17 @@ func give_kart(dummy: Dummy) -> void:
 		dummy.get_in(kart)
 
 
+## Finished, so the kart drives itself while its driver watches the others.
+func is_done(dummy: Dummy) -> bool:
+	var racer := _race.racer_for(dummy)
+	return racer != null and (_race.phase == Race.Phase.RESULTS or _race.phase == Race.Phase.RACING and racer.finished_at >= 0.0)
+
+
+func drive_itself(kart: Kart) -> Vector2:
+	var angle := _road.turn_needed(kart, COASTING_LANE)
+	return Vector2(clampf(angle * 2.5, -1.0, 1.0), COASTING * (1.0 if absf(angle) < 0.5 else 0.5))
+
+
 func press(dummy: Dummy, presses: int) -> void:
 	if _race.phase == Race.Phase.COUNTDOWN:
 		presses &= PlayerInput.NEXT_KART
@@ -127,17 +134,19 @@ func press(dummy: Dummy, presses: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var can_start := _race.phase in [Race.Phase.WAITING, Race.Phase.RESULTS]
-	if event.is_action_pressed("start_race") and can_start and multiplayer.is_server():
+	if not multiplayer.is_server() or not event.is_action_pressed("start_race"):
+		return
+	if _race.phase in [Race.Phase.WAITING, Race.Phase.RESULTS]:
 		_start_race()
+	else:
+		_race.skip_ahead()
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	var is_held := _race.phase == Race.Phase.COUNTDOWN
 	for kart in _karts:
-		kart.is_held = is_held
-	_show_race()
+		kart.is_held = is_held or _rocket_start.is_choking(kart)
 
 
 func _start_race() -> void:
@@ -147,6 +156,7 @@ func _start_race() -> void:
 		prop.angular_velocity = Vector3.ZERO
 		prop.reset_physics_interpolation()
 	items.clear()
+	crowd.go_home()
 	_fill_grid()
 	var entrants: Array[Race.Racer] = []
 	if sync:
@@ -263,56 +273,3 @@ func _reset(dummy: Dummy) -> void:
 	var kart := dummy.kart if dummy.kart else dummy.nearest_kart()
 	if kart and kart.is_tipped():
 		kart.flip_upright()
-
-
-func _show_race() -> void:
-	var mine := _race.racer_for(player)
-	var is_racing := _race.phase == Race.Phase.RACING and mine != null
-	_place_label.text = "%s / %d" % [PLACES[mine.place - 1], _race.racers.size()] if is_racing and _race.racers.size() > 1 else ""
-	_lap_label.text = "Lap %d / %d     %s" % [clampi(mine.lap, 1, _race.laps), _race.laps, _time_text(_race.clock)] if is_racing else ""
-	_big_label.text = _big_text(mine)
-	_results.visible = _race.phase == Race.Phase.RESULTS
-	if _results.visible:
-		_results.text = _results_text()
-	_starts_in.text = "Race starts in %d" % ceili(_race.starts_in) if _race.starts_in > SECONDS_ALONE else ""
-
-
-func _big_text(mine: Race.Racer) -> String:
-	match _race.phase:
-		Race.Phase.COUNTDOWN:
-			return str(ceili(_race.clock))
-		Race.Phase.RACING:
-			if _race.clock < GO_SECONDS:
-				return "GO!"
-			if mine and mine.finished_at >= 0.0:
-				return "Finished %s!" % PLACES[mine.place - 1] if _race.racers.size() > 1 else "Finished!"
-			if _is_going_backwards():
-				return "Wrong way!"
-			if mine and mine.finished_at < 0.0 and _race.has_skipped(mine):
-				return "Missed a bit! Go back"
-	return ""
-
-
-func _results_text() -> String:
-	var lines: Array[String] = []
-	for racer in _race.racers:
-		var who := "You"
-		if racer.id < 0:
-			who = ROBOT_NAMES[racer.slot]
-		elif racer.dummy != player:
-			who = "Player %d" % (racer.slot + 1)
-		var time := _time_text(racer.finished_at) if racer.finished_at >= 0.0 else "Did not finish"
-		lines.append("%s   %s   %s" % [PLACES[racer.place - 1], who, time])
-	return "\n".join(lines)
-
-
-func _time_text(seconds: float) -> String:
-	return "%d:%05.2f" % [int(seconds / 60.0), fmod(seconds, 60.0)]
-
-
-func _is_going_backwards() -> bool:
-	var kart := player.kart
-	if kart == null or kart.linear_velocity.length() < 5.0:
-		return false
-	var ahead := -_road.place_on(_road.distance_along(kart.global_position)).basis.z
-	return kart.linear_velocity.normalized().dot(ahead) < -0.5
