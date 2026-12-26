@@ -31,7 +31,7 @@ const SECONDS_BETWEEN_LOOKS := 0.08
 ## Anything this near the edge of the view through the door counts as seen.
 const SPARE := 0.5
 ## From further off than this, the doorway only glows.
-const GLOWS_FROM := 17.0
+const GLOWS_FROM := 28.0
 const GLOW_FADES := 4.0
 const QUIET := -60.0
 const LOUD := -17.0
