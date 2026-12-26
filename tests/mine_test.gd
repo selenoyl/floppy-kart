@@ -361,9 +361,10 @@ func _test_lap() -> void:
 			line.append("%d: %.1f" % [was * 100, (ticks - last) / 60.0])
 			last = ticks
 			was = part
-		if was >= 24 and _road.distance_along(_kart.global_position) < 50.0:
+		# Without robots their empty karts still stand on the grid.
+		if was >= 24 and _road.distance_along(_kart.global_position) > 2440.0:
 			break
-	_check("a lap alone takes about a minute and a half", ticks < 60 * 115 and ticks > 60 * 75, "%.1f s, %s" % [ticks / 60.0, line])
+	_check("a lap alone takes about a minute and a half", ticks < 60 * 115 and ticks > 60 * 75, "%.1f s, ends at %.0f after %d00, %s" % [ticks / 60.0, _road.distance_along(_kart.global_position), was, line.slice(-6)])
 
 
 func _racers() -> Array:

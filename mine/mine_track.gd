@@ -6,7 +6,7 @@ extends RaceTrack
 const FLIGHTS := [
 	{from = Vector3(395, 7, 24), to = Vector3(330, 13, 20), look_from = Vector3(290, 3, 0), look_to = Vector3(262, 4, 0)},
 	{from = Vector3(520, 11, 6), to = Vector3(585, 16, 20), look_from = Vector3(1500, 0, 0), look_to = Vector3(1440, 4, 0)},
-	{from = Vector3(2064, 9, 8), to = Vector3(2098, 6, -1), look_from = Vector3(2150, 0, 0), look_to = Vector3(2196, 0, 0)},
+	{from = Vector3(2076, 6, 4), to = Vector3(2102, 3.5, 0), look_from = Vector3(2102, 3, 0), look_to = Vector3(2196, 0, 0)},
 ]
 ## Everything that goes dark when the power does.
 const ON_THE_WIRE: Array[ShaderMaterial] = [
