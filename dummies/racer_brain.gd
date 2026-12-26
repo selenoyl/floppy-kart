@@ -83,12 +83,13 @@ func _drive(kart: Kart, delta: float) -> void:
 	var speed := kart.linear_velocity.length()
 	var distance := road.distance_along(kart.global_position)
 	_choose_lane(kart, distance, delta)
-	var goal := road.place_on(distance + 7.0 + speed * 0.45, _lane).origin
-	var to_goal := (goal - kart.global_position).slide(Vector3.UP)
-	var angle := (-kart.global_basis.z).slide(Vector3.UP).signed_angle_to(to_goal, Vector3.UP)
+	var goal := road.place_on(distance + road.look_ahead(distance, speed), _lane).origin
+	var to_goal := (goal - kart.global_position).slide(kart.up)
+	var angle := (-kart.global_basis.z).slide(kart.up).signed_angle_to(to_goal, kart.up)
 	kart.steer = clampf(angle * 2.5, -1.0, 1.0)
 	kart.throttle = _wanted_speed() * (1.0 if absf(angle) < 0.5 else 0.5)
-	_make_mistakes(kart, delta)
+	if not road.is_in_corkscrew(distance):
+		_make_mistakes(kart, delta)
 	_get_unstuck(kart, speed, delta)
 	_use_item(delta)
 

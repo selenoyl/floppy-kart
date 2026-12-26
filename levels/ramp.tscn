@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://levels/hazard.gdshader" id="e0"]
+
+[sub_resource type="PhysicsMaterial" id="s0"]
+friction = 0.1
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("e0")
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.2, 0.36, 0.42, 1)
+metallic = 0.1
+roughness = 0.6
+
+[sub_resource type="PrismMesh" id="s3"]
+material = SubResource("s2")
+left_to_right = 1.0
+size = Vector3(7, 1.45, 4.6)
+
+[sub_resource type="StandardMaterial3D" id="s4"]
+albedo_color = Color(0.16, 0.17, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="s5"]
+shading_mode = 0
+albedo_color = Color(1.1, 0.8, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = SubResource("s4")
+size = Vector3(4.6, 0.03, 7.1486)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s1")
+size = Vector3(0.24, 0.03, 7.1486)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = SubResource("s1")
+size = Vector3(0.24, 0.03, 7.1486)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = SubResource("s5")
+size = Vector3(1.6, 0.03, 0.42)
+
+[sub_resource type="ConvexPolygonShape3D" id="s15"]
+points = PackedVector3Array(-2.3, 0.015, 0, -2.3, 1.465, -7, -2.3, -0.3, -7, -2.3, -0.3, 0, 2.3, 0.015, 0, 2.3, 1.465, -7, 2.3, -0.3, -7, 2.3, -0.3, 0)
+
+[node name="Ramp" type="StaticBody3D"]
+physics_material_override = SubResource("s0")
+
+[node name="Wedge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.725, -3.5)
+mesh = SubResource("s3")
+
+[node name="Top" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.97921, -0.20284, 0, 0.20284, 0.97921, 0, 0.725, -3.5)
+
+[node name="Deck" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s6")
+
+[node name="EdgeL" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 0.02, 0)
+mesh = SubResource("s7")
+
+[node name="ChevronL0" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -0.62, 0.02, 2)
+mesh = SubResource("s8")
+
+[node name="ChevronL1" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -0.62, 0.02, 0)
+mesh = SubResource("s9")
+
+[node name="ChevronL2" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -0.62, 0.02, -2)
+mesh = SubResource("s10")
+
+[node name="EdgeR" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 0.02, 0)
+mesh = SubResource("s11")
+
+[node name="ChevronR0" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 0.62, 0.02, 2)
+mesh = SubResource("s12")
+
+[node name="ChevronR1" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 0.62, 0.02, 0)
+mesh = SubResource("s13")
+
+[node name="ChevronR2" type="MeshInstance3D" parent="Top"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 0.62, 0.02, -2)
+mesh = SubResource("s14")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("s15")

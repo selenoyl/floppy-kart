@@ -15,6 +15,26 @@ const BANK_WIDTH := 3.2
 const TALLEST_BANK := 2.6
 const KERB_WIDTH := 0.3
 
+## In the corkscrew the road rolls all the way over, around a line this far above
+## its middle. It is narrower there, and raised to keep its edges off the floor.
+const TWIST_RADIUS := 5.2
+const TWIST_LIFT := 2.4
+const TWIST_WIDTH := 0.55
+## Its walls are this much taller.
+const TWIST_WALLS := 1.6
+## The lift and narrowing happen over this distance before and after.
+const TWIST_APPROACH := 26.0
+## Share of the corkscrew spent easing into the roll, and out of it again.
+const TWIST_EASE := 0.2
+const TWIST_SPACING := 0.5
+const TWIST_COLUMNS := 8
+## Karts flying this far outside its walls still get pulled back in.
+const TWIST_REACH := 2.0
+const TWIST_PULL := 4.0
+const HOOPS := 7
+## Karts stick to surfaces in this group, whichever way up they are.
+const STICKY := "sticky"
+
 ## From the middle to the kerb.
 @export var half_width := 7.5
 @export var sidewalk_width := 2.5
@@ -23,20 +43,29 @@ const KERB_WIDTH := 0.3
 @export var wall_height := 1.0
 ## Height of the ground around the road.
 @export var ground_height := -0.4
+## Where the road rolls over, in metres along it. It should be straight there.
+@export var corkscrew_from := 0.0
+@export var corkscrew_to := 0.0
 @export var road_material: Material
 @export var kerb_material: Material
 @export var sidewalk_material: Material
 @export var bank_material: Material
 @export var wall_material: Material
 @export var underside_material: Material
+@export var hoop_material: Material
+## Lights along the tops of the walls.
+@export var led_material: Material
 
 var length := 0.0
 ## From the middle to the wall.
 var edge := 0.0
 
 var _body: StaticBody3D
-## Slices across the road, evenly spaced, with the first one repeated at the end.
+var _sticky_body: StaticBody3D
+## Slices across the road, with the first one repeated at the end, and how far
+## along the road each one is.
 var _slices: Array[Transform3D] = []
+var _distances: Array[float] = []
 
 
 func _ready() -> void:
@@ -48,7 +77,7 @@ func _ready() -> void:
 ## side is in metres to the right of the middle.
 func place_on(distance: float, side := 0.0, height := 0.0) -> Transform3D:
 	var frame := _frame(fposmod(distance, length))
-	return global_transform * frame.translated_local(Vector3(side, height, 0.0))
+	return global_transform * frame.translated_local(Vector3(side * width_share(distance), height, 0.0))
 
 
 ## How far along the road the nearest bit of it is.
@@ -59,13 +88,81 @@ func distance_along(point: Vector3) -> float:
 ## Whether a point is on the road rather than beside, under or over it.
 func has_on_it(point: Vector3) -> bool:
 	var local := _frame(distance_along(point)).affine_inverse() * to_local(point)
-	return absf(local.x) < edge + WALL_THICKNESS and local.y > -1.0
+	return absf(local.x) < (edge + WALL_THICKNESS) * width_share(distance_along(point)) and local.y > -1.0
+
+
+## How wide the road is here, compared to usual.
+func width_share(distance: float) -> float:
+	return lerpf(1.0, TWIST_WIDTH, _lift_at(fposmod(distance, length)))
+
+
+## Karts put down inside the corkscrew would just fall off, so this gives a spot
+## in front of it instead. Other distances stay as they are.
+func before_corkscrew(distance: float) -> float:
+	distance = fposmod(distance, length)
+	return corkscrew_from - TWIST_APPROACH if _lift_at(distance) > 0.0 else distance
+
+
+## How far ahead to aim at this speed. Aiming far through the corkscrew would
+## point at road that faces another way.
+func look_ahead(distance: float, speed: float) -> float:
+	var ahead := 7.0 + speed * 0.45
+	return minf(ahead, 11.0) if is_in_corkscrew(distance) else ahead
+
+
+func is_in_corkscrew(distance: float) -> bool:
+	return _lift_at(fposmod(distance, length)) > 0.0
+
+
+## Which way is up for something flying just over the corkscrew, or zero for
+## anything that isn't.
+func up_in_corkscrew(point: Vector3) -> Vector3:
+	var distance := distance_along(point)
+	if not is_in_corkscrew(distance):
+		return Vector3.ZERO
+	var frame := place_on(distance)
+	var local := frame.affine_inverse() * point
+	var is_over := absf(local.x) < edge * width_share(distance) + TWIST_REACH and local.y > 0.0 and local.y < TWIST_RADIUS
+	return frame.basis.y if is_over else Vector3.ZERO
+
+
+## Keeps karts that bounce in the corkscrew from missing the road, which has
+## twisted away by the time they come down.
+func pull_to_middle(point: Vector3) -> Vector3:
+	var frame := place_on(distance_along(point))
+	var side := (point - frame.origin).dot(frame.basis.x)
+	return frame.basis.x * -side * TWIST_PULL
+
+
+## 0 on normal road, rising to 1 for the whole corkscrew.
+func _lift_at(distance: float) -> float:
+	if corkscrew_to <= corkscrew_from:
+		return 0.0
+	var outside := maxf(corkscrew_from - distance, distance - corkscrew_to)
+	return smoothstep(TWIST_APPROACH, 0.0, maxf(outside, 0.0))
+
+
+## How far the road has rolled over. Steady in the middle, eased at both ends.
+func _roll_at(distance: float) -> float:
+	var share := clampf((distance - corkscrew_from) / (corkscrew_to - corkscrew_from), 0.0, 1.0)
+	var pace := 1.0 / (1.0 - TWIST_EASE)
+	if share < TWIST_EASE:
+		return TAU * pace * share * share / (2.0 * TWIST_EASE)
+	if share > 1.0 - TWIST_EASE:
+		return TAU * (1.0 - pace * (1.0 - share) * (1.0 - share) / (2.0 * TWIST_EASE))
+	return TAU * pace * (share - TWIST_EASE / 2.0)
 
 
 func _frame(distance: float) -> Transform3D:
 	var ahead := curve.sample_baked(fposmod(distance + 0.5, length), true)
 	var behind := curve.sample_baked(fposmod(distance - 0.5, length), true)
-	return Transform3D(Basis.looking_at(ahead - behind), curve.sample_baked(distance, true))
+	var frame := Transform3D(Basis.looking_at(ahead - behind), curve.sample_baked(distance, true))
+	var lift := _lift_at(distance)
+	if lift > 0.0:
+		var middle := frame.origin + Vector3.UP * (TWIST_LIFT * lift + TWIST_RADIUS)
+		frame.basis = frame.basis * Basis(Vector3.FORWARD, _roll_at(distance))
+		frame.origin = middle - frame.basis.y * TWIST_RADIUS
+	return frame
 
 
 func _rebuild() -> void:
@@ -74,30 +171,51 @@ func _rebuild() -> void:
 	length = curve.get_baked_length()
 	if _body:
 		_body.queue_free()
-	_body = StaticBody3D.new()
-	_body.physics_material_override = PhysicsMaterial.new()
-	# Karts should slide along the walls, not stick to them.
-	_body.physics_material_override.friction = 0.1
-	add_child(_body)
+		_sticky_body.queue_free()
+	_body = _new_body()
+	_sticky_body = _new_body()
+	_sticky_body.add_to_group(STICKY)
 	edge = half_width + sidewalk_width
 	var outer := edge + WALL_THICKNESS
 	var top := kerb_height + wall_height
 	_slices.clear()
-	var count := ceili(length / SPACING)
-	for i in count:
-		_slices.append(_frame(length * i / count))
+	_distances.clear()
+	var distance := 0.0
+	while distance < length - 0.1:
+		_add_slice(distance)
+		distance += TWIST_SPACING if _lift_at(distance) > 0.0 else SPACING
 	_slices.append(_slices[0])
-	_add_strip([Vector2(-half_width, 0.0), Vector2(half_width, 0.0)], road_material)
+	_distances.append(length)
+	_add_strip([Vector2(-half_width, 0.0), Vector2(half_width, 0.0)], road_material, true)
 	for side: float in [-1.0, 1.0]:
 		var kerb := half_width + KERB_WIDTH
-		_add_strip(_outline(side, [Vector2(half_width, 0.0), Vector2(kerb, kerb_height)]), kerb_material)
-		_add_strip(_outline(side, [Vector2(kerb, kerb_height), Vector2(edge, kerb_height)]), sidewalk_material)
+		_add_strip(_outline(side, [Vector2(half_width, 0.0), Vector2(kerb, kerb_height)]), kerb_material, true)
+		_add_strip(_outline(side, [Vector2(kerb, kerb_height), Vector2(edge, kerb_height)]), sidewalk_material, true)
 		_add_strip(_outline(side, [
 			Vector2(edge, kerb_height), Vector2(edge, top), Vector2(outer, top), Vector2(outer, -THICKNESS),
 		]), wall_material)
+		var inside := edge - 0.03
+		_add_lights(_outline(side, [Vector2(inside, top - 0.2), Vector2(inside, top - 0.08)]))
 		_add_bank(side, outer, top)
 	_add_strip([Vector2(outer, -THICKNESS), Vector2(-outer, -THICKNESS)], underside_material)
 	_add_pillars()
+	_add_hoops()
+
+
+func _new_body() -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.physics_material_override = PhysicsMaterial.new()
+	# Karts should slide along the walls, not stick to them.
+	body.physics_material_override.friction = 0.1
+	add_child(body)
+	return body
+
+
+func _add_slice(distance: float) -> void:
+	var slice := _frame(distance)
+	slice.basis.x *= width_share(distance)
+	_slices.append(slice)
+	_distances.append(distance)
 
 
 ## An outline for the right side, or its mirror image. Outlines run from left to
@@ -111,22 +229,62 @@ func _outline(side: float, points: Array[Vector2]) -> Array[Vector2]:
 	return mirrored
 
 
-## Pulls an outline along the whole road.
-func _add_strip(outline: Array[Vector2], material: Material) -> void:
+## Pulls an outline along the whole road. Where the road twists it is cut into
+## columns, because big twisted squares would be bumpy.
+func _add_strip(outline: Array[Vector2], material: Material, is_driven_on := false) -> void:
+	var plain := SurfaceTool.new()
+	var sticky := SurfaceTool.new()
+	plain.begin(Mesh.PRIMITIVE_TRIANGLES)
+	sticky.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_sticky := false
+	for i in _slices.size() - 1:
+		var is_twisted := is_in_corkscrew(_distances[i])
+		has_sticky = has_sticky or is_twisted and is_driven_on
+		var columns := TWIST_COLUMNS if is_twisted and is_driven_on else 1
+		for side in outline.size() - 1:
+			for column in columns:
+				var left := float(column) / columns
+				var right := float(column + 1) / columns
+				var a2 := outline[side].lerp(outline[side + 1], left)
+				var b2 := outline[side].lerp(outline[side + 1], right)
+				_add_piece(
+					sticky if is_twisted and is_driven_on else plain, i,
+					[_corner(i, a2), _corner(i + 1, a2), _corner(i + 1, b2), _corner(i, b2)], left, right,
+				)
+	_finish_strip(plain, material, _body)
+	if has_sticky:
+		_finish_strip(sticky, material, _sticky_body)
+
+
+## A point of an outline on a slice. The corkscrew has almost no kerb, because
+## leaning karts would catch on it, and taller walls.
+func _corner(slice: int, point: Vector2) -> Vector3:
+	var lift := _lift_at(_distances[slice] if slice < _slices.size() - 1 else 0.0)
+	var kerb := clampf(point.y, 0.0, kerb_height)
+	var height := point.y - kerb + kerb * (1.0 - 0.9 * lift)
+	if point.y > kerb_height:
+		height += (point.y - kerb_height) * (TWIST_WALLS - 1.0) * lift
+	return _slices[slice] * Vector3(point.x, height, 0.0)
+
+
+func _add_lights(outline: Array[Vector2]) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in _slices.size() - 1:
-		for side in outline.size() - 1:
-			var a := Vector3(outline[side].x, outline[side].y, 0.0)
-			var b := Vector3(outline[side + 1].x, outline[side + 1].y, 0.0)
-			_add_piece(tool, i, [_slices[i] * a, _slices[i + 1] * a, _slices[i + 1] * b, _slices[i] * b])
-	_finish_strip(tool, material)
+		_add_piece(tool, i, [
+			_corner(i, outline[0]), _corner(i + 1, outline[0]), _corner(i + 1, outline[1]), _corner(i, outline[1]),
+		])
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = tool.commit()
+	mesh.material_override = led_material
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_body.add_child(mesh)
 
 
-func _add_piece(tool: SurfaceTool, slice: int, corners: Array[Vector3]) -> void:
-	var from := length * slice / (_slices.size() - 1)
-	var to := length * (slice + 1) / (_slices.size() - 1)
-	var spots: Array[Vector2] = [Vector2(0, from), Vector2(0, to), Vector2(1, to), Vector2(1, from)]
+func _add_piece(tool: SurfaceTool, slice: int, corners: Array[Vector3], left := 0.0, right := 1.0) -> void:
+	var from := _distances[slice]
+	var to := _distances[slice + 1]
+	var spots: Array[Vector2] = [Vector2(left, from), Vector2(left, to), Vector2(right, to), Vector2(right, from)]
 	tool.set_normal((corners[1] - corners[0]).cross(corners[3] - corners[0]).normalized() * -1.0)
 	for corner: int in [0, 1, 2, 0, 2, 3]:
 		tool.set_uv(spots[corner])
@@ -157,18 +315,18 @@ func _add_bank(side: float, outer: float, top: float) -> void:
 			_add_piece(tool, i, [near, far, feet[i + 1], feet[i]])
 		else:
 			_add_piece(tool, i, [feet[i], feet[i + 1], far, near])
-	_finish_strip(tool, bank_material)
+	_finish_strip(tool, bank_material, _body)
 
 
-func _finish_strip(tool: SurfaceTool, material: Material) -> void:
+func _finish_strip(tool: SurfaceTool, material: Material, body: StaticBody3D) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = tool.commit()
 	mesh.material_override = material
-	_body.add_child(mesh)
+	body.add_child(mesh)
 	var shape := CollisionShape3D.new()
 	shape.shape = mesh.mesh.create_trimesh_shape()
 	shape.shape.backface_collision = true
-	_body.add_child(shape)
+	body.add_child(shape)
 
 
 ## Holds up the raised parts, without blocking any road underneath.
@@ -179,7 +337,7 @@ func _add_pillars() -> void:
 	for i in floori(length / PILLAR_SPACING):
 		var frame := _frame(i * PILLAR_SPACING)
 		var height := frame.origin.y - THICKNESS - ground + 1.0
-		if height < 2.5 or _is_road_below(frame.origin):
+		if height < 2.5 or is_in_corkscrew(i * PILLAR_SPACING) or _is_road_below(frame.origin):
 			continue
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = BoxMesh.new()
@@ -193,6 +351,25 @@ func _add_pillars() -> void:
 		shape.shape.size = mesh.mesh.size
 		shape.transform = mesh.transform
 		_body.add_child(shape)
+
+
+## Big rings standing around the corkscrew, which seem to hold it up.
+func _add_hoops() -> void:
+	if corkscrew_to <= corkscrew_from:
+		return
+	var ring := TorusMesh.new()
+	ring.inner_radius = TWIST_RADIUS + 3.4
+	ring.outer_radius = ring.inner_radius + 0.7
+	ring.rings = 40
+	ring.ring_segments = 8
+	for i in HOOPS:
+		var distance := lerpf(corkscrew_from, corkscrew_to, i / (HOOPS - 1.0))
+		var frame := _frame(distance)
+		var hoop := MeshInstance3D.new()
+		hoop.mesh = ring
+		hoop.material_override = hoop_material
+		hoop.transform = Transform3D(frame.basis * Basis(Vector3.RIGHT, PI / 2.0), frame.origin + frame.basis.y * TWIST_RADIUS)
+		_body.add_child(hoop)
 
 
 func _is_road_below(point: Vector3) -> bool:

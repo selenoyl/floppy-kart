@@ -21,6 +21,9 @@ const BLEND_SECONDS := 0.55
 
 var yaw := 0.0
 
+## The kart's idea of up, which rolls over in a corkscrew.
+var _up := Vector3.UP
+var _forward := Vector3.FORWARD
 ## 0 normally, 1 in the middle of a boost.
 var _rush := 0.0
 var _base_fov := 70.0
@@ -71,7 +74,7 @@ func _process(delta: float) -> void:
 		# Pointing straight up or down has no heading, so keep the last one.
 		if Vector2(forward.x, forward.z).length() > 0.2:
 			yaw = lerp_angle(yaw, atan2(-forward.x, -forward.z), weight)
-		var heading := Basis(Vector3.UP, yaw)
+		var heading := _roll_with(target.kart, Basis(Vector3.UP, yaw), delta)
 		# Kicks in fast and eases off slowly.
 		var is_boosting := target.kart.is_boosting
 		_rush = lerpf(_rush, float(is_boosting), 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
@@ -81,16 +84,31 @@ func _process(delta: float) -> void:
 		_focus = _target_point()
 	else:
 		_rush = 0.0
+		_up = Vector3.UP
 		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
 		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
 		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = _base_fov + boost_fov * _rush
 	global_position = _clear_of_walls(_focus, _focus + offset)
-	look_at(_focus + look_ahead)
+	look_at(_focus + look_ahead, _up)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
+
+
+## Turns the view over along with a kart on sticky road. On normal road it
+## leaves the heading alone.
+func _roll_with(kart: Kart, heading: Basis, delta: float) -> Basis:
+	if kart.up == Vector3.UP and _up.y > 0.999:
+		_up = Vector3.UP
+		_forward = -heading.z
+		return heading
+	var weight := 1.0 - exp(-follow_speed * 1.4 * delta)
+	_up = (_up + (kart.up - _up) * weight).normalized()
+	_forward = (_forward - (kart.get_global_transform_interpolated().basis.z + _forward) * weight).slide(_up).normalized()
+	yaw = atan2(-_forward.x, -_forward.z)
+	return Basis.looking_at(_forward, _up)
 
 
 func _look(turn: Vector2) -> void:
@@ -103,7 +121,7 @@ func _look(turn: Vector2) -> void:
 
 func _target_point() -> Vector3:
 	if target.kart:
-		return target.kart.get_global_transform_interpolated().origin + Vector3.UP * 0.4
+		return target.kart.get_global_transform_interpolated().origin + _up * 0.4
 	return target.torso.get_global_transform_interpolated().origin + Vector3.UP * 0.4
 
 

@@ -41,6 +41,7 @@ func _test_full_race() -> void:
 	var was_limp := {}
 	var slowest := 0.0
 	var off_foot := {}
+	var off_road := 0
 	var ticks := 0
 	var passes := 0
 	var last_place := 0
@@ -67,6 +68,11 @@ func _test_full_race() -> void:
 		last_place = place
 		if _player.kart:
 			Autopilot.drive(_player.kart, _road)
+			# It can't find its way back after falling off the corkscrew.
+			off_road = 0 if _road.has_on_it(_player.global_position) else off_road + 1
+			if off_road > 60 * 6:
+				off_road = 0
+				_box.give_kart(_player)
 		elif _player.state == 0:
 			_player.get_in(_player.nearest_kart(INF))
 	_release()

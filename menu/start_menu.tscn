@@ -129,6 +129,36 @@ theme_type_variation = &"PrimaryButton"
 text = "Lab track"
 alignment = 0
 
+[node name="Robots" type="HBoxContainer" parent="Screen/Column/Where"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Screen/Column/Where/Robots"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "AI racers"
+
+[node name="Fewer" type="Button" parent="Screen/Column/Where/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "-"
+alignment = 1
+
+[node name="Count" type="Label" parent="Screen/Column/Where/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "7"
+horizontal_alignment = 1
+
+[node name="More" type="Button" parent="Screen/Column/Where/Robots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "+"
+alignment = 1
+
 [node name="TestBox" type="Button" parent="Screen/Column/Where"]
 unique_name_in_owner = true
 layout_mode = 2

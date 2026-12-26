@@ -28,6 +28,8 @@ const BOOST_ACCELERATION := 2.5
 const EMPTY_KART_DRAG := 4.0
 const AIR_LEVELLING := 5.0
 const AIR_STEERING := 2.0
+## How much more firmly karts level out while flying over sticky road.
+const STICKY_LEVELLING := 4.0
 const SECONDS_BEFORE_SELF_RIGHTING := 2.5
 const SECONDS_BEFORE_DRIVER_FALLS_OUT := 0.5
 ## Losing this much speed in a single physics step counts as a crash.
@@ -46,6 +48,16 @@ const HEAD_ON := 0.9
 const SPARK_SPEED := 4.0
 const SPARK_SECONDS := 0.1
 const SLOW_AT_WALL := 4.0
+## Sticky road holds karts with this acceleration instead of gravity, as long as
+## they keep moving.
+const STICKING := 12.0
+## Stronger while the wheels are off the road, so jumps come back down to it.
+const STICKING_IN_AIR := 32.0
+const SLOWEST_STICKING := 6.0
+## Boosts are held to this on sticky road. Any faster and karts get flung off.
+const FASTEST_STICKING := 30.0
+## Keeps sticking this long after the wheels leave the road, such as in a hop.
+const STICKY_SECONDS := 0.5
 
 @export var stats: KartStats:
 	set(value):
@@ -72,6 +84,8 @@ var is_puppet := false:
 ## True while waiting for a race to start: the engine does nothing.
 var is_held := false
 var wheels_on_ground := 0
+## Which road this races on, if any.
+var road: TrackRoad
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
 var drift_side := 0
 ## How far into the drift the kart is, from -1 (hard right) to 1 (hard left).
@@ -83,6 +97,11 @@ var boost_left := 0.0
 var is_sliding := false
 var is_boosting := false
 
+## Away from whatever is holding the kart down. Only differs from straight up on
+## sticky road.
+var up := Vector3.UP
+
+var _sticky_left := 0.0
 var _drift_time := 0.0
 var _drift_was_held := false
 var _time_tipped := 0.0
@@ -121,6 +140,8 @@ func place_at(point: Vector3, yaw: float) -> void:
 	boost_left = 0.0
 	_time_tipped = 0.0
 	_last_velocity = Vector3.ZERO
+	up = Vector3.UP
+	_sticky_left = 0.0
 	reset_physics_interpolation()
 
 
@@ -152,7 +173,7 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 
 
 func is_tipped() -> bool:
-	return global_basis.y.y < 0.4
+	return global_basis.y.dot(up) < 0.4
 
 
 ## Lets go of everything, for when the driver leaves.
@@ -194,10 +215,12 @@ func _physics_process(delta: float) -> void:
 		_last_velocity = linear_velocity
 		for wheel in _wheels:
 			wheel.force_raycast_update()
+		_stick(_wheel_normal(), delta)
 		_move_wheel_visuals(delta)
 		return
 	_check_for_crash()
 	var ground_normal := _push_springs()
+	_stick(ground_normal, delta)
 	boost_left = maxf(boost_left - delta, 0.0)
 	_update_drift(delta)
 	if wheels_on_ground > 0:
@@ -219,8 +242,10 @@ func _physics_process(delta: float) -> void:
 func _check_for_crash() -> void:
 	var lost := _last_velocity - linear_velocity
 	# Landing hard is not a crash, so only count speed lost along the ground.
-	var hit := Vector2(lost.x, lost.z).length()
-	var limit := WALL_CRASH_SPEED_LOST if _scrape_left > SCRAPE_SECONDS - 0.03 else CRASH_SPEED_LOST
+	var hit := lost.slide(up).length()
+	# So is brushing anything while hanging upside down.
+	var is_scrape := _scrape_left > SCRAPE_SECONDS - 0.03 or _sticky_left > 0.0
+	var limit := WALL_CRASH_SPEED_LOST if is_scrape else CRASH_SPEED_LOST
 	if driver and not obeys_host and hit > limit:
 		crashed.emit()
 		driver.kart_crashed(_last_velocity)
@@ -250,11 +275,47 @@ func _push_springs() -> Vector3:
 	return normal_sum.normalized() if normal_sum.length() > 0.01 else Vector3.UP
 
 
+func _wheel_normal() -> Vector3:
+	var sum := Vector3.ZERO
+	for wheel in _wheels:
+		if wheel.is_colliding():
+			sum += wheel.get_collision_normal()
+	return sum.normalized() if sum.length() > 0.01 else up
+
+
+## On sticky road, swaps gravity for a pull towards the road.
+func _stick(ground_normal: Vector3, delta: float) -> void:
+	var is_on_sticky := _wheels.any(func(wheel: RayCast3D) -> bool:
+		var ground := wheel.get_collider() as Node if wheel.is_colliding() else null
+		return ground != null and ground.is_in_group(TrackRoad.STICKY))
+	var above := Vector3.ZERO
+	if not is_on_sticky and wheels_on_ground == 0 and _sticky_left > 0.0 and road:
+		above = road.up_in_corkscrew(global_position)
+	_sticky_left = STICKY_SECONDS if is_on_sticky or above != Vector3.ZERO else _sticky_left - delta
+	if _sticky_left <= 0.0 or linear_velocity.length() < SLOWEST_STICKING:
+		up = Vector3.UP
+		_sticky_left = 0.0
+		return
+	if is_on_sticky:
+		up = ground_normal
+	elif above != Vector3.ZERO:
+		up = above
+	elif wheels_on_ground > 0:
+		# Rolled off the end, onto normal ground.
+		_sticky_left = 0.0
+		up = Vector3.UP
+		return
+	if not is_puppet:
+		var pull := STICKING if wheels_on_ground > 0 else STICKING_IN_AIR
+		var sideways := road.pull_to_middle(global_position) if above != Vector3.ZERO else Vector3.ZERO
+		apply_central_force((-up * pull + sideways - get_gravity()) * mass)
+
+
 func _update_drift(delta: float) -> void:
 	var just_pressed := drift_held and not _drift_was_held
 	_drift_was_held = drift_held
 	if just_pressed and wheels_on_ground > 2:
-		apply_central_impulse(Vector3.UP * stats.hop * mass)
+		apply_central_impulse(up * stats.hop * mass)
 	if drift_side == 0:
 		# Steering any time while holding the button starts the drift, so a hop
 		# can come first.
@@ -306,6 +367,8 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
 	if boost_left > 0.0:
 		target = stats.top_speed * stats.boost_power
+		if _sticky_left > 0.0:
+			target = minf(target, FASTEST_STICKING)
 		rate = stats.acceleration * BOOST_ACCELERATION
 	elif is_held:
 		pass
@@ -361,8 +424,8 @@ func _slide_through_corner(normal: Vector3, traction: float) -> void:
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	for i in state.get_contact_count():
 		var normal := state.get_contact_local_normal(i)
-		if absf(normal.y) < 0.5 and state.get_contact_collider_object(i) is StaticBody3D:
-			_wall_normal = normal.slide(Vector3.UP).normalized()
+		if absf(normal.dot(up)) < 0.5 and state.get_contact_collider_object(i) is StaticBody3D:
+			_wall_normal = normal.slide(up).normalized()
 			_scrape_left = SCRAPE_SECONDS
 			_scrape_point = state.get_contact_collider_position(i)
 
@@ -411,9 +474,10 @@ func _spin_towards(target: float, normal: Vector3, traction: float) -> void:
 
 ## Gently levels the kart and allows a little steering while flying.
 func _steady_in_air() -> void:
-	var level := global_basis.y.cross(Vector3.UP) * AIR_LEVELLING
-	var steering := Vector3.UP * (steer * AIR_STEERING - angular_velocity.y)
-	var damping := -Vector3(angular_velocity.x, 0.0, angular_velocity.z) * 1.5
+	var firmness := 1.0 if _sticky_left <= 0.0 else STICKY_LEVELLING
+	var level := global_basis.y.cross(up) * AIR_LEVELLING * firmness * firmness
+	var steering := up * (steer * AIR_STEERING - angular_velocity.dot(up))
+	var damping := -angular_velocity.slide(up) * 1.5 * firmness
 	apply_torque(get_inverse_inertia_tensor().inverse() * (level + steering + damping))
 
 

@@ -77,12 +77,19 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/robot_race_test.gd -- 1
     godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
     godot --headless --path . -s tests/online_race_test.gd
     godot --headless --path . -s tests/online_race_test.gd -- lag
+
+## The lab track
+
+`levels/track_road.gd` builds the road from its curve. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
+
+The number of AI racers is chosen in the menu, for single player and for hosting. Friends who join take over an AI racer's place, and the AI racer moves to an empty place for the next race.
 
 ## Items
 

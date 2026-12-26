@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 3
+const VERSION := 4
 const STEPS_BETWEEN_UPDATES := 2
 ## Each message repeats the last few steps in case one gets lost.
 const STEPS_PER_MESSAGE := 5
@@ -24,6 +24,8 @@ const MOST_STEPS_TO_GUESS := 12.0
 const HISTORY_STEPS := 180
 ## Further off than this, jump there instead of sliding.
 const JUMP_DISTANCE := 3.0
+## Karts are fast, so one that got hit can be this far out before it jumps.
+const KART_JUMP_DISTANCE := 8.0
 const CORRECTION_PER_STEP := 0.12
 ## Height and tilt while on wheels. The springs settle those by themselves, and
 ## correcting them late makes the kart bounce forever.
@@ -556,17 +558,19 @@ func _correct_me() -> void:
 
 
 func _correct_my_kart() -> void:
-	var share := CORRECTION_PER_STEP if _kart_correction.length() < JUMP_DISTANCE else 1.0
+	var share := CORRECTION_PER_STEP if _kart_correction.length() < KART_JUMP_DISTANCE else 1.0
+	var up := me.kart.up
 	var spring_share := share
 	if share < 1.0 and me.kart.wheels_on_ground > 0 and not me.kart.is_tipped():
 		spring_share = SPRING_CORRECTION_PER_STEP
-	var nudge := _kart_correction * Vector3(share, spring_share, share)
-	var heading := Quaternion(Vector3.UP, 2.0 * atan2(_turn_correction.y, _turn_correction.w))
+	var nudge := _kart_correction.slide(up) * share + _kart_correction.project(up) * spring_share
+	var around_up := Vector3(_turn_correction.x, _turn_correction.y, _turn_correction.z).dot(up)
+	var heading := Quaternion(up, 2.0 * atan2(around_up, _turn_correction.w))
 	var tilt := _turn_correction * heading.inverse()
 	var turn := Quaternion.IDENTITY.slerp(tilt, spring_share) * Quaternion.IDENTITY.slerp(heading, share)
 	var push := _speed_correction * share
 	if spring_share < share:
-		push.y = 0.0
+		push = push.slide(up)
 	me.kart.shift(nudge, turn, push)
 	_kart_correction -= nudge
 	_turn_correction = _turn_correction * turn.inverse()

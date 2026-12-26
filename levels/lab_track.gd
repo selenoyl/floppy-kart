@@ -4,6 +4,9 @@ extends Level
 const PLACES: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
 const GRID_ROW := 5.5
 const GO_SECONDS := 1.0
+const PARKING_GAP := 3.2
+## Beyond the wall.
+const PARKING_SIDE := 17.0
 ## Races start by themselves after this long: alone, while waiting for friends,
 ## after one has joined, and after the last race.
 const SECONDS_ALONE := 1.5
@@ -48,6 +51,7 @@ func _ready() -> void:
 		if is_ancestor_of(prop):
 			_prop_starts[prop] = prop.global_transform
 	for i in _karts.size():
+		_karts[i].road = _road
 		_line_up(i)
 	super()
 	items.road = _road
@@ -55,6 +59,7 @@ func _ready() -> void:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
 		_fill_grid()
+		_park_spares()
 		if sync:
 			sync.players_changed.connect(_on_players_changed)
 		if starts_by_itself:
@@ -158,6 +163,7 @@ func _start_race() -> void:
 		_line_up(i)
 	for racer in entrants:
 		racer.dummy.get_in(_karts[racer.slot])
+	_park_spares()
 	_race.start(entrants)
 
 
@@ -166,7 +172,7 @@ func _on_race_changed() -> void:
 		_race.start_in(SECONDS_BETWEEN_RACES)
 
 
-## Puts a robot in every slot no player has.
+## Adds the chosen number of robots, or as many as fit.
 func _fill_grid() -> void:
 	if not has_robots:
 		return
@@ -174,7 +180,7 @@ func _fill_grid() -> void:
 	if sync:
 		taken = sync.people().map(func(id: int) -> int: return sync.players[id].slot)
 	for slot in MOST_KARTS:
-		if slot not in taken and slot not in _robots:
+		if _robots.size() < Settings.robots and slot not in taken and slot not in _robots:
 			_add_robot(slot)
 
 
@@ -226,6 +232,14 @@ func _line_up(slot: int) -> void:
 	_karts[slot].place_at(place.origin, place.basis.get_euler().y)
 
 
+## Moves karts nobody is in off the road, or they'd block the finish line.
+func _park_spares() -> void:
+	for slot in _karts.size():
+		if _karts[slot].driver == null:
+			var place := _road.place_on(-slot * PARKING_GAP, PARKING_SIDE)
+			_karts[slot].place_at(Vector3(place.origin.x, _road.ground_height + 0.65, place.origin.z), place.basis.get_euler().y - PI / 2.0)
+
+
 func _grid_distance(slot: int) -> float:
 	return -4.0 - slot * GRID_ROW * 0.5
 
@@ -235,7 +249,7 @@ func _grid_side(slot: int) -> float:
 
 
 func _rescue_kart(kart: Kart) -> void:
-	var place := _road.place_on(_road.distance_along(kart.global_position), 0.0, 1.0)
+	var place := _road.place_on(_road.before_corkscrew(_road.distance_along(kart.global_position)), 0.0, 1.0)
 	kart.place_at(place.origin, place.basis.get_euler().y)
 
 

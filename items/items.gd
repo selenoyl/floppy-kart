@@ -107,6 +107,7 @@ func _physics_process(delta: float) -> void:
 	if not is_host:
 		for thing in _things:
 			_glide(thing)
+		_push_own_kart()
 		_show_ropes()
 		return
 	_run_crates(delta)
@@ -278,12 +279,31 @@ func _run_rope(rope: Rope, delta: float) -> void:
 			_boost(rope.from.kart, SLINGSHOT_SECONDS)
 		_cut(rope)
 		return
-	var pull := gap.normalized()
-	if rope.from.kart:
-		rope.from.kart.apply_central_force(pull * ROPE_PULL * rope.from.kart.mass)
-	if rope.to:
-		var drag := ROPE_DRAG if rope.from.kart else ROPE_PULL
-		rope.to.apply_central_force(-pull * drag * rope.to.mass)
+	_pull_rope(rope)
+
+
+func _pull_rope(rope: Rope) -> void:
+	var end := rope.to.global_position if rope.to else rope.point
+	var pull := (end - _start_of(rope.from)).normalized()
+	_push_kart(rope.from.kart, pull * ROPE_PULL)
+	_push_kart(rope.to, -pull * (ROPE_DRAG if rope.from.kart else ROPE_PULL))
+
+
+## Karts copied from the host already move the way it says.
+func _push_kart(kart: Kart, push: Vector3) -> void:
+	if kart and not kart.is_puppet:
+		kart.apply_central_force(push * kart.mass)
+
+
+## Other PCs only: what items do to the kart driven here, without waiting to be
+## told by the host.
+func _push_own_kart() -> void:
+	for rope in _ropes:
+		if is_instance_valid(rope.from):
+			_pull_rope(rope)
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.is_blowing:
+			_blow_karts(dummy)
 
 
 func _cut(rope: Rope) -> void:
@@ -312,12 +332,7 @@ func _show_ropes() -> void:
 func _blow(dummy: Dummy, delta: float) -> void:
 	var from := _start_of(dummy)
 	var way := _way(dummy)
-	if dummy.kart:
-		dummy.kart.apply_central_force(-way * BLOW_RECOIL * dummy.kart.mass)
-	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		var push := _blow_strength(from, way, kart.global_position)
-		if kart != dummy.kart and push > 0.0:
-			kart.apply_central_force(way * push * BLOW_PUSH * kart.mass)
+	_blow_karts(dummy)
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _blow_strength(from, way, other.torso.global_position)
 		if other != dummy and other.kart == null and push > 0.25:
@@ -330,6 +345,15 @@ func _blow(dummy: Dummy, delta: float) -> void:
 		if push > 0.0:
 			prop.sleeping = false
 			prop.linear_velocity += (way + Vector3.UP * 0.4) * push * 50.0 * delta
+
+
+func _blow_karts(dummy: Dummy) -> void:
+	var from := _start_of(dummy)
+	var way := _way(dummy)
+	_push_kart(dummy.kart, -way * BLOW_RECOIL)
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart != dummy.kart:
+			_push_kart(kart, way * _blow_strength(from, way, kart.global_position) * BLOW_PUSH)
 
 
 func _blow_strength(from: Vector3, way: Vector3, at: Vector3) -> float:
@@ -470,16 +494,17 @@ func _run_goose(goose: Thing, delta: float) -> void:
 			_peck(kart)
 		return
 	var goal := kart.global_position
+	var up := road.place_on(road.distance_along(at)).basis.y if road else Vector3.UP
 	if road and gap.length() > 14.0:
 		var mine := road.distance_along(at)
 		var ahead := fposmod(road.distance_along(goal) - mine + road.length / 2.0, road.length) - road.length / 2.0
 		goal = road.place_on(mine + clampf(ahead, -10.0, 10.0)).origin
-	var step := (goal - at).slide(Vector3.UP).limit_length(GOOSE_SPEED * delta)
+	var step := (goal - at).slide(up).limit_length(GOOSE_SPEED * delta)
 	var next := at + step
-	var ray := PhysicsRayQueryParameters3D.create(next + Vector3.UP * 2.0, next + Vector3.DOWN * 6.0, Dummy.WORLD)
+	var ray := PhysicsRayQueryParameters3D.create(next + up * 2.0, next - up * 6.0, Dummy.WORLD)
 	var ground := get_world_3d().direct_space_state.intersect_ray(ray)
 	if ground:
-		next.y = lerpf(at.y, ground.position.y, 0.35)
+		next += up * (ground.position - next).dot(up) * 0.35
 	goose.node.global_position = next
 	if step.length() > 0.01:
 		goose.node.global_rotation.y = atan2(-step.x, -step.z)
@@ -505,12 +530,15 @@ func _nearest_driver(goose: Thing) -> Dummy:
 
 
 func _peck(kart: Kart) -> void:
-	happen(Event.PECK, kart.global_position)
-	if kart.driver and kart.driver.is_wrapped:
+	happen(Event.PECK, kart.global_position, get_tree().get_nodes_in_group("karts").find(kart))
+
+
+func _feel_peck(kart: Kart, where: Vector3) -> void:
+	if kart.is_puppet or kart.driver and kart.driver.is_wrapped:
 		return
-	kart.linear_velocity *= 0.72
-	kart._last_velocity = kart.linear_velocity
-	kart.angular_velocity.y += 5.0 if randf() < 0.5 else -5.0
+	kart.shift(Vector3.ZERO, Quaternion.IDENTITY, kart.linear_velocity * -0.28)
+	# Either way, but the same way on every PC.
+	kart.angular_velocity += kart.up * (5.0 if int(absf(where.x) * 10.0) % 2 else -5.0)
 
 #endregion
 #region Shown to everyone
@@ -530,6 +558,12 @@ func _show_event(what: Event, where: Vector3, kart: int) -> void:
 		if not is_host and not boosted.is_puppet:
 			boosted.boost_left = maxf(boosted.boost_left, where.x)
 		return
+	if what == Event.PECK:
+		_feel_peck(get_tree().get_nodes_in_group("karts")[kart], where)
+	elif what == Event.BANG and not is_host:
+		for near: Kart in get_tree().get_nodes_in_group("karts"):
+			if not near.is_puppet:
+				near.shift(Vector3.ZERO, Quaternion.IDENTITY, _bang_push(where, near.global_position))
 	var effect: Node3D = preload("res://items/effect.tscn").instantiate()
 	add_child(effect)
 	effect.global_position = where

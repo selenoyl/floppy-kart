@@ -107,8 +107,8 @@ func rescue_distance(dummy: Dummy) -> float:
 	var here := road.distance_along(dummy.kart.global_position if dummy.kart else dummy.global_position)
 	var racer := racer_for(dummy)
 	if racer == null or _part_at(here) == racer.part:
-		return here
-	return (racer.part + 0.1) * road.length / PARTS
+		return road.before_corkscrew(here)
+	return road.before_corkscrew((racer.part + 0.1) * road.length / PARTS)
 
 
 ## How far the leading player still racing has got, or -1 if there isn't one.

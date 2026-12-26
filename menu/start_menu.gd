@@ -27,6 +27,8 @@ func _ready() -> void:
 	%LabTrack.pressed.connect(_pick_level.bind(0))
 	%TestBox.pressed.connect(_pick_level.bind(1))
 	%WhereBack.pressed.connect(open)
+	%Fewer.pressed.connect(_change_robots.bind(-1))
+	%More.pressed.connect(_change_robots.bind(1))
 	%JoinPage.pressed.connect(open_join)
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)
@@ -58,7 +60,15 @@ func show_waiting() -> void:
 func _choose_where(is_hosting: bool) -> void:
 	_is_hosting = is_hosting
 	_show_page(_where, "")
+	_change_robots(0)
 	%LabTrack.grab_focus()
+
+
+func _change_robots(by: int) -> void:
+	Settings.robots = clampi(Settings.robots + by, 0, Settings.MOST_ROBOTS)
+	%Count.text = str(Settings.robots)
+	if by != 0:
+		Settings.save()
 
 
 func _pick_level(level: int) -> void:
