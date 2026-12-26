@@ -223,6 +223,7 @@ var is_pied := false
 var pied_left := 0.0
 ## Where this one sits down for a drink, if anywhere.
 var stool := Vector3.INF
+var stool_yaw := 0.0
 ## From 0 to 1, how high the mug is.
 var sip := 0.0
 ## The white ball, while this one could take a shot at it.

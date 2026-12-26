@@ -39,6 +39,7 @@ func _ready() -> void:
 	for i in stools.size():
 		var patron: Dummy = $Patrons.get_child(i)
 		patron.stool = stools[i].global_position
+		patron.stool_yaw = stools[i].global_rotation.y
 		patron.look = Outfit.random(0.35, 40 + i)
 		_patrons.append(patron)
 		var mug: Node3D = preload("res://breakroom/held_mug.tscn").instantiate()
@@ -49,7 +50,7 @@ func _ready() -> void:
 	super()
 	_shop.place = $Wardrobe
 	_show_locks()
-	_pages = [_shop, $Jukebox.page]
+	_pages = [_shop, $Jukebox.page, $Poker.page]
 	for page in _pages:
 		add_child(page)
 		page.closed.connect(_leave_page)
@@ -74,13 +75,19 @@ func spot(slot: int) -> Vector3:
 func coin_spots() -> Array:
 	return [
 		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-13.8, 0.7, -10.2), Coins.SILVER],
-		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-6.0, 0.6, 5.6), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
+		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-9.6, 0.6, 9.4), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
 	]
 
 
 func player_arrived(id: int, _dummy: Dummy, _slot: int) -> void:
 	$Pool.show_to(id)
 	$Jukebox.show_to(id)
+	$Poker.show_to(id)
+
+
+## The ones who sit at the poker table. They come last.
+func poker_regulars() -> Array[Dummy]:
+	return _patrons.slice(-PokerTable.REGULARS.size())
 
 
 func _process(delta: float) -> void:

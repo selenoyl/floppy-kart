@@ -105,12 +105,12 @@ func _shoot(delta: float) -> void:
 func _go_and_sit(delta: float) -> void:
 	if _dummy.is_sitting():
 		_walked_for = 0.0
-		_dummy.global_rotation.y = lerp_angle(_dummy.global_rotation.y, 0.0, 6.0 * delta)
+		_dummy.global_rotation.y = lerp_angle(_dummy.global_rotation.y, _dummy.stool_yaw, 6.0 * delta)
 		return
 	var gap := (_dummy.stool - _dummy.global_position).slide(Vector3.UP)
 	_walked_for += delta
 	if _walked_for > SECONDS_BEFORE_SKIPPING_THE_WALK:
 		_walked_for = 0.0
-		_dummy.place_at(_dummy.stool, 0.0)
+		_dummy.place_at(_dummy.stool, _dummy.stool_yaw)
 	elif gap.length() > 0.12:
 		_dummy.move_input = gap.normalized() * clampf(gap.length() * 1.5, 0.2, 0.7)

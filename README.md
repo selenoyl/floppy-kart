@@ -101,6 +101,12 @@ black one for last.
 The races are through the shutters. They open for whoever can start a race, which online is the host, and
 the race starts once that player has walked through.
 
+Stand by a free stool at the **poker table** to play Texas hold'em for coins against three regulars and
+anyone else who sits down, five players at most. Whatever is in front of you goes back in your pocket when
+you leave or a race starts. Someone knocked off their stool keeps their seat for 25 seconds, but folds. The
+host's PC deals, and only tells others about their own cards. The rules are in `poker/poker_game.gd`, and how
+the regulars think in `poker/poker_bot.gd`.
+
 Stand at the **jukebox** to pick a tune, or hit it to skip one. Everyone online hears the same.
 
 `items/weapon.gd` has their numbers. `breakroom/patron_brain.gd` runs the regulars.
@@ -119,7 +125,7 @@ jackets and kart upgrades. Point at something to try it on. Everyone online sees
 
 ## Achievements
 
-There are 59, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
+There are 77, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
 what they count, how many it takes and what they pay. To add one, add a line there. `feats/feat_watcher.gd` does
 the counting; for something it doesn't count yet, call `Feats.add("name")` where it happens.
 

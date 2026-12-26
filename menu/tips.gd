@@ -16,6 +16,8 @@ const ALL: Array[String] = [
 	"Lost a wheel? A toolbox puts it back.",
 	"Guns and jetpacks are hidden around the tracks.",
 	"Guns work from the driver's seat. Aim with the mouse.",
+	"The regulars at the poker table are test dummies too. They still bluff better than you.",
+	"Losing at poker? Somebody at that table is within punching distance.",
 	"Got the golden wheel? Click like your warranty depends on it.",
 	"A jetpack has no off switch.",
 	"Mini golf: green flag, further ahead. Red flag, further back. They swap.",
