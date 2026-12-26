@@ -12,6 +12,7 @@ const STICK_SPEED := 3.0
 ## How long the view takes to glide between a kart and walking.
 const BLEND_SECONDS := 0.55
 const POOL_PITCH := -0.6
+const LEAN_SECONDS := 0.45
 
 @export var target: Dummy
 @export var kart_distance := 5.5
@@ -36,6 +37,10 @@ var _rush := 0.0
 var _base_fov := 70.0
 var _pitch := -0.3
 var _focus := Vector3.ZERO
+var _walk_focus := Vector3.ZERO
+## How far it leans over the pool table, and to where.
+var _lean := 0.0
+var _leans_to := Vector3.ZERO
 var _was_in_kart := false
 var _blend := 1.0
 var _blend_from := Transform3D.IDENTITY
@@ -52,6 +57,8 @@ func _ready() -> void:
 func snap() -> void:
 	yaw = target.global_rotation.y
 	_focus = _target_point()
+	_walk_focus = _focus
+	_lean = 0.0
 	_was_in_kart = target.kart != null
 	_blend = 1.0
 
@@ -72,6 +79,8 @@ func _process(delta: float) -> void:
 		_blend = 0.0
 		_blend_from = global_transform
 		_focus = _target_point()
+		_walk_focus = _focus
+		_lean = 0.0
 	var weight := 1.0 - exp(-follow_speed * delta)
 	var wide := 0.0
 	var offset: Vector3
@@ -96,16 +105,20 @@ func _process(delta: float) -> void:
 		_rush = 0.0
 		_up = Vector3.UP
 		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
-		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
-		if target.pool_ball.is_finite():
-			# Leans over the table.
-			offset = Basis.from_euler(Vector3(minf(_pitch, POOL_PITCH), yaw, 0)) * Vector3(0, 0, foot_distance * 0.8)
-			_focus = _focus.lerp(target.pool_ball, 1.0 - exp(-6.0 * delta))
-		else:
-			_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
+		# Leans over the table for a shot, and only then.
+		var is_shooting := PoolTable.is_shooting(target)
+		if is_shooting:
+			_leans_to = target.pool_ball
+		_lean = move_toward(_lean, 1.0 if is_shooting else 0.0, delta / LEAN_SECONDS)
+		var lean := smoothstep(0.0, 1.0, _lean)
+		_walk_focus = _walk_focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
+		_focus = _walk_focus.lerp(_leans_to, lean)
+		var pitch := lerpf(_pitch, minf(_pitch, POOL_PITCH), lean)
+		offset = Basis.from_euler(Vector3(pitch, yaw, 0)) * Vector3(0, 0, foot_distance * lerpf(1.0, 0.8, lean))
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
-	global_position = clear_of_walls(_focus, _focus + offset)
+	# The view may lean over the table, but what it must not be cut off from is the head.
+	global_position = clear_of_walls(_focus if in_kart else _walk_focus, _focus + offset)
 	look_at(_focus + look_ahead, _up)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)

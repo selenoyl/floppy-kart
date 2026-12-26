@@ -59,7 +59,7 @@ func show_racers(racers: Array[Race.Racer], me: Dummy, delta: float) -> void:
 
 func _fill(row: Control, racer: Race.Racer, me: Dummy) -> void:
 	row.get_node("%Place").text = str(racer.place)
-	row.get_node("%Paint").color = WorldSync.PAINTS[racer.slot]
+	row.get_node("%Paint").color = racer.dummy.skin_color() if is_instance_valid(racer.dummy) else WorldSync.PAINTS[racer.slot]
 	row.get_node("%Name").text = name_of(racer, me)
 	row.get_node("%Time").text = time_text(racer.finished_at) if racer.finished_at >= 0.0 else ""
 	var launched: Label = row.get_node("%Launched")

@@ -1,13 +1,20 @@
 class_name WarmUp
-extends CanvasLayer
-## Draws everything that can pop up in a race once, behind a loading screen.
+extends Node
+## Draws everything that can pop up in a race once, behind the loading screen.
 ## Graphics cards prepare each new look the first time it is drawn, which would
 ## otherwise freeze the race for a moment.
 
 signal done
+## How far along it is, from 0 to 1.
+signal moved(share: float)
 
-const FRAMES := 6
+## Draws the level by itself first, then a few more things at a time.
+const FRAMES := 4
+const AT_ONCE := 5
 const AHEAD := 6.0
+## The same thing is a new look under another kind of light, so everything is
+## drawn with each mix of these.
+const MIXES: Array = [[], ["lamp"], ["spot"], ["lamp", "spot"]]
 
 var level: Level
 
@@ -15,26 +22,48 @@ var _things := Node3D.new()
 
 
 func _ready() -> void:
-	layer = 100
-	var cover := ColorRect.new()
-	cover.color = Color(0.07, 0.08, 0.1)
-	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(cover)
-	var label := Label.new()
-	label.text = "Loading"
-	label.add_theme_font_override("font", preload("res://menu/fonts/lilita_one.woff2"))
-	label.add_theme_font_size_override("font_size", 42)
-	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	cover.add_child(label)
 	level.add_child(_things)
 	_gather()
+	var waiting := _things.get_children()
+	var lights := {"lamp": OmniLight3D.new(), "spot": SpotLight3D.new()}
+	for light: Light3D in lights.values():
+		_things.add_child(light)
+		light.position = Vector3(0, 1, AHEAD - 1.0)
+	lights.lamp.omni_range = AHEAD * 3.0
+	lights.spot.spot_range = AHEAD * 3.0
+	lights.spot.spot_angle = 80.0
+	var rounds := ceili(waiting.size() / float(AT_ONCE))
+	var steps := FRAMES + rounds * MIXES.size()
 	for i in FRAMES:
-		_hold_in_view()
-		await RenderingServer.frame_post_draw
+		_set_shown(waiting, [])
+		await _draw((i + 1.0) / steps)
+	# Only the level's lamps and spots, as those come and go with the place.
+	var others: Array = level.find_children("*", "OmniLight3D", true, false) + level.find_children("*", "SpotLight3D", true, false)
+	others = others.filter(func(light: Light3D) -> bool: return light.visible and light not in lights.values())
+	for light: Light3D in others:
+		light.hide()
+	for i in MIXES.size():
+		for kind: String in lights:
+			lights[kind].visible = kind in MIXES[i]
+		for j in rounds:
+			_set_shown(waiting, waiting.slice(j * AT_ONCE, (j + 1) * AT_ONCE))
+			await _draw((FRAMES + i * rounds + j + 1.0) / steps)
+	for light: Light3D in others:
+		light.show()
 	_things.queue_free()
 	done.emit()
 	queue_free()
+
+
+func _set_shown(things: Array, shown: Array) -> void:
+	for thing: Node3D in things:
+		thing.visible = thing in shown
+
+
+func _draw(share: float) -> void:
+	_hold_in_view()
+	await RenderingServer.frame_post_draw
+	moved.emit(share)
 
 
 func _hold_in_view() -> void:
@@ -68,6 +97,15 @@ func _gather() -> void:
 			var halo: MeshInstance3D = karts[0].get_node("Halo").duplicate(0)
 			halo.material_override = karts[0].glow_for(stack) if stack > 1 else null
 			_things.add_child(halo)
+	# Bodies and karts, which drive from one light into the next.
+	for thing: Node3D in [level.player] + karts.slice(0, 1):
+		for mesh: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+			var copy := MeshInstance3D.new()
+			copy.mesh = mesh.mesh
+			copy.material_override = mesh.material_override
+			for i in mesh.get_surface_override_material_count():
+				copy.set_surface_override_material(i, mesh.get_surface_override_material(i))
+			_things.add_child(copy)
 	# What people hold, blow and wear on their faces.
 	var worn: Node = level.player.get_node("Parts/Torso/ItemView").duplicate(0)
 	_things.add_child(worn)

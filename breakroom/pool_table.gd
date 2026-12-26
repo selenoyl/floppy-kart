@@ -1,8 +1,12 @@
 class_name PoolTable
 extends Node3D
 ## A game of pool. Stand by the table with a cue, look where the white ball
-## should go, hold to take a swing at it and let go. The balls roll on the host's
-## PC and are only shown on the others.
+## should go, hold to take a swing at it and let go. With two or more playing,
+## the first ball sunk decides who has solids and who has stripes, and the black
+## one comes last. The balls roll on the host's PC and are only shown on the
+## others.
+
+enum Group { SOLIDS, STRIPES }
 
 const LENGTH := 3.8
 const WIDTH := 2.0
@@ -11,11 +15,16 @@ const POCKET := 0.15
 const POCKET_DEPTH := 0.22
 const FELT := 0.88
 const COLORS: Array[Color] = [
-	Color(0.96, 0.95, 0.9), Color(1.0, 0.8, 0.1), Color(0.1, 0.3, 0.9), Color(0.9, 0.12, 0.1), Color(0.05, 0.05, 0.06),
-	Color(0.5, 0.15, 0.7), Color(1.0, 0.45, 0.05), Color(0.05, 0.55, 0.25), Color(0.55, 0.08, 0.12), Color(0.95, 0.5, 0.7), Color(0.2, 0.75, 0.8),
+	Color(1.0, 0.74, 0.05), Color(0.06, 0.2, 0.8), Color(0.85, 0.07, 0.06), Color(0.34, 0.1, 0.55),
+	Color(1.0, 0.36, 0.03), Color(0.03, 0.42, 0.18), Color(0.42, 0.05, 0.09), Color(0.03, 0.03, 0.035),
 ]
+const COUNT := 16
 const WHITE := 0
-const BLACK := 4
+const BLACK := 8
+## From the front of the triangle to the back.
+const RACK: Array[int] = [1, 9, 2, 10, 8, 3, 4, 11, 12, 5, 13, 6, 14, 15, 7]
+const ROWS := 5
+const GROUP_NAMES: Array[String] = ["solids", "stripes"]
 const SUNK := Vector2(99, 99)
 const HEAD_SPOT := Vector2(-LENGTH / 4.0, 0)
 const SLOWS := 0.42
@@ -26,6 +35,13 @@ const EDGE_BOUNCE := 0.78
 const SHOT_SPEED := Vector2(1.2, 6.8)
 ## How close to the table a player must be.
 const STAND_BACK := 1.3
+## A bit further is fine for those who are playing already, so that nothing
+## flickers on the edge. A shot that has begun is only called off by leaving.
+const STEP_BACK := 0.4
+const WALKED_OFF := 2.6
+## Room for the names on the board, and how big they are if they fit.
+const BOARD_SIZE := Vector2(2.4, 0.95)
+const BOARD_PIXEL := 0.006
 const SECONDS_BETWEEN_UPDATES := 0.05
 const RACK_SECONDS := 3.0
 const PAY := 5
@@ -45,9 +61,14 @@ var _until_rack := 0.0
 var _shooter: Dummy
 ## Balls sunk by each player's slot.
 var _scores := {}
+## Who has had a shot since the balls were racked, and which ones they are after.
+var _playing := {}
+var _groups := {}
 
 var _line := MeshInstance3D.new()
 var _ghost := MeshInstance3D.new()
+## Red over the wrong ball.
+var _mark := StandardMaterial3D.new()
 var _click := AudioStreamPlayer3D.new()
 
 @onready var _level: BreakRoom = owner
@@ -55,16 +76,19 @@ var _click := AudioStreamPlayer3D.new()
 
 
 func _ready() -> void:
-	for color in COLORS:
+	for i in COUNT:
 		var ball := MeshInstance3D.new()
 		var shape := SphereMesh.new()
 		shape.radius = RADIUS
 		shape.height = RADIUS * 2.0
-		shape.radial_segments = 14
-		shape.rings = 7
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = color
-		paint.roughness = 0.12
+		shape.radial_segments = 18
+		shape.rings = 9
+		var paint := ShaderMaterial.new()
+		paint.shader = preload("res://breakroom/ball.gdshader")
+		paint.set_shader_parameter("number", i)
+		paint.set_shader_parameter("numbers", preload("res://breakroom/numbers.png"))
+		if i != WHITE:
+			paint.set_shader_parameter("color", COLORS[(i - 1) % COLORS.size()])
 		shape.material = paint
 		ball.mesh = shape
 		ball.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -73,10 +97,8 @@ func _ready() -> void:
 		_places.append(Vector2.ZERO)
 		_speeds.append(Vector2.ZERO)
 		_falls.append(0.0)
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow.albedo_color = Color(1, 1, 1, 0.55)
+	_mark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var stripe := BoxMesh.new()
 	stripe.size = Vector3(0.018, 0.004, 1.0)
 	_line.mesh = stripe
@@ -87,7 +109,7 @@ func _ready() -> void:
 	ring.ring_segments = 4
 	_ghost.mesh = ring
 	for mark: MeshInstance3D in [_line, _ghost]:
-		mark.material_override = glow
+		mark.material_override = _mark
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(mark)
@@ -102,12 +124,17 @@ func _ready() -> void:
 func rack() -> void:
 	_speeds.fill(Vector2.ZERO)
 	_places[WHITE] = HEAD_SPOT
-	var next := 1
-	for row in 4:
+	_playing.clear()
+	_groups.clear()
+	var next := 0
+	for row in ROWS:
 		for i in row + 1:
-			_places[next] = Vector2(LENGTH / 5.0 + row * RADIUS * 1.76, (i - row / 2.0) * RADIUS * 2.03)
+			_places[RACK[next]] = Vector2(LENGTH / 6.0 + row * RADIUS * 1.76, (i - row / 2.0) * RADIUS * 2.03)
 			next += 1
 	_until_rack = 0.0
+	# Numbers up, every which way.
+	for ball in _balls:
+		ball.basis = Basis(Vector3.UP, randf() * TAU) * Basis(Vector3.BACK, randf_range(0.9, 1.9))
 
 
 func is_still() -> bool:
@@ -118,13 +145,24 @@ func white_place() -> Vector3:
 	return _to_world(_places[WHITE])
 
 
-## Where the coloured ones still on the table are.
+## Where the ones to aim for are. The black one comes last.
 func balls_left() -> Array[Vector3]:
 	var found: Array[Vector3] = []
-	for i in range(1, _places.size()):
-		if _places[i] != SUNK:
-			found.append(_to_world(_places[i]))
+	for i in _still_to_sink():
+		found.append(_to_world(_places[i]))
+	if found.is_empty() and _places[BLACK] != SUNK:
+		found.append(_to_world(_places[BLACK]))
 	return found
+
+
+## The balls a player must sink before the black one.
+func _still_to_sink(slot := -1) -> Array:
+	return range(1, COUNT).filter(func(i: int) -> bool: return i != BLACK and _places[i] != SUNK and _is_for(slot, i))
+
+
+## Without groups, they are for everyone.
+func _is_for(slot: int, ball: int) -> bool:
+	return slot not in _groups or _groups[slot] == (Group.SOLIDS if ball < BLACK else Group.STRIPES)
 
 
 func _to_world(place: Vector2) -> Vector3:
@@ -143,7 +181,16 @@ func can_shoot(dummy: Dummy) -> bool:
 		return false
 	var local := to_local(dummy.global_position)
 	var gap := Vector2(maxf(absf(local.x) - LENGTH / 2.0, 0.0), maxf(absf(local.z) - WIDTH / 2.0, 0.0)).length()
-	return gap < STAND_BACK and absf(local.y) < 1.2 and _to_table(dummy.aim).dot(-Vector2(local.x, local.z).normalized()) > 0.05
+	if is_shooting(dummy):
+		return gap < WALKED_OFF
+	var is_playing := dummy.pool_ball.is_finite()
+	var facing := _to_table(dummy.aim).dot(-Vector2(local.x, local.z).normalized())
+	return absf(local.y) < 1.2 and gap < STAND_BACK + (STEP_BACK if is_playing else 0.0) and facing > (-0.2 if is_playing else 0.05)
+
+
+## Whether this one is drawing the cue back for a shot.
+static func is_shooting(dummy: Dummy) -> bool:
+	return dummy.pool_ball.is_finite() and dummy.fists.mode == Fists.Mode.WINDING
 
 
 func _physics_process(delta: float) -> void:
@@ -166,6 +213,7 @@ func _physics_process(delta: float) -> void:
 		if _until_rack <= 0.0:
 			rack()
 			_tell(_show, [_packed()])
+			_tell(_show_scores, [_scores, _groups])
 	_feel_bodies()
 	if _is_moving:
 		for i in STEPS:
@@ -181,6 +229,7 @@ func _physics_process(delta: float) -> void:
 
 func shoot(dummy: Dummy, way: Vector2, charge: float) -> void:
 	_shooter = dummy
+	_playing[_slot_of(dummy)] = true
 	_speeds[WHITE] = way * lerpf(SHOT_SPEED.x, SHOT_SPEED.y, charge)
 	_is_moving = true
 	_tell(_knock, [_places[WHITE], 0.5 + 0.5 * charge])
@@ -204,7 +253,7 @@ func _roll(delta: float) -> void:
 				_speeds[i][axis] *= -EDGE_BOUNCE
 	for i in _places.size():
 		for j in range(i + 1, _places.size()):
-			if _places[i] == SUNK or _places[j] == SUNK:
+			if _places[i] == SUNK or _places[j] == SUNK or _speeds[i] == Vector2.ZERO and _speeds[j] == Vector2.ZERO:
 				continue
 			var gap := _places[j] - _places[i]
 			var near := gap.length()
@@ -241,19 +290,33 @@ func _sink(ball: int) -> void:
 		if has_shooter:
 			_level.coins.reward(_shooter, -SCRATCH_COSTS)
 		return
-	var is_last := range(1, _places.size()).all(func(i: int) -> bool: return _places[i] == SUNK)
-	if ball == BLACK and not is_last:
-		_level.items.happen(Items.Event.TOO_SOON, at)
+	var slot := _slot_of(_shooter) if has_shooter else -1
+	if ball == BLACK:
+		var is_won := _still_to_sink(slot).is_empty()
+		_level.items.happen(Items.Event.POT if is_won else Items.Event.TOO_SOON, at)
+		if is_won and has_shooter:
+			_level.coins.reward(_shooter, CLEAR_PAY)
 		_until_rack = RACK_SECONDS
 		return
 	_level.items.happen(Items.Event.POT, at)
 	if has_shooter:
-		_level.coins.reward(_shooter, PAY + (CLEAR_PAY if is_last else 0))
-		var slot := _slot_of(_shooter)
-		_scores[slot] = _scores.get(slot, 0) + 1
-		_tell(_show_scores, [_scores])
-	if is_last:
-		_until_rack = RACK_SECONDS
+		_pick_group(slot, ball)
+		if _is_for(slot, ball):
+			_level.coins.reward(_shooter, PAY)
+			_scores[slot] = _scores.get(slot, 0) + 1
+	_tell(_show_scores, [_scores, _groups])
+
+
+## The first one sunk settles it. Anyone who joins later helps the smaller side.
+func _pick_group(slot: int, ball: int) -> void:
+	if _playing.size() < 2 or slot in _groups:
+		return
+	if _groups.is_empty():
+		_groups[slot] = Group.SOLIDS if ball < BLACK else Group.STRIPES
+	for other: int in _playing:
+		if other not in _groups:
+			var solids := _groups.values().count(Group.SOLIDS)
+			_groups[other] = Group.STRIPES if solids * 2 > _groups.size() else Group.SOLIDS
 
 
 func _slot_of(dummy: Dummy) -> int:
@@ -310,7 +373,7 @@ func _send(what: Callable, about: Array) -> void:
 ## Host only: someone has just come in.
 func show_to(id: int) -> void:
 	_show.rpc_id(id, _packed())
-	_show_scores.rpc_id(id, _scores)
+	_show_scores.rpc_id(id, _scores, _groups)
 
 
 @rpc("authority", "reliable")
@@ -318,6 +381,7 @@ func _show(places: PackedVector2Array) -> void:
 	_places.assign(places)
 	if not multiplayer.is_server():
 		_is_moving = false
+	_write_board()
 
 
 @rpc("authority", "unreliable_ordered")
@@ -335,12 +399,26 @@ func _knock(at: Vector2, how_hard: float) -> void:
 
 
 @rpc("authority", "reliable")
-func _show_scores(scores: Dictionary) -> void:
+func _show_scores(scores: Dictionary, groups: Dictionary) -> void:
 	_scores = scores
+	_groups = groups
+	_write_board()
+
+
+func _write_board() -> void:
+	if _board == null:
+		return
 	var lines: Array[String] = []
-	for slot: int in scores:
-		lines.append("%s:  %d" % [Online.name_of(slot), scores[slot]])
+	for slot: int in _scores.merged(_groups):
+		var line := "%s:  %d" % [Online.name_of(slot), _scores.get(slot, 0)]
+		if slot in _groups:
+			var left := _still_to_sink(slot).size()
+			line += "   (%s, %s)" % [GROUP_NAMES[_groups[slot]], "%d left" % left if left else "now the 8"]
+		lines.append(line)
 	_board.text = "\n".join(lines)
+	var font := _board.font if _board.font else ThemeDB.fallback_font
+	var wide := font.get_multiline_string_size(_board.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _board.font_size)
+	_board.pixel_size = minf(BOARD_PIXEL, minf(BOARD_SIZE.x / maxf(wide.x, 1.0), BOARD_SIZE.y / maxf(wide.y, 1.0)))
 
 
 func _process(delta: float) -> void:
@@ -360,6 +438,8 @@ func _process(delta: float) -> void:
 		if step.length() > 0.5:
 			step = goal - ball.position
 		ball.position += step
+		if step.length_squared() > 1e-8:
+			ball.basis = (Basis(Vector3.UP.cross(step).normalized(), step.length() / RADIUS) * ball.basis).orthonormalized()
 	_show_aim()
 
 
@@ -391,12 +471,18 @@ func _show_aim() -> void:
 		var most := (LENGTH if axis == 0 else WIDTH) / 2.0 - RADIUS
 		if absf(way[axis]) > 0.001:
 			far = minf(far, (most * signf(way[axis]) - from[axis]) / way[axis])
+	var is_wrong := false
+	var slot := _slot_of(me)
 	for i in range(1, _places.size()):
 		var gap := _places[i] - from
 		var along := gap.dot(way)
 		var aside := absf(gap.cross(way))
 		if _places[i] != SUNK and along > 0.0 and aside < RADIUS * 2.0:
-			far = minf(far, along - sqrt(4.0 * RADIUS * RADIUS - aside * aside))
+			var touch := along - sqrt(4.0 * RADIUS * RADIUS - aside * aside)
+			if touch < far:
+				far = touch
+				is_wrong = not _is_for(slot, i) if i != BLACK else not _still_to_sink(slot).is_empty()
+	_mark.albedo_color = Color(1.0, 0.3, 0.2, 0.7) if is_wrong else Color(1, 1, 1, 0.55)
 	far = maxf(far, 0.02)
 	var end := from + way * far
 	_ghost.position = Vector3(end.x, FELT + 0.012, end.y)

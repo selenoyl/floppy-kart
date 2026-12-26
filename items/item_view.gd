@@ -18,6 +18,9 @@ const SCALE := 0.62
 
 var _shown := Item.Kind.NONE
 var _was_wrapped := false
+## How much a cue points at the white ball, and where that is.
+var _points := 0.0
+var _points_at := Vector3.ZERO
 
 @onready var _dummy: Dummy = owner
 
@@ -29,7 +32,7 @@ func _ready() -> void:
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var kind := _dummy.item
 	if _dummy.is_blowing:
 		kind = Item.Kind.BLOWER
@@ -59,8 +62,13 @@ func _process(_delta: float) -> void:
 		if kind in [Item.Kind.CLUB, Item.Kind.CHICKEN, Item.Kind.CUE]:
 			# Sticks out along the arm, so that it goes where the swing goes.
 			facing = _dummy.forearm_drawn_at().basis.orthonormalized() * Basis(Vector3.RIGHT, -PI / 2.0 + 0.6)
-		if kind == Item.Kind.CUE and _dummy.pool_ball.is_finite():
-			facing = Basis.looking_at(_dummy.pool_ball + Vector3.UP * 0.05 - hand)
+		if kind == Item.Kind.CUE:
+			var is_shooting := PoolTable.is_shooting(_dummy)
+			if is_shooting:
+				_points_at = _dummy.pool_ball + Vector3.UP * 0.05
+			_points = move_toward(_points, 1.0 if is_shooting else 0.0, delta * 5.0)
+			if _points > 0.0 and hand.distance_to(_points_at) > 0.1:
+				facing = Basis(Quaternion(facing.orthonormalized()).slerp(Quaternion(Basis.looking_at(_points_at - hand)), smoothstep(0.0, 1.0, _points)))
 		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * _scale(kind))
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)

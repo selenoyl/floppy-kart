@@ -477,7 +477,8 @@ func _shades() -> void:
 	for side: float in [-1.0, 1.0]:
 		_box(Vector3(side * 0.08, 0.035, -0.2), Vector3(0.125, 0.08, 0.02), INK, Vector3(0, side * -14.0, 0))
 		_box(Vector3(side * 0.095, 0.05, -0.212), Vector3(0.05, 0.012, 0.004), Color(0.4, 0.5, 0.7), Vector3(0, side * -14.0, 25))
-		_box(Vector3(side * 0.18, 0.06, -0.1), Vector3(0.014, 0.022, 0.19), INK, Vector3(0, side * -14.0, 0))
+		# From the edge of the glass back to the ear, just clear of the head.
+		_box(Vector3(side * 0.173, 0.056, -0.106), Vector3(0.014, 0.022, 0.178), INK, Vector3(0, side * 21.0, 0))
 	_box(Vector3(0, 0.06, -0.205), Vector3(0.07, 0.016, 0.016), INK)
 
 

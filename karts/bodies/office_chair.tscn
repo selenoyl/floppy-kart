@@ -97,6 +97,46 @@ size = Vector3(0.1, 0.35, 0.5)
 [sub_resource type="BoxShape3D" id="s21"]
 size = Vector3(0.5, 0.5, 0.5)
 
+[sub_resource type="StandardMaterial3D" id="s22"]
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+metallic = 0
+roughness = 0.5
+
+[sub_resource type="TorusMesh" id="s23"]
+material = SubResource("s22")
+inner_radius = 0.165
+outer_radius = 0.205
+rings = 20
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="s24"]
+material = SubResource("s1")
+top_radius = 0.05
+bottom_radius = 0.06
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s25"]
+material = SubResource("s1")
+size = Vector3(0.34, 0.02, 0.035)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = SubResource("s1")
+size = Vector3(0.035, 0.02, 0.17)
+
+[sub_resource type="CylinderMesh" id="s27"]
+material = SubResource("s1")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.9
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s28"]
+material = SubResource("s1")
+size = Vector3(0.12, 0.1, 0.24)
+
 [node name="OfficeChair" type="Node3D"]
 
 [node name="FrameLong" type="MeshInstance3D" parent="."]
@@ -174,3 +214,29 @@ shape = SubResource("s20")
 [node name="SolidEngine" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.85)
 shape = SubResource("s21")
+
+[node name="Steering" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.88295, -0.46947, 0, 0.46947, 0.88295, 0, 0.845, -0.6)
+
+[node name="Rim" type="MeshInstance3D" parent="Steering"]
+mesh = SubResource("s23")
+
+[node name="Hub" type="MeshInstance3D" parent="Steering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0)
+mesh = SubResource("s24")
+
+[node name="SpokeA" type="MeshInstance3D" parent="Steering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+mesh = SubResource("s25")
+
+[node name="SpokeB" type="MeshInstance3D" parent="Steering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.09)
+mesh = SubResource("s26")
+
+[node name="Column" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.88295, -0.46947, 0, 0.46947, 0.88295, 0, 0.44767, -0.81126)
+mesh = SubResource("s27")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.95)
+mesh = SubResource("s28")

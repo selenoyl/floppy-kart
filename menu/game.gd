@@ -6,12 +6,19 @@ const LEVELS: Array[String] = ["res://levels/lab_track.tscn", "res://levels/test
 ## The first levels are races to pick from. The Break Room comes after them.
 const RACES := 2
 const BREAK_ROOM := 2
+const PLACES: Array[String] = ["Crash Lab", "Test Area", "The Break Room"]
 
 var _level: Node
 ## The Break Room, while everyone online is in the lobby.
 var _room: BreakRoom
 var _backdrop: Node
 var _music := Music.new()
+var _loading := LoadingScreen.new()
+## Goes up whenever something else is opened, so that a load in progress knows
+## nobody is waiting for it any more.
+var _opened := 0
+## Levels stay in memory once loaded.
+var _scenes := {}
 
 @onready var online: Online = $Online
 @onready var _menu: StartMenu = $StartMenu
@@ -24,6 +31,7 @@ func _ready() -> void:
 	Settings.apply_screen()
 	Settings.apply_sound()
 	add_child(_music)
+	add_child(_loading)
 	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
@@ -87,10 +95,12 @@ func back_to_menu(message := "") -> void:
 	Settings.apply_detail(get_tree())
 	_music.level = null
 	_music.start(Music.FOR_MENU)
+	_loading.close()
 	_menu.open(message)
 
 
 func _close_level() -> void:
+	_opened += 1
 	get_tree().paused = false
 	_pause.hide()
 	if _level:
@@ -119,7 +129,10 @@ func _open_lobby() -> void:
 	if _backdrop:
 		_backdrop.free()
 		_backdrop = null
-	_room = load(LEVELS[BREAK_ROOM]).instantiate()
+	var scene := await _load(BREAK_ROOM)
+	if scene == null:
+		return
+	_room = scene.instantiate()
 	# Not the same name as a race, so messages never end up in the wrong one.
 	_room.name = "BreakRoom"
 	_room.online = online
@@ -127,7 +140,8 @@ func _open_lobby() -> void:
 	add_child(_room)
 	_music.start_for(_room)
 	Settings.apply_detail(get_tree())
-	_warm_up(_room)
+	_room.show_players()
+	await _warm_up(_room)
 
 
 func _close_room() -> void:
@@ -196,7 +210,11 @@ func _start_level(which: int, with_others: bool) -> void:
 	if _backdrop:
 		_backdrop.free()
 		_backdrop = null
-	_level = load(LEVELS[which]).instantiate()
+	_opened += 1
+	var scene := await _load(which)
+	if scene == null:
+		return
+	_level = scene.instantiate()
 	_level.name = "Level"
 	# This node keeps running while paused, but the level must not.
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -207,16 +225,45 @@ func _start_level(which: int, with_others: bool) -> void:
 	add_child(_level)
 	_music.start_for(_level)
 	Settings.apply_detail(get_tree())
-	_warm_up(_level)
+	await _warm_up(_level)
 
 
-## Nothing to prepare when nothing is drawn, as in tests.
+## Loads a level behind the loading screen. Returns null if something else was
+## opened in the meantime. Tests, which draw nothing, get it at once.
+func _load(which: int) -> PackedScene:
+	var path := LEVELS[which]
+	if DisplayServer.get_name() == "headless":
+		return load(path)
+	var mine := _opened
+	_loading.open(PLACES[which])
+	if path not in _scenes:
+		ResourceLoader.load_threaded_request(path, "", true)
+	while path not in _scenes:
+		var share := []
+		if ResourceLoader.load_threaded_get_status(path, share) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_scenes[path] = ResourceLoader.load_threaded_get(path)
+		else:
+			_loading.progress = 0.6 * share[0]
+			await get_tree().process_frame
+	# Building it takes one long frame, so show how far it is first.
+	_loading.progress = 0.6
+	for i in 6:
+		await get_tree().process_frame
+	return _scenes[path] if mine == _opened else null
+
+
+## Draws everything once. Nothing to prepare when nothing is drawn.
 func _warm_up(level: Level) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	var mine := _opened
 	var warm_up := WarmUp.new()
 	warm_up.level = level
+	warm_up.moved.connect(func(share: float) -> void: _loading.progress = 0.65 + 0.35 * share)
 	level.add_child(warm_up)
+	await warm_up.done
+	if mine == _opened:
+		_loading.close()
 
 
 func _open_pause() -> void:

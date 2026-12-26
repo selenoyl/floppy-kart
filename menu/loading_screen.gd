@@ -1,0 +1,80 @@
+class_name LoadingScreen
+extends CanvasLayer
+## Covers the screen while a level loads, with the game's face rolling along a
+## strip of tape.
+
+const DARK := Color(0.07, 0.08, 0.1)
+const TAPE := Vector2(560.0, 22.0)
+const FACE_SIZE := 84.0
+const FADE_SECONDS := 0.25
+
+## From 0 to 1. The bar slides there.
+var progress := 0.0
+
+var _shown := 0.0
+var _cover := ColorRect.new()
+var _bar := Control.new()
+var _name := Label.new()
+var _fade: Tween
+
+
+func _ready() -> void:
+	layer = 100
+	_cover.color = DARK
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_cover)
+	_name.add_theme_font_override("font", preload("res://menu/fonts/lilita_one.woff2"))
+	_name.add_theme_font_size_override("font_size", 46)
+	_name.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_name.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_name.position.y -= 130.0
+	_cover.add_child(_name)
+	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_bar.draw.connect(_draw_bar)
+	_cover.add_child(_bar)
+	hide()
+
+
+func open(place: String) -> void:
+	if _fade:
+		_fade.kill()
+	_name.text = place
+	_cover.modulate.a = 1.0
+	progress = 0.0
+	_shown = 0.0
+	show()
+
+
+func close() -> void:
+	if not visible:
+		return
+	_fade = create_tween()
+	_fade.tween_property(_cover, "modulate:a", 0.0, FADE_SECONDS)
+	_fade.tween_callback(hide)
+
+
+func _process(delta: float) -> void:
+	if visible:
+		# A long frame mustn't make it leap.
+		_shown = lerpf(_shown, progress, 1.0 - exp(-14.0 * minf(delta, 0.05)))
+		_bar.queue_redraw()
+
+
+func _draw_bar() -> void:
+	var corner := -TAPE / 2.0
+	_bar.draw_rect(Rect2(corner - Vector2.ONE * 4.0, TAPE + Vector2.ONE * 8.0), Color(0.16, 0.17, 0.21))
+	var end := TAPE.x * _shown
+	_bar.draw_rect(Rect2(corner, Vector2(end, TAPE.y)), Title.YELLOW)
+	var x := -TAPE.y
+	while x < end:
+		var stripe := PackedVector2Array()
+		for point: Vector2 in [Vector2(x + TAPE.y, 0), Vector2(x + TAPE.y + 18.0, 0), Vector2(x + 18.0, TAPE.y), Vector2(x, TAPE.y)]:
+			stripe.append(corner + Vector2(clampf(point.x, 0.0, end), point.y))
+		if x + TAPE.y + 18.0 > 1.0 and x < end - 1.0 and end > 2.0:
+			_bar.draw_colored_polygon(stripe, DARK)
+		x += 36.0
+	# Rolls as far as it moves.
+	var middle := Vector2(corner.x + end, corner.y - FACE_SIZE / 2.0 - 4.0)
+	_bar.draw_set_transform(middle, end / (FACE_SIZE / 2.0))
+	_bar.draw_texture_rect(preload("res://menu/face.png"), Rect2(-Vector2.ONE * FACE_SIZE / 2.0, Vector2.ONE * FACE_SIZE), false)
+	_bar.draw_set_transform(Vector2.ZERO)

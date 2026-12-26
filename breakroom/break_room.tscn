@@ -43,9 +43,11 @@
 background_mode = 1
 background_color = Color(0.05, 0.04, 0.04, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.66, 0.64, 0.86, 1)
-ambient_light_energy = 0.36
-tonemap_mode = 0
+ambient_light_color = Color(0.74, 0.68, 0.76, 1)
+ambient_light_energy = 0.32
+tonemap_mode = 2
+tonemap_exposure = 1.15
+tonemap_white = 5.0
 glow_enabled = true
 glow_intensity = 0.85
 glow_strength = 1.05
@@ -2286,6 +2288,26 @@ size = Vector3(3.2, 1.1, 0.5)
 material = SubResource("s73")
 size = Vector3(3.2, 1.1, 0.5)
 
+[sub_resource type="BoxMesh" id="s436"]
+material = SubResource("s72")
+size = Vector3(1.5, 0.06, 0.2)
+
+[sub_resource type="BoxMesh" id="s437"]
+material = SubResource("s72")
+size = Vector3(1.5, 0.09, 0.09)
+
+[sub_resource type="BoxMesh" id="s438"]
+material = SubResource("s3")
+size = Vector3(1.5, 0.03, 0.02)
+
+[sub_resource type="BoxMesh" id="s439"]
+material = SubResource("s72")
+size = Vector3(0.07, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="s440"]
+material = SubResource("s72")
+size = Vector3(0.07, 1.25, 0.1)
+
 [node name="BreakRoom" type="Node3D"]
 script = ExtResource("e5")
 garage = Array[ExtResource("e4")]([ExtResource("e1"), ExtResource("e2"), ExtResource("e3")])
@@ -2296,11 +2318,19 @@ environment = SubResource("s0")
 [node name="Lamps" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.90631, -0.40193, 0.1306, 0, 0.30902, 0.95106, -0.42262, -0.86195, 0.28006, 0, 5, 0)
 light_color = Color(1, 0.86, 0.66, 1)
-light_energy = 0.3
+light_energy = 0.34
 shadow_enabled = true
 shadow_blur = 1.5
+shadow_normal_bias = 3.0
+shadow_bias = 0.06
 directional_shadow_mode = 0
 directional_shadow_max_distance = 34.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.86603, 0.10396, -0.48907, 0, 0.97815, 0.20791, 0.5, 0.18006, -0.8471, 0, 8, 0)
+light_color = Color(1, 0.9, 0.85, 1)
+light_energy = 0.22
+light_specular = 0.0
 
 [node name="Glow0" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.4, -8.2)
@@ -4790,15 +4820,59 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0.1, 6)
 script = ExtResource("e34")
 kind = 16
 
-[node name="Spot9" type="Marker3D" parent="Weapons"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.1, 8.4)
-script = ExtResource("e34")
-kind = 18
+[node name="CueShelf" type="MeshInstance3D" parent="Junk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.42, 10.83)
+mesh = SubResource("s436")
 
-[node name="Spot10" type="Marker3D" parent="Weapons"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0.1, 8.4)
+[node name="CueRail" type="MeshInstance3D" parent="Junk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.5, 10.89)
+mesh = SubResource("s437")
+
+[node name="CueRailEdge" type="MeshInstance3D" parent="Junk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.56, 10.84)
+mesh = SubResource("s438")
+
+[node name="CueSideL" type="MeshInstance3D" parent="Junk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.58, 1, 10.89)
+mesh = SubResource("s439")
+
+[node name="CueSideR" type="MeshInstance3D" parent="Junk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.02, 1, 10.89)
+mesh = SubResource("s440")
+
+[node name="CueSign" type="Label3D" parent="Junk"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.3, 2.3, 10.93)
+text = "CUES"
+font = ExtResource("e0")
+font_size = 34
+pixel_size = 0.0065
+modulate = Color(1, 0.85, 0.2, 1)
+outline_size = 18
+outline_modulate = Color(0.1, 0.02, 0.05, 1)
+
+[node name="CueSpot0" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0.66, 10.81)
 script = ExtResource("e34")
 kind = 18
+is_rack = true
+
+[node name="CueSpot1" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.66, 10.81)
+script = ExtResource("e34")
+kind = 18
+is_rack = true
+
+[node name="CueSpot2" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 0.66, 10.81)
+script = ExtResource("e34")
+kind = 18
+is_rack = true
+
+[node name="CueSpot3" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.66, 10.81)
+script = ExtResource("e34")
+kind = 18
+is_rack = true
 
 [node name="Entrance" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 6.4)

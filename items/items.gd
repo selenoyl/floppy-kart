@@ -7,6 +7,8 @@ enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST,
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
+const RACK_REACH := 1.0
+const UPRIGHT := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
 const DROPPED_SECONDS := 15.0
 const SECONDS_BEFORE_DROP_IS_FREE := 1.0
 
@@ -89,6 +91,8 @@ class Thing:
 	var is_dropped := false
 	## Lying in its own place, so it stays.
 	var is_waiting := false
+	## Stands in a rack on the wall.
+	var is_racked := false
 	var node: Node3D
 	var speed := Vector3.ZERO
 	var age := 0.0
@@ -221,7 +225,7 @@ func _run_crates(delta: float) -> void:
 func _run_spots(delta: float) -> void:
 	for spot in _spots:
 		var is_taken := _things.any(func(thing: Thing) -> bool:
-			return thing.is_waiting and thing.kind == spot.kind and thing.node.global_position.distance_to(spot.global_position) < 1.5)
+			return thing.is_waiting and thing.kind == spot.kind and thing.node.global_position.distance_to(spot.global_position) < (0.1 if spot.is_rack else 1.5))
 		if is_taken:
 			spot.away_for = 0.0
 			continue
@@ -229,7 +233,11 @@ func _run_spots(delta: float) -> void:
 			continue
 		spot.away_for += delta
 		if spot.away_for > SPOT_SECONDS:
-			_add_thing(spot.kind, spot.global_position, true).is_waiting = true
+			var thing := _add_thing(spot.kind, spot.global_position, true)
+			thing.is_waiting = true
+			thing.is_racked = spot.is_rack
+			if spot.is_rack:
+				thing.node.basis = UPRIGHT
 
 
 ## How many of a weapon there are, held or lying about.
@@ -553,9 +561,10 @@ func _throw_soda(dummy: Dummy, backwards: bool) -> void:
 func _run_thing(thing: Thing, delta: float) -> void:
 	thing.age += delta
 	if thing.is_dropped:
-		_fall(thing, delta)
+		if not thing.is_racked:
+			_fall(thing, delta)
 		if thing.age > SECONDS_BEFORE_DROP_IS_FREE:
-			var taker := _who_touches(thing.node.global_position, DROP_REACH)
+			var taker := _who_touches(thing.node.global_position, RACK_REACH if thing.is_racked else DROP_REACH)
 			if taker:
 				taker.item = thing.kind
 			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
@@ -1178,7 +1187,7 @@ func pack(out: StreamPeerBuffer, id_of: Callable) -> void:
 	out.put_u8(_things.size())
 	for thing in _things:
 		out.put_u8(thing.id)
-		out.put_u8(thing.kind | int(thing.is_dropped) << 7)
+		out.put_u8(thing.kind | int(thing.is_racked) << 6 | int(thing.is_dropped) << 7)
 		for axis in 3:
 			out.put_float(thing.node.global_position[axis])
 		out.put_half(thing.node.global_rotation.y)
@@ -1205,13 +1214,16 @@ func unpack(from: StreamPeerBuffer, dummy_of: Callable) -> void:
 		var place := Vector3(from.get_float(), from.get_float(), from.get_float())
 		var yaw := from.get_half()
 		seen.append(id)
-		var known := _things.filter(func(thing: Thing) -> bool: return thing.id == id and thing.kind == kind & 127 and thing.is_dropped == bool(kind & 128))
+		var known := _things.filter(func(thing: Thing) -> bool: return thing.id == id and thing.kind == kind & 63 and thing.is_dropped == bool(kind & 128) and thing.is_racked == bool(kind & 64))
 		var thing: Thing = known[0] if known else Thing.new()
 		if known.is_empty():
 			thing.id = id
-			thing.kind = kind & 127 as Item.Kind
+			thing.kind = kind & 63 as Item.Kind
 			thing.is_dropped = kind & 128
+			thing.is_racked = kind & 64
 			_place_thing(thing, place)
+			if thing.is_racked:
+				thing.node.basis = UPRIGHT
 			_things.append(thing)
 		thing.place = place
 		thing.yaw = yaw
@@ -1241,6 +1253,8 @@ func unpack(from: StreamPeerBuffer, dummy_of: Callable) -> void:
 
 
 func _glide(thing: Thing) -> void:
+	if thing.is_racked:
+		return
 	if thing.kind == Item.Kind.BOWLING and not thing.is_dropped:
 		_roll(thing.node, thing.place - thing.node.global_position)
 		thing.node.global_position = thing.node.global_position.lerp(thing.place, 0.35)

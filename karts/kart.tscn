@@ -224,7 +224,7 @@ target_position = Vector3(0, -0.73, 0)
 [node name="Visual" type="Node3D" parent="FrontLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 
-[node name="Tyre" type="MeshInstance3D" parent="FrontLeft/Visual"]
+[node name="Tire" type="MeshInstance3D" parent="FrontLeft/Visual"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s4")
 
@@ -238,7 +238,7 @@ target_position = Vector3(0, -0.73, 0)
 [node name="Visual" type="Node3D" parent="FrontRight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 
-[node name="Tyre" type="MeshInstance3D" parent="FrontRight/Visual"]
+[node name="Tire" type="MeshInstance3D" parent="FrontRight/Visual"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s4")
 
@@ -252,7 +252,7 @@ target_position = Vector3(0, -0.73, 0)
 [node name="Visual" type="Node3D" parent="BackLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 
-[node name="Tyre" type="MeshInstance3D" parent="BackLeft/Visual"]
+[node name="Tire" type="MeshInstance3D" parent="BackLeft/Visual"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s4")
 
@@ -266,7 +266,7 @@ target_position = Vector3(0, -0.73, 0)
 [node name="Visual" type="Node3D" parent="BackRight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 
-[node name="Tyre" type="MeshInstance3D" parent="BackRight/Visual"]
+[node name="Tire" type="MeshInstance3D" parent="BackRight/Visual"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s4")
 

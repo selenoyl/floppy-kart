@@ -14,6 +14,7 @@ const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
 const WHEEL_RADIUS := 0.28
 const MAX_WHEEL_ANGLE := 0.5
+const MAX_STEERING_ANGLE := 1.3
 const SIDE_GRIP_RESPONSE := 12.0
 const MIN_DRIFT_SPEED := 7.0
 const DRIFT_ANGLE_RESPONSE := 4.0
@@ -170,6 +171,10 @@ var _wall_normal := Vector3.ZERO
 var _scrape_point := Vector3.ZERO
 var _scrape_left := 0.0
 var _body: Node3D
+## What the driver holds on to, which turns with the front wheels.
+var _steering: Node3D
+var _steering_at_rest := Basis.IDENTITY
+var _steered := 0.0
 var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
 var _until_dent := 0.0
@@ -331,6 +336,8 @@ func _apply_stats() -> void:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
 	add_child(_body)
+	_steering = _body.get_node("Steering")
+	_steering_at_rest = _steering.basis
 	# People bump into the real shape of the kart. The kart itself drives on a
 	# simple box, which keeps the handling smooth.
 	_body_shapes = _body.find_children("Solid*", "CollisionShape3D")
@@ -608,7 +615,7 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 func _hold_sideways(normal: Vector3, traction: float) -> void:
 	var right := global_basis.x.slide(normal).normalized()
 	var slide := linear_velocity.dot(right)
-	var grip := stats.grip * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TYRES))
+	var grip := stats.grip * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TIRES))
 	var push := clampf(-slide * SIDE_GRIP_RESPONSE, -grip, grip)
 	apply_force(right * push * mass * traction, _lean_point())
 
@@ -730,7 +737,7 @@ func _turn_from_wall(normal: Vector3, traction: float) -> void:
 
 func _turn_rate_at(speed: float) -> float:
 	var speed_share := clampf(absf(speed) / stats.top_speed, 0.0, 1.0)
-	var better := 1.0 + Upgrades.TURNING * _upgrade(Upgrades.Kind.TYRES)
+	var better := 1.0 + Upgrades.TURNING * _upgrade(Upgrades.Kind.TIRES)
 	return stats.turn_rate * better * lerpf(1.0, stats.high_speed_turn, speed_share)
 
 
@@ -771,6 +778,8 @@ func _lean_point() -> Vector3:
 
 
 func _move_wheel_visuals(delta: float) -> void:
+	_steered = lerpf(_steered, steer, 1.0 - exp(-14.0 * delta))
+	_steering.basis = _steering_at_rest * Basis(Vector3.UP, _steered * MAX_STEERING_ANGLE)
 	_wheel_spin = wrapf(_wheel_spin - forward_speed() / WHEEL_RADIUS * delta, 0.0, TAU)
 	for i in _wheels.size():
 		var wheel := _wheels[i]

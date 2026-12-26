@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://menu/credits_page.tscn" id="credits"]
 [ext_resource type="Script" path="res://menu/start_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://menu/theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="3"]
@@ -103,6 +104,12 @@ alignment = 0
 unique_name_in_owner = true
 layout_mode = 2
 text = "Settings"
+alignment = 0
+
+[node name="OpenCredits" type="Button" parent="Screen/Column/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Credits"
 alignment = 0
 
 [node name="Quit" type="Button" parent="Screen/Column/Main"]
@@ -536,6 +543,11 @@ visible = false
 layout_mode = 2
 
 [node name="Controls" parent="Screen/Column" instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Credits" parent="Screen/Column" instance=ExtResource("credits")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

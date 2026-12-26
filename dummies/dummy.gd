@@ -146,6 +146,8 @@ var look := 0:
 			look = new_look
 			if is_node_ready():
 				Outfit.dress(self, look)
+				if skin_color() != _painted:
+					_apply_paint()
 ## Some are too old to sway about much. From 0 to 1.
 @export var bendiness := 1.0
 
@@ -216,6 +218,7 @@ var stool := Vector3.INF
 ## From 0 to 1, how high the mug is.
 var sip := 0.0
 ## The white ball, while this one could take a shot at it.
+var _painted := Color.WHITE
 var pool_ball := Vector3.INF
 var _pelted := 0.0
 ## Using the item behind instead of in front.
@@ -297,16 +300,22 @@ func _ready() -> void:
 	_reset_interpolation()
 
 
+## What was picked at the wardrobe, or else the color it came in.
+func skin_color() -> Color:
+	return Outfit.dyed(look, Outfit.Dye.BODY, paint)
+
+
 func _apply_paint() -> void:
+	_painted = skin_color()
 	var material := StandardMaterial3D.new()
-	material.albedo_color = paint
+	material.albedo_color = _painted
 	for mesh: MeshInstance3D in find_children("Paint*", "MeshInstance3D"):
 		mesh.material_override = material
 	var chest: MeshInstance3D = get_node_or_null("Parts/Torso/PaintBody")
 	if chest == null:
 		return
 	var skin: ShaderMaterial = chest.mesh.surface_get_material(0).duplicate()
-	skin.set_shader_parameter("paint", paint)
+	skin.set_shader_parameter("paint", _painted)
 	chest.material_override = skin
 
 
@@ -608,6 +617,8 @@ func _slowdown() -> float:
 		return CARRY_SLOWDOWN
 	if is_hopping():
 		return HOP_SPEED
+	if PoolTable.is_shooting(self):
+		return 0.0
 	return WINDING_SLOWDOWN if fists.mode == Fists.Mode.WINDING else 1.0
 
 

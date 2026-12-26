@@ -30,6 +30,7 @@ var _join_code := ""
 @onready var _lobby: Control = %Lobby
 @onready var _settings: SettingsPage = %Settings
 @onready var _controls: ControlsPage = %Controls
+@onready var _credits: CreditsPage = %Credits
 @onready var _message: Label = %Message
 @onready var _code: LineEdit = %Code
 
@@ -50,6 +51,7 @@ func _ready() -> void:
 	%JoinPage.pressed.connect(open_join)
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)
+	%OpenCredits.pressed.connect(_open_credits)
 	%Quit.pressed.connect(get_tree().quit)
 	%JoinNow.pressed.connect(_send_code)
 	_code.text_submitted.connect(func(_text: String) -> void: _send_code())
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
+	_credits.closed.connect(open)
 
 
 func open(message := "") -> void:
@@ -177,12 +180,17 @@ func _open_controls() -> void:
 	_controls.open()
 
 
+func _open_credits() -> void:
+	_show_page(_credits, "")
+	_credits.open()
+
+
 func _show_page(page: Control, message: String) -> void:
 	show()
-	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls]:
+	for other: Control in [_main, _where, _join, _waiting, _lobby, _settings, _controls, _credits]:
 		other.visible = other == page
 	# These need the room.
-	$Screen/Column/Title.visible = page not in [_lobby, _controls]
+	$Screen/Column/Title.visible = page not in [_lobby, _controls, _credits]
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page != _lobby
 	_message.text = message

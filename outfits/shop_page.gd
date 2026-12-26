@@ -1,6 +1,6 @@
 class_name ShopPage
 extends StandPage
-## The wardrobe: tabs of clothes and one for the kart. Pointing at something
+## The wardrobe: tabs of clothes, one for the kart and one for colors. Pointing at something
 ## tries it on, and pressing it buys it or puts it on.
 
 ## Only for my own eyes, until it is bought.
@@ -9,6 +9,14 @@ signal chosen(look: int)
 signal turned(by: float)
 
 const KART_TAB := 6
+const COLOR_TAB := 7
+const SWATCHES := 10
+const SWATCH := Vector2(46, 46)
+const TONES: Array[Vector2] = [Vector2(0.45, 1.0), Vector2(0.9, 0.95), Vector2(0.9, 0.5)]
+const PLAIN: Array[Color] = [
+	Color(0.05, 0.05, 0.05), Color(0.3, 0.3, 0.32), Color(0.6, 0.6, 0.62), Color(0.95, 0.95, 0.92),
+	Color(0.2, 0.12, 0.07), Color(0.42, 0.25, 0.13), Color(0.7, 0.45, 0.25), Color(0.95, 0.8, 0.55), Color(0.9, 0.7, 0.62),
+]
 const COLUMNS := 4
 const TILE := Vector2(122, 136)
 const PANEL_WIDTH := 560.0
@@ -39,9 +47,9 @@ func _ready() -> void:
 	tabs.add_theme_constant_override("h_separation", 8)
 	tabs.add_theme_constant_override("v_separation", 8)
 	_column.add_child(tabs)
-	for i in KART_TAB + 1:
+	for i in COLOR_TAB + 1:
 		var tab := Button.new()
-		tab.text = Outfit.SLOT_NAMES[i] if i < KART_TAB else "Kart"
+		tab.text = Outfit.SLOT_NAMES[i] if i < KART_TAB else "Kart" if i == KART_TAB else "Colors"
 		tab.add_theme_font_size_override("font_size", 20)
 		tab.pressed.connect(_open_tab.bind(i))
 		tab.mouse_entered.connect(tab.grab_focus)
@@ -101,9 +109,63 @@ func _fill() -> void:
 	if _tab == KART_TAB:
 		for kind: Upgrades.Kind in Upgrades.Kind.values():
 			_rows.add_child(_new_row(kind))
+	elif _tab == COLOR_TAB:
+		for dye: Outfit.Dye in Outfit.Dye.values():
+			_add_swatches(dye)
 	else:
-		for thing in range(1, Outfit.THINGS[_tab].size() + 1):
+		for thing: int in Outfit.for_sale(_tab as Outfit.Slot):
 			_tiles.add_child(_new_tile(_tab as Outfit.Slot, thing))
+
+
+## The first one is the color it came in.
+func _add_swatches(dye: Outfit.Dye) -> void:
+	var label := Label.new()
+	label.text = Outfit.DYE_NAMES[dye]
+	label.add_theme_font_size_override("font_size", 24)
+	_rows.add_child(label)
+	var grid := GridContainer.new()
+	grid.columns = SWATCHES
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_rows.add_child(grid)
+	var colors: Array[Color] = [Color.TRANSPARENT]
+	colors.append_array(PLAIN)
+	for tone in TONES:
+		for i in SWATCHES:
+			colors.append(Color.from_hsv(i / float(SWATCHES), tone.x, tone.y))
+	for color in colors:
+		var look := Outfit.with_dye(0, dye, color)
+		var swatch := Button.new()
+		swatch.custom_minimum_size = SWATCH
+		swatch.set_meta("look", look)
+		if color.a == 0.0:
+			swatch.text = "X"
+		swatch.mouse_entered.connect(swatch.grab_focus)
+		swatch.focus_entered.connect(func() -> void:
+			_tick.play()
+			tried_on.emit(Outfit.with_dye(Wallet.look, dye, color)))
+		swatch.pressed.connect(func() -> void:
+			var new_look := Outfit.with_dye(Wallet.look, dye, color)
+			Wallet.wear(new_look)
+			chosen.emit(new_look)
+			_mark_swatches(grid, dye, colors))
+		grid.add_child(swatch)
+	_mark_swatches(grid, dye, colors)
+
+
+func _mark_swatches(grid: GridContainer, dye: Outfit.Dye, colors: Array[Color]) -> void:
+	var mask := Outfit.with_dye(-1, dye, Color.TRANSPARENT)
+	for i in colors.size():
+		var swatch: Button = grid.get_child(i)
+		var is_chosen: bool = Wallet.look & ~mask == swatch.get_meta("look")
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = colors[i] if colors[i].a > 0.0 else Color(0.16, 0.17, 0.2)
+			box.set_corner_radius_all(8)
+			box.set_border_width_all(4 if is_chosen or state == "focus" else 0)
+			box.border_color = Color.WHITE if state == "focus" else BOUGHT
+			box.draw_center = state != "focus"
+			swatch.add_theme_stylebox_override(state, box)
 
 
 func _new_tile(slot: Outfit.Slot, thing: int) -> Button:

@@ -22,6 +22,21 @@ static func load_saved() -> void:
 	for thing: String in file.get_value("wallet", "owned", []):
 		owned[thing] = true
 	_is_changed = false
+	_take_back()
+
+
+## Pays back what is no longer for sale.
+static func _take_back() -> void:
+	for slot: Outfit.Slot in Outfit.Slot.values():
+		for thing in range(1, Outfit.THINGS[slot].size() + 1):
+			var thing_name := Outfit.thing_name(slot, thing)
+			if thing_name not in Outfit.GONE or thing_name not in owned:
+				continue
+			owned.erase(thing_name)
+			if Outfit.worn(look, slot) == thing:
+				look = Outfit.with(look, slot, Outfit.NOTHING)
+			add(Outfit.price(slot, thing))
+	save()
 
 
 static func save() -> void:

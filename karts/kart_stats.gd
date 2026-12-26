@@ -33,7 +33,7 @@ extends Resource
 @export_range(0.1, 1.0) var high_speed_turn := 0.6
 ## How sharply the kart answers the steering.
 @export var steer_response := 9.0
-## Most sideways push the tyres can give. Lower slides more.
+## Most sideways push the tires can give. Lower slides more.
 @export var grip := 33.0
 
 @export_group("Drift")

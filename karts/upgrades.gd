@@ -2,9 +2,9 @@ class_name Upgrades
 ## Things bolted onto whatever kart a dummy drives. They share the number that
 ## says what the dummy wears, so everyone in the race knows about them.
 
-enum Kind { ENGINE, TYRES, BOOST, BUMPER }
+enum Kind { ENGINE, TIRES, BOOST, BUMPER }
 
-const NAMES: Array[String] = ["Engine", "Tyres", "Boosters", "Bumpers"]
+const NAMES: Array[String] = ["Engine", "Tires", "Boosters", "Bumpers"]
 const DOES: Array[String] = ["Faster", "Grips and turns better", "Boosts last longer", "Wheels stay on longer"]
 ## The price of each level.
 const PRICES: Array[int] = [150, 400, 900]
