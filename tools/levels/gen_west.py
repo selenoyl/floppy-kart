@@ -273,6 +273,10 @@ for d,sd in((130,8.7),(1100,-8.7),(1545,8.7),(2080,-8.7)): person(1,d,sd)
 person(2,82,6); many('Boards',stripe,stripes,cast_shadow=0)
 tail=G_[G_.index("s.n('Karts','Node3D')"):G_.index("s.save('levels/lab_track.tscn')")]; exec(tail)
 s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "Boomtown"\ncamera = NodePath("../RaceCamera")') for q_ in s.nodes]
+# ads
+s.n('Ads','Node3D')
+for i,(d,sd,f) in enumerate(((190,1,'brickwell'),(340,-1,'dentissimo'),(2300,1,'ohmy'))):
+    (x,y,z),r=on(d,sd*19); s.n(f'Ad{i}',None,'Ads',inst=s.e('PackedScene',f'res://ads/billboard_{f}.tscn'),transform=T(x,y-.5,z,ry=r-sd*14))
 s.save('west/west_track.tscn')
 # a barrel to knock about
 s=Scene(); s.n('Barrel','RigidBody3D',None,script=s.e('Script','res://levels/loose_thing.gd'),collision_layer=32,collision_mask=63,mass=5.0); s.nodes[-1]=s.nodes[-1].replace('type="RigidBody3D"]','type="RigidBody3D" groups=["props"]]')

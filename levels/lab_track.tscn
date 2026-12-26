@@ -35,19 +35,24 @@
 [ext_resource type="PackedScene" path="res://people/bystander.tscn" id="e32"]
 [ext_resource type="PackedScene" path="res://people/inspector.tscn" id="e33"]
 [ext_resource type="PackedScene" path="res://people/subject_zero.tscn" id="e34"]
-[ext_resource type="Script" path="res://levels/race_camera.gd" id="e35"]
-[ext_resource type="Script" path="res://levels/rocket_start.gd" id="e36"]
-[ext_resource type="Script" path="res://levels/race_text.gd" id="e37"]
-[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e38"]
-[ext_resource type="Theme" path="res://menu/theme.tres" id="e39"]
-[ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e40"]
-[ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e41"]
-[ext_resource type="Script" path="res://levels/track_map.gd" id="e42"]
-[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e43"]
-[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e44"]
-[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e45"]
-[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e46"]
-[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e47"]
+[ext_resource type="PackedScene" path="res://ads/billboard_dentissimo.tscn" id="e35"]
+[ext_resource type="PackedScene" path="res://ads/billboard_ohmy.tscn" id="e36"]
+[ext_resource type="PackedScene" path="res://ads/billboard_brickwell.tscn" id="e37"]
+[ext_resource type="PackedScene" path="res://ads/billboard_dentissimo.tscn" id="e38"]
+[ext_resource type="PackedScene" path="res://ads/billboard_ohmy.tscn" id="e39"]
+[ext_resource type="Script" path="res://levels/race_camera.gd" id="e40"]
+[ext_resource type="Script" path="res://levels/rocket_start.gd" id="e41"]
+[ext_resource type="Script" path="res://levels/race_text.gd" id="e42"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e43"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="e44"]
+[ext_resource type="PackedScene" path="res://levels/leaderboard.tscn" id="e45"]
+[ext_resource type="PackedScene" path="res://levels/results_board.tscn" id="e46"]
+[ext_resource type="Script" path="res://levels/track_map.gd" id="e47"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e48"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e49"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e50"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e51"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e52"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -5669,6 +5674,23 @@ transform = Transform3D(-0.99893, 0, -0.04621, 0, 1, 0, 0.04621, 0, -0.99893, -1
 [node name="Person29" parent="Crowd" instance=ExtResource("e34")]
 transform = Transform3D(-0.99995, 0, -0.0098, 0, 1, 0, 0.0098, 0, -0.99995, 5.62789, 0.66, 134.199)
 
+[node name="Ads" type="Node3D" parent="."]
+
+[node name="Ad0" parent="Ads" instance=ExtResource("e35")]
+transform = Transform3D(0.96719, 0, -0.25404, 0, 1, 0, 0.25404, 0, 0.96719, 169.696, 0, -39.7543)
+
+[node name="Ad1" parent="Ads" instance=ExtResource("e36")]
+transform = Transform3D(-0.71849, 0, 0.69554, 0, 1, 0, -0.69554, 0, -0.71849, 89.3202, -0.14644, 37.2879)
+
+[node name="Ad2" parent="Ads" instance=ExtResource("e37")]
+transform = Transform3D(0.27748, 0, 0.96073, 0, 1, 0, -0.96073, 0, 0.27748, -166.43, 0, -203.806)
+
+[node name="Ad3" parent="Ads" instance=ExtResource("e38")]
+transform = Transform3D(0.53337, 0, -0.84589, 0, 1, 0, 0.84589, 0, 0.53337, -152.603, 0, 144.562)
+
+[node name="Ad4" parent="Ads" instance=ExtResource("e39")]
+transform = Transform3D(-0.98579, 0, -0.16796, 0, 1, 0, 0.16796, 0, -0.98579, 113.115, 0, 187.454)
+
 [node name="Karts" type="Node3D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("e5")]
@@ -5691,19 +5713,19 @@ road = NodePath("../Road")
 
 [node name="RaceCamera" type="Camera3D" parent="." node_paths=PackedStringArray("road", "race", "player", "behind_player")]
 far = 750.0
-script = ExtResource("e35")
+script = ExtResource("e40")
 road = NodePath("../Road")
 race = NodePath("../Race")
 player = NodePath("../Player")
 behind_player = NodePath("../FollowCamera")
 
 [node name="RocketStart" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e36")
+script = ExtResource("e41")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="RaceText" type="CanvasLayer" parent="." node_paths=PackedStringArray("race", "camera", "player")]
-script = ExtResource("e37")
+script = ExtResource("e42")
 race = NodePath("../Race")
 camera = NodePath("../RaceCamera")
 player = NodePath("../Player")
@@ -5741,11 +5763,11 @@ offset_left = 26.0
 offset_top = 14.0
 offset_right = 300.0
 offset_bottom = 94.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 72
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5760,11 +5782,11 @@ offset_left = -300.0
 offset_top = 16.0
 offset_right = 300.0
 offset_bottom = 56.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 28
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5779,11 +5801,11 @@ offset_left = -500.0
 offset_top = -180.0
 offset_right = 500.0
 offset_bottom = -50.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 92
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5798,11 +5820,11 @@ offset_left = -500.0
 offset_top = 60.0
 offset_right = 500.0
 offset_bottom = 110.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 32
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5817,11 +5839,11 @@ offset_left = -500.0
 offset_top = -66.0
 offset_right = 500.0
 offset_bottom = -10.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 30
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5847,11 +5869,11 @@ offset_left = 48.0
 offset_top = -220.0
 offset_right = 900.0
 offset_bottom = -130.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 84
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
@@ -5866,17 +5888,17 @@ offset_left = 52.0
 offset_top = -134.0
 offset_right = 900.0
 offset_bottom = -94.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 32
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 
-[node name="Standings" parent="RaceText" instance=ExtResource("e40")]
+[node name="Standings" parent="RaceText" instance=ExtResource("e45")]
 anchor_left = 0.0
 anchor_right = 0.0
 anchor_top = 0.0
@@ -5908,18 +5930,18 @@ offset_left = 44.0
 offset_top = -268.0
 offset_right = 734.0
 offset_bottom = -198.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 0.85)
 text = "Results"
 
-[node name="Board" parent="RaceText/Results" instance=ExtResource("e41")]
+[node name="Board" parent="RaceText/Results" instance=ExtResource("e46")]
 anchor_left = 0.0
 anchor_right = 0.0
 anchor_top = 0.5
@@ -5938,11 +5960,11 @@ offset_left = 46.0
 offset_top = 186.0
 offset_right = 730.0
 offset_bottom = 262.0
-theme = ExtResource("e39")
+theme = ExtResource("e44")
 horizontal_alignment = 0
 vertical_alignment = 1
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("e38")
+theme_override_fonts/font = ExtResource("e43")
 theme_override_font_sizes/font_size = 24
 theme_override_constants/outline_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -5959,7 +5981,7 @@ offset_right = -22.0
 offset_bottom = -22.0
 mouse_filter = 2
 visible = false
-script = ExtResource("e42")
+script = ExtResource("e47")
 race = NodePath("../../Race")
 player = NodePath("../../Player")
 
@@ -5975,22 +5997,22 @@ offset_bottom = 0.0
 mouse_filter = 2
 
 [node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
-script = ExtResource("e43")
+script = ExtResource("e48")
 race = NodePath("../Race")
 player = NodePath("../Player")
 
 [node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e44")
+stream = ExtResource("e49")
 
 [node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e45")
+stream = ExtResource("e50")
 
 [node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e46")
+stream = ExtResource("e51")
 
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
-stream = ExtResource("e47")
+stream = ExtResource("e52")

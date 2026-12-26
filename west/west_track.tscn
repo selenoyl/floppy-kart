@@ -105,6 +105,9 @@
 [ext_resource type="AudioStream" path="res://sounds/go.wav" id="e102"]
 [ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e103"]
 [ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e104"]
+[ext_resource type="PackedScene" path="res://ads/billboard_brickwell.tscn" id="e105"]
+[ext_resource type="PackedScene" path="res://ads/billboard_dentissimo.tscn" id="e106"]
+[ext_resource type="PackedScene" path="res://ads/billboard_ohmy.tscn" id="e107"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
 shader = ExtResource("e14")
@@ -10553,3 +10556,14 @@ stream = ExtResource("e103")
 [node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
 volume_db = -6.0
 stream = ExtResource("e104")
+
+[node name="Ads" type="Node3D" parent="."]
+
+[node name="Ad0" parent="Ads" instance=ExtResource("e105")]
+transform = Transform3D(0.82168, 0, -0.56995, 0, 1, 0, 0.56995, 0, 0.82168, 162.269, 0, 172.705)
+
+[node name="Ad1" parent="Ads" instance=ExtResource("e106")]
+transform = Transform3D(0.96451, 0, 0.26404, 0, 1, 0, -0.26404, 0, 0.96451, 132.081, -0.066, 17.3541)
+
+[node name="Ad2" parent="Ads" instance=ExtResource("e107")]
+transform = Transform3D(-0.51204, 0, -0.85896, 0, 1, 0, 0.85896, 0, -0.51204, -204.469, 0, 216.882)

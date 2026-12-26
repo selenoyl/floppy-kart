@@ -256,6 +256,10 @@ for d,sd in((130,8.7),(830,-8.7),(1255,8.7),(2010,-8.7)): person(1,d,sd)
 person(2,2215,6)
 tail=G_[G_.index("s.n('Karts','Node3D')"):G_.index("s.save('levels/lab_track.tscn')")]; exec(tail)
 s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "Mini Golf"\ncamera = NodePath("../RaceCamera")') for q_ in s.nodes]
+# ads
+s.n('Ads','Node3D')
+for i,(d,sd,f) in enumerate(((255,-1,'brickwell'),(800,1,'ohmy'),(1540,-1,'dentissimo'))):
+    (x,y,z),r=on(d,sd*19); s.n(f'Ad{i}',None,'Ads',inst=s.e('PackedScene',f'res://ads/billboard_{f}.tscn'),transform=T(x,y-.5,z,ry=r-sd*14))
 s.save('golf/golf_track.tscn')
 # a big tee to knock over, and a ball that isn't giant
 s=Scene(); o=s.mat((.95,.35,.2),0,.5)

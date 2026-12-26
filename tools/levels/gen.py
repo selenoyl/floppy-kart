@@ -621,6 +621,10 @@ for ci,(d,many) in enumerate(CROSSINGS+((2085,0),)):
     for i in range(many): person(0,d+(i-(many-1)/2)*1.6,8.7*(-1)**i,coats[(ci*3+i)%8])
 for d,sd in((150,8.7),(700,-8.7),(1000,8.7),(1960,-8.7)): person(1,d,sd)
 person(2,2085,-6)
+# ads
+s.n('Ads','Node3D')
+for i,(d,sd,f) in enumerate(((100,1,'dentissimo'),(700,-1,'ohmy'),(1090,1,'brickwell'),(1900,1,'dentissimo'),(2230,-1,'ohmy'))):
+    (x,y,z),r=on(d,sd*19); s.n(f'Ad{i}',None,'Ads',inst=s.e('PackedScene',f'res://ads/billboard_{f}.tscn'),transform=T(x,y-.5,z,ry=r-sd*14))
 s.n('Karts','Node3D')
 s.n('Player',None,inst=dm)
 s.nodes.append('[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]\n'+f'script = {pd}\ncamera = NodePath("../../FollowCamera")\n')

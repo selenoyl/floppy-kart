@@ -70,3 +70,11 @@ steering(s,.44,-.22,62,.3,d); s.save('karts/bodies/ohmy.tscn')
 st('dentissimo','Dentissimo','dentissimo',engine_pitch=1.25,seat=V(0,.03,.2),knee_bend=0.0,most_lean_back=0.2,most_lean_sideways=0.2,top_speed=29.0,acceleration=13.0,braking=34.0,turn_rate=2.3,steer_response=11.0,grip=36.0,mass=170.0,spring_frequency=2.8,spring_damping=0.55,lean=0.05)
 st('brickwell','Brickwell','brickwell',engine_pitch=0.65,seat=V(0,.22,.18),knee_bend=1.0,most_lean_back=0.12,most_lean_sideways=0.3,top_speed=27.0,acceleration=13.0,braking=28.0,turn_rate=2.2,steer_response=7.5,grip=33.0,mass=420.0,armor=0.35,spring_frequency=1.8,spring_damping=0.4,lean=0.15)
 st('ohmy','Ohmy','ohmy',engine_pitch=1.7,seat=V(0,.13,.2),knee_bend=0.0,most_lean_back=0.16,most_lean_sideways=0.25,top_speed=26.0,acceleration=21.0,braking=34.0,turn_rate=2.6,steer_response=11.0,grip=35.0,mass=230.0,spring_frequency=2.3,spring_damping=0.5,lean=0.08)
+# billboards for them, to stand beside a road
+for f in('dentissimo','brickwell','ohmy'):
+    s=Scene(); s.n('Billboard','Node3D',None); w=s.mat((.93,.92,.88),0,.5); k=s.mat((.2,.22,.25),.3,.6)
+    s.box('Frame',(12.5,6.5,.3),(0,6.2,-.1),w); s.box('Back',(12.1,6.1,.1),(0,6.2,-.28),k); s.box('Walk',(12.5,.12,1.0),(0,2.8,.35),k)
+    for x,n in((-4,'L'),(4,'R')):
+        s.box('Post'+n,(.55,10,.55),(x,3.4,-.6),k); s.n('Body'+n,'StaticBody3D',transform=T(x,3.4,-.6)); s.n('Shape','CollisionShape3D','Body'+n,shape=s.r('BoxShape3D',size=V(.55,10,.55)))
+    s.n('Sign','StaticBody3D',transform=T(0,6.2,-.1)); s.n('Shape','CollisionShape3D','Sign',shape=s.r('BoxShape3D',size=V(12.5,6.5,.4)))
+    s.n('Picture','MeshInstance3D',transform=T(0,6.2,.06),cast_shadow=0,mesh=s.r('QuadMesh',material=s.r('StandardMaterial3D',albedo_texture=s.e('Texture2D',f'res://ads/{f}.png'),roughness=.6,texture_filter=5),size='Vector2(12, 6)')); s.save(f'ads/billboard_{f}.tscn')

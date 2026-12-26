@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ads/ohmy.png" id="e0"]
+
+[sub_resource type="StandardMaterial3D" id="s0"]
+albedo_color = Color(0.93, 0.92, 0.88, 1)
+metallic = 0
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="s1"]
+albedo_color = Color(0.2, 0.22, 0.25, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="s2"]
+material = SubResource("s0")
+size = Vector3(12.5, 6.5, 0.3)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = SubResource("s1")
+size = Vector3(12.1, 6.1, 0.1)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("s1")
+size = Vector3(12.5, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = SubResource("s1")
+size = Vector3(0.55, 10, 0.55)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(0.55, 10, 0.55)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = SubResource("s1")
+size = Vector3(0.55, 10, 0.55)
+
+[sub_resource type="BoxShape3D" id="s8"]
+size = Vector3(0.55, 10, 0.55)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(12.5, 6.5, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="s10"]
+albedo_texture = ExtResource("e0")
+roughness = 0.6
+texture_filter = 5
+
+[sub_resource type="QuadMesh" id="s11"]
+material = SubResource("s10")
+size = Vector2(12, 6)
+
+[node name="Billboard" type="Node3D"]
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -0.1)
+mesh = SubResource("s2")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -0.28)
+mesh = SubResource("s3")
+
+[node name="Walk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0.35)
+mesh = SubResource("s4")
+
+[node name="PostL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.4, -0.6)
+mesh = SubResource("s5")
+
+[node name="BodyL" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.4, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="BodyL"]
+shape = SubResource("s6")
+
+[node name="PostR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.4, -0.6)
+mesh = SubResource("s7")
+
+[node name="BodyR" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.4, -0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="BodyR"]
+shape = SubResource("s8")
+
+[node name="Sign" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -0.1)
+
+[node name="Shape" type="CollisionShape3D" parent="Sign"]
+shape = SubResource("s9")
+
+[node name="Picture" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.06)
+cast_shadow = 0
+mesh = SubResource("s11")
