@@ -110,12 +110,18 @@ static func _lay_felt(hole: GolfHole, felt: Welder.Pile, solid: StaticBody3D) ->
 	var faces := PackedVector3Array()
 	for rect in hole.rects:
 		var cells := Vector2i.ONE
-		if hole.humps:
+		# Bumpers across a corner of it, which cut that corner off.
+		var cuts := hole.cuts(rect)
+		if hole.humps or cuts:
 			cells = Vector2i((rect.size / FINE).ceil())
 		var first := felt.spots.size()
 		for row in cells.y + 1:
 			for column in cells.x + 1:
 				var at := rect.position + rect.size * Vector2(column, row) / Vector2(cells)
+				for cut in cuts:
+					var out := (at - cut.origin).dot(cut.x)
+					if out > 0.0:
+						at -= cut.x * out
 				var up := hole.slope(at) if hole.humps else Vector2.ZERO
 				felt.spots.append(Vector3(at.x, hole.height(at) + FELT, at.y))
 				felt.normals.append(Vector3(-up.x, 1.0, -up.y).normalized())

@@ -91,7 +91,7 @@ func _start() -> void:
 	_fill = _level.get_node("Fill")
 	_world = _level.get_node("Environment").environment
 	_indoors = {turn = _lamps.quaternion, color = _lamps.light_color, energy = _lamps.light_energy, fill = _fill.light_energy, dusk = _world.ambient_light_color, dusk_energy = _world.ambient_light_energy}
-	for i: String in ["ShadeWest", "ShadeEast", "ShadeOver", "ShadeTop"]:
+	for i: String in ["ShadeWest", "ShadeEast", "ShadeOver"]:
 		_shade.append(get_node(i))
 	var moving := get_tree().get_nodes_in_group("dummies") + get_tree().get_nodes_in_group("props")
 	for thing: GeometryInstance3D in _level.find_children("*", "GeometryInstance3D", true, false):
@@ -99,7 +99,11 @@ func _start() -> void:
 			continue
 		if thing is MultiMeshInstance3D and not is_ancestor_of(thing) or moving.any(func(top: Node) -> bool: return top.is_ancestor_of(thing)):
 			continue
-		_statics.append([thing, thing.global_transform * thing.get_aabb(), is_ancestor_of(thing), true])
+		var room := thing.global_transform * thing.get_aabb()
+		if thing.name == "Sky":
+			# Its shader puts it all around the camera.
+			room = room.grow(500.0)
+		_statics.append([thing, room, is_ancestor_of(thing), true])
 
 
 func _process(delta: float) -> void:

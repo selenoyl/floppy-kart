@@ -171,6 +171,21 @@ func has_on_it(point: Vector2) -> bool:
 	return false
 
 
+## Corners of this rectangle that are cut off by a slanting bumper: a point on
+## each and the way out.
+func cuts(rect: Rect2) -> Array[Transform2D]:
+	var found: Array[Transform2D] = []
+	for i in _from.size():
+		var middle := _from[i] + _way[i] * _long[i] / 2.0
+		if absf(_way[i].x) < 0.05 or absf(_way[i].y) < 0.05 or not rect.grow(-0.1).has_point(middle):
+			continue
+		var out := _way[i].orthogonal()
+		if out.dot(middle - rect.get_center()) < 0.0:
+			out = -out
+		found.append(Transform2D(out, out.orthogonal(), middle))
+	return found
+
+
 func height(point: Vector2) -> float:
 	var high := 0.0
 	for hump: Array in humps:
