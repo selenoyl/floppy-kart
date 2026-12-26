@@ -2,10 +2,11 @@ extends "res://tests/kart_test.gd"
 ## Crumple Mine: the drop and the whoopee cushion, carts, stamps, belts, the
 ## bridge on the rails, the power cut, and a lap with a full grid.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/mine_test.gd
-## With "-- drop", "-- things" or "-- race" it only does that part.
+## With "-- drop", "-- things", "-- lap" or "-- race" it only does that part.
 
+const Autopilot := preload("res://tests/autopilot.gd")
 const DRIVING := 2
-const LIMP := 1
+const LIMP := 4
 const RACING := 2
 
 var _road: Node
@@ -16,7 +17,7 @@ var _drop: Node
 func _run() -> void:
 	seed(7)
 	var only := OS.get_cmdline_user_args()
-	if only.is_empty() or "drop" in only or "things" in only:
+	if only != PackedStringArray(["race"]):
 		await _open(false)
 		for person in _box.crowd.people:
 			person.process_mode = Node.PROCESS_MODE_DISABLED
@@ -41,6 +42,9 @@ func _run() -> void:
 			await _test_belts()
 			await _test_bridge()
 			await _test_blackout()
+		if only.is_empty() or "lap" in only:
+			_kart.stats = _box.garage[0]
+			await _test_lap()
 		_box.free()
 		await _wait(0.5)
 	if only.is_empty() or "race" in only:
@@ -170,17 +174,21 @@ func _test_many_drops() -> void:
 		_start_at(_part_at(_road.jump_from - 30.0))
 		await _put(_road.jump_from - 14.0, randf_range(-9.0, 9.0))
 		var way: Transform3D = _road.place_on(_road.jump_from - 10.0)
-		_kart.linear_velocity = -way.basis.z * randf_range(6.0, 34.0) + way.basis.x * randf_range(-3.0, 3.0)
+		_kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -way.basis.z * randf_range(6.0, 34.0) + way.basis.x * randf_range(-3.0, 3.0))
 		_kart.angular_velocity = Vector3(0.0, randf_range(-2.0, 2.0), 0.0)
 		_kart.throttle = 1.0
 		_kart.steer = 0.0
 		for j in 60 * 9:
+			_kart.throttle = 1.0
 			await physics_frame
 			if _kart.wheels_on_ground > 1 and _kart.global_position.z > 60.0 and _kart.global_position.y < 5.0:
 				break
 		await _wait(0.8)
 		thrown += int(_player.state != DRIVING)
-		lost += int(not _road.has_on_it(_kart.global_position) or _kart.global_position.z < 60.0 or _kart.global_basis.y.y < 0.7)
+		var is_lost: bool = not _road.has_on_it(_kart.global_position) or _kart.global_position.z < 60.0 or _kart.global_basis.y.y < 0.7
+		lost += int(is_lost)
+		if is_lost:
+			print("       at %s, up %.1f, %.1f m/s" % [_kart.global_position.snappedf(0.1), _kart.global_basis.y.y, _kart.linear_velocity.length()])
 	_check("forty drops at random, all of them make it", lost == 0, "%d didn't" % lost)
 	_check("  and hardly anyone is thrown out", thrown <= 2, "%d were" % thrown)
 
@@ -332,6 +340,32 @@ func _test_blackout() -> void:
 	_check("and then it is over", not is_instance_valid(malfunction) and _box.power == 1.0, "%.2f" % _box.power)
 
 
+## Somebody alone, who drives well and hits nothing on purpose.
+func _test_lap() -> void:
+	_start_at(0)
+	await _put(5.0, 0.0)
+	var ticks := 0
+	var was := 0
+	var line := []
+	var last := 0
+	while ticks < 60 * 200:
+		if _player.kart != _kart and _player.state != LIMP:
+			_player.get_in(_kart)
+		Autopilot.drive(_kart, _road)
+		_kart.throttle = 1.0
+		_kart.steer = clampf(_road.turn_needed(_kart, 0.0) * 2.5, -1.0, 1.0) if _kart.is_on_ground() else 0.0
+		await physics_frame
+		ticks += 1
+		var part := floori(_road.distance_along(_kart.global_position) / 100.0)
+		if part > was and part - was < 4:
+			line.append("%d: %.1f" % [was * 100, (ticks - last) / 60.0])
+			last = ticks
+			was = part
+		if was >= 24 and _road.distance_along(_kart.global_position) < 50.0:
+			break
+	_check("a lap alone takes about a minute and a half", ticks < 60 * 115 and ticks > 60 * 75, "%.1f s, %s" % [ticks / 60.0, line])
+
+
 func _racers() -> Array:
 	return _race.racers.map(func(racer: Object) -> Node: return racer.dummy)
 
@@ -347,8 +381,10 @@ func _test_race() -> void:
 	var worst := {}
 	var stuck_at := {}
 	var falls := 0
+	var fell_at := []
 	var was_limp := {}
 	var over := {}
+	var slow := {}
 	while _race.phase <= RACING and ticks < 60 * 240:
 		var began := Time.get_ticks_usec()
 		await physics_frame
@@ -357,6 +393,10 @@ func _test_race() -> void:
 		for dummy: Node in _racers():
 			if dummy == _player:
 				continue
+			if dummy.state == LIMP and not was_limp.get(dummy, false):
+				fell_at.append(roundi(_road.distance_along(dummy.torso.global_position)))
+			var part := floori(_road.distance_along(dummy.torso.global_position) / 100.0) * 100
+			slow[part] = slow.get(part, 0.0) + 1.0 / 60.0 / 7.0
 			falls += int(dummy.state == LIMP and not was_limp.get(dummy, false))
 			was_limp[dummy] = dummy.state == LIMP
 			var at: Vector3 = dummy.torso.global_position
@@ -373,5 +413,6 @@ func _test_race() -> void:
 	_check("all of them down the shaft", over.size() == 7, "%d" % over.size())
 	var long: Array = worst.keys().filter(func(who: Node) -> bool: return worst[who] > 60 * 12)
 	_check("nobody is off the road for long", long.is_empty(), str(long.map(func(who: Node) -> String: return "%s %.0f s, %s" % [who.name, worst[who] / 60.0, stuck_at[who]])))
-	_check("not too many fall out", falls < 60, "%d falls" % falls)
+	_check("not too many fall out", falls < 60, "%d falls, at %s" % [falls, fell_at])
+	print("       seconds in each 100 m: ", slow.keys().map(func(part: int) -> String: return "%d: %.1f" % [part, slow[part]]))
 	_check("fast enough", spent / ticks < 14.0, "%.1f ms a step" % (spent / ticks))
