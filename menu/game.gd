@@ -16,6 +16,8 @@ var _backdrop: Node
 func _ready() -> void:
 	Settings.load_saved()
 	Settings.apply_screen()
+	Settings.apply_sound()
+	_add_clicks()
 	_menu.play_alone.connect(_start_level.bind(false))
 	_menu.host.connect(_host)
 	_menu.join.connect(_join)
@@ -25,6 +27,14 @@ func _ready() -> void:
 	online.joined.connect(_start_level.bind(true))
 	online.lost.connect(back_to_menu, CONNECT_DEFERRED)
 	back_to_menu()
+
+
+## Every button in the menus ticks when chosen and clicks when pressed.
+func _add_clicks() -> void:
+	for button: BaseButton in find_children("*", "BaseButton", true, false):
+		button.focus_entered.connect($Tick.play)
+		button.mouse_entered.connect($Tick.play)
+		button.pressed.connect($Click.play)
 
 
 func _unhandled_input(event: InputEvent) -> void:

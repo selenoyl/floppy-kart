@@ -608,6 +608,6 @@ func _show_kart(kart: Kart, from: KartState, to: KartState, share: float, gap: f
 	kart.steer = lerpf(from.steer, to.steer, share)
 	kart.throttle = from.throttle
 	kart.follow(from.place.lerp(to.place, share) + to.speed * overdue, from.turn.slerp(to.turn, share), from.speed.lerp(to.speed, share), from.spin)
-	kart.show_sparks(from.drift_side != 0, from.boosting, from.boost_level)
+	kart.show_effects(from.drift_side != 0, from.boosting, from.boost_level)
 
 #endregion

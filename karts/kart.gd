@@ -39,6 +39,9 @@ const WALL_TURN := 3.5
 const WALL_PUSH := 6.0
 ## Noses pointing straighter at a wall than this stay put, unless steered.
 const HEAD_ON := 0.9
+## Scraping faster than this throws sparks.
+const SPARK_SPEED := 4.0
+const SPARK_SECONDS := 0.1
 const SLOW_AT_WALL := 4.0
 
 @export var stats: KartStats:
@@ -73,12 +76,16 @@ var drift_side := 0
 var slide := 0.0
 ## Seconds of boost left.
 var boost_left := 0.0
+## What can be seen and heard from outside, also for other players' karts.
+var is_sliding := false
+var is_boosting := false
 
 var _drift_time := 0.0
 var _drift_was_held := false
 var _time_tipped := 0.0
 var _last_velocity := Vector3.ZERO
 var _wall_normal := Vector3.ZERO
+var _scrape_point := Vector3.ZERO
 var _scrape_left := 0.0
 var _body: Node3D
 var _body_shapes: Array[Node] = []
@@ -87,6 +94,7 @@ var _wheel_spin := 0.0
 ## The part of the kart that people can touch, climb into and be hit by.
 @onready var shell: AnimatableBody3D = $Shell
 @onready var _sparks: Array[CPUParticles3D] = [$SparksLeft, $SparksRight]
+@onready var _scrape_sparks: CPUParticles3D = $ScrapeSparks
 @onready var _wheels: Array[RayCast3D] = [$FrontLeft, $FrontRight, $BackLeft, $BackRight]
 
 
@@ -176,6 +184,8 @@ func _apply_stats() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_scrape_left -= delta
+	_show_scraping()
 	if is_puppet:
 		_last_velocity = linear_velocity
 		for wheel in _wheels:
@@ -183,7 +193,6 @@ func _physics_process(delta: float) -> void:
 		_move_wheel_visuals(delta)
 		return
 	_check_for_crash()
-	_scrape_left -= delta
 	var ground_normal := _push_springs()
 	boost_left = maxf(boost_left - delta, 0.0)
 	_update_drift(delta)
@@ -207,7 +216,7 @@ func _check_for_crash() -> void:
 	var lost := _last_velocity - linear_velocity
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := Vector2(lost.x, lost.z).length()
-	var limit := WALL_CRASH_SPEED_LOST if _scrape_left == SCRAPE_SECONDS else CRASH_SPEED_LOST
+	var limit := WALL_CRASH_SPEED_LOST if _scrape_left > SCRAPE_SECONDS - 0.03 else CRASH_SPEED_LOST
 	if driver and not obeys_host and hit > limit:
 		driver.kart_crashed(_last_velocity)
 	_last_velocity = linear_velocity
@@ -265,10 +274,12 @@ func _update_drift(delta: float) -> void:
 			drift_side = 1 if slide > 0.0 else -1
 		if absf(slide) > LEAST_CHARGING_SLIDE:
 			_drift_time += delta
-	show_sparks(drift_side != 0 and wheels_on_ground > 0, boost_left > 0.0, boost_level())
+	show_effects(drift_side != 0 and wheels_on_ground > 0, boost_left > 0.0, boost_level())
 
 
-func show_sparks(drifting: bool, boosting: bool, level: int) -> void:
+func show_effects(drifting: bool, boosting: bool, level: int) -> void:
+	is_sliding = drifting
+	is_boosting = boosting
 	for spark in _sparks:
 		spark.emitting = drifting or boosting
 		spark.color = SPARK_COLORS[2 if boosting else level]
@@ -347,6 +358,19 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if absf(normal.y) < 0.5 and state.get_contact_collider_object(i) is StaticBody3D:
 			_wall_normal = normal.slide(Vector3.UP).normalized()
 			_scrape_left = SCRAPE_SECONDS
+			_scrape_point = state.get_contact_collider_position(i)
+
+
+## Whether metal is grinding along a wall right now.
+func is_scraping() -> bool:
+	return _scrape_left > SCRAPE_SECONDS - SPARK_SECONDS and linear_velocity.length() > SPARK_SPEED
+
+
+func _show_scraping() -> void:
+	_scrape_sparks.emitting = is_scraping()
+	if _scrape_sparks.emitting:
+		_scrape_sparks.global_position = _scrape_point + Vector3.UP * 0.15
+		_scrape_sparks.direction = _wall_normal * 0.5 + linear_velocity.normalized() * 0.6 + Vector3.UP * 0.5
 
 
 ## Whether the kart is being driven nose first into a wall.

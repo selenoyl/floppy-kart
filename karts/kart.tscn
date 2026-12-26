@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://karts/kart.gd" id="e0"]
 [ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e1"]
+[ext_resource type="Script" path="res://karts/kart_sounds.gd" id="e2"]
+[ext_resource type="AudioStream" path="res://sounds/engine.wav" id="e3"]
+[ext_resource type="AudioStream" path="res://sounds/skid.wav" id="e4"]
+[ext_resource type="AudioStream" path="res://sounds/scrape.wav" id="e5"]
+[ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e6"]
+[ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e7"]
 
 [sub_resource type="PhysicsMaterial" id="s0"]
 friction = 0.3
@@ -43,6 +49,18 @@ vertex_color_use_as_albedo = true
 [sub_resource type="BoxMesh" id="s8"]
 material = SubResource("s7")
 size = Vector3(0.09, 0.09, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="s9"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s9")
+size = Vector3(0.08, 0.08, 0.08)
+
+[sub_resource type="Gradient" id="s11"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.6, 0.3, 1, 0.5, 0.1, 0.05, 1)
 
 [node name="Kart" type="RigidBody3D"]
 max_contacts_reported = 8
@@ -161,3 +179,50 @@ direction = Vector3(0, 0.6, 1)
 spread = 25.0
 initial_velocity_min = 2.0
 initial_velocity_max = 5.0
+
+[node name="ScrapeSparks" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 70
+lifetime = 0.4
+local_coords = false
+mesh = SubResource("s10")
+direction = Vector3(0, 1, 0)
+spread = 32.0
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, -16, 0)
+color = Color(2.2, 1.5, 0.5, 1)
+color_ramp = SubResource("s11")
+
+[node name="Sounds" type="Node3D" parent="."]
+script = ExtResource("e2")
+
+[node name="Engine" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e3")
+
+[node name="Skid" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e4")
+
+[node name="Scrape" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e5")
+
+[node name="Boost" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = -3.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e6")
+
+[node name="Crash" type="AudioStreamPlayer3D" parent="Sounds"]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 60.0
+stream = ExtResource("e7")

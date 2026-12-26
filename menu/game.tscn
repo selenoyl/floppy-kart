@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://online/online.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://menu/start_menu.tscn" id="e2"]
 [ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="e3"]
+[ext_resource type="AudioStream" path="res://sounds/click.wav" id="e4"]
+[ext_resource type="AudioStream" path="res://sounds/tick.wav" id="e5"]
 
 
 [node name="Game" type="Node"]
@@ -16,3 +18,11 @@ script = ExtResource("e1")
 [node name="StartMenu" parent="." instance=ExtResource("e2")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("e3")]
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0
+stream = ExtResource("e4")
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+volume_db = -10.0
+stream = ExtResource("e5")

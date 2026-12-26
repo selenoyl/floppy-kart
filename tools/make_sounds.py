@@ -1,0 +1,144 @@
+"""Makes every sound in sounds/ from scratch. Run: python3 tools/make_sounds.py"""
+import struct
+from pathlib import Path
+
+import numpy as np
+
+RATE = 32000
+OUT = Path(__file__).parent.parent / "sounds"
+rng = np.random.default_rng(3)
+
+
+def times(seconds):
+    return np.arange(int(RATE * seconds)) / RATE
+
+
+def save(name, wave, loud=0.8, loop=False):
+    wave = wave / np.max(np.abs(wave)) * loud
+    if not loop:
+        fade = min(200, len(wave))
+        wave[-fade:] *= np.linspace(1, 0, fade)
+    data = (wave * 32767).astype("<i2").tobytes()
+    chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, RATE, RATE * 2, 2, 16)
+    if loop:  # Tells the game to play it round and round.
+        chunks += b"smpl" + struct.pack("<I9I6I", 60, 0, 0, 0, 60, 0, 0, 0, 1, 0, 0, 0, 0, len(wave) - 1, 0, 0)
+    chunks += b"data" + struct.pack("<I", len(data)) + data
+    (OUT / f"{name}.wav").write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+
+
+def band(noise, low, high):
+    """Keeps only these frequencies. The result loops without a click."""
+    spectrum = np.fft.rfft(noise)
+    hertz = np.fft.rfftfreq(len(noise), 1 / RATE)
+    spectrum *= np.clip((hertz - low * 0.7) / (low * 0.3 + 1), 0, 1) * np.clip((high * 1.4 - hertz) / (high * 0.4), 0, 1)
+    return np.fft.irfft(spectrum, len(noise))
+
+
+def noise(seconds, low, high):
+    wave = band(rng.standard_normal(int(RATE * seconds)), low, high)
+    return wave / np.max(np.abs(wave))
+
+
+def tone(seconds, start, end=None, shape=np.sin):
+    t = times(seconds)
+    hertz = start * ((end or start) / start) ** (t / seconds)
+    return shape(2 * np.pi * np.cumsum(hertz) / RATE)
+
+
+def fade_out(wave, speed):
+    return wave * np.exp(-speed * times(len(wave) / RATE)[: len(wave)])
+
+
+def soft_square(x):
+    return np.tanh(3 * np.sin(x))
+
+
+def notes(pitches, length, gap, shape=soft_square):
+    total = np.zeros(int(RATE * (gap * (len(pitches) - 1) + length)))
+    for i, pitch in enumerate(pitches):
+        note = fade_out(tone(length, pitch, shape=shape) + 0.4 * tone(length, pitch * 2), 7)
+        start = int(RATE * gap * i)
+        end = min(start + len(note), len(total))
+        total[start:end] += note[: end - start]
+    return total
+
+
+def engine():
+    # One second of a small two-stroke: 40 slightly uneven pops.
+    pops = 40
+    wave = np.zeros(RATE)
+    for i in range(pops):
+        pop = fade_out(tone(0.05, 170, 70) + 0.5 * noise(0.05, 200, 1800), 75) * rng.uniform(0.75, 1.0)
+        spots = (int(i * RATE / pops) + np.arange(len(pop))) % RATE
+        wave[spots] += pop
+    return np.tanh(wave * 1.4)
+
+
+def skid():
+    t = times(1.0)
+    squeal = sum(np.sin(2 * np.pi * f * t + 6 * np.sin(2 * np.pi * w * t)) for f, w in ((620, 7), (933, 11), (1240, 5)))
+    return 0.35 * squeal / 3 + 0.8 * noise(1.0, 500, 2600)
+
+
+def scrape():
+    t = times(1.0)
+    ring = sum(np.sin(2 * np.pi * f * t) for f in (1710, 2390, 3370)) / 3
+    grit = noise(1.0, 1500, 7000) * (0.6 + 0.4 * noise(1.0, 10, 60))
+    return grit + 0.3 * ring * noise(1.0, 15, 90)
+
+
+def crash():
+    clang = sum(fade_out(tone(0.8, f), d) for f, d in ((310, 9), (523, 11), (817, 13), (1290, 17)))
+    return fade_out(noise(0.8, 100, 5000), 14) * 1.6 + 0.35 * clang + fade_out(tone(0.8, 120, 45), 10) * 1.4
+
+
+def squeak(up):
+    first = tone(0.13, 700 * up, 1500 * up) * np.hanning(int(RATE * 0.13))
+    second = tone(0.17, 1450 * up, 620 * up) * np.hanning(int(RATE * 0.17))
+    return np.concatenate([first, second])
+
+
+def whoosh(seconds, low, high):
+    return noise(seconds, low, high) * np.hanning(int(RATE * seconds)) ** 1.5
+
+
+def boost():
+    length = int(RATE * 0.9)
+    t = times(0.9)
+    jet = noise(0.9, 300, 4000) * np.minimum(t * 25, 1) * np.exp(-3 * t)
+    return jet + 0.4 * tone(0.9, 180, 520, soft_square)[:length] * np.exp(-6 * t)
+
+
+def box():
+    return fade_out(noise(0.22, 80, 900), 26) + 0.8 * fade_out(tone(0.22, 190, 90), 24)
+
+
+def thud():
+    return fade_out(tone(0.25, 130, 50), 18) + 0.5 * fade_out(noise(0.25, 60, 700), 30)
+
+
+OUT.mkdir(exist_ok=True)
+save("engine", engine(), 0.7, loop=True)
+save("skid", skid(), 0.6, loop=True)
+save("scrape", scrape(), 0.7, loop=True)
+save("crash", crash(), 0.95)
+save("boost", boost(), 0.8)
+save("hop", tone(0.14, 240, 520) * np.hanning(int(RATE * 0.14)), 0.5)
+save("squeak1", squeak(1.0), 0.6)
+save("squeak2", squeak(0.8), 0.6)
+save("squeak3", squeak(1.25), 0.6)
+save("thud", thud(), 0.9)
+save("box", box(), 0.8)
+save("grab", fade_out(tone(0.08, 420, 260), 30), 0.6)
+save("throw", whoosh(0.28, 400, 2600), 0.7)
+save("beep", fade_out(tone(0.28, 440, shape=soft_square), 6), 0.6)
+save("go", fade_out(tone(0.7, 880, shape=soft_square), 4), 0.65)
+save("lap", notes([659, 988], 0.35, 0.1), 0.6)
+save("finish", notes([523, 659, 784, 1047, 784, 1047], 0.5, 0.13), 0.7)
+save("click", fade_out(tone(0.07, 620, 880), 45), 0.5)
+save("tick", fade_out(tone(0.03, 900), 110), 0.3)
+save("item", notes([784, 988, 1175], 0.22, 0.06), 0.55)
+save("splat", fade_out(noise(0.35, 120, 1800), 13) * (1 + 0.6 * np.sin(2 * np.pi * 38 * times(0.35))), 0.8)
+save("zap", fade_out(tone(0.4, 1600, 180, soft_square) + 0.5 * noise(0.4, 2000, 9000), 7), 0.7)
+save("bang", fade_out(noise(1.1, 30, 2500), 5) * 1.5 + fade_out(tone(1.1, 90, 28), 4), 0.98)
+save("shield", tone(0.5, 330, 990) * np.hanning(int(RATE * 0.5)) + 0.4 * tone(0.5, 495, 1485) * np.hanning(int(RATE * 0.5)), 0.6)

@@ -18,6 +18,11 @@
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e15"]
 [ext_resource type="Shader" path="res://levels/panels.gdshader" id="e16"]
 [ext_resource type="Shader" path="res://levels/kerb.gdshader" id="e17"]
+[ext_resource type="Script" path="res://levels/race_sounds.gd" id="e18"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="e19"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e20"]
+[ext_resource type="AudioStream" path="res://sounds/lap.wav" id="e21"]
+[ext_resource type="AudioStream" path="res://sounds/finish.wav" id="e22"]
 
 [sub_resource type="Environment" id="s0"]
 background_mode = 1
@@ -2969,3 +2974,24 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 32
 theme_override_constants/outline_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+
+[node name="RaceSounds" type="Node" parent="." node_paths=PackedStringArray("race", "player")]
+script = ExtResource("e18")
+race = NodePath("../Race")
+player = NodePath("../Player")
+
+[node name="Beep" type="AudioStreamPlayer" parent="RaceSounds"]
+volume_db = -6.0
+stream = ExtResource("e19")
+
+[node name="Go" type="AudioStreamPlayer" parent="RaceSounds"]
+volume_db = -6.0
+stream = ExtResource("e20")
+
+[node name="Lap" type="AudioStreamPlayer" parent="RaceSounds"]
+volume_db = -6.0
+stream = ExtResource("e21")
+
+[node name="Finish" type="AudioStreamPlayer" parent="RaceSounds"]
+volume_db = -6.0
+stream = ExtResource("e22")

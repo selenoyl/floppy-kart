@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://levels/loose_thing.gd" id="e0"]
+[ext_resource type="AudioStream" path="res://sounds/box.wav" id="e1"]
+
 [sub_resource type="StandardMaterial3D" id="s0"]
 albedo_color = Color(0.72, 0.53, 0.33, 1)
 metallic = 0
@@ -22,6 +25,7 @@ size = Vector3(0.16, 0.91, 0.91)
 size = Vector3(0.9, 0.9, 0.9)
 
 [node name="CardboardBox" type="RigidBody3D" groups=["props"]]
+script = ExtResource("e0")
 collision_layer = 32
 collision_mask = 63
 mass = 2.0
@@ -37,3 +41,9 @@ mesh = SubResource("s3")
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("s4")
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 40.0
+stream = ExtResource("e1")

@@ -35,13 +35,15 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 
 ## Race
 
-Pick **Race: the Lab**, then press Enter to start. It's 3 laps. R puts you back on the track.
+Pick **Single player**, then **Lab track**. The race starts by itself: 2 laps against 7 robots.
+Online, it waits for friends to join; the host can press Enter to start sooner.
+If you leave the track, drive up the bank beside the wall to get back on.
 To reshape the track, open `levels/lab_track.tscn`, select Road and drag the curve's points.
 
 ## Play together
 
-One player picks **Host a game** and reads out the code in the top right corner. Everyone else picks
-**Join a game** and types it in. For now this works between copies on the same PC, or PCs on the same
+One player picks **Host game** and reads out the code in the top right corner. Everyone else picks
+**Join game** and types it in. For now this works between copies on the same PC, or PCs on the same
 home network. Windows may ask to let the game through its firewall the first time; allow it on
 private networks.
 
@@ -72,9 +74,16 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/dummy_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/steal_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/race_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/robot_race_test.gd -- 1
+    godot --headless --fixed-fps 60 --path . -s tests/wall_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd
     godot --headless --path . -s tests/online_kart_test.gd -- lag
     godot --headless --path . -s tests/online_race_test.gd
     godot --headless --path . -s tests/online_race_test.gd -- lag
+
+## Sounds and fonts
+
+`python3 tools/make_sounds.py` makes every sound in `sounds/` (needs numpy). The menu fonts are Lilita One
+and Fredoka, both under the SIL Open Font License; the licences sit beside them in `menu/fonts`.

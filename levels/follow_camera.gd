@@ -13,10 +13,17 @@ const BLEND_SECONDS := 0.55
 @export var foot_distance := 4.2
 @export var follow_speed := 7.0
 @export var normal_fov := 70.0
-@export var fast_fov := 88.0
+@export var fast_fov := 86.0
+## Added on top while boosting.
+@export var boost_fov := 20.0
+## How much further back the camera falls while boosting.
+@export var boost_distance := 1.1
 
 var yaw := 0.0
 
+## 0 normally, 1 in the middle of a boost.
+var _rush := 0.0
+var _base_fov := 70.0
 var _pitch := -0.3
 var _focus := Vector3.ZERO
 var _was_in_kart := false
@@ -65,15 +72,20 @@ func _process(delta: float) -> void:
 		if Vector2(forward.x, forward.z).length() > 0.2:
 			yaw = lerp_angle(yaw, atan2(-forward.x, -forward.z), weight)
 		var heading := Basis(Vector3.UP, yaw)
-		offset = heading * Vector3(0, kart_height, kart_distance)
+		# Kicks in fast and eases off slowly.
+		var is_boosting := target.kart.is_boosting
+		_rush = lerpf(_rush, float(is_boosting), 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
+		offset = heading * Vector3(0, kart_height, kart_distance + boost_distance * _rush)
 		look_ahead = heading * Vector3(0, 0.4, -2.0)
 		wide = clampf(target.kart.forward_speed() / target.kart.stats.top_speed, 0.0, 1.0)
 		_focus = _target_point()
 	else:
+		_rush = 0.0
 		_look(-Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
 		offset = Basis.from_euler(Vector3(_pitch, yaw, 0)) * Vector3(0, 0, foot_distance)
 		_focus = _focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
-	fov = lerpf(fov, lerpf(normal_fov, fast_fov, wide), weight)
+	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
+	fov = _base_fov + boost_fov * _rush
 	global_position = _clear_of_walls(_focus, _focus + offset)
 	look_at(_focus + look_ahead)
 	if _blend < 1.0:

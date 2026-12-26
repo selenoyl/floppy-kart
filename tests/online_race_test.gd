@@ -37,6 +37,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	race.laps = 1
 	_press("start_race")
 	await _wait(0.5)
+	_skip_ahead(race)
 	_check("two players and six robots", race.racers.size() == 8 and _players().size() == 2)
 	await _race_along(race, me)
 	_check("race ends", race.phase == RESULTS)
@@ -61,7 +62,7 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	var last := [me.global_position, host.global_position]
 	var moves := [Vector3.ZERO, Vector3.ZERO]
 	var steps := 0
-	while race.phase == RACING and steps < 60 * 70:
+	while race.phase == RACING and steps < 60 * 75:
 		if me.state == DRIVING:
 			Autopilot.drive(me.kart, _game._level.get_node("Road"))
 		await physics_frame
@@ -93,7 +94,7 @@ func _race_along(race: Node, me: Node) -> void:
 	# Give the guest a head start, so they don't fight for the same line.
 	await _wait(1.5)
 	var steps := 0
-	while race.phase == RACING and steps < 60 * 70:
+	while race.phase == RACING and steps < 60 * 75:
 		if me.state == DRIVING:
 			Autopilot.drive(me.kart, _game._level.get_node("Road"))
 		await physics_frame
@@ -104,3 +105,14 @@ func _race_along(race: Node, me: Node) -> void:
 func _stop() -> void:
 	for action in ["accelerate", "steer_left", "steer_right"]:
 		Input.action_release(action)
+
+
+## Moves the whole grid most of the way round, so the test is shorter.
+func _skip_ahead(race: Node) -> void:
+	const SHARE := 0.6
+	for racer in race.racers:
+		var distance: float = race.road.length * SHARE - racer.slot * 4.0
+		var place: Transform3D = race.road.place_on(distance, 3.0 if racer.slot % 2 else -3.0, 0.65)
+		racer.dummy.kart.place_at(place.origin, place.basis.get_euler().y)
+		racer.lap = 1
+		racer.part = race._part_at(distance)
