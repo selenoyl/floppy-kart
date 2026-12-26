@@ -262,9 +262,9 @@ func _physics_process(delta: float) -> void:
 		_peppered[driver] -= PEPPER_WEARS_OFF * delta
 		if _peppered[driver] <= 0.0 or not is_instance_valid(driver) or driver.kart == null:
 			_peppered.erase(driver)
-	for kart: Kart in _rattled.keys():
+	for kart: Variant in _rattled.keys():
 		_rattled[kart] -= RATTLES_OFF * delta
-		if _rattled[kart] <= 0.0:
+		if _rattled[kart] <= 0.0 or not is_instance_valid(kart):
 			_rattled.erase(kart)
 	_show_ropes()
 
@@ -1161,7 +1161,11 @@ func _leap(dummy: Dummy) -> void:
 
 
 func _run_leaps(delta: float) -> void:
-	for kart: Kart in _leaps.keys():
+	for leaper: Variant in _leaps.keys():
+		if not is_instance_valid(leaper):
+			_leaps.erase(leaper)
+			continue
+		var kart: Kart = leaper
 		_leaps[kart] += delta
 		if _leaps[kart] < LEAST_LEAP_SECONDS or not kart.is_on_ground() and _leaps[kart] < 4.0:
 			continue

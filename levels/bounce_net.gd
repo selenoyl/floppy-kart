@@ -67,12 +67,12 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for who: Node3D in _flying.keys():
+	for who: Variant in _flying.keys():
 		if not is_instance_valid(who):
 			_flying.erase(who)
 			continue
 		_flying[who][0] += delta
-		var kart := who as Kart
+		var kart: Kart = who if who is Kart else null
 		if not _flying[who][1]:
 			_go_up(who)
 		elif kart and kart.wheels_on_ground > 1:

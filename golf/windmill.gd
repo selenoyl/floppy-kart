@@ -37,9 +37,9 @@ func loose_parts() -> Array[Node3D]:
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
-	for who: Node3D in _hit_lately.keys():
+	for who: Variant in _hit_lately.keys():
 		_hit_lately[who] -= delta
-		if _hit_lately[who] <= 0.0:
+		if _hit_lately[who] <= 0.0 or not is_instance_valid(who):
 			_hit_lately.erase(who)
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var push := _push_at(kart.global_position)

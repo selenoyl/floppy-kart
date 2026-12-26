@@ -32,9 +32,9 @@ func is_choking(kart: Kart) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	for kart: Kart in _choking.keys():
+	for kart: Variant in _choking.keys():
 		_choking[kart] -= delta
-		if _choking[kart] <= 0.0:
+		if _choking[kart] <= 0.0 or not is_instance_valid(kart):
 			_choking.erase(kart)
 	var is_counting := race.phase == Race.Phase.COUNTDOWN and not race.is_touring()
 	if is_counting:

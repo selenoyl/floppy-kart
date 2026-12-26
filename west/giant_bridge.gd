@@ -96,7 +96,7 @@ func coin_spots() -> Array:
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		_watch_the_fuse(delta)
-	for who: Node3D in _leaping.keys():
+	for who: Variant in _leaping.keys():
 		if not is_instance_valid(who):
 			_leaping.erase(who)
 			continue

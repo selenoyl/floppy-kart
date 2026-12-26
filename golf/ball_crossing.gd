@@ -46,9 +46,9 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
-	for who: Node3D in _hit_lately.keys():
+	for who: Variant in _hit_lately.keys():
 		_hit_lately[who] -= delta
-		if _hit_lately[who] <= 0.0:
+		if _hit_lately[who] <= 0.0 or not is_instance_valid(who):
 			_hit_lately.erase(who)
 	for i in _balls.size():
 		var x := _x_of(i, _level.time)

@@ -56,10 +56,11 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
-	for kart: Kart in _riding.keys():
-		if not is_instance_valid(kart):
-			_riding.erase(kart)
+	for rider: Variant in _riding.keys():
+		if not is_instance_valid(rider):
+			_riding.erase(rider)
 			continue
+		var kart: Kart = rider
 		_riding[kart][1] -= delta
 		if _riding[kart][1] > 0.0:
 			kart.linear_velocity = Vector3.ZERO
