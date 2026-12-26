@@ -1,0 +1,170 @@
+class_name Fists
+extends RefCounted
+## A dummy's punches. A quick press throws a jab, which only pushes people back.
+## Holding on winds up a haymaker, which knocks them out.
+
+enum Mode { IDLE, WINDING, SWINGING }
+
+const JAB_SECONDS := 0.28
+const HAYMAKER_SECONDS := 0.36
+## Holding for longer than this starts charging, until it can't get any harder.
+const CHARGE_AFTER := 0.25
+const FULL_AFTER := 1.2
+## The part of a swing that can hit.
+const HITS_FROM := 0.25
+const HITS_TO := 0.7
+const REACH := 0.7
+const FIST_SIZE := 0.45
+## How long the fists stay up afterwards.
+const GUARD_SECONDS := 2.0
+
+var mode := Mode.IDLE
+## Seconds in this mode.
+var time := 0.0
+## 0 is a jab and 1 is the hardest haymaker.
+var charge := 0.0
+
+var _dummy: Dummy
+## 1 for the right hand, -1 for the left.
+var _hand := -1.0
+var _has_hit := false
+var _guard := 0.0
+
+
+func _init(dummy: Dummy) -> void:
+	_dummy = dummy
+
+
+func wind_up() -> void:
+	if mode == Mode.IDLE and _dummy.has_free_hands():
+		_hand = -_hand
+		charge = 0.0
+		_go_to(Mode.WINDING)
+
+
+func stop() -> void:
+	mode = Mode.IDLE
+	charge = 0.0
+	_guard = 0.0
+
+
+func run(delta: float) -> void:
+	time += delta
+	_guard = GUARD_SECONDS if mode != Mode.IDLE else maxf(_guard - delta, 0.0)
+	if _dummy.is_puppet:
+		return
+	if mode == Mode.WINDING:
+		charge = clampf((time - CHARGE_AFTER) / (FULL_AFTER - CHARGE_AFTER), 0.0, 1.0)
+		if not _dummy.has_free_hands():
+			stop()
+		elif not _dummy.swing_held and time > 0.06:
+			_has_hit = false
+			_go_to(Mode.SWINGING)
+			_dummy.velocity += -_dummy.global_basis.z * (1.5 + 3.5 * charge)
+	elif mode == Mode.SWINGING:
+		var share := _share()
+		if share >= 1.0:
+			charge = 0.0
+			_go_to(Mode.IDLE)
+		elif share > HITS_FROM and share < HITS_TO and not _has_hit and not _dummy.obeys_host:
+			_try_to_hit()
+
+
+## Online: everything others need to see, in one byte.
+func to_byte() -> int:
+	return mode | int(_hand > 0.0) << 2 | roundi(charge * 31.0) << 3
+
+
+func show_byte(byte: int) -> void:
+	var new_mode := (byte & 3) as Mode
+	_hand = 1.0 if byte & 4 else -1.0
+	charge = (byte >> 3) / 31.0
+	if new_mode != mode:
+		_go_to(new_mode)
+
+
+## Puts the arms where they should be, and twists the body into it.
+func pose(angles: Dictionary) -> void:
+	if _guard == 0.0:
+		return
+	angles["ArmL"] = Vector3(0.95, 0, 0.1)
+	angles["ArmR"] = Vector3(0.95, 0, -0.1)
+	angles["ForearmL"] = Vector3(1.6, 0, 0)
+	angles["ForearmR"] = Vector3(1.6, 0, 0)
+	if mode == Mode.IDLE:
+		return
+	var arm := Vector3.ZERO
+	var elbow := 0.0
+	var twist := 0.0
+	var back := smoothstep(0.0, 0.2, time) * (0.35 + 0.65 * charge)
+	if mode == Mode.WINDING:
+		var shake := sin(time * 70.0) * 0.05 * charge
+		arm = Vector3(-0.5, 0, 1.3) * back + Vector3(0.8, 0, 0) * (1.0 - back) + Vector3.ONE * shake
+		elbow = 1.5
+		twist = -0.8 * back
+	else:
+		var share := _share()
+		# Out fast, and back slower.
+		var out := smoothstep(0.0, 0.35, share) * (1.0 - smoothstep(0.65, 1.0, share))
+		var is_haymaker := charge > 0.0
+		arm = Vector3(0.6, 0, 0.9 if is_haymaker else 0.1).lerp(Vector3(1.6, 0, -0.1), out)
+		elbow = lerpf(1.5, 0.05, out)
+		twist = lerpf(-0.3, 1.0 if is_haymaker else 0.5, out)
+	var side := "R" if _hand > 0.0 else "L"
+	angles["Arm" + side] = Vector3(arm.x, 0, arm.z * _hand)
+	angles["Forearm" + side] = Vector3(elbow, 0, 0)
+	angles["Torso"].y += twist * _hand
+	# Eyes stay on the target.
+	angles["Head"].y -= twist * _hand
+
+
+func _share() -> float:
+	return minf(time / (HAYMAKER_SECONDS if charge > 0.0 else JAB_SECONDS), 1.0)
+
+
+func _go_to(new_mode: Mode) -> void:
+	mode = new_mode
+	time = 0.0
+
+
+func _try_to_hit() -> void:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var fist := SphereShape3D.new()
+	fist.radius = FIST_SIZE + 0.15 * charge
+	query.shape = fist
+	query.transform.origin = _dummy.to_global(Vector3(0, 0.85, -REACH))
+	query.collision_mask = Dummy.PEOPLE | Dummy.PARTS | Dummy.PROPS
+	var victim: Dummy = null
+	var prop: RigidBody3D = null
+	for hit in _dummy.get_world_3d().direct_space_state.intersect_shape(query, 24):
+		var person := (hit.collider if hit.collider is Dummy else hit.collider.owner) as Dummy
+		if person == _dummy:
+			continue
+		if person == null:
+			prop = hit.collider as RigidBody3D
+		elif victim == null or _gap(person) < _gap(victim):
+			victim = person
+	var way := (-_dummy.global_basis.z).slide(Vector3.UP).normalized()
+	if victim and victim.is_unmovable:
+		_has_hit = true
+		_tell(Items.Event.UNMOVED, victim)
+		if charge > 0.0:
+			_dummy.go_limp(way * -(4.0 + 4.0 * charge) + Vector3.UP * 3.0)
+		else:
+			_dummy.velocity -= way * 5.0
+	elif victim and victim.take_punch(_dummy, way, charge):
+		_has_hit = true
+		_tell(Items.Event.HAYMAKER if charge > 0.0 else Items.Event.JAB, victim)
+		_dummy.get_tree().call_group("crowd", "see_punch", _dummy, victim)
+	elif prop and victim == null:
+		_has_hit = true
+		prop.sleeping = false
+		prop.linear_velocity += way * (3.0 + 7.0 * charge) + Vector3.UP * 2.0
+
+
+func _gap(person: Dummy) -> float:
+	return person.global_position.distance_squared_to(_dummy.global_position)
+
+
+func _tell(what: Items.Event, victim: Dummy) -> void:
+	_dummy.get_tree().call_group("items", "happen", what, victim.torso.global_position + Vector3.UP * 0.7)

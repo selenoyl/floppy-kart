@@ -21,6 +21,7 @@ func _run() -> void:
 	_kart = _player.kart
 	_people = _box.crowd.people
 	await _test_wandering()
+	await _test_noticing_karts()
 	await _test_launching()
 	await _test_grudge()
 	await _test_subject_zero()
@@ -44,6 +45,39 @@ func _test_wandering() -> void:
 	_check("nobody trips on the way", _people.all(func(person: Node) -> bool: return person.state == ON_FOOT))
 	var awake := _people.filter(_box.crowd.is_awake)
 	_check("only those nearby are awake", awake.size() >= 4 and awake.size() < 12, "%d of %d" % [awake.size(), _people.size()])
+
+
+func _test_noticing_karts() -> void:
+	_check("they know about every kart", _box.crowd.karts.size() == get_nodes_in_group("karts").size() and _box.crowd.karts.size() > 0)
+	var dived := 0
+	var hit := 0
+	for go in 12:
+		var person: Node = _people[go % 2]
+		var brain: Node = person.get_node("Brain")
+		await _until_state(person, ON_FOOT, 8.0)
+		person.place_at(_road.place_on(brain.home, 0.0, 0.1).origin, 0.0)
+		brain.go_home()
+		person.place_at(_road.place_on(brain.home, 0.0, 0.1).origin, 0.0)
+		brain._wait = 5.0
+		var place: Transform3D = _road.place_on(brain.home - 14.0, 0.0, 0.7)
+		_kart.place_at(place.origin, place.basis.get_euler().y)
+		_kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -place.basis.z * 18.0)
+		for i in 60:
+			await physics_frame
+			if person.state == LIMP:
+				if person.global_position.distance_to(_kart.global_position) > 3.0:
+					dived += 1
+				else:
+					hit += 1
+				break
+	_put(_kart, 45.0)
+	for person in _people.slice(0, 2):
+		await _until_state(person, ON_FOOT, 8.0)
+		person.get_node("Brain")._hits.clear()
+		person.get_node("Brain")._fuming = 0.0
+		person.grudge = null
+		person.get_node("Brain").go_home()
+	_check("some dive out of the way and some don't", dived >= 2 and hit >= 2, "%d dived, %d hit" % [dived, hit])
 
 
 func _test_launching() -> void:
@@ -113,6 +147,7 @@ func _hit(person: Node, speed: float, moves_them := true) -> void:
 		# Too stunned to dive out of the way.
 		person.get_node("Brain")._danger = _kart
 		person.get_node("Brain")._is_diver = false
+		person.get_node("Brain")._is_freezer = true
 	var place: Transform3D = _road.place_on(distance - 10.0, 0.0, 0.7)
 	_kart.place_at(place.origin, place.basis.get_euler().y)
 	_kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -place.basis.z * speed)

@@ -1,12 +1,15 @@
 extends Node3D
-## A bang, a peck, a bonk, a plunger landing or bubble wrap popping. Removes
+## A bang, a peck, a bonk, a punch, a plunger landing or bubble wrap popping. Removes
 ## itself.
 
 const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/bang.wav"), null, preload("res://sounds/honk.wav"), preload("res://sounds/plunk.wav"),
 	preload("res://sounds/pop.wav"), preload("res://sounds/bonk.wav"), preload("res://sounds/clang.wav"),
+	preload("res://sounds/jab.wav"), preload("res://sounds/haymaker.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!"]
+const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!"]
+const HAYMAKERS: Array[String] = ["POW!", "KAPOW!", "WALLOP!", "GOODNIGHT!"]
 
 
 func show_event(what: Items.Event) -> void:
@@ -28,6 +31,10 @@ func show_event(what: Items.Event) -> void:
 		_show_word(BONKS.pick_random())
 	elif what == Items.Event.UNMOVED:
 		_show_word("SHE'S FINE")
+	elif what == Items.Event.JAB:
+		_show_word(JABS.pick_random())
+	elif what == Items.Event.HAYMAKER:
+		_show_word(HAYMAKERS.pick_random())
 	get_tree().create_timer(2.5, false).timeout.connect(queue_free)
 
 

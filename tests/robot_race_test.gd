@@ -105,7 +105,7 @@ func _test_recovery() -> void:
 	var before: float = _race.racer_for(robot).progress
 	robot.go_limp(Vector3(3, 6, 0))
 	var ticks := 0
-	while robot.state != DRIVING and ticks < 60 * 20:
+	while robot.state != DRIVING and ticks < 60 * 30:
 		await physics_frame
 		ticks += 1
 	_check("thrown robot finds a kart", robot.state == DRIVING, "%.1f s" % (ticks / 60.0))
@@ -177,7 +177,7 @@ func _test_revenge() -> void:
 	robot.wronged.emit(_player)
 	var was_carried := false
 	var fastest := 0.0
-	for i in 60 * 9:
+	for i in 60 * 14:
 		await physics_frame
 		was_carried = was_carried or _player.is_carried and robot.held == _player.torso
 		if was_carried and not _player.is_carried:

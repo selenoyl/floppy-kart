@@ -10,6 +10,17 @@ const VISIBLE_TO := 150.0
 const MEASURE_DISTANCE := 70.0
 ## Not every step, and not all at once.
 const STEPS_BETWEEN_CHECKS := 12
+## This many punches this close together, in time and place, is a proper brawl.
+const PUNCHES_IN_A_BRAWL := 3
+const BRAWL_SECONDS := 6.0
+const BRAWL_SIZE := 25.0
+const BRAWL_HEARD_FROM := 35.0
+
+class Punch:
+	var by: Dummy
+	var victim: Dummy
+	var place: Vector3
+	var age := 0.0
 
 @export var road: TrackRoad
 @export var race: Race
@@ -17,6 +28,7 @@ const STEPS_BETWEEN_CHECKS := 12
 var people: Array[Dummy] = []
 var karts: Array[Kart] = []
 
+var _punches: Array[Punch] = []
 var _is_host := true
 var _step := 0
 
@@ -25,7 +37,8 @@ var _step := 0
 
 func _ready() -> void:
 	_is_host = multiplayer.is_server()
-	karts.assign(get_tree().get_nodes_in_group("karts"))
+	add_to_group("crowd")
+	_level.ready.connect(_meet_karts)
 	for dummy: Dummy in get_children():
 		people.append(dummy)
 		dummy.launched.connect(_on_launched.bind(dummy))
@@ -41,18 +54,61 @@ func _ready() -> void:
 			dummy.is_puppet = true
 			brain.queue_free()
 			_set_awake(dummy, false)
+
+
+## The level only puts its karts out once everything in it is ready.
+func _meet_karts() -> void:
+	karts.assign(get_tree().get_nodes_in_group("karts"))
 	if _is_host:
 		for kart in karts:
 			kart.crashed.connect(func() -> void: _look_at_crash(kart.global_position))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _is_host:
 		return
+	for punch: Punch in _punches.duplicate():
+		punch.age += delta
+		if punch.age > BRAWL_SECONDS:
+			_punches.erase(punch)
 	_step += 1
 	for i in people.size():
 		if (i + _step) % STEPS_BETWEEN_CHECKS == 0:
 			_set_awake(people[i], _is_needed(people[i]))
+
+
+## Every punch anyone lands. Once there is a brawl, others may join in.
+func see_punch(by: Dummy, victim: Dummy) -> void:
+	var punch := Punch.new()
+	punch.by = by
+	punch.victim = victim
+	punch.place = victim.global_position
+	_punches.append(punch)
+	if _punches_near(punch.place).size() < PUNCHES_IN_A_BRAWL:
+		return
+	var near := people.filter(func(dummy: Dummy) -> bool:
+		return is_awake(dummy) and dummy.global_position.distance_to(punch.place) < BRAWL_HEARD_FROM)
+	near.shuffle()
+	# There is always at least one who can't resist.
+	var has_joined := false
+	for dummy: Dummy in near:
+		if dummy.get_node("Brain").hear_brawl(punch.place, not has_joined):
+			has_joined = true
+
+
+## Someone else in the same brawl to hit, or null.
+func fighter_near(place: Vector3, but_not: Dummy) -> Dummy:
+	var fighters := {}
+	for punch in _punches_near(place):
+		for dummy: Dummy in [punch.by, punch.victim]:
+			if dummy != but_not and dummy.kart == null and not dummy.is_unmovable:
+				fighters[dummy] = true
+	return fighters.keys().pick_random() if fighters else null
+
+
+func _punches_near(place: Vector3) -> Array[Punch]:
+	return _punches.filter(func(punch: Punch) -> bool:
+		return is_instance_valid(punch.by) and is_instance_valid(punch.victim) and punch.place.distance_to(place) < BRAWL_SIZE)
 
 
 ## Before a race, everyone goes back to where they belong.
@@ -66,6 +122,23 @@ func go_home() -> void:
 func is_watched(point: Vector3) -> bool:
 	return _players().any(func(player: Dummy) -> bool:
 		return player.global_position.distance_to(point) < WATCH_DISTANCE)
+
+
+## Everyone awake that a player might see, but no more than this many.
+func closest_to_players(most: int) -> Array[Dummy]:
+	var players := _players()
+	var gaps := {}
+	for dummy in people:
+		if not is_awake(dummy):
+			continue
+		for player: Dummy in players:
+			var gap := player.global_position.distance_to(dummy.global_position)
+			if gap < WATCH_DISTANCE:
+				gaps[dummy] = minf(gap, gaps.get(dummy, INF))
+	var closest: Array[Dummy] = []
+	closest.assign(gaps.keys())
+	closest.sort_custom(func(a: Dummy, b: Dummy) -> bool: return gaps[a] < gaps[b])
+	return closest.slice(0, most)
 
 
 func is_awake(dummy: Dummy) -> bool:

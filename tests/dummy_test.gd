@@ -350,7 +350,8 @@ func _test_carry_and_throw(person: Node) -> void:
 			person.place_at(Vector3(-20, 0.1, 39.2), 0.0)
 		await _wait(0.2)
 		Input.action_press("grab")
-		await _wait(0.8)
+		# People take longer.
+		await _wait(0.8 if thing == cone else 2.0)
 		var body: RigidBody3D = cone if thing == cone else person.torso
 		_check("picks up " + what, _player.held == body and body.global_position.y > 1.4, "%.1f m up" % body.global_position.y)
 		Input.action_press("move_forward")

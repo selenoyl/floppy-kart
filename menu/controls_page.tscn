@@ -124,6 +124,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "X"
 
+[node name="Cell42" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Punch, hold for a haymaker"
+
+[node name="Cell43" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Left click, empty hands"
+
+[node name="Cell44" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "X, empty hands"
+
 [node name="Cell21" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 21

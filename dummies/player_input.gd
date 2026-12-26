@@ -18,6 +18,7 @@ const ACTIONS := {
 const HOLD_LIMP := 1
 const HOLD_GRAB := 2
 const HOLD_DRIFT := 4
+const HOLD_SWING := 8
 
 @export var camera: FollowCamera
 
@@ -48,6 +49,7 @@ func _physics_process(_delta: float) -> void:
 	_dummy.aim = -camera.global_basis.z
 	_dummy.grab_held = held & HOLD_GRAB
 	_dummy.limp_held = held & HOLD_LIMP
+	_dummy.swing_held = held & HOLD_SWING
 	if _dummy.state == Dummy.State.DRIVING:
 		_dummy.kart.steer = drive.x
 		_dummy.kart.throttle = drive.y
@@ -69,7 +71,8 @@ func held_buttons() -> int:
 		return 0
 	return (int(Input.is_action_pressed("go_limp")) * HOLD_LIMP
 			| int(Input.is_action_pressed("grab")) * HOLD_GRAB
-			| int(Input.is_action_pressed("drift")) * HOLD_DRIFT)
+			| int(Input.is_action_pressed("drift")) * HOLD_DRIFT
+			| int(Input.is_action_pressed("use_item")) * HOLD_SWING)
 
 
 ## The buttons pressed since this was last called.

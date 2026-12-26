@@ -28,6 +28,15 @@ const SECONDS_BETWEEN_HITS := 1.0
 const JOYRIDE_SECONDS := 6.0
 const MEASURE_SECONDS := 4.0
 const PUNCH_REACH := 1.3
+const FIGHT_SECONDS := 14.0
+const FIGHT_DISTANCE := 30.0
+## Worn out for this long after a fight. Only a player can start another.
+const TIRED_SECONDS := 15.0
+## When a brawl starts nearby, this many join in, and this many cheer.
+const JOINS_CHANCE := 0.5
+const CHEERS_CHANCE := 0.3
+const CHEER_SECONDS := 6.0
+const SECONDS_BETWEEN_BRAWLS := 40.0
 ## People this far from where they belong go back unseen, if nobody is looking.
 const LOST_DISTANCE := 25.0
 const SECONDS_BEFORE_GOING_BACK := 6.0
@@ -54,12 +63,22 @@ var _hits := {}
 var _since_hit := INF
 var _crash_site := Vector3.INF
 var _culprit: Dummy
+var _foe: Dummy
+var _fight_left := 0.0
+var _foe_down_for := 0.0
+var _tired := 0.0
+var _cheer_left := 0.0
+var _brawl_at := Vector3.ZERO
+## Whether to join a brawl is only decided once in a while.
+var _until_next_brawl := 0.0
 
 @onready var _dummy: Dummy = get_parent()
+@onready var _brawler := Brawler.new(_dummy)
 
 
 func _ready() -> void:
 	_dummy.launched.connect(_on_launched)
+	_dummy.punched.connect(_on_punched)
 
 
 func settle_in() -> void:
@@ -78,6 +97,9 @@ func go_home() -> void:
 	_fuming = 0.0
 	_lost_time = 0.0
 	_crash_site = Vector3.INF
+	_foe = null
+	_tired = 0.0
+	_cheer_left = 0.0
 	_dummy.is_angry = _dummy.grudge != null
 
 
@@ -92,18 +114,25 @@ func measure(point: Vector3) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_since_hit += delta
+	_until_next_brawl -= delta
+	_tired -= delta
 	_dummy.move_input = Vector3.ZERO
 	_dummy.grab_held = false
 	_dummy.is_holding = false
+	_dummy.swing_held = false
 	_dummy.pace = 1.0
 	if _dummy.grudge and not is_instance_valid(_dummy.grudge):
 		_dummy.grudge = null
 	match _dummy.state:
 		Dummy.State.ON_FOOT:
-			if _fuming > 0.0:
+			if _foe:
+				_fight(delta)
+			elif _fuming > 0.0:
 				_fume(delta)
 			elif _dummy.grudge:
 				_hunt(delta)
+			elif _cheer_left > 0.0:
+				_cheer(delta)
 			elif not _mind_the_karts():
 				_wander(delta)
 		Dummy.State.LIMP:
@@ -247,7 +276,7 @@ func _hunt(delta: float) -> void:
 	_dummy.is_angry = true
 	if enemy.kart == null:
 		if enemy.global_position.distance_to(_dummy.global_position) < PUNCH_REACH:
-			enemy.knock_out((enemy.global_position - _dummy.global_position).normalized() * 7.0 + Vector3.UP * 4.0)
+			_start_fight(enemy)
 			_make_peace()
 		else:
 			_walk_to(enemy.global_position, FURIOUS, delta)
@@ -274,6 +303,79 @@ func _go_joyriding(delta: float) -> void:
 	kart.throttle = 0.8
 	if _joyride > JOYRIDE_SECONDS and not road.is_in_corkscrew(road.distance_along(kart.global_position)):
 		_dummy.flop()
+
+
+#endregion
+#region Fist fights
+
+func _on_punched(by: Dummy) -> void:
+	if _dummy.is_unmovable or _tired > 0.0 and by.is_in_group("pedestrians"):
+		return
+	if _foe:
+		_foe = by
+	else:
+		_start_fight(by)
+
+
+func _start_fight(foe: Dummy) -> void:
+	_foe = foe
+	_fight_left = FIGHT_SECONDS
+	_foe_down_for = 0.0
+	_fuming = 0.0
+	_cheer_left = 0.0
+	_until_next_brawl = SECONDS_BETWEEN_BRAWLS
+
+
+## Decides what to do about a brawl. Returns whether it joins in.
+func hear_brawl(place: Vector3, must_join: bool) -> bool:
+	if job == Job.CREEP or _foe or _until_next_brawl > 0.0 or _dummy.state != Dummy.State.ON_FOOT:
+		return false
+	_until_next_brawl = SECONDS_BETWEEN_BRAWLS
+	_brawl_at = place
+	var mood := randf()
+	if must_join or mood < JOINS_CHANCE:
+		var foe := crowd.fighter_near(place, _dummy)
+		if foe:
+			_start_fight(foe)
+			return true
+	elif mood < JOINS_CHANCE + CHEERS_CHANCE:
+		_cheer_left = CHEER_SECONDS
+	return false
+
+
+func _fight(delta: float) -> void:
+	_fight_left -= delta
+	var is_over := not is_instance_valid(_foe) or _foe.kart or _fight_left < 0.0
+	if is_over or _foe.global_position.distance_to(_dummy.global_position) > FIGHT_DISTANCE:
+		_foe = null
+		_tired = TIRED_SECONDS
+		_until_next_brawl = SECONDS_BETWEEN_BRAWLS
+		return
+	_dummy.is_angry = true
+	_foe_down_for = _foe_down_for + delta if _foe.state == Dummy.State.LIMP else 0.0
+	if _foe_down_for > 0.8:
+		# Next!
+		_foe_down_for = 0.0
+		var next := crowd.fighter_near(_dummy.global_position, _dummy)
+		if next:
+			_foe = next
+	if _foe.global_position.distance_to(_dummy.global_position) > 3.0:
+		_walk_to(_foe.global_position, FURIOUS, delta)
+	else:
+		_brawler.fight(_foe, delta)
+
+
+## Watches from a distance, arms in the air.
+func _cheer(delta: float) -> void:
+	_cheer_left -= delta
+	_dummy.is_holding = true
+	var way := (_brawl_at - _dummy.global_position).slide(Vector3.UP)
+	if way.length() > 7.0:
+		_walk_to(_brawl_at, HURRY, delta)
+	elif way.length() > 0.1:
+		_dummy.move_input = way.normalized() * 0.11
+	if fmod(_cheer_left, 0.8) < delta:
+		_dummy.jump()
 
 
 func _make_peace() -> void:

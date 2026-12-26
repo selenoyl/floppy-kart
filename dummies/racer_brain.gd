@@ -34,7 +34,7 @@ const RUNNING_DISTANCE := 45.0
 const FRANTIC := 1.35
 ## Someone who was rough with it gets the same back, if both are on foot.
 const REVENGE_DISTANCE := 25.0
-const REVENGE_SECONDS := 9.0
+const REVENGE_SECONDS := 12.0
 const HOLD_SECONDS := 0.9
 const GLOAT_SECONDS := 1.3
 ## Leading the players by this many metres makes it ease off.
@@ -61,6 +61,8 @@ var _fuse := -1.0
 ## got any closer.
 var _closest_yet := INF
 var _no_closer_time := 0.0
+## How often it has flown since it last had a kart.
+var _flights := 0
 var _enemy: Dummy
 var _revenge_time := 0.0
 var _hold_time := 0.0
@@ -70,6 +72,7 @@ var _until_mistake := 0.0
 var _mistake_side := 1.0
 
 @onready var _dummy: Dummy = get_parent()
+@onready var _brawler := Brawler.new(_dummy)
 
 
 func _ready() -> void:
@@ -96,6 +99,7 @@ func _physics_process(delta: float) -> void:
 	_dummy.move_input = Vector3.ZERO
 	_dummy.grab_held = false
 	_dummy.is_holding = false
+	_dummy.swing_held = false
 	_dummy.catches_rides = false
 	_dummy.pace = 1.0
 	if race.phase not in [Race.Phase.RACING, Race.Phase.RESULTS]:
@@ -107,6 +111,7 @@ func _physics_process(delta: float) -> void:
 	match _dummy.state:
 		Dummy.State.DRIVING:
 			_foot_time = 0.0
+			_flights = 0
 			_drive(_dummy.kart, delta)
 		Dummy.State.ON_FOOT:
 			_foot_time += delta
@@ -310,9 +315,16 @@ func _settle_score(delta: float) -> bool:
 		_enemy = null
 		return false
 	_dummy.pace = FRANTIC
-	_dummy.move_input = way.normalized()
-	# The button has to come up again after missing.
-	_dummy.grab_held = way.length() < 1.6 and fmod(_revenge_time, 0.3) > 0.1
+	# Knocks them down first, then picks up what is left.
+	if _enemy.state == Dummy.State.LIMP or _enemy.is_gripped:
+		_dummy.grab_held = way.length() < 1.6
+		if _enemy.is_gripped:
+			return true
+		_dummy.move_input = way.normalized() * minf(way.length(), 1.0)
+	else:
+		# Fists need free hands.
+		level.items.drop(_dummy)
+		_brawler.fight(_enemy, delta)
 	_hop_over_things()
 	return true
 
@@ -389,14 +401,19 @@ func _fly_to_kart() -> void:
 	_foot_time = 0.0
 	_no_closer_time = 0.0
 	_closest_yet = INF
+	_flights += 1
 	var here := _dummy.global_position
 	var empty := _closest_empty()
 	var is_far := empty != null and empty.global_position.distance_to(here) > DELIVER_FROM
-	if empty and not (is_far and not level.crowd.is_watched(empty.global_position)):
+	# When that didn't help, there must be a wall in between. Try from the road.
+	var is_no_use := _flights % 2 == 0
+	if empty and not is_no_use and not (is_far and not level.crowd.is_watched(empty.global_position)):
 		_blast_off(empty.global_position)
 	elif road.has_on_it(here):
-		if empty:
+		if empty and is_far:
 			_deliver(empty)
+		else:
+			_blast_off(road.place_on(road.distance_along(here) + 8.0, 0.0, 1.0).origin)
 	else:
 		_blast_off(road.place_on(race.rescue_distance(_dummy), 0.0, 1.0).origin)
 

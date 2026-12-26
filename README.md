@@ -24,8 +24,9 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Look around on foot | Mouse | Right stick |
 | Jump | Space | A |
 | Go limp, hold to stay down | Ctrl | B |
-| Pick up, press again to drop. Hold to hang on to a kart | Right click | Right bumper |
+| Pick up, press again to drop. Hold to lift someone or hang on to a kart | Right click | Right bumper |
 | Use item, or throw what you're carrying | Left click | X |
+| Punch with empty hands, hold for a haymaker | Left click | X |
 | Drop the item you have | Q | D-pad down |
 | Get in, get out, heave a tipped kart upright | E | Y |
 | Flip the nearest kart upright | R | Back |
@@ -51,6 +52,9 @@ To reshape the track, open `levels/lab_track.tscn`, select Road and drag the cur
 | Dummies on their break | Cross the road, and stop in the middle of it | Fly, get up furious. Hit the same one 3 times and they come for your kart |
 | Dummies in hard hats | Walk out to measure crashes | Fly, then get up and carry on measuring |
 | Subject Zero | Crosses very slowly | She's fine. You aren't |
+
+Punch one and they punch back. When a proper fight breaks out, some of the others run over and join
+in, and some only cheer.
 
 They live under Crowd in `levels/lab_track.tscn`. To add one, drag in a scene from `people/`.
 
@@ -111,6 +115,7 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
     godot --headless --fixed-fps 60 --path . -s tests/item_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/corkscrew_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/pedestrian_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/fight_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag

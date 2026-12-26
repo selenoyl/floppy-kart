@@ -15,6 +15,7 @@ var _was_angry := false
 var _last_state := Dummy.State.ON_FOOT
 var _last_velocity := Vector3.ZERO
 var _was_holding := false
+var _was_swinging := false
 var _until_thud := 0.0
 
 @onready var _dummy: Dummy = get_parent()
@@ -50,6 +51,12 @@ func _physics_process(delta: float) -> void:
 			_voice.stream = yelps.pick_random()
 			_voice.pitch_scale = randf_range(0.8, 1.35)
 			_voice.play()
+	var is_swinging := _dummy.fists.mode == Fists.Mode.SWINGING
+	if is_swinging and not _was_swinging:
+		_hands.stream = preload("res://sounds/whoosh.wav")
+		_hands.pitch_scale = 0.8 if _dummy.fists.charge > 0.0 else randf_range(1.2, 1.4)
+		_hands.play()
+	_was_swinging = is_swinging
 	var is_fuming := _dummy.is_angry and _dummy.state == Dummy.State.ON_FOOT
 	if is_fuming and not _was_angry and grumble:
 		_hands.stream = grumble

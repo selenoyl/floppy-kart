@@ -88,7 +88,35 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_check("guest sees itself holding a cone", notes.held_cone)
 	_check("guest throws it", cone.global_position.distance_to(Vector3(-20, 0, 40)) > 6.0, "%.1f m" % cone.global_position.distance_to(Vector3(-20, 0, 40)))
 	_check("both agree where it landed", notes.cone_at.distance_to(cone.global_position) < 0.15, "%.3f m apart" % notes.cone_at.distance_to(cone.global_position))
+
+	# They have a fight. First the guest swings, then the host.
+	_face_off(me, guest)
+	await _guest_turn(6)
+	_check("guest charges a haymaker at once", notes.charge > 0.9 and notes.bar > 0.9, "%.2f" % notes.charge)
+	_check("guest knocks the host out", notes.host_was_limp)
+	await _until(func() -> bool: return me.state == 0, 10.0)
+	_face_off(guest, me)
+	_box("FollowCamera").yaw = 0.0
+	_link.take_turn.rpc(7)
+	await _wait(1.5)
+	Input.action_press("use_item")
+	_press("use_item")
+	await _wait(1.4)
+	Input.action_release("use_item")
+	await _until(func() -> bool: return _link.notes.reports == 7, 10.0)
+	_check("guest sees the host winding up", notes.saw_charge > 0.8, "%.2f" % notes.saw_charge)
+	_check("host knocks the guest out", notes.was_limp)
+	await _until(func() -> bool: return guest.state == 0, 10.0)
+	_face_off(me, guest)
+	await _guest_turn(8)
+	_check("guest lifts the host overhead", notes.most_progress > 0.5 and notes.lifted_host, "%.2f" % notes.most_progress)
 	_game.back_to_menu()
+
+
+## Stands one in front of the other, who faces them.
+func _face_off(front: Node, back: Node) -> void:
+	back.place_at(Vector3(-20, 0.1, 40), 0.0)
+	front.place_at(Vector3(-20, 0.1, 38.95), PI)
 
 
 func _guest_plays(me: Node, host: Node, sync: Node) -> void:
@@ -191,6 +219,40 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	_press("use_item")
 	await _wait(3.5)
 	notes.cone_at = _box("Cones/Slalom0").global_position
+	_link.report.rpc_id(1, notes)
+
+	await _turn(6)
+	notes = {charge = 0.0, bar = 0.0, host_was_limp = false}
+	_box("FollowCamera").yaw = 0.0
+	await _wait(1.0)
+	Input.action_press("use_item")
+	_press("use_item")
+	for i in 90:
+		await physics_frame
+		notes.charge = maxf(notes.charge, me.fists.charge)
+		notes.bar = maxf(notes.bar, _box("HUD/Progress").value)
+	Input.action_release("use_item")
+	await _until(func() -> bool: return host.state == LIMP, 2.0)
+	notes.host_was_limp = host.state == LIMP
+	_link.report.rpc_id(1, notes)
+
+	await _turn(7)
+	notes = {saw_charge = 0.0, was_limp = false}
+	await _count(func() -> bool:
+		notes.saw_charge = maxf(notes.saw_charge, host.fists.charge)
+		return me.state == LIMP, 6.0)
+	notes.was_limp = me.state == LIMP
+	_link.report.rpc_id(1, notes)
+
+	await _turn(8)
+	notes = {most_progress = 0.0, lifted_host = false}
+	await _wait(1.0)
+	Input.action_press("grab")
+	await _count(func() -> bool:
+		notes.most_progress = maxf(notes.most_progress, me.pull_progress)
+		notes.lifted_host = host.is_carried
+		return host.is_carried, 4.0)
+	Input.action_release("grab")
 	_link.report.rpc_id(1, notes)
 	await _until(func() -> bool: return _game._level == null, 10.0)
 

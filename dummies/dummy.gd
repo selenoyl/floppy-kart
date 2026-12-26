@@ -7,8 +7,9 @@ extends CharacterBody3D
 signal kart_changed(kart: Kart)
 ## Hit by a kart. By is whoever was driving it, if anyone.
 signal launched(by: Dummy)
-## Run over, picked up or robbed by someone.
+## Run over, punched, picked up or robbed by someone.
 signal wronged(by: Dummy)
+signal punched(by: Dummy)
 
 enum State { ON_FOOT, GETTING_IN, DRIVING, GETTING_OUT, LIMP, GETTING_UP }
 
@@ -63,6 +64,15 @@ const GRIP_BREAKS_AT := 1.2
 const LUNGE_SECONDS := 0.4
 ## How long to hang on before the driver comes out.
 const PULL_OUT_SECONDS := 2.0
+## The same for lifting someone who is standing up, or lying down.
+const LIFT_SECONDS := 1.4
+const LIFT_LIMP_SECONDS := 0.8
+const GRIP_SLIPS_AT := 1.9
+const GRIPPED_SLOWDOWN := 0.25
+const WINDING_SLOWDOWN := 0.6
+const STAGGER_SECONDS := 0.35
+## Nobody can be punched again right after getting up.
+const SAFE_SECONDS_ON_FEET := 0.5
 ## The room a kart takes up, including the hollow part people sit in.
 const KART_SPACE := AABB(Vector3(-0.75, -0.4, -1.1), Vector3(1.5, 1.35, 2.2))
 ## Turning at least this fast for this long shakes off anyone hanging on.
@@ -127,13 +137,18 @@ var _look := Vector2.ZERO
 var grab_held := false
 ## Staying limp on purpose.
 var limp_held := false
+## Winding up a punch for as long as this is on.
+var swing_held := false
+var fists := Fists.new(self)
+## Somebody is lifting this dummy, who can hardly walk like that.
+var is_gripped := false
 ## True while someone is carrying this dummy.
 var is_carried := false
 ## The loose thing or body part being carried, if any.
 var held: RigidBody3D
 ## The kart this dummy is hanging on to, if any.
 var hanging_on: Kart
-## How far along pulling the driver out is, from 0 to 1.
+## How far along pulling the driver out or lifting someone is, from 0 to 1.
 var pull_progress := 0.0
 var state := State.ON_FOOT
 var kart: Kart
@@ -168,6 +183,10 @@ var _lean_speed := Vector2.ZERO
 var _last_velocity := Vector3.ZERO
 var _limp_pose := {}
 var _held_person: Dummy
+## The person being lifted, until they are up.
+var _lifting: Dummy
+## Can't walk properly for this long after being punched.
+var _stagger := 0.0
 var _grab_wait := 0.0
 var _grab_was_held := false
 ## After a throw or drop, the button must come up before grabbing again.
@@ -219,7 +238,12 @@ func _apply_paint() -> void:
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_grab_wait = maxf(_grab_wait - delta, 0.0)
+	_stagger = maxf(_stagger - delta, 0.0)
 	_update_grab(delta)
+	if state == State.ON_FOOT:
+		fists.run(delta)
+	else:
+		fists.stop()
 	match state:
 		State.ON_FOOT:
 			if is_puppet:
@@ -246,6 +270,7 @@ func _physics_process(delta: float) -> void:
 
 ## Moves the dummy, on its feet, to a point.
 func place_at(point: Vector3, yaw: float) -> void:
+	fists.stop()
 	_leave_kart()
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
 	velocity = Vector3.ZERO
@@ -367,6 +392,9 @@ func let_go() -> void:
 	held = null
 	_held_person = null
 	hanging_on = null
+	if is_instance_valid(_lifting):
+		_lifting.is_gripped = false
+	_lifting = null
 	pull_progress = 0.0
 	_shaken = 0.0
 	_grips.clear()
@@ -469,9 +497,9 @@ func fling(launch: Vector3) -> void:
 
 
 func _walk(delta: float) -> void:
-	var wanted := move_input.limit_length() * RUN_SPEED * pace * (CARRY_SLOWDOWN if held or is_holding else 1.0)
+	var wanted := move_input.limit_length() * RUN_SPEED * pace * _slowdown()
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
-	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION) * delta)
+	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() and _stagger == 0.0 else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
 	velocity = Vector3(flat.x, fall_speed, flat.z)
 	move_and_slide()
@@ -487,11 +515,23 @@ func _walk(delta: float) -> void:
 	_pose_on_foot(is_on_floor(), delta)
 
 
+func _slowdown() -> float:
+	if _stagger > 0.0:
+		return 0.0
+	if is_gripped:
+		return GRIPPED_SLOWDOWN
+	if held or is_holding or _lifting:
+		return CARRY_SLOWDOWN
+	return WINDING_SLOWDOWN if fists.mode == Fists.Mode.WINDING else 1.0
+
+
 ## The body comes along once the head can't turn any further, and sooner with
 ## something to point.
 func _turn_to_aim(delta: float) -> void:
 	var side := _side_of_aim()
 	var most := 0.25 if has_item_in_hand() or grab_held else BODY_FOLLOWS_AT
+	if fists.mode != Fists.Mode.IDLE:
+		most = 0.05
 	if absf(side) > most:
 		var turn := (side - signf(side) * most) * (1.0 - exp(-TURN_RESPONSE * delta))
 		global_rotation = Vector3(0.0, global_rotation.y + turn, 0.0)
@@ -527,7 +567,14 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	elif has_item_in_hand():
 		angles["ArmR"] = Vector3(1.15 - _lean.x, 0, 0.05)
 		angles["ForearmR"] = Vector3(0.3, 0, 0)
+	else:
+		fists.pose(angles)
 	_pose(angles, global_transform)
+
+
+## Whether there is nothing to stop a punch.
+func has_free_hands() -> bool:
+	return state == State.ON_FOOT and not (held or is_holding or _lifting or has_item_in_hand())
 
 
 ## Whether the right hand has an item in it, waiting or in use.
@@ -557,14 +604,16 @@ func _update_grab(delta: float) -> void:
 	_grab_was_held = grab_held
 	if not grab_held:
 		_grab_used_up = false
-	if state not in [State.ON_FOOT, State.LIMP] or held and just_pressed or hanging_on and not grab_held:
-		if held or hanging_on:
+	if state not in [State.ON_FOOT, State.LIMP] or held and just_pressed or (hanging_on or _lifting) and not grab_held:
+		if held or hanging_on or _lifting:
 			_grab_used_up = grab_held
 			let_go()
 	elif held:
 		_carry()
 	elif hanging_on:
 		_hang_on(delta)
+	elif _lifting:
+		_lift(delta)
 	elif grab_held and not _grab_used_up and _grab_wait == 0.0:
 		_reach()
 
@@ -596,7 +645,10 @@ func _reach() -> void:
 	if nearest is Kart:
 		_grab_kart(nearest)
 	elif nearest and state == State.ON_FOOT and nearest.mass < HEAVIEST_CARRY:
-		_pick_up(nearest)
+		if nearest.owner is Dummy:
+			_start_lifting(nearest.owner)
+		else:
+			_pick_up(nearest)
 
 
 ## On foot, reach in front from the floor to the chest. Limp hands grab what
@@ -611,6 +663,52 @@ func _hand(forearm: String) -> Vector3:
 	return _parts[forearm].to_global(Vector3(0, -0.14, 0))
 
 
+func _start_lifting(person: Dummy) -> void:
+	if person.is_carried or person.is_gripped or person.kart:
+		return
+	_lifting = person
+	person.is_gripped = true
+	person.wronged.emit(self)
+
+
+## People take a moment to get off the ground, more so if they are standing.
+func _lift(delta: float) -> void:
+	var is_gone := not is_instance_valid(_lifting) or _lifting.kart or _lifting.is_carried
+	if is_gone or _lifting.torso.global_position.distance_to(torso.global_position) > GRIP_SLIPS_AT:
+		let_go()
+		_grab_wait = SECONDS_BEFORE_GRABBING_AGAIN
+		return
+	var is_down := _lifting.state == State.LIMP
+	if is_down:
+		# Holds on to them, and slowly gets them off the ground.
+		var spot := to_global(Vector3(0, lerpf(0.4, 1.0, pull_progress), -0.75))
+		_lifting.torso.linear_velocity = velocity + ((spot - _lifting.torso.global_position) * 10.0).limit_length(6.0)
+	pull_progress += delta / (LIFT_LIMP_SECONDS if is_down else LIFT_SECONDS)
+	if pull_progress >= 1.0:
+		var person := _lifting
+		let_go()
+		_pick_up(person.torso)
+
+
+## Returns whether it hurt. The harder it is, the further they fly.
+func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
+	if state not in [State.ON_FOOT, State.LIMP] or state == State.ON_FOOT and _state_time < SAFE_SECONDS_ON_FEET or is_carried:
+		return false
+	let_go()
+	fists.stop()
+	if charge > 0.0:
+		knock_out(way * (4.5 + 7.5 * charge) + Vector3.UP * (2.5 + 3.0 * charge))
+		_limp_seconds = MIN_LIMP_SECONDS * (1.0 + charge)
+	elif state == State.LIMP:
+		torso.linear_velocity += way * 3.0
+	else:
+		velocity += way * 5.0
+		_stagger = STAGGER_SECONDS
+	wronged.emit(by)
+	punched.emit(by)
+	return true
+
+
 func _pick_up(thing: RigidBody3D) -> void:
 	_held_person = thing.owner as Dummy
 	if _held_person:
@@ -619,7 +717,6 @@ func _pick_up(thing: RigidBody3D) -> void:
 			return
 		_held_person.go_limp(Vector3.UP)
 		_held_person.is_carried = true
-		_held_person.wronged.emit(self)
 		thing = _held_person.torso
 	held = thing
 	for body in _held_bodies():
@@ -997,7 +1094,7 @@ func _flop() -> void:
 	velocity = torso.linear_velocity
 	_keep_clearing()
 	_close_joints()
-	if is_carried or limp_held or obeys_host:
+	if is_carried or is_gripped or limp_held or obeys_host:
 		return
 	var still := velocity.length() < 1.5
 	if _state_time < _limp_seconds or not (still or _state_time > MAX_LIMP_SECONDS):

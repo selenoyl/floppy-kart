@@ -3,7 +3,7 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER }
 
 const CRATE_REACH := 1.7
 const DROP_REACH := 1.5
@@ -84,6 +84,7 @@ var _was_limp := {}
 
 func _ready() -> void:
 	is_host = multiplayer.is_server()
+	add_to_group("items")
 	_crates.assign(get_tree().get_nodes_in_group("item_crates"))
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		kart.crashed.connect(_on_kart_crashed.bind(kart))

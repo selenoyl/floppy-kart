@@ -3,9 +3,9 @@ extends Node3D
 ## What every place you can play in shares: the player, the camera, the
 ## on-screen text and online play.
 
-## The bar for pulling someone out of their kart goes from one to the other.
-const PULL_STARTS := Color(1.0, 0.75, 0.1)
-const PULL_ENDS := Color(0.95, 0.2, 0.15)
+## The bar at the bottom goes from one to the other.
+const PROGRESS_STARTS := Color(1.0, 0.75, 0.1)
+const PROGRESS_ENDS := Color(0.95, 0.2, 0.15)
 
 const MOST_KARTS := 8
 const KART := preload("res://karts/kart.tscn")
@@ -50,10 +50,13 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_show_item()
-	var is_dragging := player.hanging_on != null and player.hanging_on.driver != null
-	_progress.visible = is_dragging
-	_progress.value = player.pull_progress
-	_progress_fill.bg_color = PULL_STARTS.lerp(PULL_ENDS, player.pull_progress)
+	# Pulling someone out, lifting them or winding up a punch.
+	var progress := player.pull_progress
+	if player.fists.mode == Fists.Mode.WINDING:
+		progress = player.fists.charge
+	_progress.visible = progress > 0.0
+	_progress.value = progress
+	_progress_fill.bg_color = PROGRESS_STARTS.lerp(PROGRESS_ENDS, progress)
 
 
 func _show_item() -> void:
@@ -126,6 +129,9 @@ func press(dummy: Dummy, presses: int) -> void:
 		dummy.jump()
 	if presses & PlayerInput.FLOP:
 		dummy.flop()
+	if presses & PlayerInput.USE:
+		# Does nothing with full hands.
+		dummy.fists.wind_up()
 	if dummy.obeys_host:
 		return
 	if presses & PlayerInput.INTERACT:
