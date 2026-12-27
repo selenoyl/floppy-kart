@@ -20,7 +20,6 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Accelerate / brake and reverse | W / S | Right / left trigger |
 | Steer | A / D | Left stick |
 | Hop / drift | Space, hold while turning | A |
-| Soccer: jump, and again in the air to dodge | Space, without steering | A |
 | Run | WASD | Left stick |
 | Look around on foot | Mouse | Right stick |
 | Jump | Space | A |
