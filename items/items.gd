@@ -101,6 +101,11 @@ const ROCKET_POWER := 1.0
 const SHELL_POWER := 1.25
 const GUN_RELOAD := 0.09
 const CANNON_RELOAD := 1.7
+## The gun of a humvee never runs out, but gets this much hotter with each shot.
+## At 1 it stops until it has cooled down all the way.
+const HEAT_A_SHOT := 0.021
+const COOLS := 0.4
+const COOLS_AFTER := 0.3
 const CANNON_RECOIL := 3.5
 const SPREAD := 0.012
 const MOST_SHOT_SOUNDS := 10
@@ -152,6 +157,7 @@ class Thing:
 	var hits := []
 	## Dropped guns: shots left in it, or -1 when it is full.
 	var ammo := -1
+	var loaded := -1
 	## Other PCs only: where the host has it.
 	var place := Vector3.ZERO
 	var yaw := 0.0
@@ -263,6 +269,7 @@ func _physics_process(delta: float) -> void:
 		rope.age += delta
 		_run_rope(rope, delta)
 	_run_leaps(delta)
+	_cool_guns(delta)
 	for driver: Variant in _peppered.keys():
 		_peppered[driver] -= PEPPER_WEARS_OFF * delta
 		if _peppered[driver] <= 0.0 or not is_instance_valid(driver) or driver.kart == null:
@@ -377,10 +384,14 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 	if has_turret(dummy) and dummy.swing_held and (dummy.item == Item.Kind.NONE or Weapon.is_gun(dummy.item)):
 		_fire_turret(dummy)
 	if Weapon.is_gun(dummy.item):
+		if _level.has_magazines:
+			_run_magazine(dummy, delta)
 		if dummy.item in Weapon.AUTOMATIC and dummy.swing_held:
 			_shoot(dummy)
 	else:
 		_ammo.erase(dummy)
+		_magazines.erase(dummy)
+		dummy.is_loading = false
 	if dummy.is_jetting:
 		dummy.item_left -= delta
 		if dummy.item_left <= 0.0 or dummy.kart:
@@ -430,7 +441,10 @@ func _drop(dummy: Dummy) -> void:
 	thing.speed = dummy.torso.linear_velocity * 0.3 + Vector3.UP * 4.0
 	if Weapon.is_gun(dummy.item):
 		thing.ammo = _ammo.get(dummy, -1)
+		if _magazines.has(dummy):
+			thing.loaded = _magazines[dummy].shots
 	_ammo.erase(dummy)
+	_magazines.erase(dummy)
 	dummy.item = Item.Kind.NONE
 
 
@@ -469,7 +483,7 @@ func _add_thing(kind: Item.Kind, at: Vector3, is_dropped := false) -> Thing:
 func _place_thing(thing: Thing, at: Vector3) -> void:
 	var is_puddle := thing.kind == Item.Kind.GREASE and not thing.is_dropped
 	thing.node = (Item.PUDDLE if is_puddle else Item.MODELS[thing.kind]).instantiate()
-	Welder.weld_alike(thing.node)
+	Welder.weld_alike(thing.node, Weapon.loose_parts(thing.kind))
 	if thing.kind == Item.Kind.BOWLING and not thing.is_dropped:
 		thing.node.scale = Vector3.ONE * BOWLING_SIZE / 0.28
 	thing.place = at
@@ -825,9 +839,12 @@ func _run_thing(thing: Thing, delta: float) -> void:
 			var taker := _who_touches(thing.node.global_position, RACK_REACH if thing.is_racked else DROP_REACH, _who_can_take())
 			if taker:
 				_ammo.erase(taker)
+				_magazines.erase(taker)
 				taker.item = thing.kind
 				if thing.ammo > 0:
 					_ammo[taker] = thing.ammo
+					if thing.loaded >= 0 and _level.has_magazines:
+						_magazine_of(taker).shots = thing.loaded
 					_tell_ammo(taker)
 			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
 				_remove_thing(thing)
@@ -1296,9 +1313,90 @@ func _run_pie(pie: Thing, delta: float) -> void:
 #endregion
 #region Guns
 
+class Magazine:
+	var gun: Item.Kind
+	var shots: int
+	## Seconds until the new one is in.
+	var left := 0.0
+
+
+## Host only: what is in the gun of each, where the level has magazines.
+var _magazines := {}
+
+
+## Shots in a gun that nobody has used yet, all together.
+func full(kind: Item.Kind) -> int:
+	return (Weapon.POUCH if _level.has_magazines else Weapon.AMMO).get(kind, 0)
+
+
+func _shots_left(dummy: Dummy) -> int:
+	return _ammo.get(dummy, full(dummy.item))
+
+
+func _magazine_of(dummy: Dummy) -> Magazine:
+	var magazine: Magazine = _magazines.get(dummy)
+	if magazine == null or magazine.gun != dummy.item:
+		magazine = Magazine.new()
+		magazine.gun = dummy.item
+		magazine.shots = mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy))
+		_magazines[dummy] = magazine
+	return magazine
+
+
+## Starts putting in a new magazine, if there is any use in that. Returns whether
+## there are magazines here at all.
+func reload(dummy: Dummy) -> bool:
+	if not is_host or not _level.has_magazines or not Weapon.is_gun(dummy.item) or has_turret(dummy):
+		return false
+	var magazine := _magazine_of(dummy)
+	if magazine.left <= 0.0 and magazine.shots < mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy)) and _can_load(dummy):
+		magazine.left = Weapon.MAGAZINE_SECONDS[dummy.item]
+		dummy.is_loading = true
+	return true
+
+
+## Robots do so when nobody is about.
+func top_up(dummy: Dummy) -> void:
+	if _level.has_magazines and Weapon.is_gun(dummy.item) and _magazine_of(dummy).shots * 2 < Weapon.MAGAZINE[dummy.item]:
+		reload(dummy)
+
+
+## Back to a gun nobody has used.
+func fill(dummy: Dummy) -> void:
+	_ammo.erase(dummy)
+	_magazines.erase(dummy)
+	if Weapon.is_gun(dummy.item):
+		_ammo[dummy] = full(dummy.item)
+		_tell_ammo(dummy)
+
+
+func _can_load(dummy: Dummy) -> bool:
+	return dummy.state in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] and not dummy.is_wrapped
+
+
+func _run_magazine(dummy: Dummy, delta: float) -> void:
+	var magazine := _magazine_of(dummy)
+	if magazine.left > 0.0:
+		if not _can_load(dummy):
+			magazine.left = 0.0
+		else:
+			magazine.left -= delta
+			if magazine.left <= 0.0:
+				magazine.shots = mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy))
+				_ammo[dummy] = _shots_left(dummy)
+				_tell_ammo(dummy)
+	elif magazine.shots <= 0:
+		reload(dummy)
+	dummy.is_loading = magazine.left > 0.0
+
+
 func _shoot(dummy: Dummy) -> void:
 	if has_turret(dummy):
 		return
+	if _level.has_magazines:
+		var magazine := _magazine_of(dummy)
+		if magazine.left > 0.0 or magazine.shots <= 0:
+			return
 	if dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] or dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
 	_reloads[dummy] = Weapon.RELOAD[dummy.item]
@@ -1310,12 +1408,17 @@ func _shoot(dummy: Dummy) -> void:
 	else:
 		var ahead := way_of(dummy)
 		from = dummy.global_position + Vector3.UP * 0.95 + ahead * 0.35 + ahead.cross(Vector3.UP).normalized() * 0.3
+		if aims_well and _level.has_magazines:
+			# From in front of the eyes.
+			from = dummy.global_position + Vector3.UP * 1.4 + ahead * 0.35
 	var way := _way_to_shoot(dummy, from, kind)
 	from += way * (0.75 if dummy.kart else 0.4)
 	if kind == Weapon.Shot.BULLET:
 		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6))
 	if not _level.has_endless_ammo:
-		_ammo[dummy] = _ammo.get(dummy, Weapon.AMMO[dummy.item]) - 1
+		_ammo[dummy] = _shots_left(dummy) - 1
+		if _level.has_magazines:
+			_magazine_of(dummy).shots -= 1
 		_tell_ammo(dummy)
 		if _ammo[dummy] <= 0:
 			dummy.item = Item.Kind.NONE
@@ -1328,20 +1431,25 @@ func _shoot(dummy: Dummy) -> void:
 ## are full, unless someone dropped them after shooting.
 var my_ammo := 0
 var my_gun := Item.Kind.NONE
+## Of those, in the magazine.
+var my_loaded := 0
 
 
 func _tell_ammo(dummy: Dummy) -> void:
+	var loaded := _magazine_of(dummy).shots if _level.has_magazines else 0
 	if dummy == _level.player:
 		my_ammo = _ammo[dummy]
 		my_gun = dummy.item
+		my_loaded = loaded
 	elif _level.sync and _level.sync.id_of(dummy) > 1:
-		_hear_ammo.rpc_id(_level.sync.id_of(dummy), dummy.item, _ammo[dummy])
+		_hear_ammo.rpc_id(_level.sync.id_of(dummy), dummy.item, _ammo[dummy], loaded)
 
 
 @rpc("authority", "reliable")
-func _hear_ammo(gun: Item.Kind, left: int) -> void:
+func _hear_ammo(gun: Item.Kind, left: int, loaded: int) -> void:
 	my_gun = gun
 	my_ammo = left
+	my_loaded = loaded
 
 
 func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void:
@@ -1356,12 +1464,65 @@ static func has_turret(dummy: Dummy) -> bool:
 	return dummy.state == Dummy.State.DRIVING and dummy.kart.barrel != null
 
 
+class Heat:
+	var share := 0.0
+	var is_over := false
+	var since_shot := 0.0
+
+
+## Host only: how hot the gun on each kart is.
+var _heats := {}
+## The same for the one whoever plays on this PC sits at.
+var my_heat := 0.0
+var is_my_gun_over := false
+var _until_heat_told := 0.0
+
+
+func _cool_guns(delta: float) -> void:
+	_until_heat_told -= delta
+	var tells := _until_heat_told <= 0.0
+	if tells:
+		_until_heat_told = 0.1
+	for kart: Variant in _heats.keys():
+		if not is_instance_valid(kart):
+			_heats.erase(kart)
+			continue
+		var heat: Heat = _heats[kart]
+		heat.since_shot += delta
+		if heat.since_shot > COOLS_AFTER:
+			heat.share = maxf(heat.share - COOLS * delta, 0.0)
+		if heat.share == 0.0:
+			heat.is_over = false
+		var driver: Dummy = kart.driver
+		if driver == null:
+			continue
+		if driver == _level.player:
+			_hear_heat(heat.share, heat.is_over)
+		elif tells and _level.sync and _level.sync.id_of(driver) > 1:
+			_hear_heat.rpc_id(_level.sync.id_of(driver), heat.share, heat.is_over)
+
+
+@rpc("authority", "unreliable_ordered")
+func _hear_heat(share: float, is_over: bool) -> void:
+	if is_over and not is_my_gun_over:
+		_level.player.item_view.sizzle()
+	my_heat = share
+	is_my_gun_over = is_over
+
+
 ## The gun on top of a humvee, or a tank's.
 func _fire_turret(dummy: Dummy) -> void:
 	if dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
 	var kart := dummy.kart
 	var is_cannon := kart.stats.gun == KartStats.Gun.CANNON
+	if not is_cannon:
+		var heat: Heat = _heats.get_or_add(kart, Heat.new())
+		if heat.is_over:
+			return
+		heat.since_shot = 0.0
+		heat.share = minf(heat.share + HEAT_A_SHOT, 1.0)
+		heat.is_over = heat.share == 1.0
 	_reloads[dummy] = CANNON_RELOAD if is_cannon else GUN_RELOAD
 	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.BULLET
 	var from := kart.muzzle()

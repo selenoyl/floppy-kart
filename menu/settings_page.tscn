@@ -136,9 +136,18 @@ custom_minimum_size = Vector2(104, 0)
 horizontal_alignment = 2
 text = "Auto"
 
-[node name="Fps" type="CheckButton" parent="."]
+[node name="Picture" type="HBoxContainer" parent="."]
 layout_mode = 2
-text = "Show frames per second"
+
+[node name="MotionBlur" type="CheckButton" parent="Picture"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Motion blur"
+
+[node name="Fps" type="CheckButton" parent="Picture"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show FPS"
 
 [node name="Direct3D" type="CheckButton" parent="."]
 layout_mode = 2

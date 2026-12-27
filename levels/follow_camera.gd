@@ -19,6 +19,8 @@ const LOOK_BACK_SECONDS := 1.6
 const ARM_SECONDS := 0.22
 const ZOOM_SECONDS := 0.13
 const ZOOMED_DISTANCE := 1.5
+## Behind the gun of a humvee or a tank, aiming only brings things a bit closer.
+const TURRET_ZOOM := 0.68
 ## Seen from a big thing, the gun looks back to the front later.
 const TURRET_LOOK_BACK_SECONDS := 4.0
 const SHAKE_REACH := 45.0
@@ -62,6 +64,8 @@ const LETS_GO_TO := 2.4
 ## over is better seen from outside.
 static var uses_eyes := true
 const EYES := Vector3(0.0, 0.26, -0.14)
+## Added to the usual view from in there.
+const EYES_WIDER := 11.0
 
 var yaw := 0.0
 ## Where the kart points, the last time that could be told.
@@ -95,6 +99,7 @@ var _was_in_kart := false
 ## How far the mouse is dragged back for a shot at pool or golf.
 var pull := 0.0
 var _blend := 1.0
+var _blur: PanBlur
 var _blend_from := Transform3D.IDENTITY
 
 
@@ -107,6 +112,8 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_blur = PanBlur.new()
+		add_child(_blur)
 	snap.call_deferred()
 
 
@@ -130,7 +137,7 @@ func _has_eyes() -> bool:
 
 
 func is_first_person() -> bool:
-	return uses_eyes and _has_eyes() and target.kart == null and target.state in [Dummy.State.ON_FOOT, Dummy.State.GETTING_UP]
+	return uses_eyes and _has_eyes() and target == owner.player and target.kart == null and target.state in [Dummy.State.ON_FOOT, Dummy.State.GETTING_UP]
 
 
 ## Which way to shoot to hit what is in the middle of the screen. Shots know
@@ -156,7 +163,16 @@ func is_armed() -> bool:
 
 
 func is_scoped() -> bool:
-	return target.is_aiming() and target.item == Item.Kind.SNIPER and _zoom > 0.6
+	return target.is_aiming() and target.item == Item.Kind.SNIPER and _zoom > (0.95 if is_first_person() else 0.6)
+
+
+func _is_turret_aimed() -> bool:
+	return target.kart != null and target.kart.barrel != null and target.grab_held and target.state == Dummy.State.DRIVING
+
+
+## Looking down the sights of the gun itself, so nothing else has to mark the middle.
+func is_down_the_sights() -> bool:
+	return is_first_person() and target.is_aiming() and _zoom > 0.4
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -179,11 +195,22 @@ func _look_with_stick(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_follow(delta)
+	if _blur:
+		var size := get_viewport().get_visible_rect().size
+		_blur.follow(global_basis if current else Basis.IDENTITY, fov, size.x / size.y)
+
+
+func _follow(delta: float) -> void:
+	if _has_eyes():
+		target.looks_out = is_first_person()
+		target.item_view.is_at_eye = _zoom if target.looks_out and Weapon.is_gun(target.item) else 0.0
+		target.item_view.is_scoped = target.looks_out and is_scoped()
 	if not target.fists.is_pulling:
 		pull = 0.0
 	var in_kart := target.kart != null
 	_armed = move_toward(_armed, 1.0 if is_armed() else 0.0, delta / ARM_SECONDS)
-	_zoom = move_toward(_zoom, 1.0 if target.is_aiming() else 0.0, delta / ZOOM_SECONDS)
+	_zoom = move_toward(_zoom, 1.0 if target.is_aiming() or _is_turret_aimed() else 0.0, delta / ZOOM_SECONDS)
 	if in_kart != _was_in_kart:
 		_was_in_kart = in_kart
 		_blend = 0.0
@@ -271,6 +298,8 @@ func _process(delta: float) -> void:
 		return
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
+	if in_kart:
+		fov *= lerpf(1.0, TURRET_ZOOM, smoothstep(0.0, 1.0, _zoom))
 	# The view may lean over the table, but what it must not be cut off from is the head.
 	var from := _focus if in_kart else _walk_focus
 	var to := _focus + offset
@@ -294,11 +323,15 @@ func _look_out_of_eyes(delta: float) -> void:
 	var eyes := _walk_focus + Basis(Vector3.UP, yaw) * EYES
 	global_transform = Transform3D(Basis.from_euler(Vector3(_pitch, yaw, 0.0)), eyes)
 	_focus = _walk_focus
-	_base_fov = lerpf(_base_fov, normal_fov + 6.0, 1.0 - exp(-follow_speed * delta))
-	fov = lerpf(_base_fov, Weapon.ZOOMED_FOV.get(target.item, _base_fov), close)
+	_base_fov = lerpf(_base_fov, normal_fov + EYES_WIDER, 1.0 - exp(-follow_speed * delta))
+	# Through a scope, only once the gun is up.
+	if target.item == Item.Kind.SNIPER:
+		close = 1.0 if is_scoped() else close * 0.25
+	fov = lerpf(_base_fov, Weapon.SIGHTS_FOV.get(target.item, _base_fov), close)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
+	target.item_view.eye = global_transform
 	_shake_about(delta)
 
 

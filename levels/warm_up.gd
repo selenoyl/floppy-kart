@@ -53,7 +53,7 @@ func _ready() -> void:
 	var flights: Array = flight_camera.flights if flight_camera else []
 	var parts := _hide_level()
 	var steps := FRAMES + parts.size() + flights.size() * 2.0
-	var spots := [] if level is RaceTrack else level.look_spots()
+	var spots: Array = [] if level is RaceTrack else level.look_spots()
 	steps += spots.size() * WAYS
 	steps += ceili(looks.size() / float(AT_ONCE))
 	var step := 0
@@ -318,7 +318,7 @@ func _gather() -> void:
 			# graphics card.
 			var welded: Node3D = model.instantiate()
 			_things.add_child(welded)
-			Welder.weld_alike(welded)
+			Welder.weld_alike(welded, Weapon.loose_parts(maxi(Item.MODELS.find(model), 0) as Item.Kind))
 	var wheel := preload("res://karts/loose_wheel.tscn").instantiate()
 	wheel.set_script(null)
 	wheel.freeze = true

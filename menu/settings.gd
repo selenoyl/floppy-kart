@@ -29,6 +29,8 @@ static var rumbles := true
 static var fullscreen := false
 static var graphics := Graphics.Choice.AUTO
 static var shows_fps := false
+## The slightest bit, while the view turns.
+static var motion_blur := true
 ## Windows only: draws with Direct3D instead of OpenGL, from the next start on.
 ## Some graphics cards freeze or crash with one but not the other.
 static var direct3d := false
@@ -63,6 +65,7 @@ static func load_saved() -> void:
 	Graphics.auto_step = clampi(int(file.get_value("screen", "auto_step", -1)), -1, Graphics.HIGH)
 	Graphics.auto_floor = clampi(int(file.get_value("screen", "auto_floor", Graphics.LOWEST)), Graphics.LOWEST, Graphics.HIGH)
 	shows_fps = bool(file.get_value("screen", "fps", false))
+	motion_blur = bool(file.get_value("screen", "motion_blur", true))
 	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
@@ -88,6 +91,7 @@ static func save() -> void:
 	file.set_value("screen", "auto_step", Graphics.auto_step)
 	file.set_value("screen", "auto_floor", Graphics.auto_floor)
 	file.set_value("screen", "fps", shows_fps)
+	file.set_value("screen", "motion_blur", motion_blur)
 	file.set_value("screen", "direct3d", direct3d)
 	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)
@@ -128,9 +132,30 @@ static func use_direct3d(on: bool) -> void:
 	save()
 	if not keeps_changes:
 		return
+	_write_driver()
+
+
+static func _write_driver() -> void:
+	var on := direct3d
 	var file := ConfigFile.new()
 	file.set_value("rendering", "gl_compatibility/driver.windows", "opengl3_angle" if on else "opengl3")
+	# Direct3D takes seconds to prepare what OpenGL prepares at once, so that is
+	# kept for the next time. With OpenGL that can crash, see below.
+	file.set_value("rendering", "shader_compiler/shader_cache/enabled", on)
 	file.save(DRIVER_FILE)
+
+
+## Up to 0.34, Direct3D prepared everything anew each time. Returns whether the
+## game has to start again to stop doing that.
+static func keep_direct3d_shaders() -> bool:
+	if not direct3d or not keeps_changes or not can_use_direct3d():
+		return false
+	var file := ConfigFile.new()
+	if file.load(DRIVER_FILE) == OK and file.has_section_key("rendering", "shader_compiler/shader_cache/enabled"):
+		return false
+	_write_driver()
+	# If it can't be written, starting again would never end.
+	return file.load(DRIVER_FILE) == OK and file.has_section_key("rendering", "shader_compiler/shader_cache/enabled")
 
 
 static func can_use_direct3d() -> bool:
@@ -138,9 +163,9 @@ static func can_use_direct3d() -> bool:
 
 
 ## Versions up to 0.16 kept prepared shaders between games. Handing those back
-## can crash the graphics driver, so nothing is kept any more.
+## can crash the graphics driver, so with OpenGL nothing is kept any more.
 static func forget_old_shaders() -> void:
-	if keeps_changes and DirAccess.dir_exists_absolute(OLD_SHADERS):
+	if keeps_changes and not direct3d and DirAccess.dir_exists_absolute(OLD_SHADERS):
 		_remove(OLD_SHADERS)
 
 

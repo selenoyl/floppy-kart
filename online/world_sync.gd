@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 34
+const VERSION := 35
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -90,6 +90,8 @@ class DummyState:
 	## Which item is running, one bit each.
 	var item_flags: int
 	var is_jetting: bool
+	var is_loading: bool
+	var is_aiming: bool
 	var lost: int
 	var is_pied: bool
 	var place: Vector3
@@ -384,7 +386,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
-		out.put_u8(dummy.item | int(dummy.is_jetting) << 5)
+		out.put_u8(dummy.item | int(dummy.is_jetting) << 5 | int(dummy.is_loading) << 6 | int(dummy.is_aiming()) << 7)
 		out.put_u8(dummy.lost | int(dummy.is_blowing) << 4 | int(dummy.is_fizzing) << 5 | int(dummy.is_wrapped) << 6 | int(dummy.aims_back) << 7)
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
@@ -610,6 +612,8 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		var pocket := from.get_u8()
 		state.item = pocket & 31
 		state.is_jetting = pocket & 32
+		state.is_loading = pocket & 64
+		state.is_aiming = pocket & 128
 		var item_byte := from.get_u8()
 		state.item_flags = item_byte >> 4
 		state.lost = item_byte & 15
@@ -848,6 +852,8 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 func _show_items_of(dummy: Dummy, host: DummyState) -> void:
 	dummy.item = host.item as Item.Kind
 	dummy.is_jetting = host.is_jetting
+	dummy.is_loading = host.is_loading
+	dummy.aims_there = host.is_aiming
 	dummy.is_blowing = host.item_flags & 1
 	dummy.is_fizzing = host.item_flags & 2
 	dummy.is_wrapped = host.item_flags & 4

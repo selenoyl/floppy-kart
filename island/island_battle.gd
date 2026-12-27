@@ -57,6 +57,7 @@ func _enter_tree() -> void:
 		rule = online.rule
 	spare_gun = Item.Kind.RIFLE
 	has_first_person = true
+	has_magazines = true
 	shell = IslandShell.new()
 	add_child(shell)
 	move_child(shell, 0)
@@ -150,7 +151,7 @@ func is_out(dummy: Dummy) -> bool:
 	return there != null and there.back_in >= 0.0
 
 
-## No buttons before the start, after the end or in between lives.
+## No buttons before the start, after the end or while down.
 func is_done(dummy: Dummy) -> bool:
 	return not game.is_on() or is_out(dummy)
 
@@ -178,6 +179,8 @@ func _run_losses(delta: float) -> void:
 		if there.back_in >= 0.0:
 			# Stays down until then.
 			dummy._limp_seconds = 99.0
+			if there.is_gone():
+				continue
 			there.back_in -= delta
 			if there.back_in < 0.0:
 				there.back_in = -1.0
@@ -189,8 +192,7 @@ func _run_losses(delta: float) -> void:
 			if is_at_sea:
 				dummy.go_limp(Vector3.UP * 3.0)
 				items.happen(Items.Event.POP, Vector3(dummy.global_position.x, 0.2, dummy.global_position.z))
-			game.note_loss(dummy, is_at_sea)
-			there.back_in = BACK_SECONDS
+			there.back_in = BACK_SECONDS if game.note_loss(dummy, is_at_sea) else FlagMatch.GONE
 
 
 func _bring_back(there: FlagMatch.Player) -> void:
@@ -200,6 +202,7 @@ func _bring_back(there: FlagMatch.Player) -> void:
 	there.dummy.lost = 0
 	there.dummy.place_at(start_of(there.team, _next_start), 0.0 if there.team == 0 else PI)
 	there.dummy.item = spare_gun
+	items.fill(there.dummy)
 	_safe[there.dummy] = SAFE_SECONDS
 
 
@@ -211,6 +214,7 @@ func _hand_out_spare(dummy: Dummy, delta: float) -> void:
 	_empty_for[dummy] = _empty_for.get(dummy, 0.0) + delta
 	if _empty_for[dummy] > SPARE_SECONDS:
 		dummy.item = spare_gun
+		items.fill(dummy)
 
 #endregion
 #region Who plays
@@ -353,7 +357,7 @@ func _start_match() -> void:
 		if _karts[i].driver:
 			_karts[i].driver.leave_world()
 		_park(i)
-	game.start(_pick_teams(), Tracks.lives(online.laps if online else Settings.laps))
+	game.start(_pick_teams(), Tracks.tickets(online.laps if online else Settings.laps))
 	for there in game.players:
 		_bring_back(there)
 
@@ -417,7 +421,42 @@ func press(dummy: Dummy, presses: int) -> void:
 		if multiplayer.is_server():
 			raid.call_in(dummy)
 		presses &= ~PlayerInput.INTERACT
-	super(dummy, presses)
+	# That button shows the scores here.
+	super(dummy, presses & ~PlayerInput.NEXT_KART)
+
+
+## Out for good, all that is left is to watch the rest of the team.
+func _watch_mates() -> void:
+	var mine := game.player_of(player)
+	var camera: FollowCamera = $FollowCamera
+	if mine == null or not mine.is_gone() or not game.is_on():
+		if camera.target != player:
+			camera.target = player
+			camera.snap()
+		return
+	var standing: Array[Dummy] = []
+	for there in game.players:
+		if there.team == mine.team and there.back_in < 0.0 and is_instance_valid(there.dummy):
+			standing.append(there.dummy)
+	if standing.is_empty():
+		return
+	var by := 0
+	if not is_menu_open():
+		by = int(Input.is_action_just_pressed("steer_right")) - int(Input.is_action_just_pressed("steer_left"))
+	var now := standing.find(camera.target)
+	if now < 0 or by != 0 and standing.size() > 1:
+		camera.target = standing[posmod(now + by, standing.size()) if now >= 0 else 0]
+		camera.snap()
+
+
+func is_menu_open() -> bool:
+	return not player.get_node("PlayerInput").is_listening
+
+
+## Whoever is watched instead, or null.
+func watched() -> FlagMatch.Player:
+	var target: Dummy = $FollowCamera.target
+	return game.player_of(target) if target != player else null
 
 
 func _is_at_radio(dummy: Dummy) -> bool:
@@ -443,6 +482,7 @@ func _process(delta: float) -> void:
 	if _was_out and not is_out_now:
 		$FollowCamera.snap.call_deferred()
 	_was_out = is_out_now
+	_watch_mates()
 
 
 func _physics_process(delta: float) -> void:

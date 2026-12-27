@@ -7,15 +7,15 @@ extends Node
 const SECONDS_BETWEEN_PLANS := 0.7
 const SECONDS_BETWEEN_LOOKS := 0.25
 const SIGHT := 58.0
-const SHOOTS_FROM := 52.0
+const SHOOTS_FROM := 42.0
 const HOLDS_AT := Vector2(8.0, 19.0)
-const HOLDS_FOR := 3.5
+const HOLDS_FOR := 3.0
 const HELPS_FROM := 60.0
 ## How far off the first shots at someone are, in radians, and the later ones.
-const ERROR := Vector2(0.075, 0.022)
+const ERROR := Vector2(0.095, 0.042)
 const SETTLES_IN := 1.6
 const BURST := Vector2(0.45, 1.0)
-const REST := Vector2(0.35, 1.0)
+const REST := Vector2(0.7, 1.7)
 const FAR_ENOUGH := 1.3
 const DRIVES_FROM := 13.0
 const DRIVE_CHANCE := 0.45
@@ -119,6 +119,11 @@ func _is_guard(me: FlagMatch.Player) -> bool:
 	return number % 4 == 2
 
 
+## Every other one runs for the flag and shoots on the way, whoever is there.
+func _is_runner(me: FlagMatch.Player) -> bool:
+	return me.slot % 2 == 0 and not _is_guard(me)
+
+
 #region Where to go
 
 func _plan(me: FlagMatch.Player) -> void:
@@ -180,7 +185,7 @@ func _walk(me: FlagMatch.Player, delta: float) -> void:
 		if left.length() > 0.7:
 			way = left.normalized()
 	# In a fight they hold their ground, but not with the flag or right next to it.
-	if _foe and _seen_for < HOLDS_FOR and not battle.game.carries(me) and _dummy.global_position.distance_to(battle.game.flags[1 - me.team].at) > 14.0:
+	if _foe and _seen_for < HOLDS_FOR and not _is_runner(me) and not battle.game.carries(me) and _dummy.global_position.distance_to(battle.game.flags[1 - me.team].at) > 14.0:
 		var gap := _foe.global_position - _dummy.global_position
 		if gap.length() < HOLDS_AT.y:
 			_strafe -= delta
@@ -279,6 +284,8 @@ func _can_see(eye: Vector3, them: Dummy) -> bool:
 
 func _shoot(delta: float) -> void:
 	var is_gunner := Items.has_turret(_dummy)
+	if (_foe == null or not is_instance_valid(_foe)) and not is_gunner:
+		battle.items.top_up(_dummy)
 	if _foe == null or not is_instance_valid(_foe) or not is_gunner and not Weapon.is_gun(_dummy.item):
 		if _dummy.state == Dummy.State.DRIVING:
 			_dummy.follows_aim = true

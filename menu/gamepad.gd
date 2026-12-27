@@ -96,7 +96,7 @@ static func _is_direction(event: InputEvent) -> bool:
 ## A tip for the loading screen, with the names of the buttons on a controller.
 static func tip(text: String) -> String:
 	if is_used:
-		for change: Array in [["Right click", "RB"], ["right click", "RB"], ["Hold S ", "Hold LT "], ["left click", "X"]]:
+		for change: Array in [["Right click", "RB"], ["right click", "RB"], ["Hold S ", "Hold LT "], ["left click", "X"], ["with R ", "with Back "]]:
 			text = text.replace(change[0], change[1])
 	return text
 

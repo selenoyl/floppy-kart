@@ -78,7 +78,36 @@ size = Vector3(0.05, 0.14, 0.06)
 
 [sub_resource type="BoxMesh" id="s12"]
 material = SubResource("s1")
-size = Vector3(0.03, 0.12, 0.05)
+size = Vector3(0.13, 0.02, 0.03)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = SubResource("s1")
+size = Vector3(0.014, 0.09, 0.014)
+
+[sub_resource type="StandardMaterial3D" id="s14"]
+albedo_color = Color(1, 0.42, 0.08, 1)
+metallic = 0
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="s15"]
+material = SubResource("s1")
+size = Vector3(0.076, 0.01, 0.012)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = SubResource("s1")
+size = Vector3(0.076, 0.01, 0.012)
+
+[sub_resource type="BoxMesh" id="s17"]
+material = SubResource("s1")
+size = Vector3(0.01, 0.076, 0.012)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = SubResource("s1")
+size = Vector3(0.01, 0.076, 0.012)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = SubResource("s14")
+size = Vector3(0.008, 0.03, 0.008)
 
 [node name="Bazooka" type="Node3D"]
 
@@ -114,6 +143,30 @@ mesh = SubResource("s10")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -0.28)
 mesh = SubResource("s11")
 
-[node name="Sight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.14, -0.2)
+[node name="AimArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0.07, -0.2)
 mesh = SubResource("s12")
+
+[node name="AimStalk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.11, -0.2)
+mesh = SubResource("s13")
+
+[node name="AimT" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.218, -0.2)
+mesh = SubResource("s15")
+
+[node name="AimB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.152, -0.2)
+mesh = SubResource("s16")
+
+[node name="AimL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.233, 0.185, -0.2)
+mesh = SubResource("s17")
+
+[node name="AimR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.167, 0.185, -0.2)
+mesh = SubResource("s18")
+
+[node name="AimPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.169, -0.2)
+mesh = SubResource("s19")

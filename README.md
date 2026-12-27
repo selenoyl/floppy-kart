@@ -44,7 +44,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Crash Island: first person, or over the shoulder | C | Right stick click |
 | Crash Island: use the radio in the bunker | E | X |
 
-**Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show frames per second** tells how fast it goes.
+**Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show FPS** tells how fast it goes.
 
 ## Race
 
@@ -216,7 +216,7 @@ whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crate
 
 ## Crash Island
 
-Two teams, two flags and a pile of lives. `island/flag_match.gd` is the referee, `island/island_battle.gd`
+Two teams, two flags and a pile of tickets. `island/flag_match.gd` is the referee, `island/island_battle.gd`
 the level, and `island/island_shell.gd` builds everything on the island. Robots think in
 `island/flag_brain.gd` and find their way with `island/island_map.gd`.
 
@@ -361,7 +361,7 @@ The icon is drawn in `tools/icon.svg`. `icon.png` and `icon.ico` are made from i
 
 ## When it crashes
 
-After a crash the game offers to draw with Direct3D instead of OpenGL (also in Settings). `logs/crashes.txt` in the
+After a crash the game offers to draw with Direct3D instead of OpenGL (also in Settings). `tools/check_release/run.sh GODOT FOLDER` loads every script and map with the release engine, which turns down things the editor lets through; run it before sending a build out. `logs/crashes.txt` in the
 game's own folder (`%APPDATA%\Godot\app_userdata\Floppy Kart` on Windows) says which map it was on, and
 `logs/stuck.txt` what it was doing if it froze. While another window is in front, the game draws less, and a race alone pauses (`menu/away.gd`). Prepared shaders aren't kept between games on purpose: handing old ones
 back to the driver was the likely cause of crashes up to 0.16.

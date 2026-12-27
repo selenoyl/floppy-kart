@@ -232,7 +232,7 @@ text = "X, then hold X, right stick back"
 [node name="Cell21" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-text = "Flip a tipped kart"
+text = "Flip a tipped kart, or reload"
 
 [node name="Cell22" type="Label" parent="List"]
 layout_mode = 2
@@ -247,7 +247,7 @@ text = "Back"
 [node name="Cell24" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-text = "Change kart before the race"
+text = "Change kart before a race, or hold for scores"
 
 [node name="Cell25" type="Label" parent="List"]
 layout_mode = 2

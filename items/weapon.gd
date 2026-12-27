@@ -20,6 +20,34 @@ const LONG: Array[Item.Kind] = [Item.Kind.RIFLE, Item.Kind.BAZOOKA, Item.Kind.SN
 ## How far the view zooms in when aiming, in degrees.
 const ZOOMED_FOV := {Item.Kind.BLUNDERBUSS: 54.0, Item.Kind.TENNIS: 50.0, Item.Kind.RIFLE: 42.0, Item.Kind.BAZOOKA: 50.0, Item.Kind.SNIPER: 13.0}
 
+## Where the level has magazines (see Level): shots in one, how many there are
+## all together, and how long putting in a new one takes.
+const MAGAZINE := {Item.Kind.BLUNDERBUSS: 2, Item.Kind.TENNIS: 30, Item.Kind.RIFLE: 30, Item.Kind.BAZOOKA: 1, Item.Kind.SNIPER: 5}
+const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFLE: 150, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 20}
+const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4}
+## What comes off a gun when it is loaded, and from where it goes back on.
+const LOADS := {
+	Item.Kind.RIFLE: ["Magazine"], Item.Kind.BAZOOKA: ["Rocket", "Nose"],
+	Item.Kind.TENNIS: ["Ball0", "Ball1", "Ball2", "Ball3"],
+}
+const LOADS_FROM := {
+	Item.Kind.RIFLE: Vector3(0, -0.45, 0.05), Item.Kind.BAZOOKA: Vector3(0, 0, -0.5), Item.Kind.TENNIS: Vector3(0, 0.45, 0),
+}
+## Where the right hand goes on each model, and the left one on the long ones.
+const HANDLES := {
+	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
+	Item.Kind.RIFLE: Vector3(0, -0.13, 0.12), Item.Kind.BAZOOKA: Vector3(0, -0.16, 0.05), Item.Kind.SNIPER: Vector3(0, -0.12, 0.2),
+}
+const GRIPS := {Item.Kind.RIFLE: Vector3(0, -0.1, -0.22), Item.Kind.BAZOOKA: Vector3(0, -0.14, -0.28), Item.Kind.SNIPER: Vector3(0, -0.08, -0.22)}
+## Where the eye goes to look down the sights, and how far the view then closes in.
+const SIGHTS := {
+	Item.Kind.BLUNDERBUSS: Vector3(0, 0.26, 0.36), Item.Kind.TENNIS: Vector3(-0.23, 0.175, 0.46),
+	Item.Kind.RIFLE: Vector3(0, 0.138, 0.36), Item.Kind.BAZOOKA: Vector3(-0.2, 0.185, 0.25), Item.Kind.SNIPER: Vector3(0, 0.14, 0.3),
+}
+const SIGHTS_FOV := {Item.Kind.BLUNDERBUSS: 60.0, Item.Kind.TENNIS: 58.0, Item.Kind.RIFLE: 52.0, Item.Kind.BAZOOKA: 56.0, Item.Kind.SNIPER: 13.0}
+## Seen from outside, the gun is on the shoulder, not in the middle of the face.
+const SHOULDERED := Vector3(0.1, -0.05, 0.0)
+
 enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL }
 
 const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG}
@@ -47,3 +75,15 @@ static func is_long(kind: Item.Kind) -> bool:
 
 static func is_gun(kind: Item.Kind) -> bool:
 	return kind in RELOAD
+
+
+## The place of a gun with its sights in front of this eye.
+static func at_eye(kind: Item.Kind, eye: Transform3D) -> Transform3D:
+	return Transform3D(eye.basis, eye * -(SIGHTS[kind] as Vector3))
+
+
+## The parts that come off, as paths. The same everywhere, as models share meshes.
+static func loose_parts(kind: Item.Kind) -> Array[String]:
+	var paths: Array[String] = []
+	paths.assign(LOADS.get(kind, []))
+	return paths

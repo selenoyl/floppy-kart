@@ -20,6 +20,8 @@ var online: Online
 var is_show := false
 ## Guns run dry out on the tracks.
 var has_endless_ammo := false
+## Guns have to be reloaded.
+var has_magazines := false
 ## What crates hold here now and then, besides the usual.
 var crate_extras: Array[Item.Kind] = []
 ## Set by a house rule: the only thing crates hold.
@@ -51,6 +53,7 @@ var _last_shown := Item.Kind.NONE
 @onready var _item_slot: Panel = $HUD/Item
 @onready var _item_icon: TextureRect = $HUD/Item/Icon
 @onready var _ammo_label: Label = $HUD/Item/Ammo
+@onready var _spare_label: Label = $HUD/Item/Spare
 @onready var _pie: PieSplat = $HUD/Pie
 @onready var _online_label: Label = $HUD/Online
 
@@ -179,11 +182,14 @@ func _show_item() -> void:
 		# How many are left in a used one may have been told already.
 		if items.my_gun != kind:
 			items.my_gun = kind
-			items.my_ammo = Weapon.AMMO.get(kind, 0)
+			items.my_ammo = items.full(kind)
+			items.my_loaded = Weapon.MAGAZINE.get(kind, 0)
 	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
-	_ammo_label.text = str(items.my_ammo)
+	_ammo_label.text = str(items.my_loaded if has_magazines else items.my_ammo)
+	_spare_label.visible = _ammo_label.visible and has_magazines and not player.is_loading
+	_spare_label.text = "/ %d" % (items.my_ammo - items.my_loaded)
 	# Nearly out.
-	var is_low := Weapon.is_gun(kind) and items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25)
+	var is_low := Weapon.is_gun(kind) and (items.my_loaded <= ceili(Weapon.MAGAZINE[kind] * 0.25) if has_magazines else items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25))
 	_ammo_label.add_theme_color_override("font_color", PROGRESS_ENDS.lightened(0.2) if is_low else Color.WHITE)
 
 
@@ -361,7 +367,7 @@ func press(dummy: Dummy, presses: int) -> void:
 			items.use(dummy, dummy.kart != null and dummy.kart.throttle < -0.1)
 	if presses & PlayerInput.DROP:
 		items.drop(dummy)
-	if presses & PlayerInput.RESET:
+	if presses & PlayerInput.RESET and not (dummy.kart == null and items.reload(dummy)):
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats not in MOTOR_POOL:
 		# With := here the level scripts fail to load, as they need each other.

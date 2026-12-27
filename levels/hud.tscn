@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://levels/tuning_panel.gd" id="e0"]
 [ext_resource type="Script" path="res://levels/pie_splat.gd" id="e1"]
 [ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e2"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e3"]
 
 [sub_resource type="StyleBoxFlat" id="s0"]
 bg_color = Color(0.05, 0.06, 0.08, 0.65)
@@ -127,3 +128,20 @@ theme_override_colors/font_outline_color = Color(0.07, 0.08, 0.11, 1)
 theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("e2")
 theme_override_font_sizes/font_size = 38
+
+[node name="Spare" type="Label" parent="Item"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -52.0
+offset_right = 110.0
+offset_bottom = -2.0
+horizontal_alignment = 0
+vertical_alignment = 2
+theme_override_colors/font_outline_color = Color(0.07, 0.08, 0.11, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("e3")
+theme_override_font_sizes/font_size = 26

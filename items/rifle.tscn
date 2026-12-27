@@ -59,6 +59,22 @@ size = Vector3(0.03, 0.03, 0.34)
 material = SubResource("s0")
 size = Vector3(0.02, 0.07, 0.03)
 
+[sub_resource type="BoxMesh" id="s12"]
+material = SubResource("s2")
+size = Vector3(0.01, 0.026, 0.01)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = SubResource("s0")
+size = Vector3(0.012, 0.05, 0.02)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = SubResource("s0")
+size = Vector3(0.012, 0.05, 0.02)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = SubResource("s0")
+size = Vector3(0.056, 0.012, 0.02)
+
 [node name="Rifle" type="Node3D"]
 
 [node name="Body" type="MeshInstance3D" parent="."]
@@ -94,5 +110,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("s10")
 
 [node name="Sight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.44)
 mesh = SubResource("s11")
+
+[node name="Bead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127, -0.44)
+mesh = SubResource("s12")
+
+[node name="RearL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.115, 0.13)
+mesh = SubResource("s13")
+
+[node name="RearR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.115, 0.13)
+mesh = SubResource("s14")
+
+[node name="RearFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.097, 0.13)
+mesh = SubResource("s15")

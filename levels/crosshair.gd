@@ -38,9 +38,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var middle := size / 2.0
 	var is_scoped := _camera.is_scoped()
+	if level.player.is_loading:
+		draw_arc(middle, 24.0, 0.0, TAU, 40, INK, 7.0, true)
+		draw_arc(middle, 24.0, -PI / 2.0, -PI / 2.0 + TAU * level.player.item_view.loading(), 40, LIGHT, 3.5, true)
 	if is_scoped:
 		_draw_scope(middle)
-	else:
+	elif not _camera.is_down_the_sights():
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			draw_line(middle + way * (GAP - 1.5), middle + way * (GAP + ARM + 1.5), INK, 5.0)
 			draw_line(middle + way * GAP, middle + way * (GAP + ARM), LIGHT, 2.5)
@@ -54,10 +57,22 @@ func _draw() -> void:
 			var at := _camera.unproject_position(point)
 			draw_arc(at, 15.0, 0.0, TAU, 32, INK, 5.0, true)
 			draw_arc(at, 15.0, 0.0, TAU, 32, LIGHT, 2.5, true)
+	if kart and kart.barrel and kart.stats.gun != KartStats.Gun.CANNON and level.items.my_heat > 0.01:
+		_draw_heat(middle + Vector2(0, 52), level.items.my_heat, level.items.is_my_gun_over)
 	if _marked > 0.0:
 		for way: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			draw_line(middle + way * 9.0, middle + way * 20.0, INK, 7.0)
 			draw_line(middle + way * 10.0, middle + way * 19.0, HIT, 3.5)
+
+
+## Yellow, then red, and blinking while the gun is too hot to shoot.
+func _draw_heat(at: Vector2, share: float, is_over: bool) -> void:
+	var half := Vector2(62.0, 5.0)
+	draw_rect(Rect2(at - half - Vector2.ONE * 3.0, half * 2.0 + Vector2.ONE * 6.0), INK)
+	var color := Color(1.0, 0.82, 0.2).lerp(HIT, smoothstep(0.45, 0.9, share))
+	if is_over:
+		color = HIT if Time.get_ticks_msec() % 300 < 170 else LIGHT
+	draw_rect(Rect2(at - half, Vector2(half.x * 2.0 * share, half.y * 2.0)), color)
 
 
 func _draw_scope(middle: Vector2) -> void:

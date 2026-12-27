@@ -71,6 +71,11 @@ func _init() -> void:
 	_grow_things()
 
 
+## See Welder.
+func loose_parts() -> Array[Node3D]:
+	return [radio_lamp]
+
+
 #region Pieces
 
 func _paint(color: Color, roughness := 0.9) -> StandardMaterial3D:
@@ -98,6 +103,8 @@ func _show(mesh: Mesh, place: Transform3D, paint: Material) -> MeshInstance3D:
 	shown.transform = place
 	shown.material_override = paint
 	add_child(shown)
+	# So that it gets welded together with the rest. See Welder.
+	shown.owner = self
 	return shown
 
 
@@ -366,8 +373,8 @@ func _build_base(team: int) -> void:
 	_solid(stand, _place(foot + Vector3.UP * (STAND_HEIGHT - 0.3) / 2.0))
 	for wing: float in [-1.0, 1.0]:
 		_hut(IslandGround.on(wing * 14.0, end + side * 13.0), to_middle)
-		_bags(Vector3(wing * 5.2, 0, end - side * 12.0), -wing * side * 0.25, 5.6)
-		_bags(Vector3(wing * 12.5, 0, end - side * 8.5), -wing * side * 0.75, 4.2)
+		# Clear of the roads, and of what parks here.
+		_bags(Vector3(wing * 17.5, 0, end - side * 8.0), -wing * side * 0.75, 4.2)
 		_crate(IslandGround.on(wing * 8.6, end + side * 6.0), wing * 0.2)
 		_crate(IslandGround.on(wing * 9.9, end + side * 6.9), wing * 0.5, 1.0)
 		_barrel(IslandGround.on(wing * 18.6, end + side * 9.0, 0.02))
@@ -376,6 +383,7 @@ func _build_base(team: int) -> void:
 		parking.append([_place(IslandGround.on(wing * 12.5, end + side * 1.0, 0.95), to_middle), Level.MOTOR_POOL[0]])
 		parking.append([_place(IslandGround.on(wing * 6.4, end - side * 5.0, 0.6), to_middle), null])
 	parking.append([_place(IslandGround.on(0, end + side * 9.0, 1.2), to_middle), Level.MOTOR_POOL[1]])
+	_bags(Vector3(0, 0, end - side * 14.5), 0.0, 4.2)
 	_build_sign(IslandGround.on(0, end + side * 16.0), to_middle, SoccerMatch.TEAMS[team], color)
 
 
@@ -408,9 +416,9 @@ func _build_cover(side: float) -> void:
 		_bags(Vector3(x * 13.5, 0, side * 27.0), 0.0, 3.5)
 		_bags(Vector3(x * 33.0, 0, side * 26.0), x * side * 0.2, 4.2)
 		_crate(IslandGround.on(x * 32.0, side * 40.0), x * 0.4)
-		_crate(IslandGround.on(x * 8.0, side * 57.0), x * 0.2)
+		_crate(IslandGround.on(x * 5.0, side * 55.0), x * 0.2)
 	_barrel(IslandGround.on(14.5, side * 33.0, 0.02))
-	_barrel(IslandGround.on(-9.4, side * 57.6, 0.02))
+	_barrel(IslandGround.on(-3.6, side * 55.6, 0.02))
 	_crate(IslandGround.on(33.2, side * 41.2), 0.9, 1.0)
 
 #endregion

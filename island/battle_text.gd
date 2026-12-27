@@ -1,6 +1,6 @@
 class_name BattleText
 extends CanvasLayer
-## Everything written on the screen during the battle: captures, lives and the
+## Everything written on the screen during the battle: captures, tickets and the
 ## clock at the top, who got whom on the right, where the flags are, and the
 ## lists at the end.
 
@@ -13,7 +13,7 @@ const EDGE := 58.0
 var battle: IslandBattle
 
 var _scores: Array[Label] = []
-var _lives: Array[Label] = []
+var _tickets: Array[Label] = []
 var _clock := Label.new()
 var _big := Label.new()
 var _small := Label.new()
@@ -54,19 +54,24 @@ class FlagMarks extends Control:
 				var way := Vector2(back.x, -back.y if back.z < 0.0 else absf(back.y) + 0.3 * absf(back.z)).normalized()
 				var reach := middle - Vector2.ONE * EDGE
 				spot = middle + way * minf(reach.x / maxf(absf(way.x), 0.001), reach.y / maxf(absf(way.y), 0.001))
-			var color := SoccerMatch.COLORS[flag.team]
+			# Out of the way of the sights.
+			var there := 1.0
+			if battle.player.is_aiming():
+				there = lerpf(0.12, 1.0, smoothstep(40.0, 130.0, spot.distance_to(middle)))
+			var seen := Color(1.0, 1.0, 1.0, there)
+			var color := SoccerMatch.COLORS[flag.team] * seen
 			var is_busy := flag.place != FlagMatch.Place.HOME
 			var big := 1.0 + (0.12 * sin(Time.get_ticks_msec() * 0.008) if is_busy else 0.0)
 			draw_set_transform(spot, 0.0, Vector2.ONE * big)
-			draw_circle(Vector2.ZERO, 17.0, Color(0.07, 0.08, 0.11, 0.75))
-			draw_line(Vector2(-6, -10), Vector2(-6, 11), Color(0.95, 0.93, 0.88), 2.5)
+			draw_circle(Vector2.ZERO, 17.0, Color(0.07, 0.08, 0.11, 0.75) * seen)
+			draw_line(Vector2(-6, -10), Vector2(-6, 11), Color(0.95, 0.93, 0.88) * seen, 2.5)
 			draw_colored_polygon(PackedVector2Array([Vector2(-5, -10), Vector2(10, -5), Vector2(-5, 1)]), color)
 			if is_busy:
 				draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 28, color, 3.0, true)
 			draw_set_transform(Vector2.ZERO)
 			var far := "%d m" % roundi(battle.player.global_position.distance_to(flag.at))
-			draw_string_outline(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, 5, SoccerText.DARK)
-			draw_string(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, Color.WHITE)
+			draw_string_outline(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, 5, SoccerText.DARK * seen)
+			draw_string(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, seen)
 
 
 func _ready() -> void:
@@ -107,10 +112,10 @@ func _ready() -> void:
 		team.text = SoccerMatch.TEAMS[i / 2].trim_prefix("The ")
 		_write(team, 24, 6)
 		names.add_child(team)
-		var lives := Label.new()
-		_write(lives, 17, 5)
-		names.add_child(lives)
-		_lives.append(lives)
+		var tickets := Label.new()
+		_write(tickets, 17, 5)
+		names.add_child(tickets)
+		_tickets.append(tickets)
 		var score := Label.new()
 		score.text = "0"
 		score.custom_minimum_size.x = 34.0
@@ -165,11 +170,10 @@ func _on_changed() -> void:
 		if _scores[team].text != str(game.score[team]):
 			_scores[team].text = str(game.score[team])
 			_pop(_scores[team], 1.8)
-		_lives[team].text = "%d %s" % [game.lives[team], "life" if game.lives[team] == 1 else "lives"]
+		_tickets[team].text = "%d %s" % [game.tickets[team], "ticket" if game.tickets[team] == 1 else "tickets"] if game.tickets[team] > 0 or not game.is_on() else "%d standing" % game.left_of(team)
 	var is_over := game.phase == FlagMatch.Phase.RESULTS
-	if is_over and not _results.visible:
+	if _results.visible or is_over:
 		_list_players()
-	_results.visible = is_over
 
 
 func _process(delta: float) -> void:
@@ -179,6 +183,11 @@ func _process(delta: float) -> void:
 	if game.is_on() and not _was_on:
 		_since_go = 0.0
 	_was_on = game.is_on()
+	# At the end, and for as long as its button is held.
+	var shows := game.phase == FlagMatch.Phase.RESULTS or game.is_on() and Input.is_action_pressed("next_kart") and not battle.is_menu_open()
+	if shows and not _results.visible:
+		_list_players()
+	_results.visible = shows
 	var left := ceili(game.time_left)
 	_clock.text = "%d:%02d" % [left / 60, left % 60]
 	_clock.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2) if left <= 30 else Color.WHITE)
@@ -206,7 +215,7 @@ func _big_text(game: FlagMatch) -> String:
 			if _since_go < GO_SECONDS:
 				return "GO!"
 			var mine := game.player_of(battle.player)
-			if mine and mine.back_in >= 0.0:
+			if mine and mine.back_in >= 0.0 and not mine.is_gone():
 				return str(maxi(ceili(mine.back_in), 1))
 		FlagMatch.Phase.RESULTS:
 			var won := game.winner()
@@ -222,6 +231,9 @@ func _small_text(game: FlagMatch) -> String:
 		FlagMatch.Phase.PLAYING:
 			if _told_for > 0.0:
 				return _told
+			var watched := battle.watched()
+			if watched:
+				return "Watching %s" % _name_of(watched)
 	return ""
 
 
@@ -248,6 +260,8 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 		FlagMatch.News.CAPTURED:
 			_tell("Point for the %s!" % _team(by.team), by.team)
 			battle.get_node("Cheer").play()
+		FlagMatch.News.LAST_STAND:
+			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:
 			_tell("%s called in an air raid" % _name_of(by), by.team)
 
@@ -323,7 +337,7 @@ func _list_players() -> void:
 		var there := battle.game.players.filter(func(who: FlagMatch.Player) -> bool: return who.team == team)
 		there.sort_custom(func(a: FlagMatch.Player, b: FlagMatch.Player) -> bool: return [a.captures, a.hits, -a.losses] > [b.captures, b.hits, -b.losses])
 		var size := 23 if there.size() <= 6 else 18
-		for heading: String in [SoccerMatch.TEAMS[team], "Flags", "Hits", "Lives lost"]:
+		for heading: String in [SoccerMatch.TEAMS[team], "Flags", "Hits", "Losses"]:
 			_cell(grid, heading, size, SoccerMatch.COLORS[team].lightened(0.35))
 		for who: FlagMatch.Player in there:
 			var color := Color(1.0, 0.82, 0.2) if who.dummy == battle.player else Color.WHITE

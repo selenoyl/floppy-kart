@@ -30,6 +30,10 @@ var _scenes := {}
 
 func _ready() -> void:
 	Settings.load_saved()
+	if Settings.keep_direct3d_shaders():
+		OS.set_restart_on_exit(true)
+		get_tree().quit()
+		return
 	Wallet.load_saved()
 	Feats.load_saved()
 	Trophies.load_saved()

@@ -1,6 +1,6 @@
 class_name FlagMatch
 extends Node
-## The referee on the island: teams, flags, lives, the clock and who won. The
+## The referee on the island: teams, flags, tickets, the clock and who won. The
 ## host's is the real one, and tells everyone else.
 
 signal changed
@@ -9,12 +9,14 @@ signal heard(news: News, by: Player, victim: Player)
 
 enum Phase { WAITING, READY, PLAYING, RESULTS }
 enum Place { HOME, CARRIED, DROPPED }
-enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, DROPPED, RETURNED, CAPTURED, RAID }
+enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, DROPPED, RETURNED, CAPTURED, RAID, LAST_STAND }
 
 const READY_SECONDS := 4.0
 const RESULTS_SECONDS := 16.0
 const PLAY_SECONDS := 8.0 * 60.0
 const TO_WIN := 3
+## Never coming back, as there was no ticket left.
+const GONE := 9999.0
 const DROPPED_SECONDS := 25.0
 const REACH := 1.7
 const KART_REACH := 3.4
@@ -39,6 +41,9 @@ class Player:
 	## Until they are back, or below 0.
 	var back_in := -1.0
 
+	func is_gone() -> bool:
+		return back_in >= GONE
+
 class Flag:
 	var team: int
 	var place := Place.HOME
@@ -53,7 +58,7 @@ var phase := Phase.WAITING
 var clock := 0.0
 var time_left := PLAY_SECONDS
 var score: Array[int] = [0, 0]
-var lives: Array[int] = [0, 0]
+var tickets: Array[int] = [0, 0]
 var players: Array[Player] = []
 var flags: Array[Flag] = []
 
@@ -96,18 +101,33 @@ func carries(player: Player) -> bool:
 	return flags[1 - player.team].carrier == player
 
 
+## Those who are standing, or have paid a ticket to be soon.
+func left_of(team: int) -> int:
+	var count := 0
+	for player in players:
+		count += int(player.team == team and not player.is_gone())
+	return count
+
+
+## Being out of tickets is not the end, as long as anyone is left.
+func _is_wiped_out(team: int) -> bool:
+	return tickets[team] <= 0 and left_of(team) == 0
+
+
 func winner() -> int:
 	for team in 2:
-		if score[team] >= TO_WIN or lives[1 - team] <= 0:
+		if score[team] >= TO_WIN:
 			return team
+	if _is_wiped_out(0) != _is_wiped_out(1):
+		return 1 if _is_wiped_out(0) else 0
 	if score[0] != score[1]:
 		return 0 if score[0] > score[1] else 1
-	return DRAW if lives[0] == lives[1] else 0 if lives[0] > lives[1] else 1
+	return DRAW if tickets[0] == tickets[1] else 0 if tickets[0] > tickets[1] else 1
 
 
 #region Host
 
-func start(with: Array[Player], lives_each: int) -> void:
+func start(with: Array[Player], tickets_each: int) -> void:
 	players = with
 	score = [0, 0]
 	time_left = PLAY_SECONDS
@@ -116,8 +136,8 @@ func start(with: Array[Player], lives_each: int) -> void:
 	for player in players:
 		sizes[player.team] += 1
 	# A smaller team doesn't get fewer.
-	var each_side := lives_each * maxi(sizes.max(), 1)
-	lives = [each_side, each_side]
+	var each_side := tickets_each * maxi(sizes.max(), 1)
+	tickets = [each_side, each_side]
 	for flag in flags:
 		_send_home(flag)
 	clock = READY_SECONDS
@@ -132,13 +152,15 @@ func note_hit(by: Dummy, victim: Dummy) -> void:
 		hurt.hit_at = _played
 
 
-## Costs the team a life.
-func note_loss(dummy: Dummy, at_sea := false) -> void:
+## Costs the team a ticket. Returns whether there was one, to come back with.
+func note_loss(dummy: Dummy, at_sea := false) -> bool:
 	var player := player_of(dummy)
 	if player == null or phase != Phase.PLAYING:
-		return
+		return true
 	player.losses += 1
-	lives[player.team] = maxi(lives[player.team] - 1, 0)
+	var comes_back := tickets[player.team] > 0
+	if comes_back:
+		tickets[player.team] -= 1
 	var by: Player = player.hit_by if _played - player.hit_at < BLAME_SECONDS else null
 	player.hit_by = null
 	if by and by not in players:
@@ -147,7 +169,10 @@ func note_loss(dummy: Dummy, at_sea := false) -> void:
 		by.hits += 1
 		get_tree().call_group("feats", "credit", by.dummy, "island_hits")
 	tell(News.WRECKED if by else News.LOST_AT_SEA if at_sea else News.FELL_APART, by, player)
+	if comes_back and tickets[player.team] == 0:
+		tell(News.LAST_STAND, null, null, player.team)
 	_tell_everyone()
+	return comes_back
 
 
 ## Someone took over a robot's place, or left.
@@ -181,7 +206,7 @@ func _physics_process(delta: float) -> void:
 		Phase.PLAYING:
 			for flag in flags:
 				_run_flag(flag, delta)
-			if time_left == 0.0 or score.max() >= TO_WIN or lives.min() <= 0:
+			if time_left == 0.0 or score.max() >= TO_WIN or _is_wiped_out(0) or _is_wiped_out(1):
 				clock = RESULTS_SECONDS
 				_go_to(Phase.RESULTS)
 		Phase.RESULTS:
@@ -293,7 +318,7 @@ func _tell_everyone() -> void:
 	var carriers := PackedInt32Array([flags[0].carrier.id if flags[0].carrier else 0, flags[1].carrier.id if flags[1].carrier else 0])
 	for id: int in battle.sync.people():
 		if id != 1:
-			_take_news.rpc_id(id, phase, clock, time_left, score, lives, places, carriers, rows)
+			_take_news.rpc_id(id, phase, clock, time_left, score, tickets, places, carriers, rows)
 
 #endregion
 
@@ -308,12 +333,12 @@ func _hear(news: News, by: int, victim: int, team: int) -> void:
 
 
 @rpc("authority", "reliable")
-func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_score: Array[int], new_lives: Array[int], places: PackedFloat32Array, carriers: PackedInt32Array, rows: PackedInt32Array) -> void:
+func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_score: Array[int], new_tickets: Array[int], places: PackedFloat32Array, carriers: PackedInt32Array, rows: PackedInt32Array) -> void:
 	phase = new_phase
 	clock = new_clock
 	time_left = new_time
 	score = new_score
-	lives = new_lives
+	tickets = new_tickets
 	var there := {}
 	for i in range(0, rows.size(), 7):
 		var player := player_with(rows[i])

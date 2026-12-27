@@ -150,6 +150,21 @@ var uniform := Color.TRANSPARENT:
 				DummySkin.put_on(self)
 
 ## Not when looking out of it.
+## Putting a new magazine in.
+var is_loading := false
+## Aiming on another PC.
+var aims_there := false
+## The player looks out of these eyes.
+var looks_out := false
+## How far the arms have the gun up at the eyes, and how they are turned for that.
+var _raised := 0.0
+var _reaches := {}
+const RAISE_SECONDS := 0.15
+const UPPER_ARM := 0.27
+const LOWER_ARM := 0.3
+
+@onready var item_view: Node3D = get_node_or_null("Parts/Torso/ItemView")
+
 var shows_head := true:
 	set(value):
 		if value != shows_head:
@@ -701,6 +716,7 @@ func _turn_head(delta: float) -> void:
 func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	_wobble(velocity, delta)
 	_turn_head(delta)
+	_raised = 0.0 if is_sitting() else move_toward(_raised, 1.0 if is_aiming() else 0.0, delta / RAISE_SECONDS)
 	if is_sitting():
 		_pose(_bendy.follow(_sitting_angles(), delta, false), global_transform.translated(Vector3.UP * STOOL_LIFT), false)
 		return
@@ -718,6 +734,10 @@ func _pose_on_foot(on_floor: bool, delta: float) -> void:
 		if Weapon.is_long(item) and not lost & ARM_L:
 			angles["ArmL"] = Vector3(1.35 - _lean.x + up, 0, 0.55)
 			angles["ForearmL"] = Vector3(0.15, 0, 0)
+			if is_loading:
+				# Down for a new one, and back up.
+				var down := sin(clampf(item_view.loading() / 0.62, 0.0, 1.0) * PI)
+				angles["ArmL"] = angles["ArmL"].lerp(Vector3(0.1, 0, -0.1), down)
 	elif grab_held:
 		_raise_arms(angles, 1.5)
 	elif item == Item.Kind.LID and fists.mode == Fists.Mode.IDLE:
@@ -775,7 +795,7 @@ func gun_pitch() -> float:
 
 ## Looking down the barrel instead of grabbing things.
 func is_aiming() -> bool:
-	return grab_held and state == State.ON_FOOT and Weapon.is_gun(item) and held == null
+	return (aims_there if is_puppet else grab_held) and state == State.ON_FOOT and Weapon.is_gun(item) and held == null and not is_loading
 
 
 ## Whether there is nothing to stop a punch.
@@ -1696,9 +1716,42 @@ func _pose(angles: Dictionary, base: Transform3D, snaps := true) -> void:
 	var turned := {"": Transform3D.IDENTITY}
 	for part: String in PARENTS:
 		var pivot: Vector3 = _pivots[part]
-		var turn := Transform3D(Basis.from_euler(angles[part]), pivot).translated_local(-pivot)
+		var way := Basis.from_euler(angles[part])
+		if _raised > 0.0 and state == State.ON_FOOT:
+			if part == "ArmL" or part == "ArmR":
+				_reach_for_gun(part.right(1), base * turned["Torso"], pivot)
+			if part in _reaches:
+				way = way.slerp(_reaches[part], smoothstep(0.0, 1.0, _raised))
+		var turn := Transform3D(way, pivot).translated_local(-pivot)
 		turned[part] = turned[PARENTS[part]] * turn
 		_parts[part].global_transform = base * turned[part] * _rest[part]
+
+
+## Works out how to bend an arm so that its hand is on a gun held up to the eyes.
+func _reach_for_gun(side: String, body: Transform3D, shoulder: Vector3) -> void:
+	_reaches.erase("Arm" + side)
+	_reaches.erase("Forearm" + side)
+	if not Weapon.is_gun(item) or side == "L" and (not Weapon.is_long(item) or lost & ARM_L):
+		return
+	var facing := Basis.looking_at(Items.way_of(self)) * Basis(Vector3.RIGHT, gun_pitch())
+	var eye: Vector3 = _parts["Torso"].global_position + Vector3.UP * 0.4 + Basis(Vector3.UP, facing.get_euler().y) * FollowCamera.EYES
+	var gun := Weapon.at_eye(item, Transform3D(facing, eye))
+	if not looks_out and Weapon.SIGHTS[item].x == 0.0:
+		gun = gun.translated_local(Weapon.SHOULDERED)
+	var hand: Vector3 = Weapon.HANDLES[item] if side == "R" else Weapon.GRIPS[item]
+	var gap := body.affine_inverse() * (gun * hand) - shoulder
+	var reach := clampf(gap.length(), 0.12, UPPER_ARM + LOWER_ARM - 0.005)
+	var bend := acos(clampf((reach * reach - UPPER_ARM * UPPER_ARM - LOWER_ARM * LOWER_ARM) / (2.0 * UPPER_ARM * LOWER_ARM), -1.0, 1.0))
+	# Turns the bent arm to where the hand has to be, with the elbow hanging down.
+	var bent := Vector3(0.0, -UPPER_ARM - LOWER_ARM * cos(bend), -LOWER_ARM * sin(bend)).normalized()
+	var elbow := Vector3(0.35 if side == "R" else -0.35, -1.0, 0.0)
+	_reaches["Arm" + side] = _frame(gap.normalized(), elbow) * _frame(bent, Vector3.DOWN).transposed()
+	_reaches["Forearm" + side] = Basis(Vector3.RIGHT, bend)
+
+
+static func _frame(along: Vector3, beside: Vector3) -> Basis:
+	var across := along.cross(beside).normalized()
+	return Basis(along, across, along.cross(across))
 
 
 func _reset_interpolation() -> void:

@@ -50,13 +50,13 @@ static func has_match(which: int) -> bool:
 	return which == SOCCER or which == ISLAND
 
 
-## Laps, minutes for soccer or lives on the island, which take the same setting.
+## Laps, minutes for soccer or tickets on the island, which take the same setting.
 static func length_name(which: int) -> String:
-	return "Minutes" if which == SOCCER else "Lives" if which == ISLAND else "Laps"
+	return "Minutes" if which == SOCCER else "Tickets (per person)" if which == ISLAND else "Laps"
 
 
 static func length_of(which: int, laps: int) -> int:
-	return SoccerArena.minutes(laps) if which == SOCCER else lives(laps) if which == ISLAND else laps
+	return SoccerArena.minutes(laps) if which == SOCCER else tickets(laps) if which == ISLAND else laps
 
 
 ## Whether robots come along.
@@ -118,7 +118,7 @@ static func some_after(last: int, can_go: Callable) -> Array[int]:
 
 
 ## Each, on the island. Here and not there, or the scripts go round in circles.
-static func lives(laps: int) -> int:
+static func tickets(laps: int) -> int:
 	return laps + 2
 
 

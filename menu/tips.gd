@@ -70,6 +70,7 @@ const ALL: Array[String] = [
 	"On Crash Island, the radio in the bunker calls in planes when its light is green.",
 	"Carrying the flag? You only score while your own is home.",
 	"On Crash Island, press C to see through your dummy's eyes or over its shoulder.",
+	"On Crash Island guns have magazines. Reload with R before you turn the corner.",
 	"In the Stunt Bowl, do one stunt right after another. Each more multiplies your points.",
 	"In the Stunt Bowl, drifts score too. Long ones are worth much more than short ones.",
 	"In the Stunt Bowl you can drive right up the walls. There is a deck on top.",

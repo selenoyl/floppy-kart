@@ -36,6 +36,8 @@ func _ready() -> void:
 	var now := "Direct3D" if Settings.direct3d else "OpenGL"
 	var other := "OpenGL" if Settings.direct3d else "Direct3D"
 	words.text = "Floppy Kart didn't close properly last time. If it wasn't you who closed it, try drawing with %s instead of %s. You can change it back in the settings." % [other, now]
+	if not Settings.direct3d:
+		words.text += " It takes a while to load the first time."
 	column.add_child(words)
 	var change := _add_button(column, "Restart with %s" % other)
 	change.pressed.connect(_change)
