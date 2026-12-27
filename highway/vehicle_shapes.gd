@@ -3,7 +3,7 @@ class_name VehicleShapes
 ## face the way karts do. Paint sits in the corners of the mesh, for
 ## paint.gdshader: corners without alpha take the color of their own car.
 
-enum Part { PLAIN, HEADLIGHT, TAIL_LIGHT, DRIVER, SIGN, SIGN_BACK }
+enum Part { PLAIN, HEADLIGHT, TAIL_LIGHT, WINDOW, SIGN, SIGN_BACK }
 
 const OWN := Color(1, 1, 1, 0)
 const GLASS := Color(0.012, 0.022, 0.05)
@@ -11,13 +11,15 @@ const RUBBER := Color(0.01, 0.012, 0.022)
 const DARK := Color(0.028, 0.032, 0.05)
 const CHROME := Color(0.62, 0.64, 0.66)
 const WHITE := Color(0.86, 0.86, 0.83)
-const SKIN := Color(0.95, 0.72, 0.1)
 const LAMP := Color(1.0, 0.93, 0.74)
 const RED_LAMP := Color(0.95, 0.06, 0.03)
 const AMBER := Color(1.0, 0.5, 0.05)
 const WHEEL_SIDES := 12
 
 var _tool := SurfaceTool.new()
+## Whose head is behind the glass that is being made, and how big it is.
+var _head := Vector3.INF
+var _head_size := 0.2
 
 
 func _init() -> void:
@@ -161,7 +163,10 @@ func _cabin(middle: float, long: float, top_long: float, wide: float, low: float
 	var shrink := Vector2(0.86, top_long / long)
 	var size := Vector3(wide, high - low, long)
 	var at := Vector3(0, (low + high) / 2.0, middle)
+	_head = Vector3(-wide * 0.2, lerpf(low, high, 0.52), middle - top_long * 0.18)
+	_head_size = 0.18
 	_box(at, size, GLASS, shrink)
+	_head = Vector3.INF
 	_box(Vector3(0, high + 0.02, middle), Vector3(wide * 0.88, 0.06, top_long * 1.03), OWN)
 	# Posts between the windows.
 	for side: float in [-1.0, 1.0]:
@@ -169,38 +174,19 @@ func _cabin(middle: float, long: float, top_long: float, wide: float, low: float
 		var slant := (long - top_long) / 2.0
 		for end: float in [-1.0, 1.0]:
 			_bar(Vector3(side * wide * 0.495, low, middle + end * long * 0.495), Vector3(side * wide * 0.43, high, middle + end * (long * 0.495 - slant)), 0.09, OWN)
-	_driver(Vector3(-wide * 0.2, lerpf(low, high, 0.55), middle - long / 2.0 + (long - top_long) * 0.26), 0.17)
 
 
 ## A plane of glass that leans back by so many metres, with somebody behind it.
 func _windshield(at: Vector3, size: Vector2, lean: float) -> void:
 	var x := size.x / 2.0
 	var y := size.y / 2.0
+	_head = at + Vector3(-size.x * 0.24, -0.04, 0.55)
+	_head_size = minf(size.y * 0.26, 0.26)
 	_quad([
 		at + Vector3(x, -y, -lean / 2.0), at + Vector3(x, y, lean / 2.0),
 		at + Vector3(-x, y, lean / 2.0), at + Vector3(-x, -y, -lean / 2.0),
 	], GLASS, 0.15, Part.PLAIN)
-	_driver(at + Vector3(-size.x * 0.24, -0.08, 0.02), minf(size.y * 0.24, 0.26))
-
-
-## A round yellow face and two black eyes, half through the glass.
-func _driver(at: Vector3, size: float) -> void:
-	_ball(at, Vector3(size, size * 1.12, size * 0.6), SKIN)
-	for side: float in [-1.0, 1.0]:
-		_ball(at + Vector3(side * size * 0.4, size * 0.2, -size * 0.52), Vector3.ONE * size * 0.17, RUBBER)
-
-
-func _ball(at: Vector3, size: Vector3, color: Color) -> void:
-	const ROUND := 8
-	const RINGS := 5
-	for i in RINGS:
-		for j in ROUND:
-			var spots: Array[Vector3] = []
-			for step: Vector2 in [Vector2(j, i), Vector2(j + 1, i), Vector2(j + 1, i + 1), Vector2(j, i + 1)]:
-				var turn := step.x * TAU / ROUND
-				var down := step.y * PI / RINGS
-				spots.append(at + Vector3(sin(down) * cos(turn), cos(down), sin(down) * sin(turn)) * size)
-			_quad(spots, color, 0.6, Part.DRIVER, at)
+	_head = Vector3.INF
 
 
 func _lights(long: float, wide: float, high: float) -> void:
@@ -321,8 +307,14 @@ func _quad(spots: Array[Vector3], color: Color, gloss: float, part: Part, inside
 	for i: int in order:
 		_tool.set_normal(normal)
 		_tool.set_color(color)
-		_tool.set_uv(Vector2(part, gloss))
-		_tool.set_uv2(words[i] if has_words else Vector2.ZERO)
+		if color == GLASS and _head != Vector3.INF:
+			# Where this is, seen from the driver's head. The shader draws the driver.
+			var from_head := (spots[i] - _head) / _head_size
+			_tool.set_uv(Vector2(Part.WINDOW, from_head.z))
+			_tool.set_uv2(Vector2(from_head.x, from_head.y))
+		else:
+			_tool.set_uv(Vector2(part, gloss))
+			_tool.set_uv2(words[i] if has_words else Vector2.ZERO)
 		_tool.add_vertex(spots[i])
 
 
