@@ -307,6 +307,7 @@ func _rebuild() -> void:
 		_add_strip(_outline(side, [
 			Vector2(edge, kerb_height), Vector2(edge, top), Vector2(outer, top), Vector2(outer, -THICKNESS),
 		]), wall_material, false, true)
+		_add_wall_ends(side, outer, top)
 		var inside := edge - 0.03
 		_add_lights(_outline(side, [Vector2(inside, top - 0.2), Vector2(inside, top - 0.08)]))
 		_add_bank(side, outer, top, false)
@@ -340,6 +341,37 @@ func _is_in_gap(slice: int) -> bool:
 	return has_jump() and _distances[slice] >= jump_from - 0.001 and _distances[slice] < jump_to - 0.001
 
 
+## Closes the walls where they stop and start again. Those at the jump are done by
+## _add_ends.
+func _add_wall_ends(side: float, outer: float, top: float) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var last := _slices.size() - 2
+	var has_any := false
+	var had_wall := _has_wall(last, side)
+	for i in last + 1:
+		var has_wall := _has_wall(i, side)
+		var is_at_jump := has_jump() and minf(absf(_distances[i] - jump_from), absf(_distances[i] - jump_to)) < 0.01
+		if has_wall != had_wall and not is_at_jump:
+			# Seen from the gap, from left to right.
+			var way := 1.0 if had_wall else -1.0
+			var sides := [side * outer, side * edge] if side * way > 0.0 else [side * edge, side * outer]
+			# Painted like the last bit of the wall it closes.
+			var paint := _distances[i] - way * WALL_THICKNESS
+			_add_piece(tool, i, [
+				_corner(i, Vector2(sides[0], -THICKNESS)), _corner(i, Vector2(sides[0], top)),
+				_corner(i, Vector2(sides[1], top)), _corner(i, Vector2(sides[1], -THICKNESS)),
+			], 0.0, 1.0, Vector2(paint - 0.2, paint + 0.2))
+			has_any = true
+		had_wall = has_wall
+	if has_any:
+		_finish_strip(tool, wall_material, _body)
+
+
+func _has_wall(slice: int, side: float) -> bool:
+	return not _is_in_gap(slice) and not is_open(_distances[slice], side)
+
+
 ## Closes the cut ends of the road at the jump, with a strip of lights on each.
 func _add_ends(outer: float, top: float) -> void:
 	if not has_jump():
@@ -353,7 +385,7 @@ func _add_ends(outer: float, top: float) -> void:
 		var way := 1.0 if at == jump_from else -1.0
 		var add := func(tool: SurfaceTool, left: float, right: float, low: float, high: float, out: float) -> void:
 			var corners: Array[Vector3] = []
-			for corner: Vector2 in [Vector2(left, low), Vector2(left, high), Vector2(right, high), Vector2(right, low)]:
+			for corner: Vector2 in [Vector2(right, low), Vector2(right, high), Vector2(left, high), Vector2(left, low)]:
 				corners.append(frame * Vector3(corner.x * way, corner.y, -out * way))
 			_add_piece(tool, 0, corners)
 		add.call(face, -outer, outer, -THICKNESS, 0.0, 0.0)
@@ -453,9 +485,9 @@ func _add_lights(outline: Array[Vector2]) -> void:
 	_body.add_child(mesh)
 
 
-func _add_piece(tool: SurfaceTool, slice: int, corners: Array[Vector3], left := 0.0, right := 1.0) -> void:
-	var from := _distances[slice]
-	var to := _distances[slice + 1]
+func _add_piece(tool: SurfaceTool, slice: int, corners: Array[Vector3], left := 0.0, right := 1.0, along := Vector2(_distances[slice], _distances[slice + 1])) -> void:
+	var from := along.x
+	var to := along.y
 	var spots: Array[Vector2] = [Vector2(left, from), Vector2(left, to), Vector2(right, to), Vector2(right, from)]
 	tool.set_normal((corners[1] - corners[0]).cross(corners[3] - corners[0]).normalized() * -1.0)
 	for corner: int in [0, 1, 2, 0, 2, 3]:
