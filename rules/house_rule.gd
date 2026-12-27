@@ -2,9 +2,9 @@ class_name HouseRule
 ## The twists a race can have. The host draws a few for the maps people can pick
 ## from. RuleKeeper makes them happen.
 
-enum Kind { NONE, LOW_GRAVITY, ICE, BIG_HEADS, BUMPERS, PIES, GOLD, TANKS, GLUED, WHEELS, FAST }
+enum Kind { NONE, LOW_GRAVITY, ICE, BIG_HEADS, BUMPERS, PIES, GOLD, HUMVEES, GLUED, WHEELS, FAST }
 
-const NAMES: Array[String] = ["", "Low gravity", "Black ice", "Big heads", "Bumper karts", "Pie fight", "Golden wheels", "Tank race",
+const NAMES: Array[String] = ["", "Low gravity", "Black ice", "Big heads", "Bumper karts", "Pie fight", "Golden wheels", "Humvees only",
 	"Superglued pairs", "Loose wheels", "Way too fast"]
 const COLOR := Color(1.0, 0.36, 0.3)
 ## How likely it is that there are any at all after a race.

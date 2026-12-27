@@ -10,6 +10,10 @@ var _music := Music.new()
 var _loading := LoadingScreen.new()
 var _next := NextMap.new()
 var _away := Away.new()
+var _standings := StandingsPage.new()
+var _podium: Podium
+## The Grand Prix of a player alone.
+var _cup: Cup
 var _graphics := Graphics.new()
 ## Goes up whenever something else is opened, so that a load in progress knows
 ## nobody is waiting for it any more.
@@ -28,10 +32,12 @@ func _ready() -> void:
 	Settings.load_saved()
 	Wallet.load_saved()
 	Feats.load_saved()
+	Trophies.load_saved()
 	Settings.apply_screen()
 	Settings.apply_sound()
 	add_child(_music)
 	add_child(_next)
+	add_child(_standings)
 	add_child(_loading)
 	add_child(FeatToast.new())
 	add_child(Watchdog.new())
@@ -63,6 +69,10 @@ func _ready() -> void:
 	_next.rules_switched.connect(_switch_rules)
 	_menu.rules_switched.connect(_switch_rules)
 	online.vote_changed.connect(_show_vote)
+	_menu.cup_picked.connect(_start_cup)
+	_standings.left.connect(back_to_menu)
+	_standings.go_on.connect(_go_on_with_cup)
+	online.standings_changed.connect(_show_standings)
 	online.started.connect(_start_level.bind(true))
 	online.joined_lobby.connect(_open_lobby)
 	online.lobby_changed.connect(_show_lobby)
@@ -92,7 +102,7 @@ func _highlight(button: BaseButton) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _next.visible:
+	if _next.visible or _standings.visible or _podium:
 		return
 	if event.is_action_pressed("pause") and _room:
 		if _menu.visible:
@@ -108,7 +118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Another window is in front. A race alone waits for the player.
 func _on_left() -> void:
-	if _level and not online.is_online() and not _pause.visible and not _next.visible and not _loading.visible:
+	if _level and not online.is_online() and not _pause.visible and not _next.visible and not _standings.visible and not _loading.visible:
 		_open_pause()
 		_away.keep_mouse_free()
 
@@ -116,6 +126,7 @@ func _on_left() -> void:
 ## Leaves any game and shows the start menu, with an explanation if needed.
 func back_to_menu(message := "") -> void:
 	online.leave()
+	_cup = null
 	_close_level()
 	if _backdrop:
 		_backdrop.free()
@@ -129,8 +140,69 @@ func back_to_menu(message := "") -> void:
 	_menu.open(message)
 
 
+## Alone or as the host.
+func _start_cup() -> void:
+	if online.is_online():
+		online.start_cup()
+		return
+	_cup = Cup.draw(Tracks.after_a_race().filter(Tracks.is_open))
+	Settings.robots = maxi(Settings.robots, Cup.LEAST_RACERS - 1)
+	_go_on_with_cup()
+
+
+func _go_on_with_cup() -> void:
+	if online.is_online():
+		online.start_round()
+	else:
+		_start_level(_cup.maps[_cup.done], false, _cup.rules[_cup.done])
+
+
+## After a race of a Grand Prix that isn't the last.
+func _show_standings() -> void:
+	if _level == null or _loading.visible:
+		return
+	if not _standings.visible:
+		_put_away_controls()
+	if online.is_online():
+		_standings.open(online.cup, multiplayer.get_unique_id(), online.is_host(), true)
+	else:
+		_standings.open(_cup, 1, true, false)
+
+
+func _open_podium(cup: Cup) -> void:
+	Watchdog.place = "podium"
+	_close_level()
+	_menu.hide()
+	_podium = Podium.new()
+	_podium.cup = cup
+	_podium.me = multiplayer.get_unique_id()
+	_podium.closes_by_itself = online.is_online()
+	_podium.closed.connect(_leave_podium, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+	if cup.place_of(_podium.me) == 1:
+		Trophies.win()
+	add_child(_podium)
+	Graphics.apply(get_tree())
+
+
+func _leave_podium() -> void:
+	if online.is_online():
+		_open_lobby()
+	else:
+		_close_level()
+		_start_level(Tracks.BREAK_ROOM, false)
+
+
 ## Alone, after a race.
 func _choose_next() -> void:
+	if _cup and _cup.is_over():
+		var cup := _cup
+		_cup = null
+		# The level is still busy when it says it is over.
+		_open_podium.call_deferred(cup)
+		return
+	if _cup:
+		_show_standings()
+		return
 	Watchdog.place = "picking the next map"
 	_put_away_controls()
 	_next.offers = HouseRule.draw(Tracks.after_a_race().filter(Tracks.is_open), _last_rule)
@@ -176,6 +248,10 @@ func _close_level() -> void:
 	_opened += 1
 	online.loading_changed.emit()
 	_next.close()
+	_standings.close()
+	if _podium:
+		_podium.free()
+		_podium = null
 	get_tree().paused = false
 	_pause.hide()
 	if _level:
@@ -197,6 +273,11 @@ func _host() -> void:
 
 func _open_lobby() -> void:
 	if not online.is_online():
+		return
+	if online.finished_cup:
+		var cup := online.finished_cup
+		online.finished_cup = null
+		_open_podium(cup)
 		return
 	_close_level()
 	_menu.open_lobby(online)
@@ -310,6 +391,7 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 		_level.online = online
 	if _level is RaceTrack:
 		_level.rule = _last_rule
+		_level.cup = null if with_others else _cup
 	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)
 	if _level is BreakRoom:
@@ -363,6 +445,8 @@ func _warm_up(level: Level) -> void:
 		Watchdog.place = level.scene_file_path
 		if online.is_voting:
 			_show_vote()
+		elif online.cup and online.cup.is_between():
+			_show_standings()
 
 
 ## Nobody gets to drive about while others still look at the loading screen.

@@ -5,7 +5,7 @@ extends Level
 
 signal race_over
 
-const TANK := preload("res://karts/stats/tank.tres")
+const HUMVEE := preload("res://karts/stats/humvee.tres")
 const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
 ## Races start by themselves once everyone from the lobby has loaded, or after
@@ -38,6 +38,8 @@ const COIN_HEIGHT := 0.9
 
 ## The twist of this race, if it has one. Set before adding the level.
 var rule: HouseRule.Kind = HouseRule.Kind.NONE
+## The Grand Prix this race is part of, if any. Guests have no say in it.
+var cup: Cup
 
 ## Runs everything that moves by itself here, the same for everyone.
 var time := 0.0
@@ -66,10 +68,11 @@ var _has_gone_on := false
 func _enter_tree() -> void:
 	if online:
 		rule = online.rule
+		cup = online.cup
 	for i in _grid_size():
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
-		kart.stats = TANK if rule == HouseRule.Kind.TANKS else garage[i % garage.size()]
+		kart.stats = HUMVEE if rule == HouseRule.Kind.HUMVEES else garage[i % garage.size()]
 		$Karts.add_child(kart)
 		_karts.append(kart)
 
@@ -88,6 +91,8 @@ func _ready() -> void:
 	items.road = _road
 	if online:
 		_race.points_so_far = online.points
+	if cup:
+		_race.points_so_far = cup.points
 	_race.laps = online.laps if online else Settings.laps
 	_race.changed.connect(_give_prize)
 	var ghosts := GhostStart.new()
@@ -201,7 +206,7 @@ func place_share(dummy: Dummy) -> float:
 
 ## A kart left behind by someone else goes back to being homemade.
 func give_own_kart(dummy: Dummy) -> void:
-	if dummy.kart == null or not multiplayer.is_server() or rule == HouseRule.Kind.TANKS or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
+	if dummy.kart == null or not multiplayer.is_server() or rule == HouseRule.Kind.HUMVEES or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
 		return
 	var bought := Showroom.ridden(dummy.look)
 	if bought != Showroom.HOMEMADE:
@@ -333,6 +338,8 @@ func _go_on() -> void:
 		return
 	_has_gone_on = true
 	_race.starts_in = -1.0
+	if cup:
+		cup.count(_race)
 	if online:
 		online.open_vote()
 	else:
@@ -362,6 +369,8 @@ func _add_robot(slot: int) -> void:
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
 	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.random())
+	if cup and cup.look_of_robot(slot) >= 0:
+		dummy.look = cup.look_of_robot(slot)
 	dummy.position = spot(slot)
 	_add_brain(dummy)
 	add_child(dummy, true)

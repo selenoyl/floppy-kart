@@ -16,6 +16,8 @@ signal map_picked(level: int)
 signal leave_lobby
 ## Settings.house_rules has just changed.
 signal rules_switched
+## A Grand Prix instead of a single race.
+signal cup_picked
 ## Puts the lobby page away and goes back to brawling.
 signal back_to_room
 
@@ -28,6 +30,8 @@ var _is_for_lobby := false
 var _last_picked := Tracks.LAB
 var _lobby_level := Tracks.LAB
 var _lobby_rules := CheckButton.new()
+var _lobby_cup := Button.new()
+var _cup := Button.new()
 
 @onready var _main: Control = %Main
 @onready var _where: LevelSelect = %Where
@@ -83,6 +87,18 @@ func _ready() -> void:
 		Settings.save()
 		rules_switched.emit())
 	%LobbyLapsRow.add_child(_lobby_rules)
+	var maps_row := HBoxContainer.new()
+	maps_row.add_theme_constant_override("separation", 12)
+	%PickMap.add_sibling(maps_row)
+	%PickMap.reparent(maps_row)
+	maps_row.add_child(_lobby_cup)
+	%PlayHere.add_sibling(_cup)
+	for button: Button in [%PickMap, _lobby_cup]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for button: Button in [_lobby_cup, _cup]:
+		button.text = "Grand Prix"
+		button.pressed.connect(cup_picked.emit)
+	_cup.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
@@ -146,7 +162,7 @@ func show_lobby(online: Online) -> void:
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(online.laps)
 	%LobbyLapsRow.visible = Tracks.has_race(online.level)
-	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace]:
+	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace, _lobby_cup]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
 	_lobby_rules.visible = is_host
@@ -193,6 +209,7 @@ func _open_carousel(maps: Array[int], which: int, button: String) -> void:
 	_show_page(_where, "")
 	_change_robots(0)
 	_change_laps(0)
+	_cup.visible = not _is_for_lobby
 	_where.open(maps, which, button)
 
 
