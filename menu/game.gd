@@ -33,6 +33,7 @@ func _ready() -> void:
 	Wallet.load_saved()
 	Feats.load_saved()
 	Trophies.load_saved()
+	Dares.load_saved()
 	Settings.apply_screen()
 	Settings.apply_sound()
 	add_child(_music)

@@ -154,6 +154,7 @@ static func load_saved() -> void:
 
 
 static func save() -> void:
+	Dares.save()
 	if not _is_changed or not Settings.keeps_changes:
 		return
 	var file := ConfigFile.new()
@@ -165,11 +166,13 @@ static func save() -> void:
 
 ## This many more of something.
 static func add(what: String, amount := 1.0) -> void:
+	Dares.note(what, amount, false)
 	_set_count(what, counts.get(what, 0.0) + amount)
 
 
 ## Remembers the most of something at one time.
 static func reach(what: String, amount: float) -> void:
+	Dares.note(what, amount, true)
 	if amount > counts.get(what, 0.0):
 		_set_count(what, amount)
 

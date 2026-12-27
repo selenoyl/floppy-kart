@@ -32,6 +32,7 @@ var _lobby_level := Tracks.LAB
 var _lobby_rules := CheckButton.new()
 var _lobby_cup := Button.new()
 var _cup := Button.new()
+var _dares := DaresCard.new()
 
 @onready var _main: Control = %Main
 @onready var _where: LevelSelect = %Where
@@ -99,6 +100,11 @@ func _ready() -> void:
 		button.text = "Grand Prix"
 		button.pressed.connect(cup_picked.emit)
 	_cup.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	$Screen.add_child(_dares)
+	_dares.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_dares.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_dares.offset_right = -24.0
+	_dares.offset_top = 24.0
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
@@ -112,6 +118,9 @@ func open(message := "") -> void:
 	var is_new: bool = Feats.counts.get("trained", 0.0) == 0.0 and Feats.counts.get("races", 0.0) == 0.0
 	_main.move_child(%Training, 0 if is_new else %JoinPage.get_index() + int(%Training.get_index() > %JoinPage.get_index()))
 	%StartHere.visible = is_new
+	_dares.visible = not is_new
+	Dares.refresh()
+	_dares.refresh()
 	(%Training if is_new else %PlayAlone).grab_focus()
 
 
@@ -286,6 +295,7 @@ func _show_page(page: Control, message: String) -> void:
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page not in [_lobby, _where]
 	%LobbyPicture.visible = page == _lobby
+	_dares.visible = false
 	# That one has its own way of coming in.
 	$Screen/Shade.visible = page != _where
 	_message.text = message
