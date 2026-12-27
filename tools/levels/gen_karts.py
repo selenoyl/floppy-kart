@@ -20,6 +20,10 @@ for sx,n in((-1,'L'),(1,'R')):
 s.box('Floor',(.62,.06,1.0),(0,-.1,0),d); s.box('SeatBack',(.5,.5,.1),(0,.28,.4),tan,rx=10); s.box('Head',(.28,.18,.1),(0,.59,.44),tan)
 s.box('FrontWing',(1.3,.03,.24),(0,-.09,-1.14),w); s.box('FrontFlap',(1.3,.025,.1),(0,-.03,-1.05),r,rx=20); s.box('RearWing',(1.12,.035,.26),(0,.88,.98),r,rx=8); s.box('RearFlap',(1.12,.17,.03),(0,.855,1.13),r)
 shell(s,'Stripe','dentissimo_stripe',w)
+steel=s.r('StandardMaterial3D',albedo_color='Color(0.78, 0.8, 0.84, 1)',metallic=.1,roughness=.45,emission_enabled='true',emission='Color(0.13, 0.14, 0.16, 1)')
+for e,z in(('Front',-.68),('Back',.68)): # what the axles hang from: the body is too narrow for that
+    s.box('Beam'+e,(.58,.07,.1),(0,-.02,z),steel)
+    for sx,n in((-1,'L'),(1,'R')): s.box('Damper'+e+n,(.055,.2,.075),(sx*.24,-.1,z),steel)
 s.box('Lamp',(.1,.06,.03),(0,.17,1.09),glows(s,(1,.1,.08)))
 p=decal(s,'dentissimo'); p('NameBack',.8,(0,.855,1.147)); p('NameL',.42,(-.594,.09,-.02),ry=-90); p('NameR',.42,(.594,.09,-.02),ry=90)
 s.solid('Floor',(.9,.1,1.8),(0,-.06,0))

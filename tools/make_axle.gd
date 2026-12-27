@@ -7,8 +7,8 @@ extends SceneTree
 func _initialize() -> void:
 	var tool := SurfaceTool.new()
 	var bar := CylinderMesh.new()
-	bar.top_radius = 0.035
-	bar.bottom_radius = 0.035
+	bar.top_radius = 0.045
+	bar.bottom_radius = 0.045
 	bar.height = 1.24
 	bar.radial_segments = 8
 	bar.rings = 0
@@ -18,8 +18,11 @@ func _initialize() -> void:
 	for side: float in [-1.0, 1.0]:
 		tool.append_from(mount, 0, Transform3D(Basis.IDENTITY, Vector3(side * 0.24, 0.075, 0.0)))
 	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.3, 0.31, 0.34)
-	steel.metallic = 0.5
+	steel.albedo_color = Color(0.78, 0.8, 0.84)
+	# A little light of its own, or it gets lost in the shade under the kart.
+	steel.emission_enabled = true
+	steel.emission = Color(0.13, 0.14, 0.16)
+	steel.metallic = 0.1
 	steel.roughness = 0.45
 	tool.set_material(steel)
 	ResourceSaver.save(tool.commit(), "res://karts/axle.res")
