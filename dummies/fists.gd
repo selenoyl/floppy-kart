@@ -2,7 +2,7 @@ class_name Fists
 extends RefCounted
 ## A dummy's punches. A quick press throws a jab, which only pushes people back.
 ## Holding on winds up a haymaker, which pushes harder and, from half way,
-## knocks them out.
+## knocks them out. Clubs and cues swing at balls with these as well.
 
 enum Mode { IDLE, WINDING, SWINGING }
 
@@ -13,8 +13,8 @@ const CHARGE_AFTER := 0.25
 const FULL_AFTER := 1.2
 ## Putting takes a finer touch.
 const PUTT_FULL_AFTER := 2.8
-## At pool and golf, holding on after that lets it all trickle away again.
-const DRAIN_SECONDS := 4.0
+## Pulled back less than this, there is no shot.
+const LEAST_PULL := 0.03
 ## Charged at least this much, a punch knocks people out.
 const KNOCKS_OUT_FROM := 0.5
 ## The part of a swing that can hit.
@@ -39,12 +39,20 @@ var charge := 0.0
 var is_putt := false
 ## Or for the white ball at pool.
 var is_pool_shot := false
+## Standing over a ball. Players click once to get here, then drag the mouse back
+## with the button held and let go. Robots just hold on for as long as it takes.
+var is_in_position := false
+## Dragging back right now.
+var is_pulling := false
 
 var _dummy: Dummy
 ## 1 for the right hand, -1 for the left.
 var _hand := -1.0
 var _has_hit := false
 var _guard := 0.0
+## Not before the button and the way there are let go.
+var _can_pull := false
+var _can_walk_off := false
 
 
 func _init(dummy: Dummy) -> void:
@@ -60,6 +68,10 @@ func wind_up() -> void:
 		elif _dummy.lost & Dummy.ARM_L:
 			_hand = 1.0
 		charge = 0.0
+		is_in_position = _dummy.pull >= 0.0 and _dummy.pool_ball.is_finite()
+		is_pulling = false
+		_can_pull = false
+		_can_walk_off = false
 		_go_to(Mode.WINDING)
 
 
@@ -67,6 +79,8 @@ func stop() -> void:
 	mode = Mode.IDLE
 	charge = 0.0
 	_guard = 0.0
+	is_in_position = false
+	is_pulling = false
 
 
 func run(delta: float) -> void:
@@ -74,11 +88,11 @@ func run(delta: float) -> void:
 	_guard = GUARD_SECONDS if mode != Mode.IDLE else maxf(_guard - delta, 0.0)
 	if _dummy.is_puppet:
 		return
-	if mode == Mode.WINDING:
+	if mode == Mode.WINDING and is_in_position:
+		_line_up()
+	elif mode == Mode.WINDING:
 		var full_after := PUTT_FULL_AFTER if _is_at_golf_ball() else FULL_AFTER
 		charge = clampf((time - CHARGE_AFTER) / (full_after - CHARGE_AFTER), 0.0, 1.0)
-		if _dummy.pool_ball.is_finite() and time > full_after:
-			charge = maxf(1.0 - (time - full_after) / DRAIN_SECONDS, 0.0)
 		if not _dummy.has_free_hands():
 			stop()
 		elif not _dummy.swing_held and time > 0.06:
@@ -96,6 +110,26 @@ func run(delta: float) -> void:
 			_go_to(Mode.IDLE)
 		elif share > HITS_FROM and share < HITS_TO and not _has_hit and not _dummy.obeys_host:
 			_try_to_hit()
+
+
+## Stays over the ball until it is hit or they walk away from it.
+func _line_up() -> void:
+	var walks := _dummy.move_input.length() > 0.3
+	_can_walk_off = _can_walk_off or not walks
+	if not _dummy.has_free_hands() or not _dummy.pool_ball.is_finite() or walks and _can_walk_off and not is_pulling:
+		stop()
+	elif _dummy.swing_held:
+		is_pulling = _can_pull
+		charge = clampf(_dummy.pull, 0.0, 1.0) if is_pulling else 0.0
+	elif is_pulling and charge >= LEAST_PULL:
+		_has_hit = true
+		is_in_position = false
+		is_pulling = false
+		_go_to(Mode.SWINGING)
+	else:
+		_can_pull = true
+		is_pulling = false
+		charge = 0.0
 
 
 func _is_at_golf_ball() -> bool:

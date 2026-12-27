@@ -93,6 +93,8 @@ const ARM_R := 2
 const LEG_L := 4
 const LEG_R := 8
 const LIMBS := {ARM_L: ["ArmL", "ForearmL"], ARM_R: ["ArmR", "ForearmR"], LEG_L: ["ThighL", "ShinL"], LEG_R: ["ThighR", "ShinR"]}
+## Around the ball to where the shot is from.
+const SHOT_WALK_SPEED := 4.0
 const HOP_SPEED := 0.68
 const HOP_HEIGHT := 0.24
 const AIMING_SLOWDOWN := 0.6
@@ -228,6 +230,11 @@ var sip := 0.0
 ## The ball about to be hit, and the pool table or golf course it is on.
 var pool_ball := Vector3.INF
 var ball_belongs_to: Node3D
+## Where to stand for that shot, or INF to stay put.
+var shot_spot := Vector3.INF
+## How far a player has dragged the mouse back, up to 1. Below 0 for robots, who
+## hold the button instead. See Fists.
+var pull := -1.0
 ## How far the body turns to the right of where it aims, as golfers do for a putt.
 var stance := 0.0
 var _pelted := 0.0
@@ -592,6 +599,8 @@ func fling(launch: Vector3) -> void:
 
 func _walk(delta: float) -> void:
 	var wanted := move_input.limit_length() * RUN_SPEED * pace * _slowdown()
+	if shot_spot.is_finite() and PoolTable.is_shooting(self):
+		wanted = ((shot_spot - global_position) * Vector3(1, 0, 1) * 9.0).limit_length(SHOT_WALK_SPEED)
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() and _stagger == 0.0 else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
@@ -788,6 +797,7 @@ func stand_at_ball(where: Node3D, ball: Vector3) -> void:
 	elif ball_belongs_to == where:
 		pool_ball = Vector3.INF
 		ball_belongs_to = null
+		shot_spot = Vector3.INF
 
 
 ## Whether this one is up on its barstool.

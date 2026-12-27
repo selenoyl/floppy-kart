@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 24
+const VERSION := 25
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -59,6 +59,8 @@ class Step:
 	## Steering and throttle.
 	var drive: Vector2
 	var held: int
+	## Of a shot at pool or golf. See Dummy.
+	var pull := 0.0
 	var presses: int
 
 ## Everyone with a dummy: players by connection id, everyone else below 0.
@@ -324,7 +326,8 @@ func _take_steps(newest: int, moves: PackedVector2Array, drives: PackedVector2Ar
 		step.move = moves[i].limit_length()
 		step.drive = drives[i].clampf(-1.0, 1.0)
 		step.held = buttons[i] & 15
-		step.presses = buttons[i] >> 4
+		step.presses = buttons[i] >> 4 & 0xfff
+		step.pull = (buttons[i] >> 16 & 0xff) / 255.0
 		player.waiting.append(step)
 		player.newest_step = step.number
 	# After a hiccup, skip ahead rather than lag behind for good.
@@ -345,6 +348,7 @@ func _play_step(player: Player) -> void:
 	dummy.limp_held = step.held & PlayerInput.HOLD_LIMP
 	dummy.grab_held = step.held & PlayerInput.HOLD_GRAB
 	dummy.swing_held = step.held & PlayerInput.HOLD_SWING
+	dummy.pull = step.pull
 	if dummy.state == Dummy.State.DRIVING:
 		dummy.kart.steer = step.drive.x
 		dummy.kart.throttle = step.drive.y
@@ -513,6 +517,7 @@ func _send_step() -> void:
 	step.number = _step
 	step.presses = my_input.take_presses()
 	step.held = my_input.held_buttons()
+	step.pull = maxf(me.pull, 0.0)
 	if me.state in [Dummy.State.ON_FOOT, Dummy.State.LIMP]:
 		step.move = Vector2(me.move_input.x, me.move_input.z)
 	else:
@@ -528,7 +533,7 @@ func _send_step() -> void:
 	for sent in _sent:
 		moves.append(sent.move)
 		drives.append(sent.drive)
-		buttons.append(sent.held | sent.presses << 4)
+		buttons.append(sent.held | sent.presses << 4 | roundi(sent.pull * 255.0) << 16)
 	_take_steps.rpc_id(1, _step, moves, drives, buttons, me.aim)
 
 

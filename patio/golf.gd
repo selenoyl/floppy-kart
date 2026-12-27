@@ -18,7 +18,6 @@ const STEP_BACK := 0.35
 const WALKED_OFF := 2.4
 ## Where golfers stand, beside the ball.
 const STANCE := 0.62
-const STANCE_SPEED := 5.0
 ## Nobody steps off the bridge for a better swing.
 const DEEPEST_STANCE := 0.2
 const SUNK_SECONDS := 1.3
@@ -191,7 +190,7 @@ func _physics_process(delta: float) -> void:
 		# Also while the club still swings.
 		dummy.stance = PI / 2.0 if is_putting or dummy.fists.is_putt and dummy.fists.mode == Fists.Mode.SWINGING else 0.0
 		if is_putting and not dummy.is_puppet:
-			_take_stance(dummy, ball, delta)
+			dummy.shot_spot = _stance_for(dummy, ball)
 	if not multiplayer.is_server():
 		return
 	_feel_bodies()
@@ -213,18 +212,15 @@ func _physics_process(delta: float) -> void:
 		_send(_show_rolling, [clock, PackedByteArray(rolling.map(func(ball: Ball) -> int: return ball.key)), PackedVector2Array(rolling.map(func(ball: Ball) -> Vector2: return ball.place))])
 
 
-## A step or two sideways, to where the ball can be hit from.
-func _take_stance(dummy: Dummy, ball: Ball, delta: float) -> void:
+## Where the ball can be hit from.
+func _stance_for(dummy: Dummy, ball: Ball) -> Vector3:
 	var way := _flat(dummy.aim)
 	# Facing the ball, with the left side towards the hole.
 	var spot := ball.place - way.rotated(PI / 2.0) * STANCE
 	var gap := Vector3(spot.x - dummy.global_position.x, 0.0, spot.y - dummy.global_position.z)
-	if gap.length() < 0.02:
-		return
-	var step := gap.limit_length(minf(STANCE_SPEED * delta, gap.length() * 0.25))
-	var below := PhysicsRayQueryParameters3D.create(dummy.global_position + step.normalized() * 0.2 + Vector3.UP * 0.4, dummy.global_position + step.normalized() * 0.2 + Vector3.DOWN * DEEPEST_STANCE, Dummy.WORLD)
-	if get_world_3d().direct_space_state.intersect_ray(below):
-		dummy.move_and_collide(step)
+	var next := dummy.global_position + gap.limit_length(0.2)
+	var below := PhysicsRayQueryParameters3D.create(next + Vector3.UP * 0.4, next + Vector3.DOWN * DEEPEST_STANCE, Dummy.WORLD)
+	return dummy.global_position + gap if get_world_3d().direct_space_state.intersect_ray(below) else dummy.global_position
 
 
 #region The game itself, on the host

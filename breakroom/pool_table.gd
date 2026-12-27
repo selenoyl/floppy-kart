@@ -1,7 +1,7 @@
 class_name PoolTable
 extends Node3D
 ## A game of pool. Stand by the table with a cue, look where the white ball
-## should go, hold to take a swing at it and let go. With two or more playing,
+## should go, click to get in position, drag back and let go. With two or more playing,
 ## the first ball sunk decides who has solids and who has stripes, and the black
 ## one comes last. The balls roll on the host's PC and are only shown on the
 ## others.
@@ -39,6 +39,11 @@ const STAND_BACK := 1.3
 ## flickers on the edge. A shot that has begun is only called off by leaving.
 const STEP_BACK := 0.4
 const WALKED_OFF := 2.6
+## Those taking a shot stand this far from the edge, with the cue in line.
+const STANCE := 0.62
+const STANCE_ASIDE := 0.27
+## They walk around the table to get there, not through it.
+const MOST_AROUND := 0.4
 ## Room for the names on the board, and how big they are if they fit.
 const BOARD_SIZE := Vector2(2.4, 0.95)
 const BOARD_PIXEL := 0.006
@@ -210,6 +215,8 @@ func _physics_process(delta: float) -> void:
 			can = false
 		_was_winding[dummy] = is_winding
 		dummy.stand_at_ball(self, white_place() if can else Vector3.INF)
+		if can and is_winding and not dummy.is_puppet:
+			dummy.shot_spot = _stance_for(dummy)
 	if not multiplayer.is_server():
 		return
 	if _until_rack > 0.0:
@@ -229,6 +236,22 @@ func _physics_process(delta: float) -> void:
 		elif _until_update <= 0.0:
 			_until_update = SECONDS_BETWEEN_UPDATES
 			_send(_show_rolling, [_packed()])
+
+
+## Behind the ball, or on the way around to there.
+func _stance_for(dummy: Dummy) -> Vector3:
+	var ball := _places[WHITE]
+	var local := to_local(dummy.global_position)
+	var now := (Vector2(local.x, local.z) - ball).angle()
+	var way := _to_table(dummy.aim)
+	var behind := Vector2.from_angle(rotate_toward(now, (-way).angle(), MOST_AROUND))
+	var far := INF
+	for axis: int in 2:
+		var edge := (LENGTH if axis == 0 else WIDTH) / 2.0 + STANCE
+		if absf(behind[axis]) > 0.001:
+			far = minf(far, (edge * signf(behind[axis]) - ball[axis]) / behind[axis])
+	var spot := ball + behind * far + behind.rotated(PI / 2.0) * STANCE_ASIDE
+	return to_global(Vector3(spot.x, local.y, spot.y))
 
 
 func shoot(dummy: Dummy, way: Vector2, charge: float) -> void:

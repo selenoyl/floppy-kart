@@ -114,9 +114,21 @@ func _in_the_room() -> void:
 	me.aim = Vector3(1, -0.4, 0.01).normalized()
 	await _wait(0.4)
 	_check("a cue by the table can take a shot", me.pool_ball.is_finite())
-	me.swing_held = true
+	me.pull = 0.0
 	room.press(me, 8)
-	await _wait(1.3)
+	await _wait(0.2)
+	# Around the table to the other end and back.
+	me.aim = Vector3(-1, -0.4, 0.2).normalized()
+	await _wait(3.0)
+	var stood: Vector3 = pool.to_local(me.global_position)
+	_check("turning walks around the table", stood.x > 2.0 and me.fists.is_in_position, "%.1v" % stood)
+	me.aim = Vector3(1, -0.4, 0.01).normalized()
+	await _wait(3.0)
+	stood = pool.to_local(me.global_position)
+	_check("and back", stood.x < -2.0 and me.fists.is_in_position, "%.1v" % stood)
+	me.swing_held = true
+	me.pull = 0.9
+	await _wait(0.1)
 	me.swing_held = false
 	var racked: Array = pool._places.duplicate()
 	await _wait(1.0)

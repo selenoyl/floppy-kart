@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-display_name = "Ohmy"
+display_name = "Amperator"
 body_scene = ExtResource("2")
 engine_pitch = 1.7
 seat = Vector3(0, 0.13, 0.2)

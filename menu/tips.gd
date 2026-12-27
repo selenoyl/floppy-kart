@@ -39,7 +39,7 @@ const ALL: Array[String] = [
 	"You can cut the course. Just don't skip half a lap.",
 	"Knocked-out dummies drop coins. This is not a suggestion.",
 	"Red coins are worth 50.",
-	"Hold left click with a golf club. Say \"fore\" first. Or don't.",
+	"Golf and pool: click to get in position, then hold, drag back and let go.",
 	"Press Q to drop what you're holding.",
 	"Lose a fight by the edge and they may see you off. The track, that is.",
 	"Going limp on purpose doesn't cost you any coins.",

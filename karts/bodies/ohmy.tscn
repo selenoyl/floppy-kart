@@ -140,15 +140,15 @@ texture_filter = 5
 
 [sub_resource type="QuadMesh" id="s28"]
 material = SubResource("s27")
-size = Vector2(0.42, 0.09)
+size = Vector2(0.52, 0.0624)
 
 [sub_resource type="QuadMesh" id="s29"]
 material = SubResource("s27")
-size = Vector2(0.4, 0.0857)
+size = Vector2(0.62, 0.0744)
 
 [sub_resource type="QuadMesh" id="s30"]
 material = SubResource("s27")
-size = Vector2(0.4, 0.0857)
+size = Vector2(0.62, 0.0744)
 
 [sub_resource type="BoxShape3D" id="s31"]
 size = Vector3(0.9, 0.1, 1.8)

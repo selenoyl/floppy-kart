@@ -121,16 +121,34 @@ func _test_putting() -> void:
 	me.aim = Vector3(0, -0.3, 1).normalized()
 	await _wait(0.3)
 	_check("standing by it", me.ball_belongs_to == _golf)
+	# As players do it: a click to get in position, then drag back and let go.
+	me.pull = 0.0
 	me.swing_held = true
 	me.fists.wind_up()
-	await _wait(2.8)
-	var full: float = me.fists.charge
-	await _wait(2.0)
-	var later: float = me.fists.charge
-	await _wait(2.6)
-	_check("the meter fills up, and trickles away when held", full > 0.95 and absf(later - 0.5) < 0.1 and me.fists.charge == 0.0, "%.2f, %.2f, %.2f" % [full, later, me.fists.charge])
-	me.fists.stop()
+	await _wait(0.2)
+	me.pull = 0.9
+	await _wait(0.2)
+	_check("the first click only gets in position", me.fists.is_in_position and me.fists.charge == 0.0 and me.stance > 1.0)
 	me.swing_held = false
+	me.pull = 0.0
+	await _wait(1.0)
+	_check("and stays there", me.fists.is_in_position and ball.strokes == 0)
+	me.swing_held = true
+	await _wait(0.1)
+	me.pull = 0.6
+	await _wait(0.1)
+	_check("dragging back is how hard", is_equal_approx(me.fists.charge, 0.6), "%.2f" % me.fists.charge)
+	me.pull = 0.0
+	await _wait(0.1)
+	me.swing_held = false
+	await _wait(0.2)
+	_check("dragging it back to nothing is no shot", me.fists.is_in_position and ball.strokes == 0)
+	me.move_input = Vector3.LEFT
+	await _wait(0.1)
+	me.move_input = Vector3.ZERO
+	_check("walking off is out of position", not me.fists.is_in_position and me.fists.mode == 0)
+	me.pull = -1.0
+	me.place_at(spot, PI)
 	await _wait(0.3)
 	await _swing(me, 0.52)
 	_check("the club hits the ball", ball.strokes == 1 and ball.place.y > 22.4, "%d strokes, at %.1f" % [ball.strokes, ball.place.y])

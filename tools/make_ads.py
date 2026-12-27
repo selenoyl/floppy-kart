@@ -71,8 +71,8 @@ def ohmy():
         sign.ball(700, 330, 330 - i * 44, tuple(round(v + i * 6) for v in (30, 78, 104)))
     sign.box(0, 452, 1024, 512, (20, 44, 62))
     kart(sign, "ohmy", 430, 66, 560)
-    sign.text(220, 130, "OHMY", 150, (255, 255, 255), most=400)
-    sign.text(220, 232, "It plugs in.", 50, (110, 235, 245))
+    sign.text(236, 130, "AMPERATOR", 150, (255, 255, 255), most=430)
+    sign.text(236, 216, "It plugs in.", 50, (110, 235, 245))
     save(sign, "ohmy")
 
 

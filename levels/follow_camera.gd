@@ -11,6 +11,7 @@ const WIDEST_FOV := 125.0
 const STICK_SPEED := 3.0
 ## How long the view takes to glide between a kart and walking.
 const BLEND_SECONDS := 0.55
+const PULL_SPEED := 1.1
 const POOL_PITCH := -0.6
 const LEAN_SECONDS := 0.45
 const LOOK_BACK_SECONDS := 1.6
@@ -57,6 +58,8 @@ var _armed := 0.0
 var _zoom := 0.0
 var _shake := 0.0
 var _was_in_kart := false
+## How far the mouse is dragged back for a shot at pool or golf.
+var pull := 0.0
 var _blend := 1.0
 var _blend_from := Transform3D.IDENTITY
 
@@ -115,6 +118,8 @@ func _look_with_stick(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if not target.fists.is_pulling:
+		pull = 0.0
 	var in_kart := target.kart != null
 	_armed = move_toward(_armed, 1.0 if is_armed() else 0.0, delta / ARM_SECONDS)
 	_zoom = move_toward(_zoom, 1.0 if target.is_aiming() else 0.0, delta / ZOOM_SECONDS)
@@ -229,6 +234,10 @@ func _can_look_about() -> bool:
 
 
 func _look(turn: Vector2) -> void:
+	if target.fists.is_pulling:
+		# Back is harder, and to the sides still aims.
+		pull = clampf(pull - turn.y * PULL_SPEED, 0.0, 1.0)
+		turn = Vector2(turn.x * 0.5, 0.0)
 	if Settings.flip_look:
 		turn.y = -turn.y
 	if _can_look_about() and turn != Vector2.ZERO:

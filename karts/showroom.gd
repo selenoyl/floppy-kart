@@ -5,7 +5,7 @@ class_name Showroom
 const HOMEMADE := 0
 const FILES: Array[String] = ["ohmy", "brickwell", "dentissimo"]
 const DOES: Array[String] = ["Quick off the line", "Hard to push around", "The fastest there is"]
-const PRICES: Array[int] = [1500, 2000, 2500]
+const PRICES: Array[int] = [5000, 10000, 15000]
 const FROM_BIT := 62
 const OWNED := "kart_%s"
 ## Of the AI racers, this share has one.

@@ -7,6 +7,7 @@ extends "res://tests/online_test.gd"
 const GUEST_LOOK := 0x3000025
 const HOST_LOOK := 0x412
 const LATER_LOOK := 0x413
+const CUE := 20
 
 
 func _first_port() -> int:
@@ -34,12 +35,16 @@ func _in_lobby() -> void:
 	_check("host sees what the guest wears", guest.look == GUEST_LOOK, "%x" % guest.look)
 	load("res://coins/wallet.gd").wear(LATER_LOOK)
 	room.change_look(LATER_LOOK)
-	guest.lost = 9
-	guest._limbs_back_in = 30.0
 	me.place_at(room.get_node("Doors/LabTrack").global_position + Vector3(-1.5, 0, 0), 0.0)
 	var pool: Node = room.get_node("Pool")
 	room.get_node("Jukebox").pick(3)
-	pool.shoot(guest, Vector2(1, 0.02).normalized(), 1.0)
+	# The guest takes this shot, see below.
+	guest.item = CUE
+	guest.place_at(pool.to_global(Vector3(-2.7, 0.05, 0)), -PI / 2.0)
+	await _until(func() -> bool: return not pool.is_still(), 12.0)
+	_check("the guest takes a shot by clicking and dragging", not pool.is_still() and pool._speeds[0].length() > 3.0, "%.1f m/s" % pool._speeds[0].length())
+	guest.lost = 9
+	guest._limbs_back_in = 30.0
 	await _until(pool.is_still, 20.0)
 	var golf: Node = room.get_node("Patio/Golf")
 	var ball: Object = golf._start(guest_slot(), 0)
@@ -89,6 +94,7 @@ func _be_guest() -> void:
 	var room: Node = _game._room
 	_notes = {first_look = 0, later_look = 0, lost = 0, shutter = 0.0, coins = 0, steps = 0, places = [], tune = -1, golf = [], golf_balls = 0, host_name = ""}
 	var before := 0
+	_take_shot(room)
 	while _game._level == null:
 		await physics_frame
 		if _game._level or not is_instance_valid(room) or _players().size() < 2:
@@ -120,3 +126,30 @@ func _be_guest() -> void:
 	file.close()
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(_notes_file + ".part"), ProjectSettings.globalize_path(_notes_file))
 	await _wait(1.0)
+
+
+## Clicks once, then drags the mouse back and lets go.
+func _take_shot(room: Node) -> void:
+	var me: Node = room.player
+	var camera: Node = room.get_node("FollowCamera")
+	await _until(func() -> bool: return me.item == CUE, 12.0)
+	camera.yaw = -PI / 2.0 - 0.02
+	await _wait(0.4)
+	_click(true)
+	await _wait(0.1)
+	_click(false)
+	await _wait(0.8)
+	_click(true)
+	await _wait(0.1)
+	for i in 20:
+		camera._look(Vector2(0, -0.04))
+		await physics_frame
+	await _wait(0.3)
+	_click(false)
+
+
+func _click(is_down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = is_down
+	Input.parse_input_event(event)

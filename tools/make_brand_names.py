@@ -25,4 +25,4 @@ def name(file, words, color, lean=0.0, gap=0):
 
 name("dentissimo", "DENTISSIMO", (255, 255, 255), 0.22)
 name("brickwell", "BRICKWELL", (240, 240, 235), 0, 8)
-name("ohmy", "OHMY", (40, 48, 60), 0, 26)
+name("ohmy", "AMPERATOR", (40, 48, 60), 0, 12)

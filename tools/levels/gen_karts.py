@@ -51,7 +51,7 @@ s.solid('Floor',(1.0,.12,2.0),(0,-.04,0))
 for x,n in((-.5,'Left'),(.5,'Right')): s.solid(n,(.14,.46,1.7),(x,.2,.2))
 s.solid('Hood',(.96,.5,.7),(0,.2,-.7)); s.solid('Bed',(.95,.5,.62),(0,.2,.8)); s.solid('Roll',(.9,1.0,.1),(0,.74,.52)); s.solid('Bumper',(1.3,.18,.14),(0,-.05,-1.08))
 steering(s,.62,-.27,52,.4,d); s.save('karts/bodies/brickwell.tscn')
-# Ohmy: runs on a very long cord
+# Amperator (called ohmy in the files): runs on a very long cord
 s=Scene(); s.n('Ohmy','Node3D',None); w=s.mat((.93,.95,.97),.05,.16); d=s.mat((.08,.09,.11),0,.35); g=s.mat((.62,.66,.72),0,.7); cy=glows(s,(.25,.95,1),1.6); rl=glows(s,(1,.12,.2),1.5); o=s.mat((1,.5,.1),0,.6); c=s.mat((.85,.87,.9),.8,.25)
 shell(s,'Nose','ohmy_nose',w); shell(s,'Tail','ohmy_tail',w); shell(s,'SideL','ohmy_side',w,(-.46,0,0)); shell(s,'SideR','ohmy_side',w,(.46,0,0))
 s.box('Floor',(.86,.06,1.1),(0,-.08,0),d); s.box('Seat',(.62,.12,.5),(0,.03,.16),g); s.box('SeatBack',(.62,.62,.12),(0,.4,.38),g,rx=8); s.box('Head',(.3,.2,.1),(0,.77,.44),g)
@@ -62,14 +62,14 @@ cord=[(0,1.0),(-.02,1.2),(-.1,1.33),(-.24,1.38)]
 for i,((y,z),(y2,z2)) in enumerate(zip(cord,cord[1:])): s.cyl(f'Cord{i}',.025,.025,hypot(y2-y,z2-z)+.025,(.16,(y+y2)/2,(z+z2)/2),o,rx=degrees(atan2(z2-z,y2-y)))
 s.box('Plug',(.13,.14,.09),(.16,-.3,1.39),d,rx=-14)
 for i in range(2): s.box(f'Prong{i}',(.02,.09,.03),(.13+i*.06,-.39,1.41),c,rx=-14)
-p=decal(s,'ohmy'); p('NameBack',.42,(0,.27,1.1),rx=-28); p('NameL',.4,(-.566,.12,.0),ry=-90); p('NameR',.4,(.566,.12,.0),ry=90)
+p=decal(s,'ohmy'); p('NameBack',.52,(0,.27,1.1),rx=-28); p('NameL',.62,(-.566,.12,.0),ry=-90); p('NameR',.62,(.566,.12,.0),ry=90)
 s.solid('Floor',(.9,.1,1.8),(0,-.06,0))
 for x,n in((-.48,'Left'),(.48,'Right')): s.solid(n,(.18,.48,.9),(x,.12,0))
 s.solid('Nose',(.94,.5,.7),(0,.14,-.72)); s.solid('Tail',(.9,.85,.56),(0,.32,.7))
 steering(s,.44,-.22,62,.3,d); s.save('karts/bodies/ohmy.tscn')
 st('dentissimo','Dentissimo','dentissimo',engine_pitch=1.25,seat=V(0,.03,.2),knee_bend=0.0,most_lean_back=0.2,most_lean_sideways=0.2,top_speed=29.0,acceleration=13.0,braking=34.0,turn_rate=2.3,steer_response=11.0,grip=36.0,mass=170.0,spring_frequency=2.8,spring_damping=0.55,lean=0.05)
 st('brickwell','Brickwell','brickwell',engine_pitch=0.65,seat=V(0,.22,.18),knee_bend=1.0,most_lean_back=0.12,most_lean_sideways=0.3,top_speed=27.0,acceleration=13.0,braking=28.0,turn_rate=2.2,steer_response=7.5,grip=33.0,mass=420.0,armor=0.35,spring_frequency=1.8,spring_damping=0.4,lean=0.15)
-st('ohmy','Ohmy','ohmy',engine_pitch=1.7,seat=V(0,.13,.2),knee_bend=0.0,most_lean_back=0.16,most_lean_sideways=0.25,top_speed=26.0,acceleration=21.0,braking=34.0,turn_rate=2.6,steer_response=11.0,grip=35.0,mass=230.0,spring_frequency=2.3,spring_damping=0.5,lean=0.08)
+st('ohmy','Amperator','ohmy',engine_pitch=1.7,seat=V(0,.13,.2),knee_bend=0.0,most_lean_back=0.16,most_lean_sideways=0.25,top_speed=26.0,acceleration=21.0,braking=34.0,turn_rate=2.6,steer_response=11.0,grip=35.0,mass=230.0,spring_frequency=2.3,spring_damping=0.5,lean=0.08)
 # billboards for them, to stand beside a road
 for f in('dentissimo','brickwell','ohmy'):
     s=Scene(); s.n('Billboard','Node3D',None); w=s.mat((.93,.92,.88),0,.5); k=s.mat((.2,.22,.25),.3,.6)
