@@ -20,6 +20,7 @@ const ALL: Array[String] = [
 	"Losing at poker? Somebody at that table is within punching distance.",
 	"Got the golden wheel? Click like your warranty depends on it.",
 	"A jetpack has no off switch.",
+	"The Big House: the bed is bouncy. The toaster is bouncier.",
 	"Mini golf: green flag, further ahead. Red flag, further back. They swap.",
 	"Boomtown: the first one over the bridge lights the fuse. Don't be second.",
 	"Bridge out? Floor it.",
