@@ -25,6 +25,9 @@ const TIPS := {
 	Item.Kind.BAZOOKA: Vector3(0, 0.05, -0.9), Item.Kind.BLUNDERBUSS: Vector3(0, 0.05, -0.77),
 	Item.Kind.TENNIS: Vector3(0, 0.02, -0.57),
 }
+## From where a cue is held to its tip, and how far the tip can get from the hand.
+const CUE_LENGTH := 1.34
+const CUE_REACH := 1.44
 ## Where a jetpack sits on the body.
 const BACK := Vector3(0, 0.08, 0.27)
 
@@ -85,16 +88,11 @@ func _process(delta: float) -> void:
 		if kind in [Item.Kind.CLUB, Item.Kind.CHICKEN, Item.Kind.CUE]:
 			# Sticks out along the arm, so that it goes where the swing goes.
 			facing = _dummy.forearm_drawn_at().basis.orthonormalized() * Basis(Vector3.RIGHT, -PI / 2.0 + 0.6)
-		if kind == Item.Kind.CUE:
-			var is_shooting := PoolTable.is_shooting(_dummy)
-			if is_shooting:
-				_points_at = _dummy.pool_ball + Vector3.UP * 0.05
-			_points = move_toward(_points, 1.0 if is_shooting else 0.0, delta * 5.0)
-			if _points > 0.0 and hand.distance_to(_points_at) > 0.1:
-				facing = Basis(Quaternion(facing.orthonormalized()).slerp(Quaternion(Basis.looking_at(_points_at - hand)), smoothstep(0.0, 1.0, _points)))
 		$Hold.global_transform = Transform3D(facing, hand - facing * GRIPS[kind] * _scale(kind))
 		if kind == Item.Kind.CLUB:
 			_point_putter(hand, delta)
+		elif kind == Item.Kind.CUE:
+			_point_cue(hand, delta)
 		# Not left to turn with the body, which leans about.
 		$Wind.global_transform = Transform3D(facing, hand - facing.z * 0.4)
 		$Fizz.global_transform = $Hold.global_transform
@@ -113,6 +111,24 @@ func _process(delta: float) -> void:
 		_was_wrapped = _dummy.is_wrapped
 		$Pop.stream = preload("res://sounds/shield.wav") if _was_wrapped else preload("res://sounds/pop.wav")
 		$Pop.play()
+
+
+## A cue slides through the hand, over the edge of the table, and its tip stays
+## behind the ball until the shot.
+func _point_cue(hand: Vector3, delta: float) -> void:
+	var fists := _dummy.fists
+	var is_shooting := fists.is_pool_shot and fists.mode != Fists.Mode.IDLE
+	if is_shooting and _dummy.pool_ball.is_finite():
+		_points_at = _dummy.pool_ball + Vector3.UP * 0.045
+	_points = move_toward(_points, 1.0 if is_shooting else 0.0, delta * 6.0)
+	var away := hand.distance_to(_points_at)
+	if _points == 0.0 or away < 0.1 or away > 3.5:
+		return
+	var way := hand.direction_to(_points_at)
+	var gap := lerpf(PoolTable.RADIUS + 0.05 + 0.3 * fists.charge, 0.0, fists.cue_share())
+	var facing := Basis.looking_at(way)
+	var there := Transform3D(facing, hand + way * (minf(away - gap, CUE_REACH) - CUE_LENGTH))
+	$Hold.global_transform = $Hold.global_transform.interpolate_with(there, smoothstep(0.0, 1.0, _points))
 
 
 ## A putter swings with its head close to the ground, past the ball.

@@ -21,6 +21,11 @@ const KNOCKS_OUT_FROM := 0.5
 const HITS_FROM := 0.25
 const HITS_TO := 0.7
 const REACH := 0.7
+## Shoulder and elbow at pool: about to shoot, all the way back and all the way
+## through. The hand stays above the edge of the table.
+const CUE_READY := Vector2(1.2, 1.4)
+const CUE_BACK := Vector2(0.75, 2.2)
+const CUE_THROUGH := Vector2(1.4, 1.1)
 const FIST_SIZE := 0.45
 ## How long the fists stay up afterwards.
 const GUARD_SECONDS := 2.0
@@ -32,6 +37,8 @@ var time := 0.0
 var charge := 0.0
 ## This swing is for a golf ball.
 var is_putt := false
+## Or for the white ball at pool.
+var is_pool_shot := false
 
 var _dummy: Dummy
 ## 1 for the right hand, -1 for the left.
@@ -120,6 +127,7 @@ func pose(angles: Dictionary) -> void:
 		return
 	if mode == Mode.WINDING:
 		is_putt = _is_at_golf_ball()
+		is_pool_shot = _dummy.item == Item.Kind.CUE and _dummy.pool_ball.is_finite()
 	if is_putt and _dummy.has_arms():
 		_pose_putt(angles)
 		return
@@ -132,11 +140,6 @@ func pose(angles: Dictionary) -> void:
 		arm = Vector3(-0.5, 0, 1.3) * back + Vector3(0.8, 0, 0) * (1.0 - back) + Vector3.ONE * shake
 		elbow = 1.5
 		twist = -0.8 * back
-		if _dummy.pool_ball.is_finite():
-			# Drawing the cue back.
-			arm = Vector3(1.0 - 1.1 * charge, 0, 0.25)
-			elbow = 1.35
-			twist = 0.0
 	else:
 		var share := _share()
 		# Out fast, and back slower.
@@ -145,6 +148,11 @@ func pose(angles: Dictionary) -> void:
 		arm = Vector3(0.6, 0, 0.9 if is_haymaker else 0.1).lerp(Vector3(1.6, 0, -0.1), out)
 		elbow = lerpf(1.5, 0.05, out)
 		twist = lerpf(-0.3, 1.0 if is_haymaker else 0.5, out)
+	if is_pool_shot:
+		var bend := CUE_READY.lerp(CUE_BACK, charge).lerp(CUE_THROUGH, cue_share())
+		arm = Vector3(bend.x, 0, 0.12)
+		elbow = bend.y
+		twist = 0.0
 	if not _dummy.has_arms():
 		# Heads will do.
 		angles["Torso"].x += 0.5 * back if mode == Mode.WINDING else -1.1 * sin(_share() * PI)
@@ -168,6 +176,12 @@ func _pose_putt(angles: Dictionary) -> void:
 	angles["ForearmR"] = Vector3(0.2, 0, -0.2)
 	angles["Torso"] = Vector3(-0.38, -0.35 * side, 0)
 	angles["Head"] = Vector3(-0.35, 0.35 * side, 0)
+
+
+## How far a pool shot has gone, from 0 while drawing back to 1 all the way
+## through.
+func cue_share() -> float:
+	return smoothstep(0.0, 0.3, _share()) if mode == Mode.SWINGING else 0.0
 
 
 ## Where a putt's swing is, from 0 all the way back to 1 all the way through. The

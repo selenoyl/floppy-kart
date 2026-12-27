@@ -915,7 +915,7 @@ words('Count','Incidents',(1.25,-.235,.06),'0',110,(1.9,.3,.2),px=.0085,out='Col
 # posters
 for n,x,y,z,ry,name,w_ in(('NotCrashing',-9.5,2.9,-11,0,'not_crashing',2.9),('Employee',-5,2.95,11,180,'employee',1.75),('NoFighting',1.6,3.0,11,180,'no_fighting',2.7)): sign(n,'Room',(x,y,z),name,w_,ry)
 # dart board
-s.n('Darts','Node3D',transform=T(-9.5,2.3,10.93,ry=180))
+s.n('Darts','Node3D',transform=T(-12.3,2.55,10.93,ry=180))
 for i,(r,c) in enumerate(((.5,(.06,.06,.06)),(.42,(.9,.85,.7)),(.3,(.1,.4,.2)),(.18,(.9,.85,.7)),(.07,(.8,.1,.1)))): s.cyl(f'Ring{i}',r,r,.04+i*.012,(0,0,0),s.mat(c,0,.8),rx=90,parent='Darts')
 # lamps over the tables
 for i,(x,z) in enumerate(((-7.6,-.9),(-1.5,1.2),(7.2,.4),(-6,5.6),(7.2,6.0),(-4,-7.2),(4,-7.2))): s.cyl(f'Cord{i}',.012,.012,2.2,(x,H-1.1,z),s.mat((.05,.05,.05)),parent='Room'); s.cyl(f'Shade{i}',.09,.34,.26,(x,H-2.25,z),s.mat((.65,.13,.1),.1,.4),parent='Room'); s.n(f'Bulb{i}','MeshInstance3D','Room',transform=T(x,H-2.36,z),cast_shadow=0,mesh=s.r('SphereMesh',material=glowm((1,.85,.55),2.4),radius=.12,height=.24,radial_segments=10,rings=5)); s.n(f'Pool{i}','SpotLight3D','Room',transform=T(x,H-2.3,z,rx=-90),light_color='Color(1, 0.78, 0.48, 1)',light_energy=9.0,light_specular=.3,spot_range=6.5,spot_angle=40.0,spot_attenuation=.7,spot_angle_attenuation=.9); s.n(f'Shaft{i}','MeshInstance3D','Room',transform=T(x,H-3.7,z),cast_shadow=0,groups='["fancy"]',mesh=s.r('CylinderMesh',material=s.r('ShaderMaterial',shader=s.e('Shader','res://levels/light_shaft.gdshader')),top_radius=.3,bottom_radius=2.0,height=2.7,radial_segments=28,rings=1,cap_top='false',cap_bottom='false'))

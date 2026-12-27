@@ -290,7 +290,8 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 
 ## What to call whoever has this slot.
 static func name_of(slot: int, is_me := false) -> String:
-	if is_me:
+	# Alone, there are no names to look up.
+	if is_me or names.is_empty() and slot == 0:
 		return Settings.username if Settings.username else "You"
 	return names[slot] if names.get(slot) else "Player %d" % (slot + 1)
 
