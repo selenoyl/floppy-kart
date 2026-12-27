@@ -5,17 +5,17 @@ extends Node3D
 
 const PAW := preload("res://house/house_big_paw.tscn")
 const SECONDS := 14.0
-const SECONDS_EACH := 4.2
+const SECONDS_EACH := 4.4
 const FIRST_AT := 1.6
 const FOLLOWS_FOR := 1.1
 ## Long enough to brake or swerve once the shadow has stopped.
-const HOLDS_FOR := 0.8
+const HOLDS_FOR := 1.1
 const DOWN_FOR := 0.45
 const UP_FOR := 0.5
 ## The shadow goes to where they will be by then.
-const LOOKS_AHEAD := 0.8
+const LOOKS_AHEAD := 1.1
 const FROM_HEIGHT := 48.0
-const REACH := 3.0
+const REACH := 2.6
 const HEADROOM := 40.0
 ## Under a bed or a table the paw comes from the side.
 const FROM_THE_SIDE := 1.35
