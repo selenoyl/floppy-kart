@@ -185,6 +185,9 @@ func _test_laser() -> void:
 
 func _test_drill() -> void:
 	var drill: Node = _box.get_node("Drill")
+	# Or it may hit while the kart is still being put down: not before it is on its way back from the far side.
+	while drill.side_at(_box.time) > -5.0:
+		await physics_frame
 	await _put(drill.along, 4.0)
 	var start: Vector3 = _kart.global_position
 	var farthest := 0.0
