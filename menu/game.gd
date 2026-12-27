@@ -131,12 +131,29 @@ func back_to_menu(message := "") -> void:
 	_close_level()
 	if _backdrop:
 		_backdrop.free()
-	_backdrop = Backdrop.next()
-	add_child(_backdrop)
-	Graphics.apply(get_tree())
-	Watchdog.place = "start menu"
+		_backdrop = null
 	_music.level = null
 	_music.start(Music.FOR_MENU)
+	var mine := _opened
+	var is_drawn := DisplayServer.get_name() != "headless"
+	var backdrop := Backdrop.next()
+	if is_drawn:
+		_menu.hide()
+		_loading.open("Floppy Kart")
+		Watchdog.place = "opening the start menu"
+		await _read(backdrop.path())
+		if mine != _opened:
+			backdrop.free()
+			return
+	_backdrop = backdrop
+	add_child(_backdrop)
+	Graphics.apply(get_tree())
+	_graphics.start_over("start menu")
+	if is_drawn:
+		await _prepare(_backdrop.level())
+		if mine != _opened:
+			return
+	Watchdog.place = "start menu"
 	_loading.close()
 	_menu.open(message)
 
@@ -301,7 +318,7 @@ func _open_lobby() -> void:
 	add_child(_room)
 	_music.start_for(_room)
 	Graphics.apply(get_tree())
-	_graphics.start_over()
+	_graphics.start_over(_room.scene_file_path)
 	_room.show_players()
 	await _warm_up(_room)
 
@@ -417,7 +434,7 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 	add_child(_level)
 	_music.start_for(_level)
 	Graphics.apply(get_tree())
-	_graphics.start_over()
+	_graphics.start_over(_level.scene_file_path)
 	await _warm_up(_level)
 
 
@@ -430,16 +447,39 @@ func _load(which: int, rule := HouseRule.Kind.NONE) -> PackedScene:
 	var mine := _opened
 	_loading.open(Tracks.name_of(which), rule)
 	Watchdog.place = "loading " + Tracks.name_of(which)
-	# Reading it takes one long frame, and building it another. Not in another
-	# thread: that saves next to nothing, and Godot warns about it.
-	for i in 3:
-		await get_tree().process_frame
-	if path not in _scenes:
-		_scenes[path] = load(path)
+	await _read(path)
 	_loading.progress = 0.3
-	for i in 3:
+	for i in 2:
 		await get_tree().process_frame
 	return _scenes[path] if mine == _opened else null
+
+
+## In another thread, so that the wheel on the loading screen keeps spinning.
+func _read(path: String) -> void:
+	for i in 2:
+		await get_tree().process_frame
+	if path == "" or path in _scenes:
+		return
+	ResourceLoader.load_threaded_request(path)
+	var share := []
+	while ResourceLoader.load_threaded_get_status(path, share) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_loading.progress = 0.3 * share[0]
+		await get_tree().process_frame
+	_scenes[path] = ResourceLoader.load_threaded_get(path)
+
+
+## Draws everything in a level once, or only a few frames if there is none.
+func _prepare(level: Level) -> void:
+	if level == null:
+		for i in 6:
+			_loading.progress = 0.3 + i * 0.13
+			await get_tree().process_frame
+		return
+	var warm_up := WarmUp.new()
+	warm_up.level = level
+	warm_up.moved.connect(func(moved: float) -> void: _loading.progress = 0.35 + 0.65 * moved)
+	level.add_child(warm_up)
+	await warm_up.done
 
 
 ## Draws everything once. Nothing to prepare when nothing is drawn.
@@ -449,11 +489,7 @@ func _warm_up(level: Level) -> void:
 			online.say_loaded()
 		return
 	var mine := _opened
-	var warm_up := WarmUp.new()
-	warm_up.level = level
-	warm_up.moved.connect(func(share: float) -> void: _loading.progress = 0.5 + 0.5 * share)
-	level.add_child(warm_up)
-	await warm_up.done
+	await _prepare(level)
 	if mine != _opened:
 		return
 	if online.is_playing:

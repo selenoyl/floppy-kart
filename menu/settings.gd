@@ -61,6 +61,7 @@ static func load_saved() -> void:
 	fullscreen = bool(file.get_value("screen", "fullscreen", false))
 	graphics = clampi(int(file.get_value("screen", "graphics", Graphics.Choice.LOW if file.get_value("screen", "low_detail", false) else Graphics.Choice.AUTO)), 0, Graphics.Choice.size() - 1) as Graphics.Choice
 	Graphics.auto_step = clampi(int(file.get_value("screen", "auto_step", -1)), -1, Graphics.HIGH)
+	Graphics.auto_floor = clampi(int(file.get_value("screen", "auto_floor", Graphics.LOWEST)), Graphics.LOWEST, Graphics.HIGH)
 	shows_fps = bool(file.get_value("screen", "fps", false))
 	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
@@ -85,6 +86,7 @@ static func save() -> void:
 	file.set_value("screen", "fullscreen", fullscreen)
 	file.set_value("screen", "graphics", graphics)
 	file.set_value("screen", "auto_step", Graphics.auto_step)
+	file.set_value("screen", "auto_floor", Graphics.auto_floor)
 	file.set_value("screen", "fps", shows_fps)
 	file.set_value("screen", "direct3d", direct3d)
 	file.set_value("menu", "scene", last_scene)

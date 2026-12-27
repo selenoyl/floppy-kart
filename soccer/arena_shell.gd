@@ -6,10 +6,12 @@ extends Node3D
 
 const HALF_LENGTH := 46.0
 const HALF_WIDTH := 30.0
-const HEIGHT := 15.0
+const HEIGHT := 24.0
+## Up to here you can't see through the walls.
+const PAINTED_TO := 10.0
 ## Of the corners, and of the curve at the foot of the walls.
 const CORNER := 13.0
-const CURVE := 4.0
+const CURVE := 5.0
 const GOAL_HALF := 8.0
 const GOAL_HEIGHT := 6.4
 const GOAL_DEPTH := 6.0
@@ -18,6 +20,8 @@ const CURVE_STEPS := 7
 const WALL := 0.6
 
 const ROWS := 6
+## The lowest row looks over the painted part of the walls.
+const STANDS_UP := 9.0
 const ROW_RISE := 1.35
 const ROW_DEPTH := 1.9
 const STANDS_FROM := 5.0
@@ -124,6 +128,7 @@ func _profile() -> Array:
 		var turn := i / float(CURVE_STEPS) * PI / 2.0
 		found.append([CURVE * (1.0 - sin(turn)), CURVE * (1.0 - cos(turn)), cos(turn)])
 	found.append([0.0, GOAL_HEIGHT, 0.0])
+	found.append([0.0, PAINTED_TO, 0.0])
 	found.append([0.0, HEIGHT, 0.0])
 	return found
 
@@ -170,7 +175,7 @@ func _build_walls() -> void:
 		for j in profile.size() - 1:
 			if here[2] and profile[j + 1][1] <= GOAL_HEIGHT:
 				continue
-			var tool := solid if j < CURVE_STEPS else glass
+			var tool := solid if profile[j + 1][1] <= PAINTED_TO else glass
 			var corners := []
 			for spot: Array in [[here, j, along], [next, j, along + step], [next, j + 1, along + step], [here, j + 1, along]]:
 				var out: Vector2 = spot[0][1]
@@ -310,7 +315,7 @@ func _build_stands() -> void:
 	for side: float in [1.0, -1.0]:
 		for row in ROWS:
 			var out := STANDS_FROM + (row + 0.5) * ROW_DEPTH
-			var top := 1.6 + row * ROW_RISE
+			var top := STANDS_UP + row * ROW_RISE
 			# Along the sides, then behind the goals.
 			_add_bar(Vector3(ROW_DEPTH, top, HALF_LENGTH * 2.0 + 4.0), Vector3(side * (HALF_WIDTH + out), top / 2.0, 0), step_paint)
 			_add_bar(Vector3(HALF_WIDTH * 2.0 + 4.0, top, ROW_DEPTH), Vector3(0, top / 2.0, side * (HALF_LENGTH + GOAL_DEPTH + out - 2.0)), step_paint)
@@ -363,13 +368,13 @@ func _build_floodlights() -> void:
 	for x: float in [1.0, -1.0]:
 		for z: float in [1.0, -1.0]:
 			var foot := Vector3(x * (HALF_WIDTH + 13.0), 0.0, z * (HALF_LENGTH + 13.0))
-			_add_bar(Vector3(0.9, 28.0, 0.9), foot + Vector3.UP * 14.0, steel)
+			_add_bar(Vector3(0.9, 37.0, 0.9), foot + Vector3.UP * 18.5, steel)
 			var turn := Basis.looking_at(Vector3(x, 0.45, z).normalized())
 			var frame := MeshInstance3D.new()
 			frame.mesh = BoxMesh.new()
 			frame.mesh.size = Vector3(8.0, 5.0, 0.5)
 			frame.mesh.material = steel
-			frame.transform = Transform3D(turn, foot + Vector3.UP * 29.0)
+			frame.transform = Transform3D(turn, foot + Vector3.UP * 38.0)
 			add_child(frame)
 			for i in 12:
 				var lamp := MeshInstance3D.new()
@@ -445,7 +450,7 @@ func _curve_paint() -> ShaderMaterial:
 	paint.shader = preload("res://soccer/curve.gdshader")
 	paint.set_shader_parameter("first", SoccerMatch.COLORS[0])
 	paint.set_shader_parameter("second", SoccerMatch.COLORS[1])
-	paint.set_shader_parameter("top", CURVE)
+	paint.set_shader_parameter("top", PAINTED_TO)
 	return paint
 
 

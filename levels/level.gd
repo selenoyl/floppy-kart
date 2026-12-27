@@ -34,6 +34,7 @@ var crowd: Crowd
 var crosshair: Crosshair
 ## Not there behind the start menu.
 var feats: FeatWatcher
+var _last_shown := Item.Kind.NONE
 
 @onready var player: Dummy = $Player
 @onready var _input: PlayerInput = $Player/PlayerInput
@@ -43,6 +44,7 @@ var feats: FeatWatcher
 @onready var _progress_fill: StyleBoxFlat = _progress.get_theme_stylebox("fill")
 @onready var _item_slot: Panel = $HUD/Item
 @onready var _item_icon: TextureRect = $HUD/Item/Icon
+@onready var _ammo_label: Label = $HUD/Item/Ammo
 @onready var _pie: PieSplat = $HUD/Pie
 @onready var _online_label: Label = $HUD/Online
 
@@ -142,6 +144,14 @@ func _show_item() -> void:
 	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player)
 	_item_slot.modulate.a = 1.0 if kind == player.item else 0.55
 	_item_icon.texture = Item.ICONS[kind]
+	if kind != _last_shown:
+		_last_shown = kind
+		items.my_ammo = Weapon.AMMO.get(kind, 0)
+	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
+	_ammo_label.text = str(items.my_ammo)
+	# Nearly out.
+	var is_low := Weapon.is_gun(kind) and items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25)
+	_ammo_label.add_theme_color_override("font_color", PROGRESS_ENDS.lightened(0.2) if is_low else Color.WHITE)
 
 
 func _physics_process(_delta: float) -> void:

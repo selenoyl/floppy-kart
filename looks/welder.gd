@@ -24,6 +24,8 @@ static var _paint_both_sides: ShaderMaterial
 static var _timber: ShaderMaterial
 ## Meshes of scenes that are in a level many times, by the scene's file.
 static var _known := {}
+## Set by tools/check_looks, which needs to see every thing by itself.
+static var is_off := false
 
 
 ## The corners of everything that ends up in one mesh.
@@ -128,9 +130,12 @@ class Pile:
 ## Something with a script can have a `loose_parts` function that returns what
 ## moves or blinks in it. It then gets welded by itself, and so does each part.
 static func weld(top: Node3D, cell := 0.0, loose: Array[Node3D] = [], sharp := 1.0) -> void:
+	if is_off:
+		return
 	var piles := {}
 	_gather(top, Transform3D.IDENTITY, cell, loose, piles, sharp)
 	for key: Array in piles:
+		LoadingScreen.beat()
 		_show(top, piles[key].to_mesh(key[2]), key[3], _seen_from(key[1], cell) * sharp)
 	for part in loose:
 		if part.get_script() == null:

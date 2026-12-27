@@ -46,8 +46,12 @@ const KART_LENGTH := 0.9
 const LOOK_AROUND := 14.0
 ## Long enough to get going again after one.
 const SECONDS_BETWEEN_HITS := 3.2
-## Racers on foot get this long to reach their kart.
+## Racers on foot are only shoved off the road for this long, so that they reach
+## their kart some time.
 const SECONDS_TO_GET_BACK := 9.0
+## Until then nobody drives through them. They get pushed out of the way.
+const SECONDS_BETWEEN_NUDGES := 0.12
+const SECONDS_BETWEEN_SHOVES := 0.7
 const CAR_LIFT := 6.5
 const TRUCK_LIFT := 9.0
 const CAR_DENT := 0.3
@@ -106,6 +110,7 @@ var _asleep := 0.0
 var _sleeping_until := -INF
 var _slept_since := -INF
 var _hit_lately := {}
+var _nudged := {}
 var _close_lately := {}
 var _along := {}
 var _step := 0
@@ -339,16 +344,16 @@ func _physics_process(delta: float) -> void:
 	_make_noise(delta)
 	if not multiplayer.is_server() or not _is_real():
 		return
-	for list: Dictionary in [_hit_lately, _close_lately]:
+	for list: Dictionary in [_hit_lately, _close_lately, _nudged]:
 		for who: Variant in list.keys():
 			list[who] -= delta
 			if list[who] <= 0.0 or not is_instance_valid(who):
 				list.erase(who)
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		if kart not in _hit_lately and (kart.driver or road.has_on_it(kart.global_position)):
+		if kart not in _nudged and (kart.driver or road.has_on_it(kart.global_position)):
 			_meet_kart(kart)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy.kart == null and dummy not in _hit_lately and dummy.process_mode != PROCESS_MODE_DISABLED:
+		if dummy.kart == null and dummy not in _nudged and dummy.process_mode != PROCESS_MODE_DISABLED:
 			_meet_dummy(dummy)
 
 
@@ -364,7 +369,10 @@ func _meet_kart(kart: Kart) -> void:
 				continue
 			var room := absf(at.x) - one.size.y - KART_WIDTH
 			if room < 0.0:
-				_hit_kart(kart, one, place, at)
+				if kart in _hit_lately:
+					_nudge_kart(kart, one, place, at)
+				else:
+					_hit_kart(kart, one, place, at)
 				return
 			var closing := (-place.basis.z * SPEEDS[lane] - kart.linear_velocity).dot(-place.basis.z)
 			if room < CLOSE and closing > CLOSE_SPEED and kart not in _close_lately and kart.driver:
@@ -376,8 +384,22 @@ func _meet_kart(kart: Kart) -> void:
 					get_tree().call_group("feats", "credit", kart.driver, "close_calls")
 
 
+## As if it ran into something solid: along with the car, or off its side.
+func _nudge_kart(kart: Kart, one: Vehicle, place: Transform3D, at: Vector3) -> void:
+	_nudged[kart] = SECONDS_BETWEEN_NUDGES
+	var forward := -place.basis.z.normalized()
+	var aside := place.basis.x.normalized() * (1.0 if at.x > 0.0 else -1.0)
+	var push := aside * maxf(5.0 - kart.linear_velocity.dot(aside), 0.0)
+	if at.z < -one.size.x + 1.0:
+		push += forward * maxf(SPEEDS[one.lane] + 2.0 - kart.linear_velocity.dot(forward), 0.0)
+	if push.length() > 0.5:
+		_level.items.shove(kart, push)
+
+
 func _hit_kart(kart: Kart, one: Vehicle, place: Transform3D, at: Vector3) -> void:
 	_hit_lately[kart] = SECONDS_BETWEEN_HITS
+	# Time to take off, or the next nudge would hold it down.
+	_nudged[kart] = SECONDS_BETWEEN_NUDGES * 2.0
 	var is_heavy := one.kind in HEAVY
 	var push := _push(one, place, at, kart.linear_velocity)
 	_level.items.happen(Items.Event.TRAFFIC, kart.global_position + Vector3.UP)
@@ -409,6 +431,13 @@ func _meet_dummy(dummy: Dummy) -> void:
 					continue
 			if at.y < -0.5 or at.y > one.size.z + 0.4 or absf(at.z) > one.size.x + 0.4 or absf(at.x) > one.size.y + 0.35:
 				continue
+			_nudged[dummy] = SECONDS_BETWEEN_SHOVES
+			if dummy in _hit_lately:
+				# To the nearer side of the road, and out of harm's way.
+				var frame := road.place_on(_along[dummy])
+				var side := signf((point - frame.origin).dot(frame.basis.x))
+				dummy.knock_out(frame.basis.x * side * 8.0 - place.basis.z.normalized() * SPEEDS[one.lane] * 0.4 + Vector3.UP * 5.0)
+				return
 			_hit_lately[dummy] = SECONDS_BETWEEN_HITS if is_passer_by else SECONDS_TO_GET_BACK
 			_level.items.happen(Items.Event.TRAFFIC, point + Vector3.UP)
 			dummy.knock_out(_push(one, place, at, Vector3.ZERO))

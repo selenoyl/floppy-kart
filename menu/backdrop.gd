@@ -11,6 +11,7 @@ const POOL_CUE_STAND := 0.75
 
 var _scene := Scene.KART
 var _level: Level
+var _path := ""
 var _camera := Camera3D.new()
 var _age := 0.0
 var _until_next := 5.0
@@ -35,7 +36,21 @@ static func of(scene: Scene) -> Backdrop:
 	else:
 		made = Backdrop.new()
 	made._scene = scene
+	match scene:
+		Scene.RACE:
+			made._path = Tracks.SCENES[range(Tracks.SOCCER).filter(Tracks.is_open).pick_random()]
+		Scene.BAR, Scene.POOL:
+			made._path = Tracks.SCENES[Tracks.BREAK_ROOM]
 	return made
+
+
+## Which level it takes place in, if any.
+func path() -> String:
+	return _path
+
+
+func level() -> Level:
+	return _level
 
 
 func _ready() -> void:
@@ -44,20 +59,20 @@ func _ready() -> void:
 			$Driver.look = Wallet.look
 			$Driver.get_in($Kart)
 		Scene.RACE:
-			_add_level(Tracks.SCENES[range(Tracks.SOCCER).filter(Tracks.is_open).pick_random()])
+			_add_level()
 		Scene.BAR:
-			_add_level("res://breakroom/break_room.tscn")
+			_add_level()
 			_level.player.place_at(Vector3(6.1, 0.05, -5.3), -0.5)
 			_look_from(Vector3(-3.4, 2.0, -1.4), Vector3(-1.6, 1.4, -8.0), 54.0)
 		Scene.POOL:
-			_add_level("res://breakroom/break_room.tscn")
+			_add_level()
 			_level.player.item = Item.Kind.CUE
 			_go_round_table()
 			_look_from(Vector3(4.6, 2.5, 10.0), Vector3(3.9, 0.7, 5.2), 60.0)
 
 
-func _add_level(path: String) -> void:
-	_level = load(path).instantiate()
+func _add_level() -> void:
+	_level = load(_path).instantiate()
 	_level.is_show = true
 	add_child(_level)
 

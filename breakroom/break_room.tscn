@@ -4322,11 +4322,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s899"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s900"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="s901"]
 albedo_color = Color(0.09, 0.07, 0.08, 1)
@@ -4343,19 +4343,19 @@ albedo_color = Color(0.39, 1.04, 1.3, 1)
 
 [sub_resource type="BoxMesh" id="s904"]
 material = SubResource("s903")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s905"]
 material = SubResource("s903")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s906"]
 material = SubResource("s903")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s907"]
 material = SubResource("s903")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="StandardMaterial3D" id="s908"]
 albedo_color = Color(0.12, 0.12, 0.13, 1)
@@ -4423,11 +4423,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s924"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s925"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s926"]
 material = SubResource("s901")
@@ -4439,19 +4439,19 @@ albedo_color = Color(0.45499999999999996, 1.2349999999999999, 0.52, 1)
 
 [sub_resource type="BoxMesh" id="s928"]
 material = SubResource("s927")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s929"]
 material = SubResource("s927")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s930"]
 material = SubResource("s927")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s931"]
 material = SubResource("s927")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s932"]
 material = SubResource("s908")
@@ -4514,11 +4514,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s947"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s948"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s949"]
 material = SubResource("s901")
@@ -4530,19 +4530,19 @@ albedo_color = Color(1.3, 0.7150000000000001, 0.195, 1)
 
 [sub_resource type="BoxMesh" id="s951"]
 material = SubResource("s950")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s952"]
 material = SubResource("s950")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s953"]
 material = SubResource("s950")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s954"]
 material = SubResource("s950")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s955"]
 material = SubResource("s908")
@@ -4605,11 +4605,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s970"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s971"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s972"]
 material = SubResource("s901")
@@ -4621,19 +4621,19 @@ albedo_color = Color(0.9099999999999999, 1.105, 0.26, 1)
 
 [sub_resource type="BoxMesh" id="s974"]
 material = SubResource("s973")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s975"]
 material = SubResource("s973")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s976"]
 material = SubResource("s973")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s977"]
 material = SubResource("s973")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s978"]
 material = SubResource("s908")
@@ -4696,11 +4696,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s993"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s994"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s995"]
 material = SubResource("s901")
@@ -4712,19 +4712,19 @@ albedo_color = Color(1.3, 0.9359999999999999, 0.26, 1)
 
 [sub_resource type="BoxMesh" id="s997"]
 material = SubResource("s996")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s998"]
 material = SubResource("s996")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s999"]
 material = SubResource("s996")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1000"]
 material = SubResource("s996")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1001"]
 material = SubResource("s908")
@@ -4787,11 +4787,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1016"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1017"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1018"]
 material = SubResource("s901")
@@ -4803,19 +4803,19 @@ albedo_color = Color(0.8450000000000001, 0.5850000000000001, 1.3, 1)
 
 [sub_resource type="BoxMesh" id="s1020"]
 material = SubResource("s1019")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1021"]
 material = SubResource("s1019")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1022"]
 material = SubResource("s1019")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1023"]
 material = SubResource("s1019")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1024"]
 material = SubResource("s908")
@@ -4878,11 +4878,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1039"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1040"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1041"]
 material = SubResource("s901")
@@ -4894,19 +4894,19 @@ albedo_color = Color(1.3, 0.5850000000000001, 0.78, 1)
 
 [sub_resource type="BoxMesh" id="s1043"]
 material = SubResource("s1042")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1044"]
 material = SubResource("s1042")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1045"]
 material = SubResource("s1042")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1046"]
 material = SubResource("s1042")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1047"]
 material = SubResource("s908")
@@ -4969,11 +4969,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1062"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1063"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1064"]
 material = SubResource("s901")
@@ -4985,19 +4985,19 @@ albedo_color = Color(0.5850000000000001, 1.105, 0.39, 1)
 
 [sub_resource type="BoxMesh" id="s1066"]
 material = SubResource("s1065")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1067"]
 material = SubResource("s1065")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1068"]
 material = SubResource("s1065")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1069"]
 material = SubResource("s1065")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1070"]
 material = SubResource("s908")
@@ -5060,11 +5060,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1085"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1086"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1087"]
 material = SubResource("s901")
@@ -5076,19 +5076,19 @@ albedo_color = Color(1.3, 0.5850000000000001, 0.156, 1)
 
 [sub_resource type="BoxMesh" id="s1089"]
 material = SubResource("s1088")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1090"]
 material = SubResource("s1088")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1091"]
 material = SubResource("s1088")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1092"]
 material = SubResource("s1088")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1093"]
 material = SubResource("s908")
@@ -5151,11 +5151,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1108"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1109"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1110"]
 material = SubResource("s901")
@@ -5167,19 +5167,19 @@ albedo_color = Color(1.3, 0.45499999999999996, 0.325, 1)
 
 [sub_resource type="BoxMesh" id="s1112"]
 material = SubResource("s1111")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1113"]
 material = SubResource("s1111")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1114"]
 material = SubResource("s1111")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1115"]
 material = SubResource("s1111")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1116"]
 material = SubResource("s908")
@@ -5242,11 +5242,11 @@ size = Vector3(2.9, 0.08, 0.05)
 
 [sub_resource type="BoxMesh" id="s1131"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1132"]
 material = SubResource("s884")
-size = Vector3(0.3, 2.9, 0.3)
+size = Vector3(0.3, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="s1133"]
 material = SubResource("s901")
@@ -5258,19 +5258,19 @@ albedo_color = Color(0.26, 1.105, 1.04, 1)
 
 [sub_resource type="BoxMesh" id="s1135"]
 material = SubResource("s1134")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1136"]
 material = SubResource("s1134")
-size = Vector3(3.5, 0.05, 0.05)
+size = Vector3(3.54, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="s1137"]
 material = SubResource("s1134")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1138"]
 material = SubResource("s1134")
-size = Vector3(0.05, 0.8, 0.05)
+size = Vector3(0.06, 0.72, 0.06)
 
 [sub_resource type="BoxMesh" id="s1139"]
 material = SubResource("s908")
@@ -10272,11 +10272,11 @@ mesh = SubResource("s898")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s899")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s900")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/LabTrack"]
@@ -10284,19 +10284,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s902")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s904")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s905")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s906")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/LabTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s907")
 
 [node name="Name" type="Label3D" parent="Doors/LabTrack"]
@@ -10380,11 +10380,11 @@ mesh = SubResource("s923")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s924")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s925")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/GolfTrack"]
@@ -10392,19 +10392,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s926")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s928")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s929")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s930")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/GolfTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s931")
 
 [node name="Name" type="Label3D" parent="Doors/GolfTrack"]
@@ -10488,11 +10488,11 @@ mesh = SubResource("s946")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s947")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s948")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/WestTrack"]
@@ -10500,19 +10500,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s949")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s951")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s952")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s953")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/WestTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s954")
 
 [node name="Name" type="Label3D" parent="Doors/WestTrack"]
@@ -10596,11 +10596,11 @@ mesh = SubResource("s969")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s970")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s971")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/ArmyTrack"]
@@ -10608,19 +10608,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s972")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s974")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s975")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s976")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/ArmyTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s977")
 
 [node name="Name" type="Label3D" parent="Doors/ArmyTrack"]
@@ -10704,11 +10704,11 @@ mesh = SubResource("s992")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s993")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s994")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/MineTrack"]
@@ -10716,19 +10716,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s995")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s997")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s998")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s999")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/MineTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1000")
 
 [node name="Name" type="Label3D" parent="Doors/MineTrack"]
@@ -10812,11 +10812,11 @@ mesh = SubResource("s1015")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1016")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1017")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/SpaceTrack"]
@@ -10824,19 +10824,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1018")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1020")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1021")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1022")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/SpaceTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1023")
 
 [node name="Name" type="Label3D" parent="Doors/SpaceTrack"]
@@ -10920,11 +10920,11 @@ mesh = SubResource("s1038")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1039")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1040")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/HouseTrack"]
@@ -10932,19 +10932,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1041")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1043")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1044")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1045")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/HouseTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1046")
 
 [node name="Name" type="Label3D" parent="Doors/HouseTrack"]
@@ -11028,11 +11028,11 @@ mesh = SubResource("s1061")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1062")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1063")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/TreeTrack"]
@@ -11040,19 +11040,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1064")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1066")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1067")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1068")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/TreeTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1069")
 
 [node name="Name" type="Label3D" parent="Doors/TreeTrack"]
@@ -11136,11 +11136,11 @@ mesh = SubResource("s1084")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1085")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1086")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/HighwayTrack"]
@@ -11148,19 +11148,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1087")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1089")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1090")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1091")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/HighwayTrack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1092")
 
 [node name="Name" type="Label3D" parent="Doors/HighwayTrack"]
@@ -11244,11 +11244,11 @@ mesh = SubResource("s1107")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1108")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1109")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/SoccerArena"]
@@ -11256,19 +11256,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1110")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1112")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1113")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1114")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/SoccerArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1115")
 
 [node name="Name" type="Label3D" parent="Doors/SoccerArena"]
@@ -11352,11 +11352,11 @@ mesh = SubResource("s1130")
 visible = false
 
 [node name="PostL" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.3, -0.75)
 mesh = SubResource("s1131")
 
 [node name="PostR" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.35, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -0.75)
 mesh = SubResource("s1132")
 
 [node name="Lintel" type="MeshInstance3D" parent="Doors/StuntBowl"]
@@ -11364,19 +11364,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.75)
 mesh = SubResource("s1133")
 
 [node name="LitT" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.48, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49, -0.6)
 mesh = SubResource("s1135")
 
 [node name="LitB" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, -0.6)
 mesh = SubResource("s1136")
 
 [node name="LitL" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 3.1, -0.6)
 mesh = SubResource("s1137")
 
 [node name="LitR" type="MeshInstance3D" parent="Doors/StuntBowl"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 3.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 3.1, -0.6)
 mesh = SubResource("s1138")
 
 [node name="Name" type="Label3D" parent="Doors/StuntBowl"]

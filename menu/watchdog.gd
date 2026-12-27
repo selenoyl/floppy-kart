@@ -10,6 +10,10 @@ const FILE := "user://logs/stuck.txt"
 const RUNNING := "user://running.txt"
 const CRASHES := "user://logs/crashes.txt"
 const STUCK_MS := 9000
+## Every frame that takes much longer than the others, and what went on in it.
+const HITCHES := "user://logs/hitches.txt"
+const HITCH := 0.075
+const MOST_HITCHES := 150
 const LOOK_EVERY_MS := 500
 
 ## What is on, set by the game: the map and how far the race is.
@@ -30,6 +34,12 @@ var _thread := Thread.new()
 var _beat := 0
 var _doing := "starting"
 var _is_over := false
+var _usual := 0.017
+var _since_loading := 0.0
+var _hitches := 0
+## What came into the game in this frame and the last.
+var _added: Array[String] = []
+var _added_now: Array[String] = []
 
 
 func _ready() -> void:
@@ -40,6 +50,7 @@ func _ready() -> void:
 		return
 	_look_back()
 	_note("starting")
+	get_tree().node_added.connect(_on_added)
 	RenderingServer.frame_pre_draw.connect(_note.bind("drawing"))
 	RenderingServer.frame_post_draw.connect(_note.bind("showing the picture"))
 	_thread.start(_watch)
@@ -89,8 +100,30 @@ func _physics_process(_delta: float) -> void:
 	_note("moving things")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_note("getting a frame ready")
+	_look_for_hitch(delta)
+
+
+## Not while loading, when everything takes long.
+func _look_for_hitch(delta: float) -> void:
+	_added_now = _added
+	_added = []
+	if delta < maxf(HITCH, _usual * 3.0) or LoadingScreen.is_open() or not _is_on or _hitches >= MOST_HITCHES or get_tree().paused:
+		_usual = lerpf(_usual, minf(delta, HITCH), 0.05)
+		_since_loading = 0.0 if LoadingScreen.is_open() else _since_loading + delta
+		return
+	_since_loading += delta
+	_hitches += 1
+	_add_line(HITCHES, "%s  v%s  %d ms (usually %d)  %.1f s into %s  code %d ms, physics %d ms, %d draws, %d triangles, graphics %d  %s  new: %s" % [
+		Time.get_time_string_from_system(), ProjectSettings.get_setting("application/config/version"), roundi(delta * 1000.0), roundi(_usual * 1000.0), _since_loading, place,
+		roundi(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0), roundi(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Graphics.step(), away, ", ".join(_added_now.slice(0, 8))])
+
+
+func _on_added(node: Node) -> void:
+	if _added.size() < 8:
+		_added.append("%s in %s" % [node.name, node.get_parent().name])
 
 
 func _note(what: String) -> void:

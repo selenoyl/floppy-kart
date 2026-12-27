@@ -8021,7 +8021,7 @@ cast_shadow = 0
 mesh = SubResource("s404")
 
 [node name="Hill890" type="MeshInstance3D" parent="."]
-position = Vector3(62, -1.2, 8)
+position = Vector3(78, -1.2, 8)
 scale = Vector3(30, 6, 24)
 cast_shadow = 0
 mesh = SubResource("s404")
@@ -8332,30 +8332,30 @@ mesh = SubResource("s458")
 cast_shadow = 0
 
 [node name="Trunk944" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.9828, 2.00632, 17.7596)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.9828, 1.08262, 17.7596)
 mesh = SubResource("s459")
 cast_shadow = 0
 
 [node name="Leaves945" type="MeshInstance3D" parent="."]
-position = Vector3(35.9828, 4.53025, 17.7596)
+position = Vector3(35.9828, 3.60655, 17.7596)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s460")
 cast_shadow = 0
 
 [node name="Leaves946" type="MeshInstance3D" parent="."]
-position = Vector3(37.1046, 3.96938, 18.1802)
+position = Vector3(37.1046, 3.04568, 18.1802)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s461")
 cast_shadow = 0
 
 [node name="Leaves947" type="MeshInstance3D" parent="."]
-position = Vector3(35.0013, 4.1096, 17.1987)
+position = Vector3(35.0013, 3.1859, 17.1987)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s462")
 cast_shadow = 0
 
 [node name="Leaves948" type="MeshInstance3D" parent="."]
-position = Vector3(36.123, 5.51178, 18.04)
+position = Vector3(36.123, 4.58808, 18.04)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s463")
 cast_shadow = 0
@@ -8941,30 +8941,30 @@ mesh = SubResource("s563")
 cast_shadow = 0
 
 [node name="Trunk1049" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.908, 2.85619, 14.3787)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.908, 1.16115, 14.3787)
 mesh = SubResource("s564")
 cast_shadow = 0
 
 [node name="Leaves1050" type="MeshInstance3D" parent="."]
-position = Vector3(35.908, 5.49792, 14.3787)
+position = Vector3(35.908, 3.80287, 14.3787)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s565")
 cast_shadow = 0
 
 [node name="Leaves1051" type="MeshInstance3D" parent="."]
-position = Vector3(37.0821, 4.91087, 14.819)
+position = Vector3(37.0821, 3.21582, 14.819)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s566")
 cast_shadow = 0
 
 [node name="Leaves1052" type="MeshInstance3D" parent="."]
-position = Vector3(34.8806, 5.05763, 13.7917)
+position = Vector3(34.8806, 3.36259, 13.7917)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s567")
 cast_shadow = 0
 
 [node name="Leaves1053" type="MeshInstance3D" parent="."]
-position = Vector3(36.0547, 6.52525, 14.6722)
+position = Vector3(36.0547, 4.83021, 14.6722)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s568")
 cast_shadow = 0

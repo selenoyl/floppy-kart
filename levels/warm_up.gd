@@ -17,8 +17,10 @@ signal moved(share: float)
 
 const FRAMES := 2
 ## The place itself appears bit by bit behind the loading screen. All its looks
-## in one frame would take seconds, and Windows would think the game is stuck.
-const LOOKS_AT_ONCE := 5
+## in one frame would take seconds, and the wheel there would stop spinning. How
+## many come at once depends on how long the last ones took.
+const MOST_AT_ONCE := 8
+const SLOW_MS := 40
 const AT_ONCE := 6
 ## During the flight there's one new look every so many frames.
 const FRAMES_EACH := 3
@@ -46,7 +48,8 @@ var _spot := SpotLight3D.new()
 
 
 func _ready() -> void:
-	var has_flight := level is RaceTrack
+	# Behind the start menu there is no time to do the rest later.
+	var has_flight := level is RaceTrack and not level.is_show
 	_build_view()
 	_gather()
 	var looks := _new_looks()
@@ -56,19 +59,24 @@ func _ready() -> void:
 	var flight_camera: RaceCamera = level.get_node_or_null("RaceCamera")
 	var flights: Array = flight_camera.flights if flight_camera else []
 	var parts := _hide_level()
-	var steps := FRAMES + ceilf(parts.size() / float(LOOKS_AT_ONCE)) + flights.size() * 2.0
-	var spots := [] if has_flight else level.look_spots()
+	var steps := FRAMES + parts.size() + flights.size() * 2.0
+	var spots := [] if level is RaceTrack else level.look_spots()
 	steps += spots.size() * WAYS
 	if not has_flight:
 		steps += mixes.size() * ceili(looks.size() / float(AT_ONCE))
 	var step := 0
-	for i in range(0, parts.size(), LOOKS_AT_ONCE):
-		for part: Array in parts.slice(i, i + LOOKS_AT_ONCE):
+	_see_everything(true)
+	var at_a_time := 2
+	while parts:
+		for part: Array in parts.slice(0, at_a_time):
 			for thing: Variant in part:
 				if is_instance_valid(thing):
 					RenderingServer.instance_set_visible(thing.get_instance(), thing.is_visible_in_tree())
+		step += mini(at_a_time, parts.size())
+		parts = parts.slice(at_a_time)
+		var before := Time.get_ticks_msec()
 		await RenderingServer.frame_post_draw
-		step += 1
+		at_a_time = maxi(at_a_time / 2, 1) if Time.get_ticks_msec() - before > SLOW_MS else mini(at_a_time + 2, MOST_AT_ONCE)
 		moved.emit(step / steps)
 	for i in FRAMES:
 		await RenderingServer.frame_post_draw
@@ -108,6 +116,7 @@ func _ready() -> void:
 		there.queue_free()
 		await RenderingServer.frame_post_draw
 		is_looking = false
+	_see_everything(false)
 	if has_flight:
 		done.emit()
 	else:
@@ -139,6 +148,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	is_looking = false
 	get_viewport().disable_3d = false
+
+
+## Small things normally only show from nearby. The graphics card should have had
+## all of them in its hands before anyone walks up to them.
+func _see_everything(on: bool) -> void:
+	for thing: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		if thing.visibility_range_end > 0.0:
+			RenderingServer.instance_geometry_set_visibility_range(thing.get_instance(), 0.0 if on else thing.visibility_range_begin, 0.0 if on else thing.visibility_range_end,
+					0.0 if on else thing.visibility_range_begin_margin, 0.0 if on else thing.visibility_range_end_margin, thing.visibility_range_fade_mode as int as RenderingServer.VisibilityRangeFadeMode)
 
 
 ## Hides everything that shows, and returns it in groups that look alike to the

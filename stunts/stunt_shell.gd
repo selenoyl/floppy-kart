@@ -30,6 +30,8 @@ const MESA_FOOT := 19.0
 const MESA_HEIGHT := 3.5
 
 const LEAD := 8.0
+const CORKSCREW_LIFT := 1.3
+const TOWER_ROAD := 5.4
 const FLARE := 1.6
 const RIM_WIDTH := 0.3
 const THICKNESS := 0.4
@@ -433,19 +435,32 @@ func _build_loops() -> void:
 	places.append([at + aside + ahead * LEAD, Vector3.UP])
 	_pave("Double loop", _frames(places), 4.6, GREEN, true, false, true)
 	# Once round a line above the road. Whoever comes in along it needs no
-	# steering at all.
+	# steering at all. It climbs a bit first, or its low edge would go through the
+	# ground as it starts to roll over.
 	at = Vector3(-41, 0, 14) + y
 	var length := 52.0
 	var radius := 4.2
 	var way := (ahead * length + Vector3.LEFT * TAU * radius).normalized()
-	places = _straight(at - way * LEAD, at)
+	var climb := LEAD + 3.0
+	places = _ease(at - way * climb, way, climb, 0.0, CORKSCREW_LIFT)
+	at.y += CORKSCREW_LIFT
 	for i in 60:
 		var turn := TAU * i / 60.0
 		places.append([at + ahead * length * i / 60.0 + Vector3.LEFT * radius * sin(turn) + Vector3.UP * radius * (1.0 - cos(turn)), Vector3.UP * cos(turn) - Vector3.LEFT * sin(turn)])
 	at += ahead * length
-	places += _straight(at, at + way * LEAD)
-	places.append([at + way * LEAD, Vector3.UP])
+	at.y -= CORKSCREW_LIFT
+	places += _ease(at, way, climb, CORKSCREW_LIFT, 0.0)
+	places.append([at + way * climb, Vector3.UP])
 	_pave("Corkscrew", _frames(places), 4.6, BLUE, true, false, true)
+
+
+## Gently from one height to another.
+func _ease(from: Vector3, way: Vector3, length: float, low: float, high: float) -> Array:
+	var found := []
+	for i in roundi(length):
+		var share := i / float(roundi(length))
+		found.append([from + way * length * share + Vector3.UP * lerpf(low, high, smoothstep(0.0, 1.0, share)), Vector3.UP])
+	return found
 
 
 ## Up and round to the top, then straight down and off the end.
@@ -462,7 +477,9 @@ func _build_tower() -> void:
 		var out := Vector3(cos(turn), 0.0, -sin(turn))
 		var rise := lerpf(part, smoothstep(0.0, 1.0, part), 0.45)
 		var lean := 0.95 * smoothstep(0.0, 0.13, part) * smoothstep(1.0, 0.88, part)
-		places.append([middle + out * radius + Vector3.UP * (0.03 + height * rise), (Vector3.UP - out * lean).normalized()])
+		# Leans over its inner edge, which would go into the ground otherwise.
+		var lift := (TOWER_ROAD / 2.0 + RIM_WIDTH) * sin(atan(lean))
+		places.append([middle + out * radius + Vector3.UP * (0.03 + height * rise + lift), (Vector3.UP - out * lean).normalized()])
 	var at := middle + Vector3(-radius, height + 0.03, 0)
 	var tilt := 0.0
 	# How far, and how much it turns up or down on the way.
@@ -474,7 +491,7 @@ func _build_tower() -> void:
 			at += Vector3(0, sin(tilt + turned / 2.0), cos(tilt + turned / 2.0)) * piece[0] / steps
 			tilt += turned
 	places.append([at, Vector3(0, cos(tilt), -sin(tilt))])
-	_pave("The Drop", _frames(places), 5.4, YELLOW, true, false, true, 0.9)
+	_pave("The Drop", _frames(places), TOWER_ROAD, YELLOW, true, false, true, 0.9)
 	# A mast up the middle with an arm under the road at every eighth of a turn.
 	_add_bar(Vector3(2.0, height, 2.0), middle + Vector3.UP * height / 2.0, _steel)
 	_add_box("Mast", Vector3(2.0, height, 2.0), middle + Vector3.UP * height / 2.0, null)
@@ -496,8 +513,20 @@ func _build_tower() -> void:
 		var top := frames[i].origin.y - THICKNESS / frames[i].basis.y.y
 		for side: float in [1.0, -1.0]:
 			var post := Vector3(side * 1.9, 0, frames[i].origin.z)
+			if _goes_through_road(post, top - 0.5, frames):
+				continue
 			_add_box("Post", Vector3(0.45, top, 0.45), post + Vector3.UP * top / 2.0, _steel)
 	_add_hoop(Vector3(0, 7.0, -13.0), PI, 3.4, 1.2)
+
+
+## Whether something this tall would stand in the way further down the road.
+func _goes_through_road(foot: Vector3, top: float, frames: Array[Transform3D]) -> bool:
+	for frame in frames:
+		if frame.origin.y < top:
+			var gap := frame.affine_inverse() * Vector3(foot.x, frame.origin.y, foot.z)
+			if absf(gap.z) < 1.2 and absf(gap.x) < TOWER_ROAD / 2.0 + RIM_WIDTH + 0.4:
+				return true
+	return false
 
 
 ## A ramp that bends upwards.

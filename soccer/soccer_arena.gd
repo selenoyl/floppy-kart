@@ -11,7 +11,7 @@ const SPOTS: Array[Vector2] = [
 ]
 const SECONDS_FOR_STRAGGLERS := 90.0
 const SECONDS_ALONE := 1.0
-const STURDINESS := 1.7
+const STURDINESS := 3.4
 const PARKING_GAP := 3.2
 const PRIZE_WIN := 60
 const PRIZE_DRAW := 35

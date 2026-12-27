@@ -1,8 +1,9 @@
 class_name Graphics
 extends Node
 ## How nicely everything is drawn. Left on Auto it starts from what kind of
-## graphics card there is, and takes it down a step whenever races don't run
-## smoothly on this PC.
+## graphics card there is, and takes it down a step when races don't run
+## smoothly on this PC. Changing that makes the graphics card prepare everything
+## anew, so it waits for the next loading screen unless it is really bad.
 
 enum Choice { AUTO, LOW, MEDIUM, HIGH }
 
@@ -27,17 +28,22 @@ const WINDOW := 4.0
 const WAIT := 12.0
 ## A step down that gains less than this wasn't worth it.
 const WORTH := 0.95
+## Too slow to put up with until the next loading screen.
+const AWFUL := 1.0 / 22.0
 ## Slower than this is loading, not drawing.
 const HITCH := 0.25
 
 ## Which step Auto is at on this PC, or -1 if it has never run.
 static var auto_step := -1
+## Going below this has been tried on this PC, and made no difference.
+static var auto_floor := LOWEST
 
 var _wait := WAIT
 var _time := 0.0
 var _frames := 0
-## What a frame took before the last step down, or 0 if there wasn't one.
-var _before := 0.0
+var _place := ""
+## What a frame took in each place, and at which step that was.
+var _known := {}
 var _is_settled := false
 var _label := Label.new()
 var _layer := CanvasLayer.new()
@@ -93,9 +99,9 @@ static func apply(tree: SceneTree) -> void:
 
 
 ## Somewhere else, so whatever was slow there may not be here.
-func start_over() -> void:
+func start_over(place := "") -> void:
+	_place = place
 	_wait = WAIT
-	_before = 0.0
 	_is_settled = false
 	_time = 0.0
 	_frames = 0
@@ -117,21 +123,26 @@ func _process(delta: float) -> void:
 	var took := _time / _frames
 	_time = 0.0
 	_frames = 0
-	if _before > 0.0 and took > _before * WORTH:
-		# That made no difference, so it is something else that takes the time.
-		_change(1)
-		_is_settled = true
-		return
-	_before = 0.0
-	if took > 1.0 / SMOOTH and step() > LOWEST:
-		_before = took
-		_change(-1)
-		_wait = 1.0
+	# One look at each place is enough.
+	_is_settled = true
+	var last: Array = _known.get(_place, [])
+	_known[_place] = [step(), took]
+	if last and last[0] > step() and took > last[1] * WORTH:
+		# That made no difference here, so it is something else that takes the time.
+		auto_floor = last[0]
+		_change(last[0] - step(), false)
+	elif took > 1.0 / SMOOTH and step() > auto_floor:
+		_change(-1, took > AWFUL)
+		if took > AWFUL:
+			_is_settled = false
+			_wait = 1.0
 
 
-func _change(by: int) -> void:
-	auto_step = clampi(auto_step + by, LOWEST, HIGH)
-	apply(get_tree())
+## Shows at the next loading screen, or at once.
+func _change(by: int, now: bool) -> void:
+	auto_step = clampi(auto_step + by, auto_floor, HIGH)
+	if now:
+		apply(get_tree())
 	Settings.save()
 
 

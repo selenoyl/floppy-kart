@@ -1,0 +1,2 @@
+# What is meant to look like that. One pattern a line, matched against "map KIND thing".
+FLOATING ItemCrates/

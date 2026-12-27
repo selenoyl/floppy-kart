@@ -402,6 +402,7 @@ s.nodes.append('[node name="Tuning" type="PanelContainer" parent="."]\n'+f'visib
 s.n('Item','Panel',visible='false',anchor_top=1.0,anchor_bottom=1.0,offset_left=24.0,offset_top=-164.0,offset_right=164.0,offset_bottom=-24.0,**{'theme_override_styles/panel':s.r('StyleBoxFlat',bg_color='Color(0.09, 0.1, 0.13, 0.72)',border_width_left=3,border_width_top=3,border_width_right=3,border_width_bottom=3,border_color='Color(0.98, 0.78, 0.1, 1)',**{'corner_radius_'+c_:18 for c_ in('top_left','top_right','bottom_right','bottom_left')})})
 s.n('Pie','Control',anchor_right=1.0,anchor_bottom=1.0,mouse_filter=2,visible='false',script=s.e('Script','res://levels/pie_splat.gd'))
 s.n('Icon','TextureRect','Item',anchor_right=1.0,anchor_bottom=1.0,offset_left=10.0,offset_top=10.0,offset_right=-10.0,offset_bottom=-10.0,expand_mode=1,stretch_mode=5)
+s.n('Ammo','Label','Item',visible='false',anchor_left=1.0,anchor_top=1.0,anchor_right=1.0,anchor_bottom=1.0,offset_left=-90.0,offset_top=-52.0,offset_right=-9.0,offset_bottom=-2.0,horizontal_alignment=2,vertical_alignment=2,**{'theme_override_colors/font_outline_color':'Color(0.07, 0.08, 0.11, 1)','theme_override_constants/outline_size':12,'theme_override_fonts/font':s.e('FontFile','res://menu/fonts/lilita_one.woff2'),'theme_override_font_sizes/font_size':38})
 s.save('levels/hud.tscn'); box.save('levels/test_box.tscn')
 # start menu backdrop and main scene
 s=Scene(); sc=s.e('Script','res://menu/backdrop.gd'); k=s.e('PackedScene','res://karts/kart.tscn'); dm=s.e('PackedScene','res://dummies/dummy.tscn'); c=s.e('PackedScene','res://levels/cone.tscn'); sh=s.e('Shader','res://levels/grid.gdshader'); st=s.e('Resource','res://karts/stats/office_chair.tres')
@@ -924,8 +925,8 @@ for k_,(n,t1,lc) in enumerate(RACES):
     for i in range(9): look(f'Slat{i}',(2.98,.26,.06),(0,.13+i*.285,-1.06),shut,P_+'/Shutter')
     s.n('Block','StaticBody3D',P_,transform=T(0,1.2,-1.0)); s.n('Shape','CollisionShape3D',P_+'/Block',shape=s.r('BoxShape3D',size=V(3.0,2.6,.2)))
     look('Light',(2.9,.08,.05),(0,2.62,-.8),glowm((.4,1,.5)),P_); look('ShutLight',(2.9,.08,.05),(0,2.62,-.8),glowm((1,.2,.15)),P_); s.nodes[-1]=s.nodes[-1].rstrip()+'\nvisible = false\n'
-    for x,q_ in((-1.6,'L'),(1.6,'R')): look('Post'+q_,(.3,2.9,.3),(x,1.35,-.75),hz,P_)
-    look('Lintel',(3.5,.8,.3),(0,3.1,-.75),s.mat((.09,.07,.08),0,.5),P_); lit=glowm(lc,1.3); [look(f'Lit{q_}',z_,a_,lit,P_) for q_,z_,a_ in(('T',(3.5,.05,.05),(0,3.48,-.6)),('B',(3.5,.05,.05),(0,2.72,-.6)),('L',(.05,.8,.05),(-1.73,3.1,-.6)),('R',(.05,.8,.05),(1.73,3.1,-.6)))]; words('Name',P_,(0,3.2,-.58),t1,54 if len(t1)>12 else 58 if len(t1)>10 else 70,(1,.85,.2),px=.0075); words('What',P_,(0,2.88,-.58),t2,30,(1,1,1),px=.0075)
+    for x,q_ in((-1.6,'L'),(1.6,'R')): look('Post'+q_,(.3,2.8,.3),(x,1.3,-.75),hz,P_)
+    look('Lintel',(3.5,.8,.3),(0,3.1,-.75),s.mat((.09,.07,.08),0,.5),P_); lit=glowm(lc,1.3); [look(f'Lit{q_}',z_,a_,lit,P_) for q_,z_,a_ in(('T',(3.54,.06,.06),(0,3.49,-.6)),('B',(3.54,.06,.06),(0,2.71,-.6)),('L',(.06,.72,.06),(-1.74,3.1,-.6)),('R',(.06,.72,.06),(1.74,3.1,-.6)))]; words('Name',P_,(0,3.2,-.58),t1,54 if len(t1)>12 else 58 if len(t1)>10 else 70,(1,.85,.2),px=.0075); words('What',P_,(0,2.88,-.58),t2,30,(1,1,1),px=.0075)
     look('Mat',(2.6,.02,1.5),(0,-.085,0),s.mat((.12,.12,.13),0,.95),P_)
 s.n('Incidents','Node3D',transform=T(-14.93,3.4,-2,ry=90)); sign('Board','Incidents',(0,0,0),'incidents',4.2)
 words('Count','Incidents',(1.25,-.235,.06),'0',110,(1.9,.3,.2),px=.0085,out='Color(1, 1, 1, 0)')

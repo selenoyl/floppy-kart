@@ -112,7 +112,7 @@ func first_kart() -> Kart:
 
 ## The middle of the room, the hall, and two outside. See WarmUp.
 func look_spots() -> Array[Vector3]:
-	return [$Entrance.global_position + Vector3(0.0, 2.2, 2.0), Vector3(0.0, 1.9, 0.0), Vector3(25.0, 2.0, 0.0), Vector3(11.0, 2.4, 17.0), Vector3(5.0, 3.0, 34.0)]
+	return [$Entrance.global_position + Vector3(0.0, 2.2, 2.0), Vector3(0.0, 1.9, 0.0), Vector3(11.0, 2.0, -2.0), Vector3(17.0, 2.0, 0.0), Vector3(25.0, 2.0, 0.0), Vector3(11.0, 2.4, 17.0), Vector3(5.0, 3.0, 34.0)]
 
 
 ## In a loose crowd by the entrance.

@@ -809,6 +809,7 @@ func _run_thing(thing: Thing, delta: float) -> void:
 		if thing.age > SECONDS_BEFORE_DROP_IS_FREE:
 			var taker := _who_touches(thing.node.global_position, RACK_REACH if thing.is_racked else DROP_REACH, _who_can_take())
 			if taker:
+				_ammo.erase(taker)
 				taker.item = thing.kind
 			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
 				_remove_thing(thing)
@@ -869,7 +870,7 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 		var push := _bang_push(at, kart.global_position) * power
 		if push != Vector3.ZERO:
 			var driver := kart.driver
-			if driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor):
+			if driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor) / kart.sturdiness:
 				drivers.append(driver)
 				driver.knock_out(kart.linear_velocity * 0.6 + push + Vector3.UP * 4.0)
 			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push * kart.push_share())
@@ -1296,11 +1297,29 @@ func _shoot(dummy: Dummy) -> void:
 		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6))
 	if not _level.has_endless_ammo:
 		_ammo[dummy] = _ammo.get(dummy, Weapon.AMMO[dummy.item]) - 1
+		_tell_ammo(dummy)
 		if _ammo[dummy] <= 0:
 			dummy.item = Item.Kind.NONE
 	_fire(dummy, from, way, kind)
 	if kind == Weapon.Shot.NUTS:
 		_blast(dummy, from, way)
+
+
+## Shots left in the gun of whoever plays on this PC. Guns are always full when
+## picked up.
+var my_ammo := 0
+
+
+func _tell_ammo(dummy: Dummy) -> void:
+	if dummy == _level.player:
+		my_ammo = _ammo[dummy]
+	elif _level.sync and _level.sync.id_of(dummy) > 1:
+		_hear_ammo.rpc_id(_level.sync.id_of(dummy), _ammo[dummy])
+
+
+@rpc("authority", "reliable")
+func _hear_ammo(left: int) -> void:
+	my_ammo = left
 
 
 func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void:
