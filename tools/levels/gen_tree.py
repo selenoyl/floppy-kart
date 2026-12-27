@@ -233,7 +233,7 @@ def cabin(d,side,lift,m,w,kind=''):
     if k==1: look('Pipe',cylm(.35,.35,3.4,iron,10),T(w*.28,h+w*.25+.6,-1.4),g); look('Cap',cylm(.1,.6,.4,iron,10),T(w*.28,h+w*.25+2.4,-1.4),g)
     if k==2: look('Dish',ballm(1.1,wht,14,.7),T(-w*.3,h+w*.3,.2,rx=60),g); plate('DishPole',(.14,1.4,.14),(-w*.3,h+w*.12,-.1),iron,g)
     if k==3: look('Tire',s.r('TorusMesh',material=rubber,inner_radius=.45,outer_radius=.9,rings=14,ring_segments=7),T(w*.22,h-.9,f+.2,rx=90),g)
-    if k==4: plate('Panel',(2.4,1.6,.1),(-w*.05,h-.75,f+.08),wht,g,rz=-5); plate('PanelStripe',(2.4,.3,.12),(-w*.05,h-.75,f+.08),s.mat((.85,.3,.1),0,.7),g,rz=-5)
+    if k==4: plate('Panel',(2.4,1.6,.1),(-w*.05,h-.75,f+.08),wht,g,rz=-5); plate('PanelStripe',(2.4,.3,.12),(-w*.05,h-.75,f+.09),s.mat((.85,.3,.1),0,.7),g,rz=-5)
     # rail around the back and sides of the platform
     for j,(sz,at) in enumerate((((pw,.2,.24),(0,1.0,-w/2-1.05)),((.24,.2,w+2),(-pw/2+.12,1.0,0)),((.24,.2,w+2),(pw/2-.12,1.0,0)))): plate(f'Rail{j}',sz,at,pale,g)
     many('Posts',box_mesh((.26,1.1,.26),pale),[(x,.55,-w/2-1.05,1,0) for x in(-pw/2+.12,-pw/6,pw/6,pw/2-.12)]+[(sx*(pw/2-.12),.55,z,1,0) for sx in(-1,1) for z in(0,w/2+1)],g)
@@ -258,7 +258,7 @@ def hall(name,d,L_,m,rm,board):
     look('Roof',s.r('PrismMesh',material=rm,size=V(2*W_+4,6.5,L_+3)),T(0,12.2,0),g); plate('Ceiling',(2*W_,.3,L_),(0,8.95,0),beam,g)
     for e in(-1,1): plate(f'Tie{e+1}',(2*W_+2,1.0,.8),(0,8.6,e*(L_/2)),beam,g)
     for j in range(3): x_=(j-1)*6.4; plate(f'Cord{j}',(.06,1.5,.06),(x_,8.2,0),blk,g); look(f'Bulb{j}',ballm(.45,lamp,10),T(x_,7.3,0),g)
-    if board: plate('Board',(9.6,2.0,.3),(0,10.6,L_/2+1.75),pale,g); text('Name',board,T(0,10.6,L_/2+1.92),130,g,'Color(0.3, 0.13, 0.05, 1)',px=.0125)
+    if board: plate('Board',(9.6,2.0,.3),(0,10.6,L_/2+1.64),pale,g); text('Name',board,T(0,10.6,L_/2+1.81),130,g,'Color(0.3, 0.13, 0.05, 1)',px=.0125)
     return g
 def flat(a,b): return min(range(a,b),key=lambda q:abs(bend(q))+abs(on(q+12,0)[1]-on(q-12,0)[1]))
 V1,V2=flat(596,634),flat(1405,1436)
@@ -345,7 +345,7 @@ for sx,q_ in((-1,'L'),(1,'R')): look('Disc'+q_,cylm(.75,.82,.18,fl,18),T(sx*.62,
 look('Beak',cylm(.02,.27,.75,beak,8),T(0,-.18,-1.4,rx=205),h)
 for sx,q_ in((-1,'L'),(1,'R')):
     s.n('Wing'+q_,'Node3D',g,transform=T(sx*1.35,1.0,.1)); h='Owl/Wing'+q_; plate('Arm',(3.0,.36,1.5),(sx*1.5,0,0),fe,h); plate('Hand',(2.6,.26,1.35),(sx*4.1,.02,.1),fe,h,ry=-sx*9)
-    for j in range(7): plate(f'Feather{j}',(.72,.12,2.3 if j<4 else 2.6),(sx*(.55+j*.78),-.05,1.25+(.12*j if j>3 else 0)),(fd,fl)[j%2],h,ry=sx*(j*3.5))
+    for j in range(7): plate(f'Feather{j}',(.72,.12,2.3 if j<4 else 2.6),(sx*(.55+j*.78),-.05-.012*j,1.25+(.12*j if j>3 else 0)),(fd,fl)[j%2],h,ry=sx*(j*3.5))
 own_sound('Hoot','hoot','Owl',8,420,70)
 # ---- the lumberjack: a dummy as tall as the tree is thick. Only comes up for the malfunction
 yel=s.mat((.98,.78,.1),0,.6); flannel=s.mat((.72,.12,.09),0,.95); check=s.mat((.12,.05,.05),0,.95); denim=s.mat((.2,.28,.42),0,.95); beard=s.mat((.4,.2,.09),0,1); steel=s.mat((.72,.74,.78),.8,.3); orange=s.mat((.95,.42,.06),0,.45)
@@ -361,12 +361,12 @@ plate('Motor',(17,20,30),(0,54,-62),orange,h); plate('MotorTop',(13,5,24),(0,66,
 puff(s,'Dust',h,(.95,.76,.45),70,2.4,3.2,16,40,38,(0,-14,0),position=V(0,56,-124)); s.nodes[-1]=s.nodes[-1].replace('direction = Vector3(0, 1, 0)','direction = Vector3(0.2, 0.7, 1)')
 own_sound('Roar','chainsaw','Lumberjack',2,flat=True)
 # ---- the hollow, where everybody who ran away from the lab lives
-HM=(IN+OUT)/2; (x,y,z),r=on(HM,0,-.55); s.n('Den','Node3D',transform=T(x,y,z,ry=r)); g='Den'; ker=0
+HM=(IN+OUT)/2; (x,y,z),r=on(HM,0,-.66); s.n('Den','Node3D',transform=T(x,y,z,ry=r)); g='Den'; ker=0
 def dbox(n,size,at,m,ry=0,**k): block(n,size,(at[0],at[1]+size[1]/2,at[2]),m,ry=ry,parent=g,**k)
 rugs=(s.mat((.5,.13,.12),0,1),s.mat((.2,.33,.4),0,1),s.mat((.72,.52,.18),0,1))
 for j,(x_,z_,w_,c) in enumerate(((-18,3,5.5,0),(18,-4,5.8,1),(17,10,3.8,2))): look(f'Rug{j}',cylm(w_,w_,.05,rugs[c],24),T(x_,.03,z_),g); look(f'RugIn{j}',cylm(w_*.72,w_*.72,.07,rugs[(c+1)%3],24),T(x_,.03,z_),g); look(f'RugMid{j}',cylm(w_*.4,w_*.4,.09,rugs[(c+2)%3],20),T(x_,.03,z_),g)
 def couch(x_,z_,ry,c):
-    global ker; n_=f'Couch{ker}'; ker+=1; m=s.mat(c,0,.95); s.n(n_,'StaticBody3D',g,transform=T(x_,0,z_,ry=ry)); h=g+'/'+n_; s.n('Shape','CollisionShape3D',h,transform=T(0,.6,0),shape=box_shape((3.6,1.2,1.5))); plate('Seat',(3.6,.55,1.5),(0,.42,0),m,h); plate('Back',(3.6,1.1,.45),(0,1.0,.6),m,h); [plate(f'Arm{sx+1}',(.45,.85,1.5),(sx*1.7,.62,0),m,h) for sx in(-1,1)]
+    global ker; n_=f'Couch{ker}'; ker+=1; m=s.mat(c,0,.95); s.n(n_,'StaticBody3D',g,transform=T(x_,0,z_,ry=ry)); h=g+'/'+n_; s.n('Shape','CollisionShape3D',h,transform=T(0,.6,0),shape=box_shape((3.6,1.2,1.5))); plate('Seat',(3.6,.66,1.5),(0,.36,0),m,h); plate('Back',(3.6,1.1,.45),(0,1.0,.6),m,h); [plate(f'Arm{sx+1}',(.45,.85,1.5),(sx*1.7,.62,0),m,h) for sx in(-1,1)]
 couch(-20.5,3,-90,(.45,.2,.42)); couch(-16,8.4,0,(.3,.4,.28)); couch(20.5,-6,90,(.6,.3,.14))
 def bunk(x_,z_,ry):
     global ker; n_=f'Bunk{ker}'; ker+=1; s.n(n_,'StaticBody3D',g,transform=T(x_,0,z_,ry=ry)); h=g+'/'+n_; s.n('Shape','CollisionShape3D',h,transform=T(0,2.4,0),shape=box_shape((4.6,4.8,2.2)))

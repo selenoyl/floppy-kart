@@ -6,9 +6,10 @@ extends Node
 ## Every actor is looked at once in this many steps. They take turns, so no step
 ## has much to do.
 const EVERY := 3
-const SAMPLES := 84
-const LEAD := 1.7
-const AFTERMATH := 2.0
+## Enough for everything below, and then some.
+const SAMPLES := 146
+const LEAD := 3.0
+const AFTERMATH := 3.5
 ## Slower than this and nobody wants to see it again.
 const LEAST_HIT := 7.0
 ## What happens to the player is more fun to watch.
@@ -40,6 +41,8 @@ class Clip:
 	## What the track's clock said at the hit.
 	var time := 0.0
 	var actors: Array[Actor] = []
+	## Bangs, bonks and so on: the step, what, where and which.
+	var events: Array[Array] = []
 
 static var is_wanted := DisplayServer.get_name() != "headless"
 
@@ -55,20 +58,30 @@ var _states := {}
 ## Dummies who just went limp, and when.
 var _fresh := {}
 var _next: Clip
+var _events: Array[Array] = []
 
 
 func _ready() -> void:
 	# After everything has moved.
 	process_physics_priority = 60
+	track.items.shown.connect(_on_shown)
+
+
+func _on_shown(what: Items.Event, where: Vector3, which: int) -> void:
+	_events.append([_step, what, where, which])
 
 
 func _physics_process(_delta: float) -> void:
 	if race.phase != Race.Phase.RACING:
 		if race.phase == Race.Phase.COUNTDOWN:
 			_start_over()
-		return
+		# A hit just before the end is filmed to its own end.
+		if race.phase != Race.Phase.RESULTS or _next == null:
+			return
 	if _step % 30 == 0:
 		_find_actors()
+		while _events and _events[0][0] < _step - SAMPLES * EVERY:
+			_events.pop_front()
 	for i in range(_step % EVERY, _actors.size(), EVERY):
 		var actor := _actors[i]
 		if not is_instance_valid(actor.node):
@@ -78,7 +91,8 @@ func _physics_process(_delta: float) -> void:
 		for thing in actor.things:
 			actor.ring[at] = thing.global_transform
 			at += 1
-	_look_for_hits()
+	if race.phase == Race.Phase.RACING:
+		_look_for_hits()
 	_step += 1
 	if _next and _step >= _next.to:
 		_keep()
@@ -143,6 +157,16 @@ func _judge(dummy: Dummy, step: int) -> void:
 	_next.time = track.time - (_step - step) * STEP
 
 
+## Whether there is still something to film.
+func is_busy() -> bool:
+	return _next != null
+
+
+## How long it takes until the hit has been filmed and shown.
+func seconds_left() -> float:
+	return (_next.to - _step) * STEP + Replay.seconds(_next) if _next else Replay.seconds(best)
+
+
 ## The race is over, so whatever there is has to do.
 func finish() -> Clip:
 	if _next:
@@ -157,6 +181,7 @@ func _keep() -> void:
 	_next = null
 	best.to = mini(best.to, _step - EVERY)
 	best.actors.clear()
+	best.events = _events.filter(func(event: Array) -> bool: return event[0] >= best.from and event[0] <= best.to)
 	for actor in _actors:
 		var kept := Actor.new(actor.node, []) if is_instance_valid(actor.node) else null
 		if kept:

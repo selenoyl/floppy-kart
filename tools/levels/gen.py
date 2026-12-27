@@ -436,9 +436,9 @@ s=Scene(); s.n('Ramp','StaticBody3D',None,physics_material_override=s.r('Physics
 hz_=s.r('ShaderMaterial',shader=s.e('Shader','res://levels/hazard.gdshader')); st_=s.mat((.2,.36,.42),.1,.6)
 s.n('Wedge','MeshInstance3D',transform=T(0,rh/2,-rl_/2,ry=90),mesh=s.r('PrismMesh',material=st_,left_to_right=1.0,size=V(rl_,rh,rw)))
 an=atan2(rh,rl_)*180/pi; ln=(rh*rh+rl_*rl_)**.5; tp=s.r('StandardMaterial3D',albedo_color='Color(0.16, 0.17, 0.2, 1)',roughness=0.6); yl=s.r('StandardMaterial3D',shading_mode=0,albedo_color='Color(1.1, 0.8, 0.12, 1)')
-s.n('Top','Node3D',transform=T(0,rh/2,-rl_/2,rx=an)); s.box('Deck',(rw,.03,ln),(0,.0,0),tp,parent='Top')
+s.n('Top','Node3D',transform=T(0,rh/2,-rl_/2,rx=an)); s.box('Deck',(rw+.04,.03,ln),(0,.0,0),tp,parent='Top')
 for sx,q_ in((-1,'L'),(1,'R')):
-    s.n('Edge'+q_,'MeshInstance3D','Top',transform=T(sx*(rw/2-.12),.02,0),mesh=s.r('BoxMesh',material=hz_,size=V(.24,.03,ln)))
+    s.n('Edge'+q_,'MeshInstance3D','Top',transform=T(sx*(rw/2-.08),.02,0),mesh=s.r('BoxMesh',material=hz_,size=V(.26,.03,ln-.04)))
     for i in range(3): s.n(f'Chevron{q_}{i}','MeshInstance3D','Top',transform=T(sx*.62,.02,2-i*2,ry=sx*-35),mesh=s.r('BoxMesh',material=yl,size=V(1.6,.03,.42)))
 s.n('Shape','CollisionShape3D',shape=s.r('ConvexPolygonShape3D',points='PackedVector3Array(%s)'%', '.join(f'{a:g}, {b:g}, {c:g}' for x in(-rw/2,rw/2) for a,b,c in((x,.015,0),(x,rh+.015,-rl_),(x,-.3,-rl_),(x,-.3,0)))))
 s.save('levels/ramp.tscn')
@@ -544,12 +544,13 @@ def sign(n,text,tr,size,parent='.',col='Color(1, 1, 1, 1)'): s.n(n,'Label3D',par
 NW,NL=23,JT-JF-.6; s.n('Shape','CollisionShape3D','BounceNet',transform=T(0,.35,0),shape=box_shape((NW,1.9,round(NL,1))))
 s.n('Net','MeshInstance3D','BounceNet',mesh=s.r('PlaneMesh',size=f'Vector2({NW}, {NL:.1f})',subdivide_width=14,subdivide_depth=14),material_override=s.r('ShaderMaterial',shader=s.e('Shader','res://levels/net.gdshader')),cast_shadow=0)
 for q,sz,at in(('Left',(.35,.35,NL),(-NW/2,0,0)),('Right',(.35,.35,NL),(NW/2,0,0)),('Near',(NW,.35,.35),(0,0,NL/2)),('Far',(NW,.35,.35),(0,0,-NL/2))): s.n('Frame'+q,'MeshInstance3D','BounceNet',transform=T(*at),mesh=box_mesh(sz,hzm))
+[s.n(f'Leg{k}','MeshInstance3D','BounceNet',transform=T((k%2*2-1)*NW/2,-2.8,(k//2*2-1)*NL/2),mesh=box_mesh((.35,5.6,.35),hzm)) for k in range(4)]
 s.n('Sound','AudioStreamPlayer3D','BounceNet',stream=s.e('AudioStream','res://sounds/boing.wav'),unit_size=18.0,max_distance=90.0)
 # gantries over the road
 s.n('Gantries','Node3D'); beam=s.mat((.1,.11,.14)); yel='Color(0.98, 0.78, 0.1, 1)'
-for i,(d,text) in enumerate(((0,'CRASH LAB'),(610,'BRAKES NOT FITTED'),(1138,'KEEP LIMBS INSIDE'),(JF-56,'MIND THE GAP'),(1700,'LOW CEILING OF EXPECTATIONS'),(2060,'ALMOST THERE'))):
+for i,(d,text) in enumerate(((0,'CRASH LAB'),(610,'SLOW DOWN'),(1138,'KEEP LIMBS INSIDE'),(JF-56,'MIND THE GAP'),(1700,'LOW CEILING'),(2060,'ALMOST THERE'))):
     (x,y,z),r=on(d,0); g=f'Gantry{i}'; s.n(g,'Node3D','Gantries',transform=T(x,y,z,ry=r)); g='Gantries/'+g
-    for q,sx in(('L',-10.9),('R',10.9)): s.box('Post'+q,(.6,8,.6),(sx,3.5,0),dark,parent=g)
+    for q,sx in(('L',-10.9),('R',10.9)): s.box('Post'+q,(.56,8,.56),(sx,3.5,0),dark,parent=g)
     s.box('Beam',(22.4,1.8,.6),(0,7,0),beam,parent=g); sign('Title',text,T(0,7,.35),80,g,yel)
 # arrow boards on the outside of sharp corners
 s.n('Arrows','Node3D'); ab=0; d=60
@@ -558,19 +559,19 @@ while d<LEN-40:
     if abs(b)>38 and all(abs(bend(d+e))<=abs(b)+.01 for e in range(-24,25,3)):
         for e in(-12,0,12):
             side=(1 if b>0 else -1)*10.25; (x,y,z),r=on(d+e,side,1.95); q=f'Board{ab}'; ab+=1
-            s.n(q,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); s.box('Back',(3.4,1.3,.12),(0,0,0),beam,parent='Arrows/'+q); sign('Text','<<<' if b>0 else '>>>',T(0,.08,.08),98,'Arrows/'+q,yel)
+            s.n(q,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); s.box('Back',(3.4,1.3,.12),(0,0,0),beam,parent='Arrows/'+q); s.box('Pole',(.16,2.7,.16),(0,-.85,-.12),dark,parent='Arrows/'+q); sign('Text','<<<' if b>0 else '>>>',T(0,.08,.08),98,'Arrows/'+q,yel)
         d+=40
     d+=3
 # big signs on the walls
 teal='Color(0.12, 0.36, 0.42, 1)'; red='Color(0.62, 0.12, 0.09, 1)'
-for n_,text,tr,size,col in(('SafetySign','SAFETY FIRST',T(90,20,Z0+1.3),520,teal),('SafetySign2','(ISH)',T(-120,20,Z0+1.3),520,teal),('DaysSign','0 DAYS SINCE LAST ACCIDENT',T(X0+1.3,20,40,ry=90),330,red),('ExitSign','NO EXIT',T(X1-1.3,20,-60,ry=-90),520,red),('SouthSign','THANK YOU FOR YOUR IMPACT',T(-40,20,Z1-1.3,ry=180),330,teal)): sign(n_,text,tr,size,col=col)
+for n_,text,tr,size,col in(('SafetySign','SAFETY FIRST',T(90,20,Z0+1.06),520,teal),('DaysSign','0 DAYS SINCE LAST ACCIDENT',T(X0+1.06,20,40,ry=90),330,red),('ExitSign','NO EXIT',T(X1-1.06,20,-60,ry=-90),520,red)): sign(n_,text,tr,size,col=col)
 # lamps and roof beams, kept out of the way of the light
 s.n('Ceiling','Node3D'); lamp=s.r('StandardMaterial3D',shading_mode=0,albedo_color='Color(1.5, 1.45, 1.3, 1)')
 q=0
 for ix in range(6):
     x=X0+45+ix*73
     s.n(f'Beam{ix}','MeshInstance3D','Ceiling',transform=T(x,27.5,CZ),mesh=box_mesh((1.2,1.6,D),dark),cast_shadow=0)
-    for iz in range(8): s.n(f'Lamp{q}','MeshInstance3D','Ceiling',transform=T(x,25.5,Z0+35+iz*62),mesh=box_mesh((2,.3,14),lamp),cast_shadow=0); q+=1
+    for iz in range(8): s.n(f'Lamp{q}','MeshInstance3D','Ceiling',transform=T(x,25.5,Z0+35+iz*62),mesh=box_mesh((2,.3,14),lamp),cast_shadow=0); [s.n(f'Rod{q}_{e}','MeshInstance3D','Ceiling',transform=T(x,26.2,Z0+35+iz*62+(e*2-1)*5),mesh=box_mesh((.12,1.3,.12),beam),cast_shadow=0) for e in(0,1)]; q+=1
 # clutter on the lab floor, well away from the road
 rnd=random.Random(7); s.n('Clutter','Node3D'); crate=[panels(cc_,(2.4,2.4),join_width=.12,dirt=.35) for cc_ in((.45,.33,.2),(.2,.36,.42),(.5,.2,.14))]; steel=s.mat((.5,.53,.56),.4,.5)
 flat=[(a[0],a[2]) for a in S[::4]]; used=[]; q=0; science=[]
@@ -607,9 +608,9 @@ for i,(x,z) in enumerate(science):
         size=(11,6,3); at=(0,3,0)
     else:
         s.n('Desk','MeshInstance3D',g,transform=T(0,.75,0),mesh=box_mesh((8,1.5,2),white)); size=(8,3.4,2); at=(0,1.7,0)
-        for j in range(3): s.n(f'Back{j}','MeshInstance3D',g,transform=T((j-1)*2.6,2.5,0,ry=(1-j)*12),mesh=box_mesh((2.4,1.6,.2),shell)); s.n(f'Screen{j}','MeshInstance3D',g,transform=T((j-1)*2.6+(1-j)*.025,2.5,.12,ry=(1-j)*12),mesh=desk_q[(i+j*4)%9])
+        for j in range(3): s.n(f'Back{j}','MeshInstance3D',g,transform=T((j-1)*2.6,2.5,0,ry=(1-j)*12),mesh=box_mesh((2.4,1.6,.2),shell)); s.n(f'Stand{j}','MeshInstance3D',g,transform=T((j-1)*2.6,1.7,-.02),mesh=box_mesh((.5,.5,.12),shell)); s.n(f'Screen{j}','MeshInstance3D',g,transform=T((j-1)*2.6+(1-j)*.025,2.5,.12,ry=(1-j)*12),mesh=desk_q[(i+j*4)%9])
     s.n('Body','StaticBody3D',g); s.n('Shape','CollisionShape3D',g+'/Body',transform=T(*at),shape=box_shape(size))
-for i,(x,z,r) in enumerate(((X1-1.35,40,-90),(X1-1.35,-150,-90),(-40,Z0+1.35,0),(X0+1.35,-60,90),(X0+1.35,130,90),(90,Z1-1.35,180),(-170,Z1-1.35,180))): s.n(f'WallScreen{i}','MeshInstance3D','Science',transform=T(x,14,z,ry=r),mesh=big_q[(i*4)%9],cast_shadow=0)
+for i,(x,z,r) in enumerate(((X1-1.05,40,-90),(X1-1.05,-150,-90),(-40,Z0+1.05,0),(X0+1.05,-60,90),(X0+1.05,130,90),(90,Z1-1.05,180),(-170,Z1-1.05,180))): s.n(f'WallScreen{i}','MeshInstance3D','Science',transform=T(x,14,z,ry=r),mesh=big_q[(i*4)%9],cast_shadow=0)
 # people, each at a crossing with stripes painted across the road
 s.nodes.append('[node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]\n'+f'script = {s.e("Script","res://people/crowd.gd")}\nroad = NodePath("../Road")\nrace = NodePath("../Race")\n')
 WK=[s.e('PackedScene',f'res://people/{q}.tscn') for q in('bystander','inspector','subject_zero')]; prnd=random.Random(5)
@@ -773,7 +774,7 @@ for n,x,z,sx,sz in(('North',0,-D/2-.5,W+2,1),('South',(PX0-W/2-1)/2,D/2+.5,PX0+W
 # PATIO: over the doorway, and its frame
 block('PatioOver',(PX1-PX0,H-PH,1),((PX0+PX1)/2,(H+PH)/2,D/2+.5),wall,cast=False)
 for q_ in(-1,1): look('PatioPost'+'LR'[q_>0],(.16,PH+.16,1.16),((PX0+PX1)/2+q_*(PX1-PX0)/2,(PH+.16)/2,D/2+.5),trimm)
-look('PatioLintel',(PX1-PX0+.16,.16,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
+look('PatioLintel',(PX1-PX0+.16,.17,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
 # the east wall has an archway to the hall with the race doors, which is as long as it needs to be
 RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)),('HighwayTrack','RUSH HOUR',(1,.45,.12)),('SoccerArena','THE DUMMY DOME',(1,.35,.25)),('StuntBowl','THE STUNT BOWL',(.2,.85,.8)))
 DW,DH=3.0,2.6; AW,AH=5.0,3.4; HX,HZ,HH,GAP=W/2+1,3.5,4.0,4.4; PER=(len(RACES)+1)//2; HL=PER*GAP+.4; HM=HX+HL/2
@@ -781,7 +782,7 @@ for sd,q_ in((-1,'N'),(1,'S')):
     l_=D/2-AW/2; m_=sd*(AW/2+l_/2)
     block('East'+q_,(1,H,l_),(W/2+.5,H/2,m_),wall,cast=False); look(f'East{q_}Dado',(.06,1.2,l_),(W/2-.02,.6,m_),dado); look(f'East{q_}Rail',(.12,.1,l_),(W/2-.02,1.24,m_),trimm)
     look('ArchPost'+q_,(1.16,AH+.16,.16),(W/2+.5,(AH+.16)/2,sd*AW/2),trimm)
-block('ArchOver',(1,H-AH,AW),(W/2+.5,(H+AH)/2,0),wall,cast=False); look('ArchLintel',(1.16,.16,AW+.16),(W/2+.5,AH+.08,0),trimm)
+block('ArchOver',(1,H-AH,AW),(W/2+.5,(H+AH)/2,0),wall,cast=False); look('ArchLintel',(1.16,.17,AW+.16),(W/2+.5,AH+.08,0),trimm)
 tunm=lambda c: s.r('ShaderMaterial',shader=s.e('Shader','res://breakroom/tunnel.gdshader'),**{'shader_parameter/color':'Color(%s, %s, %s, 1)'%c}); tun=tunm((.2,.21,.24)); tunf=tunm((.3,.31,.34)); tuns=tunm((.98,.78,.1))
 block('HallFloor',(HL,1,2*HZ+2),(HM,-.5,0),tilem); block('HallCeiling',(HL,.4,2*HZ+2),(HM,HH+.2,0),s.mat((.16,.12,.1),0,.9),cast=False); block('HallEnd',(1,HH,2*HZ+2),(HX+HL+.5,HH/2,0),wall,cast=False)
 look('HallEndDado',(.06,1.2,2*HZ),(HX+HL-.02,.6,0),dado); look('HallEndRail',(.12,.1,2*HZ),(HX+HL-.02,1.24,0),trimm)
@@ -802,11 +803,11 @@ for i in range(PER): look(f'HallLamp{i}',(1.7,.07,.3),(HX+.2+GAP*(i+.5),HH-.04,0
 for i in range(2): s.n(f'HallGlow{i}','OmniLight3D',transform=T(HX+HL*(.25+.5*i),3.0,0),light_color='Color(1, 0.8, 0.55, 1)',light_energy=1.5,omni_range=8.5)
 # a checkered band on the wall at the end
 look('Flag',(.05,1.0,2*HZ),(HX+HL-.03,2.6,0),s.mat((.07,.07,.08),0,.8)); fw=s.mat((.92,.9,.86),0,.8)
-for i in range(14): look(f'FlagBit{i}',(.05,.5,.5),(HX+HL-.05,2.35+.5*(i%2),-HZ+.25+i*.5),fw)
+for i in range(14): look(f'FlagBit{i}',(.05,.49,.5),(HX+HL-.05,2.35+.5*(i%2),-HZ+.25+i*.5),fw)
 for i in range(5): look(f'Beam{i}',(.4,.5,D),(-12+i*6,H-.25,0),dado); s.nodes[-1]=s.nodes[-1].rstrip()+'\ncast_shadow = 0\n'
 # bar
 s.n('Bar','Node3D'); top=s.mat((.5,.28,.12),0,.25); front=s.mat((.28,.15,.09),0,.6); br=s.mat((.85,.62,.2),.7,.3)
-block('Counter',(15,1.0,.7),(0,.5,-7.35),front,'Bar'); block('Top',(15.4,.1,1.0),(0,1.05,-7.3),top,'Bar'); look('FootRail',(15,.05,.05),(0,.22,-6.85),br,'Bar'); look('Strip',(15,.04,.02),(0,.93,-6.99),glowm((1,.35,.15)),'Bar')
+block('Counter',(15,1.0,.7),(0,.5,-7.35),front,'Bar'); block('Top',(15.4,.1,1.0),(0,1.05,-7.3),top,'Bar'); look('FootRail',(15,.05,.05),(0,.22,-6.85),br,'Bar'); [look(f'FootArm{i}',(.04,.04,.2),(x_,.22,-6.93),br,'Bar') for i,x_ in enumerate((-7,-3.5,0,3.5,7))]; look('Strip',(15,.04,.02),(0,.93,-6.99),glowm((1,.35,.15)),'Bar')
 for i in range(11): look(f'Panel{i}',(1.1,.6,.03),(-6.8+i*1.36,.5,-6.99),top,'Bar')
 for r in range(3): look(f'Shelf{r}',(11,.06,.4),(0,1.7+r*.75,-10.75),top,'Bar'); look(f'ShelfGlow{r}',(11,.03,.02),(0,1.66+r*.75,-10.54),glowm((1,.6,.2)),'Bar')
 bot=[s.mat(c,0,.25) for c in((.1,.09,.06),(.55,.3,.05),(.12,.4,.25),(.6,.1,.08),(.15,.25,.6),(.85,.65,.1))]; bm=[s.r('CylinderMesh',material=m_,top_radius=.075,bottom_radius=.085,height=.34,radial_segments=8,rings=1) for m_ in bot]; nm=[s.r('CylinderMesh',material=m_,top_radius=.03,bottom_radius=.045,height=.16,radial_segments=6,rings=1) for m_ in bot]
@@ -905,7 +906,7 @@ for i,(x,z,ry,c) in enumerate(((-12.35,-10.62,0,(.72,.1,.14)),(-11.1,-10.62,0,(.
     cost=(30,40,50,20,15,10)[i]; paysm=s.r('StandardMaterial3D',shading_mode=0,albedo_texture=s.e('Texture2D',f'res://breakroom/slot_pays_{cost}.png'),texture_filter=5)
     g=f'Slots/Machine{i}'; s.n(f'Machine{i}','Node3D','Slots',transform=T(x,0,z,ry=ry)); m=s.mat(c,.15,.3)
     s.n('Solid','StaticBody3D',g,transform=T(0,.92,0)); s.n('Shape','CollisionShape3D',g+'/Solid',shape=s.r('BoxShape3D',size=V(.86,1.84,.66)))
-    look('Base',(.86,.92,.62),(0,.46,0),m,g); look('Plinth',(.9,.1,.68),(0,.05,0),inside,g); look('Back',(.86,.62,.06),(0,1.23,-.28),inside,g); look('Floor',(.7,.02,.5),(0,.93,0),inside,g)
+    look('Base',(.86,.92,.62),(0,.46,0),m,g); look('Plinth',(.9,.1,.68),(0,.05,0),inside,g); look('Back',(.84,.62,.06),(0,1.23,-.275),inside,g); look('Floor',(.7,.02,.5),(0,.93,0),inside,g)
     for q_ in(-1,1): look('Side'+'LR'[q_>0],(.1,.62,.62),(q_*.38,1.23,0),m,g); look('Trim'+'LR'[q_>0],(.03,.5,.03),(q_*.335,1.2,.31),chrome,g)
     look('Low',(.7,.12,.1),(0,.98,.26),m,g); look('High',(.7,.14,.1),(0,1.43,.26),m,g); look('TrimLow',(.7,.03,.03),(0,1.035,.31),chrome,g); look('TrimHigh',(.7,.03,.03),(0,1.365,.31),chrome,g)
     for q_ in(-1,1): look('Mark'+'LR'[q_>0],(.05,.03,.02),(q_*.325,1.2,.33),glowm((1,.2,.12)),g)

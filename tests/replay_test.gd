@@ -42,21 +42,45 @@ func _run() -> void:
 	victim.go_limp(Vector3(5, 60, 0))
 	await _wait(5)
 	_check("a hard hit is noticed", recorder._next != null and recorder._next.victim == victim)
-	await _wait(130)
+	await _wait(220)
 	var clip: Object = recorder.best
-	_check("and kept with what led up to it", clip != null and clip.victim == victim and clip.hit - clip.from > 90 and clip.to - clip.hit >= 110)
+	_check("and kept with what led up to it", clip != null and clip.victim == victim and clip.hit - clip.from > 90 and clip.to - clip.hit >= 200)
 	_check("nothing that weighs less takes its place", not _hit_and_look(race.racers[8].dummy, recorder))
 	await _wait(150)
 	race._finish()
+	await _wait(5)
 	var replay: Node = level.get_node_or_null("Replay")
 	_check("it is shown before the results", replay != null and not victim.visible and not level.get_node("RaceText").visible)
 	replay._at = clip.hit
 	_check("the copy starts where it happened", replay._victim_place(clip.hit).distance_to(before) < 2.5, "%.2f m off" % replay._victim_place(clip.hit).distance_to(before))
 	var steps := 0
-	while is_instance_valid(replay) and steps < 900:
+	var times := 0
+	var last := 0.0
+	while is_instance_valid(replay) and steps < 2200:
+		if replay._at < last:
+			times += 1
+		last = replay._at
 		await process_frame
 		steps += 1
-	_check("it ends by itself, and everything is back", steps < 600 and victim.visible and level.get_node("RaceText").visible and level.get("_input").is_listening, "%.1f s" % (steps / 60.0))
+	_check("it is shown twice", times == 1)
+	_check("it ends by itself, and everything is back", steps < 1700 and victim.visible and level.get_node("RaceText").visible and level.get("_input").is_listening, "%.1f s" % (steps / 60.0))
+
+	# A hit in the last moment of a race.
+	race.phase = RACING
+	level._has_shown_replay = false
+	recorder._start_over()
+	await _wait(140)
+	victim = race.racers[7].dummy
+	victim.go_limp(Vector3(5, 60, 0))
+	await _wait(10)
+	level.items.happen(0, victim.torso.global_position)
+	race._finish()
+	await _wait(5)
+	_check("a hit at the very end is filmed first", not level.has_node("Replay") and recorder.is_busy())
+	await _until(func() -> bool: return level.has_node("Replay"), 260)
+	clip = recorder.best
+	_check("and then shown whole, with its effects", level.has_node("Replay") and clip.victim == victim and clip.to - clip.hit >= 200 and clip.events.size() > 0, "%d events" % clip.events.size())
+	level.get_node("Replay").stop()
 
 	var picture := Image.create(960, 540, false, Image.FORMAT_RGB8)
 	picture.fill(Color.ORANGE)

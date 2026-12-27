@@ -65,7 +65,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "Power cut. Carts loose"
+	return "CARTS LOOSE"
 
 
 func malfunction_seconds() -> float:

@@ -47,7 +47,7 @@ def board(n,par,at,title,rows,k=1.0,ry=0):
     for i,(keys,what) in enumerate(rows):
         y=h/2-1.5-i*.78; x=left
         for j,c in enumerate(keys):
-            q=max(.62,wide(c,.4)+.3); look(f'Key{i}_{j}',box_mesh((round(q*k,3),round(.6*k,3),.1),cap),T((x+q/2)*k,y*k,.1),g); look(f'Side{i}_{j}',box_mesh((round(q*k,3),round(.1*k,3),.1),capd),T((x+q/2)*k,(y-.32)*k,.095),g)
+            q=max(.62,wide(c,.4)+.3); look(f'Key{i}_{j}',box_mesh((round(q*k,3),round(.6*k,3),.1),cap),T((x+q/2)*k,y*k,.1),g); look(f'Side{i}_{j}',box_mesh((round(q*k,3),round(.1*k,3),.1),capd),T((x+q/2)*k,(y-.35)*k,.095),g)
             text(f'Letter{i}_{j}',c,T((x+q/2)*k,(y+.0)*k,.158),50,g,'Color(0.08, 0.09, 0.11, 1)',px=.008*k); x+=q+.12
         x+=.2; ww=wide(what,.46); text(f'What{i}',what,T((x+ww/2)*k,y*k,.1),58,g,'Color(0.95, 0.95, 0.9, 1)',px=.008*k)
 s.n('Gates','Node3D'); gs=s.e('Script','res://training/gate.gd')
@@ -114,8 +114,8 @@ for r in range(4):
     for i in range(12): boxed(-6.05+i*1.1,FL+.46+r*.92,-286,0)
 for x in(-3.2,3.2): s.n(f'Pad{1 if x<0 else 2}',None,O,inst=bp,transform=T(x,FL+.01,-280.5))
 slab('EndL',-20,-8,FL,9,-289,-288,wall); slab('EndR',8,20,FL,9,-289,-288,wall); slab('EndTop',-8,8,FL+6,9,-289,-288,wall); slab('Outside',-20,20,FL,9,-302,-301,glow((1,.97,.88),1.7),cast_shadow=0)
-for sx,n in((-1,'L'),(1,'R')): a_,b_=sorted((sx*8,sx*8.6)); slab('EndPost'+n,a_,b_,FL,FL+6.4,-288.2,-287.6,hz,solid=False)
-board('Board',O,(0,5.3,-287.8),'YOU\'RE READY',[],2.6)
+for sx,n in((-1,'L'),(1,'R')): a_,b_=sorted((sx*7.96,sx*8.6)); slab('EndPost'+n,a_,b_,FL,FL+6.4,-288.2,-287.6,hz,solid=False)
+board('Board',O,(0,5.3,-287.9),'YOU\'RE READY',[],2.6)
 s.n('Confetti','Node3D')
 for i,(x,c) in enumerate(((-9,(1,.3,.25)),(-4,(1,.8,.15)),(4,(.3,.8,.4)),(9,(.3,.6,1)))): puff(s,f'Burst{i}','Confetti',c,40,2.4,.22,9,15,38,(0,-9,0),transform=T(x,FL+.5,-293),one_shot='true',explosiveness=.9)
 sound(s,'Finish','finish',flat=True)

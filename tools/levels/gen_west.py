@@ -166,7 +166,7 @@ for q,sx in(('L',-1),('R',1)):
     block('Wall'+q,(.6,6.6,2*HL),(sx*8.3,3.0,0),wall_,parent=g)
     block('Floor'+q,(3.2,.9,2*HL),(sx*6.7,-.48,0),floor_,parent=g)
     for e,z in(('A',(HL+SL/2-5)/2),('B',-(HL+SL/2-5)/2)): block(f'Rail{q}{e}',(.4,1.6,SL/2-5-HL-3),(sx*5.7,.5,z),beam,parent=g)
-block('Ceiling',(17.2,.5,2*HL),(0,6.4,0),inner,parent=g); look('Roof',s.r('PrismMesh',material=beam,size=V(18.4,4,2*HL-1)),T(0,8.6,0),g)
+block('Ceiling',(17.26,.5,2*HL+.06),(0,6.4,0),inner,parent=g); look('Roof',s.r('PrismMesh',material=beam,size=V(18.4,4,2*HL-1)),T(0,8.6,0),g)
 for e,n_ in((1,'Front'),(-1,'Back')):
     for q,sx in(('L',-1),('R',1)): block(f'{n_}Wall{q}',(4.6,8.4,.6),(sx*6.4,3.7,e*HL),wall_,parent=g)
     block(n_+'Top',(17.6,7.0,.7),(0,8.4,e*HL),wall_,parent=g); plate(n_+'Sign',(13.6,3.0,.3),(0,9.0,e*(HL+.5)),beam,g); plate(n_+'Cap',(18.6,.6,1.4),(0,12.1,e*HL),beam,g)
@@ -188,10 +188,10 @@ for j,(x_,z) in enumerate(((6.4,16),(6.4,6.5),(6.4,-2),(6.2,-9.5))):
     look('Top',cylm(1,1,.1,beam,18),T(0,.9,0),q); look('Felt',cylm(.86,.86,.02,felt_,18),T(0,.96,0),q); look('Leg',cylm(.12,.3,.85,beam,10),T(0,.43,0),q)
     many('Cards',box_mesh((.12,.01,.17),card_),[(.5*cos(a),.98,.5*sin(a),1,a*70) for a in(0,.3,1.7,2,3.2,3.5,4.8,5.1)],q); look('Mug',cylm(.09,.08,.2,brass,10),T(.2,1.06,-.15),q)
 many('Stools',stool,[(6.4+1.25*cos(a),.25,z+1.25*sin(a),1,0) for z in(16,6.5,-2) for a in(2.6,4.2,1.1)]+[(-5.3,.25,5-k*2.2,1,0) for k in range(8)],g)
-for j,(z,t_,u_) in enumerate(((12.5,'WANTED','GRANDMA\\nfor speeding'),(3,'WANTED','ONE CHICKEN\\nsmall, armed'),(-6,'LOST','LEFT ARM\\nstill waving'),(-12,'WANTED','DRIVERS\\nno questions'))):
-    q=f'Wanted{j}'; s.n(q,'Node3D',g,transform=T(7.96,3.0,z,ry=-90)); q=g+'/'+q; plate('Paper',(1.9,2.5,.05),(0,0,0),paper,q,rz=(-1)**j*3); text('Title',t_,T(0,.75,.05,rz=(-1)**j*3),80,q,'Color(0.2, 0.09, 0.04, 1)',px=.0055); text('Text',u_,T(0,-.35,.05,rz=(-1)**j*3),44,q,'Color(0.2, 0.09, 0.04, 1)',px=.0058)
+for j,(z,t_,u_) in enumerate(((12.5,'WANTED','GRANDMA'),(3,'WANTED','ONE CHICKEN'),(-6,'LOST','LEFT ARM'),(-12,'WANTED','DRIVERS'))):
+    q=f'Wanted{j}'; s.n(q,'Node3D',g,transform=T(7.96,3.0,z,ry=-90)); q=g+'/'+q; plate('Paper',(1.9,2.5,.05),(0,0,0),paper,q,rz=(-1)**j*3); text('Title',t_,T(0,.75,.05,rz=(-1)**j*3),80,q,'Color(0.2, 0.09, 0.04, 1)',px=.0055); text('Text',u_,T(0,-.25,.05,rz=(-1)**j*3),46,q,'Color(0.2, 0.09, 0.04, 1)',px=.0058)
 for j,z in enumerate((-13,0,13)):
-    s.n(f'Ring{j}','Node3D',g,transform=T(0,5.3,z)); look('Hoop',s.r('TorusMesh',material=beam,inner_radius=1.35,outer_radius=1.6,rings=20,ring_segments=6),T(0,0,0),f'{g}/Ring{j}'); many('Candles',cylm(.09,.09,.35,lamp,8),[(1.48*cos(a*pi/4),.25,1.48*sin(a*pi/4),1,0) for a in range(8)],f'{g}/Ring{j}')
+    s.n(f'Ring{j}','Node3D',g,transform=T(0,5.3,z)); plate('Rope',(.07,1.0,.07),(0,.45,0),beam,f'{g}/Ring{j}'); plate('BarA',(3.0,.08,.1),(0,0,0),beam,f'{g}/Ring{j}'); plate('BarB',(.1,.08,3.0),(0,0,0),beam,f'{g}/Ring{j}'); look('Hoop',s.r('TorusMesh',material=beam,inner_radius=1.35,outer_radius=1.6,rings=20,ring_segments=6),T(0,0,0),f'{g}/Ring{j}'); many('Candles',cylm(.09,.09,.35,lamp,8),[(1.48*cos(a*pi/4),.25,1.48*sin(a*pi/4),1,0) for a in range(8)],f'{g}/Ring{j}')
 for j,z in enumerate((-11,11)): s.n(f'Glow{j}','OmniLight3D',g,transform=T(0,4.6,z),light_color='Color(1, 0.72, 0.4, 1)',light_energy=2.2,omni_range=17.0,light_specular=.2)
 def inhouse(x,z,y=0): a=sr*pi/180; return (mx+x*cos(a)+z*sin(a),ay+y,mz-x*sin(a)+z*cos(a))
 # sand
@@ -233,7 +233,7 @@ while d<LEN-30:
         for e in(-14,0,14):
             if any(abs(d+e-q_)<14 for q_ in(*RX,SA,SB)): continue
             side=(1 if b>0 else -1)*10.25; (x,y,z),r=on(d+e,side,2.0); q_=f'Board{ab}'; ab+=1
-            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),redwood,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
+            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),redwood,'Arrows/'+q_); plate('Pole',(.16,2.8,.16),(0,-.85,-.13),beam,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
         d+=40
     d+=3
 # buttes, cacti and stones out in the desert

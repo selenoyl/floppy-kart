@@ -48,7 +48,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "The cat wants to play"
+	return "KITTY PLAYTIME"
 
 
 func malfunction_seconds() -> float:

@@ -74,7 +74,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "Somebody brought a chainsaw"
+	return "TIMBER!"
 
 
 func malfunction_seconds() -> float:

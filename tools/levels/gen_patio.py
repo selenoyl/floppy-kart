@@ -84,7 +84,7 @@ def window(x,y=1.95,lit=True,boards=False,shut=(1,1)):
     for q in(-1,1): look('Bar',(.05,1.5,.03),(x+q*.22,y,12.385),pane,'Club',cast=False)
     look('BarAcross',(1.3,.05,.03),(x,y,12.385),pane,'Club',cast=False); look('Sill',(1.7,.08,.22),(x,y-.9,12.4),pane,'Club',cast=False)
     for q,ok in zip((-1,1),shut):
-        if ok: look('Shutter',(.5,1.7,.06),(x+q*1.06,y+(0 if ok==1 else -.12),12.33),trim,'Club',rz=0 if ok==1 else 11,cast=False)
+        if ok: look('Shutter',(.5,1.7,.08),(x+q*1.06,y+(0 if ok==1 else -.12),12.33),trim,'Club',rz=0 if ok==1 else 11,cast=False)
     if boards:
         for k,(dy,rz) in enumerate(((-.4,7),(.05,-9),(.5,4))): look('Plank',(1.75,.2,.04),(x,y+dy,12.43),wood,'Club',rz=rz,cast=False)
 window(-14.4); window(-10.9,shut=(1,2)); window(-7.4,lit=False,boards=True,shut=(1,0)); window(-3.9); window(-.4); window(15.6); window(19.1,shut=(0,1)); window(22.6); window(28.4); window(32.6,lit=False)

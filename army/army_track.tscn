@@ -1198,7 +1198,7 @@ size = Vector3(0.2, 1, 5)
 
 [sub_resource type="BoxMesh" id="s200"]
 material = SubResource("s4")
-size = Vector3(0.18, 3, 0.18)
+size = Vector3(0.24, 3, 0.24)
 
 [sub_resource type="BoxMesh" id="s201"]
 material = SubResource("s16")
@@ -1909,7 +1909,7 @@ size = Vector3(0.12, 4.1, 0.12)
 
 [sub_resource type="BoxMesh" id="s314"]
 material = SubResource("s22")
-size = Vector3(0.9, 0.9, 0.05)
+size = Vector3(0.94, 0.94, 0.05)
 
 [sub_resource type="BoxMesh" id="s315"]
 material = SubResource("s18")
@@ -2801,7 +2801,7 @@ rings = 1
 
 [sub_resource type="BoxMesh" id="s476"]
 material = SubResource("s19")
-size = Vector3(0.8, 9, 0.8)
+size = Vector3(0.74, 8.9, 0.46)
 
 [sub_resource type="SphereMesh" id="s477"]
 material = SubResource("s9")
@@ -2928,52 +2928,56 @@ material = SubResource("s17")
 size = Vector3(3.4, 1.4, 0.14)
 
 [sub_resource type="BoxMesh" id="s496"]
+material = SubResource("s19")
+size = Vector3(0.16, 2.8, 0.16)
+
+[sub_resource type="BoxMesh" id="s497"]
 material = SubResource("s23")
 size = Vector3(9, 4.2, 0.25)
 
-[sub_resource type="BoxMesh" id="s497"]
+[sub_resource type="BoxMesh" id="s498"]
 material = SubResource("s22")
 size = Vector3(9.4, 0.25, 0.4)
 
-[sub_resource type="BoxMesh" id="s498"]
+[sub_resource type="BoxMesh" id="s499"]
 material = SubResource("s17")
 size = Vector3(9, 4.2, 0.25)
 
-[sub_resource type="BoxMesh" id="s499"]
+[sub_resource type="BoxMesh" id="s500"]
 material = SubResource("s187")
 size = Vector3(9, 4.2, 0.25)
 
-[sub_resource type="BoxMesh" id="s500"]
+[sub_resource type="BoxMesh" id="s501"]
 material = SubResource("s24")
 size = Vector3(9, 4.2, 0.25)
 
-[sub_resource type="BoxMesh" id="s501"]
+[sub_resource type="BoxMesh" id="s502"]
 material = SubResource("s19")
 size = Vector3(0.3, 15, 0.3)
 
-[sub_resource type="BoxShape3D" id="s502"]
+[sub_resource type="BoxShape3D" id="s503"]
 size = Vector3(0.3, 15, 0.3)
 
-[sub_resource type="BoxMesh" id="s503"]
+[sub_resource type="BoxMesh" id="s504"]
 material = SubResource("s21")
 size = Vector3(5, 3, 0.08)
 
-[sub_resource type="BoxMesh" id="s504"]
-material = SubResource("s18")
-size = Vector3(1.25, 1.25, 0.1)
-
 [sub_resource type="BoxMesh" id="s505"]
-material = SubResource("s22")
+material = SubResource("s18")
 size = Vector3(1.25, 1.25, 0.1)
 
 [sub_resource type="BoxMesh" id="s506"]
 material = SubResource("s22")
+size = Vector3(1.25, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="s507"]
+material = SubResource("s22")
 size = Vector3(0.9, 0.02, 3.6)
 
-[sub_resource type="MultiMesh" id="s507"]
+[sub_resource type="MultiMesh" id="s508"]
 transform_format = 1
 instance_count = 120
-mesh = SubResource("s506")
+mesh = SubResource("s507")
 buffer = PackedFloat32Array(0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 169.7, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 171.5, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 173.3, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 175.1, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 176.9, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 178.7, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 180.5, 0, 0, -1, -26, 0, 1, 0, 0.512, 1, 0, 0, 182.3, 0.08988, 0, -0.996, 114.4, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 168.7, 0.08988, 0, -0.996, 114.6, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 170.5, 0.08988, 0, -0.996, 114.7, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 172.3, 0.08988, 0, -0.996, 114.9, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 174.1, 0.08988, 0, -0.996, 115.1, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 175.9, 0.08988, 0, -0.996, 115.2, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 177.7, 0.08988, 0, -0.996, 115.4, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 179.5, 0.08988, 0, -0.996, 115.5, 0, 1, 0, 0.512, 0.996, 0, 0.08988, 181.3, 0.883, 0, -0.4695, 196.7, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 121.7, 0.883, 0, -0.4695, 198.3, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 122.6, 0.883, 0, -0.4695, 199.9, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 123.4, 0.883, 0, -0.4695, 201.5, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 124.3, 0.883, 0, -0.4695, 203.1, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 125.1, 0.883, 0, -0.4695, 204.7, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 126, 0.883, 0, -0.4695, 206.3, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 126.8, 0.883, 0, -0.4695, 207.9, 0, 1, 0, 0.512, 0.4695, 0, 0.883, 127.7, 0.9648, 0, 0.2631, 173.2, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 7.094, 0.9648, 0, 0.2631, 174.9, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 6.62, 0.9648, 0, 0.2631, 176.6, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 6.147, 0.9648, 0, 0.2631, 178.4, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 5.673, 0.9648, 0, 0.2631, 180.1, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 5.199, 0.9648, 0, 0.2631, 181.9, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 4.726, 0.9648, 0, 0.2631, 183.6, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 4.252, 0.9648, 0, 0.2631, 185.3, 0, 1, 0, 0.512, -0.2631, 0, 0.9648, 3.778, 0.7896, 0, 0.6137, 189.6, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -142.7, 0.7896, 0, 0.6137, 191, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -143.8, 0.7896, 0, 0.6137, 192.4, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -144.9, 0.7896, 0, 0.6137, 193.8, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -146, 0.7896, 0, 0.6137, 195.3, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -147.1, 0.7896, 0, 0.6137, 196.7, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -148.2, 0.7896, 0, 0.6137, 198.1, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -149.3, 0.7896, 0, 0.6137, 199.5, 0, 1, 0, 0.512, -0.6137, 0, 0.7896, -150.5, 0.07353, 0, 0.9973, 104.5, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -177.4, 0.07353, 0, 0.9973, 104.6, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -179.2, 0.07353, 0, 0.9973, 104.8, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -181, 0.07353, 0, 0.9973, 104.9, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -182.8, 0.07353, 0, 0.9973, 105, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -184.6, 0.07353, 0, 0.9973, 105.2, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -186.4, 0.07353, 0, 0.9973, 105.3, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -188.2, 0.07353, 0, 0.9973, 105.4, 0, 1, 0, 0.512, -0.9973, 0, 0.07353, -190, -0.03447, 0.00291, 0.9994, -64.8, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -177.2, -0.03447, 0.00291, 0.9994, -64.86, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -179, -0.03447, 0.00291, 0.9994, -64.93, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -180.8, -0.03447, 0.00291, 0.9994, -64.99, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -182.6, -0.03447, 0.00291, 0.9994, -65.05, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -184.4, -0.03447, 0.00291, 0.9994, -65.11, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -186.2, -0.03447, 0.00291, 0.9994, -65.17, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -188, -0.03447, 0.00291, 0.9994, -65.24, 0, 1, -0.00291, 0.4163, -0.9994, -0.0001, -0.03447, -189.8, -0.4604, 0.06974, 0.885, -173.7, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -155.3, -0.4604, 0.06974, 0.885, -174.5, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -156.9, -0.4604, 0.06974, 0.885, -175.3, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -158.5, -0.4604, 0.06974, 0.885, -176.2, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -160.1, -0.4604, 0.06974, 0.885, -177, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -161.7, -0.4604, 0.06974, 0.885, -177.8, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -163.3, -0.4604, 0.06974, 0.885, -178.7, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -164.9, -0.4604, 0.06974, 0.885, -179.5, 0, 0.9969, -0.07856, 5.57, -0.8877, -0.03617, -0.459, -166.5, 0.5544, 0.00353, -0.8322, 9.172, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -54.29, 0.5544, 0.00353, -0.8322, 10.17, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -52.79, 0.5544, 0.00353, -0.8322, 11.17, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -51.29, 0.5544, 0.00353, -0.8322, 12.17, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -49.79, 0.5544, 0.00353, -0.8322, 13.16, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -48.3, 0.5544, 0.00353, -0.8322, 14.16, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -46.8, 0.5544, 0.00353, -0.8322, 15.16, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -45.3, 0.5544, 0.00353, -0.8322, 16.16, 0, 1, 0.00424, 0.479, 0.8322, -0.00235, 0.5544, -43.8, -0.7744, 0, -0.6327, 102.9, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -51.82, -0.7744, 0, -0.6327, 101.5, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -50.69, -0.7744, 0, -0.6327, 100.1, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -49.55, -0.7744, 0, -0.6327, 98.71, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -48.41, -0.7744, 0, -0.6327, 97.31, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -47.27, -0.7744, 0, -0.6327, 95.92, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -46.13, -0.7744, 0, -0.6327, 94.52, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -44.99, -0.7744, 0, -0.6327, 93.13, 0, 1, 0, 0.512, 0.6327, 0, -0.7744, -43.85, 0.1306, 0, 0.9914, 42.3, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 45.96, 0.1306, 0, 0.9914, 42.53, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 44.18, 0.1306, 0, 0.9914, 42.77, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 42.39, 0.1306, 0, 0.9914, 43, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 40.61, 0.1306, 0, 0.9914, 43.24, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 38.82, 0.1306, 0, 0.9914, 43.47, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 37.04, 0.1306, 0, 0.9914, 43.71, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 35.25, 0.1306, 0, 0.9914, 43.95, 0, 1, 0, 0.512, -0.9914, 0, 0.1306, 33.47, 0.2002, 0, 0.9798, -110, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 103.5, 0.2002, 0, 0.9798, -109.6, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 101.8, 0.2002, 0, 0.9798, -109.3, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 100, 0.2002, 0, 0.9798, -108.9, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 98.25, 0.2002, 0, 0.9798, -108.6, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 96.49, 0.2002, 0, 0.9798, -108.2, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 94.72, 0.2002, 0, 0.9798, -107.8, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 92.96, 0.2002, 0, 0.9798, -107.5, 0, 1, 0, 0.512, -0.9798, 0, 0.2002, 91.19, -0.9223, 0, 0.3864, -218.8, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 102.7, -0.9223, 0, 0.3864, -220.5, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 102, -0.9223, 0, 0.3864, -222.1, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 101.3, -0.9223, 0, 0.3864, -223.8, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 100.6, -0.9223, 0, 0.3864, -225.4, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 99.95, -0.9223, 0, 0.3864, -227.1, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 99.26, -0.9223, 0, 0.3864, -228.8, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 98.56, -0.9223, 0, 0.3864, -230.4, 0, 1, 0, 0.512, -0.3864, 0, -0.9223, 97.87, -0.02274, 0, -0.9997, -151.6, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 169.6, -0.02274, 0, -0.9997, -151.6, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 171.4, -0.02274, 0, -0.9997, -151.7, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 173.2, -0.02274, 0, -0.9997, -151.7, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 175, -0.02274, 0, -0.9997, -151.7, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 176.8, -0.02274, 0, -0.9997, -151.8, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 178.6, -0.02274, 0, -0.9997, -151.8, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 180.4, -0.02274, 0, -0.9997, -151.9, 0, 1, 0, 0.512, 0.9997, 0, -0.02274, 182.2, 0.01101, 0, -0.9999, -81.8, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 169.9, 0.01101, 0, -0.9999, -81.78, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 171.7, 0.01101, 0, -0.9999, -81.76, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 173.5, 0.01101, 0, -0.9999, -81.74, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 175.3, 0.01101, 0, -0.9999, -81.72, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 177.1, 0.01101, 0, -0.9999, -81.7, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 178.9, 0.01101, 0, -0.9999, -81.68, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 180.7, 0.01101, 0, -0.9999, -81.66, 0, 1, 0, 0.512, 0.9999, 0, 0.01101, 182.5)
 
 [node name="ArmyTrack" type="Node3D"]
@@ -3397,22 +3401,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 7.56)
 mesh = SubResource("s86")
 
 [node name="Name" type="Label3D" parent="Base/Hut2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.02, 7.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 7.65)
 text = "MESS HALL"
 font = ExtResource("e9")
 font_size = 64
 pixel_size = 0.0105
 modulate = Color(0.12, 0.15, 0.08, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Base/Hut2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 7.65)
-text = "It is"
-font = ExtResource("e9")
-font_size = 30
-pixel_size = 0.0095
-modulate = Color(0.3, 0.3, 0.2, 1)
 outline_size = 0
 double_sided = false
 
@@ -3591,22 +3585,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 7.56)
 mesh = SubResource("s86")
 
 [node name="Name" type="Label3D" parent="Base/Hut6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.02, 7.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 7.65)
 text = "LOST LIMBS"
 font = ExtResource("e9")
 font_size = 64
 pixel_size = 0.0105
 modulate = Color(0.12, 0.15, 0.08, 1)
-outline_size = 0
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Base/Hut6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 7.65)
-text = "Please take only your own"
-font = ExtResource("e9")
-font_size = 30
-pixel_size = 0.0095
-modulate = Color(0.3, 0.3, 0.2, 1)
 outline_size = 0
 double_sided = false
 
@@ -3791,11 +3775,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 12)
 mesh = SubResource("s119")
 
 [node name="Sign" type="MeshInstance3D" parent="Base/Shed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 8.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 8.6)
 mesh = SubResource("s120")
 
 [node name="Name" type="Label3D" parent="Base/Shed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 8.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.55, 8.8)
 text = "MOTOR POOL"
 font = ExtResource("e9")
 font_size = 165
@@ -4058,19 +4042,19 @@ transform = Transform3D(-0.5, -0.86603, 0, 0.86603, -0.5, 0, 0, 0, 1, 0, 0, -0.1
 mesh = SubResource("s148")
 
 [node name="Wheel0" type="MeshInstance3D" parent="Base/Plane"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -4.2, 0.95, 3)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -4.45, 0.95, 3)
 mesh = SubResource("s155")
 
 [node name="Wheel1" type="MeshInstance3D" parent="Base/Plane"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 4.2, 0.95, 3)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 4.45, 0.95, 3)
 mesh = SubResource("s156")
 
 [node name="Wheel2" type="MeshInstance3D" parent="Base/Plane"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -4.2, 0.95, -1)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -4.45, 0.95, -1)
 mesh = SubResource("s157")
 
 [node name="Wheel3" type="MeshInstance3D" parent="Base/Plane"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 4.2, 0.95, -1)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 4.45, 0.95, -1)
 mesh = SubResource("s158")
 
 [node name="Name" type="MeshInstance3D" parent="Base/Plane"]
@@ -4135,16 +4119,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 9.2, -136.95)
 text = "CONTROL"
 font = ExtResource("e9")
 font_size = 120
-pixel_size = 0.0125
-modulate = Color(0.15, 0.2, 0.1, 1)
-outline_size = 0
-double_sided = false
-
-[node name="TowerSub" type="Label3D" parent="Base/Airfield"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 7.8, -136.95)
-text = "(NONE)"
-font = ExtResource("e9")
-font_size = 70
 pixel_size = 0.0125
 modulate = Color(0.15, 0.2, 0.1, 1)
 outline_size = 0
@@ -4323,19 +4297,19 @@ mesh = SubResource("s198")
 shape = SubResource("s199")
 
 [node name="Pole0" type="MeshInstance3D" parent="Field/Tower0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole1" type="MeshInstance3D" parent="Field/Tower0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole2" type="MeshInstance3D" parent="Field/Tower0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Pole3" type="MeshInstance3D" parent="Field/Tower0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Roof" type="MeshInstance3D" parent="Field/Tower0"]
@@ -4435,19 +4409,19 @@ mesh = SubResource("s198")
 shape = SubResource("s199")
 
 [node name="Pole0" type="MeshInstance3D" parent="Field/Tower1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole1" type="MeshInstance3D" parent="Field/Tower1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole2" type="MeshInstance3D" parent="Field/Tower1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Pole3" type="MeshInstance3D" parent="Field/Tower1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Roof" type="MeshInstance3D" parent="Field/Tower1"]
@@ -4547,19 +4521,19 @@ mesh = SubResource("s198")
 shape = SubResource("s199")
 
 [node name="Pole0" type="MeshInstance3D" parent="Field/Tower2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole1" type="MeshInstance3D" parent="Field/Tower2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole2" type="MeshInstance3D" parent="Field/Tower2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Pole3" type="MeshInstance3D" parent="Field/Tower2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Roof" type="MeshInstance3D" parent="Field/Tower2"]
@@ -4659,19 +4633,19 @@ mesh = SubResource("s198")
 shape = SubResource("s199")
 
 [node name="Pole0" type="MeshInstance3D" parent="Field/Tower3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole1" type="MeshInstance3D" parent="Field/Tower3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole2" type="MeshInstance3D" parent="Field/Tower3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Pole3" type="MeshInstance3D" parent="Field/Tower3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Roof" type="MeshInstance3D" parent="Field/Tower3"]
@@ -4771,19 +4745,19 @@ mesh = SubResource("s198")
 shape = SubResource("s199")
 
 [node name="Pole0" type="MeshInstance3D" parent="Field/Tower4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole1" type="MeshInstance3D" parent="Field/Tower4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, -2.41)
 mesh = SubResource("s200")
 
 [node name="Pole2" type="MeshInstance3D" parent="Field/Tower4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Pole3" type="MeshInstance3D" parent="Field/Tower4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.6, 2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.41, 6.6, 2.41)
 mesh = SubResource("s200")
 
 [node name="Roof" type="MeshInstance3D" parent="Field/Tower4"]
@@ -5075,7 +5049,7 @@ multimesh = SubResource("s217")
 
 [node name="Words" type="Label3D" parent="Field/Box44"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.44)
-text = "NOT SNACKS"
+text = "AMMO"
 font = ExtResource("e9")
 font_size = 70
 pixel_size = 0.011
@@ -5237,7 +5211,7 @@ multimesh = SubResource("s232")
 
 [node name="Words" type="Label3D" parent="Field/Box55"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.44)
-text = "NOT SNACKS"
+text = "AMMO"
 font = ExtResource("e9")
 font_size = 70
 pixel_size = 0.011
@@ -5765,17 +5739,6 @@ mesh = SubResource("s243")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.05)
 mesh = SubResource("s244")
 
-[node name="Words" type="Label3D" parent="Field/Target69"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0.05)
-text = "MIME"
-font = ExtResource("e9")
-font_size = 50
-pixel_size = 0.007
-modulate = Color(0.1, 0.1, 0.1, 1)
-outline_size = 8
-double_sided = false
-outline_modulate = Color(1, 1, 1, 0.8)
-
 [node name="Box70" type="StaticBody3D" parent="Field"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 132, 0.95, 106)
 
@@ -5836,7 +5799,7 @@ multimesh = SubResource("s288")
 
 [node name="Words" type="Label3D" parent="Field/Box73"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.44)
-text = "NOT SNACKS"
+text = "AMMO"
 font = ExtResource("e9")
 font_size = 70
 pixel_size = 0.011
@@ -5976,7 +5939,7 @@ multimesh = SubResource("s298")
 
 [node name="Words" type="Label3D" parent="Field/Box83"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.44)
-text = "NOT SNACKS"
+text = "AMMO"
 font = ExtResource("e9")
 font_size = 70
 pixel_size = 0.011
@@ -6116,7 +6079,7 @@ multimesh = SubResource("s308")
 
 [node name="Words" type="Label3D" parent="Field/Box93"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.44)
-text = "NOT SNACKS"
+text = "AMMO"
 font = ExtResource("e9")
 font_size = 70
 pixel_size = 0.011
@@ -6147,11 +6110,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent94"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent94"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent95" type="StaticBody3D" parent="Field"]
@@ -6177,11 +6140,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent95"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent95"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent96" type="StaticBody3D" parent="Field"]
@@ -6207,11 +6170,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent96"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent96"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent97" type="StaticBody3D" parent="Field"]
@@ -6237,11 +6200,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent97"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent97"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent98" type="StaticBody3D" parent="Field"]
@@ -6267,11 +6230,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent98"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent98"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent99" type="StaticBody3D" parent="Field"]
@@ -6297,11 +6260,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent99"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent99"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent100" type="StaticBody3D" parent="Field"]
@@ -6327,11 +6290,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent100"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent100"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent101" type="StaticBody3D" parent="Field"]
@@ -6357,11 +6320,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent101"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent101"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent102" type="StaticBody3D" parent="Field"]
@@ -6387,11 +6350,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent102"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent102"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Tent103" type="StaticBody3D" parent="Field"]
@@ -6417,11 +6380,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 4.03)
 mesh = SubResource("s314")
 
 [node name="MarkA" type="MeshInstance3D" parent="Field/Tent103"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 2.82, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 2.825, 4.05)
 mesh = SubResource("s315")
 
 [node name="MarkB" type="MeshInstance3D" parent="Field/Tent103"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.38, 4.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 2.375, 4.05)
 mesh = SubResource("s315")
 
 [node name="Wreck104" type="StaticBody3D" parent="Field"]
@@ -8519,23 +8482,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
 mesh = SubResource("s480")
 
 [node name="Title" type="Label3D" parent="Gantries/Start"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "CAMP CRUMPLE"
 font = ExtResource("e9")
 font_size = 88
 pixel_size = 0.02
 modulate = Color(0.96, 0.94, 0.82, 1)
 outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Start"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "BE ALL THAT IS LEFT OF YOU"
-font = ExtResource("e9")
-font_size = 44
-pixel_size = 0.02
-modulate = Color(0.96, 0.94, 0.82, 1)
-outline_size = 12
 double_sided = false
 
 [node name="Range" type="Node3D" parent="Gantries"]
@@ -8693,23 +8646,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
 mesh = SubResource("s480")
 
 [node name="Title" type="Label3D" parent="Gantries/Jump"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "BRIDGE OUT"
 font = ExtResource("e9")
 font_size = 88
 pixel_size = 0.02
 modulate = Color(0.96, 0.94, 0.82, 1)
 outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Jump"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "ORDERS ARE ORDERS"
-font = ExtResource("e9")
-font_size = 44
-pixel_size = 0.02
-modulate = Color(0.96, 0.94, 0.82, 1)
-outline_size = 12
 double_sided = false
 
 [node name="Course" type="Node3D" parent="Gantries"]
@@ -8785,23 +8728,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
 mesh = SubResource("s480")
 
 [node name="Title" type="Label3D" parent="Gantries/Duck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.62, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0.33)
 text = "DUCK"
 font = ExtResource("e9")
 font_size = 88
 pixel_size = 0.02
 modulate = Color(0.96, 0.94, 0.82, 1)
 outline_size = 18
-double_sided = false
-
-[node name="What" type="Label3D" parent="Gantries/Duck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, 0.33)
-text = "NOT THE BIRD"
-font = ExtResource("e9")
-font_size = 44
-pixel_size = 0.02
-modulate = Color(0.96, 0.94, 0.82, 1)
-outline_size = 12
 double_sided = false
 
 [node name="Home" type="Node3D" parent="Gantries"]
@@ -8854,6 +8787,10 @@ transform = Transform3D(0.28002, 0, 0.95999, 0, 1, 0, -0.95999, 0, 0.28002, 177.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -8870,6 +8807,10 @@ transform = Transform3D(0.57185, 0, 0.82036, 0, 1, 0, -0.82036, 0, 0.57185, 170.
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -8888,6 +8829,10 @@ transform = Transform3D(0.7251, 0, 0.68864, 0, 1, 0, -0.68864, 0, 0.7251, 166.93
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -8904,6 +8849,10 @@ transform = Transform3D(0.85155, 0, 0.52427, 0, 1, 0, -0.52427, 0, 0.85155, 167.
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -8922,6 +8871,10 @@ transform = Transform3D(0.94391, 0, 0.33021, 0, 1, 0, -0.33021, 0, 0.94391, 170.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -8938,6 +8891,10 @@ transform = Transform3D(0.99994, 0, 0.01127, 0, 1, 0, -0.01127, 0, 0.99994, 179.
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -8956,6 +8913,10 @@ transform = Transform3D(0.88115, 0, -0.47284, 0, 1, 0, 0.47284, 0, 0.88115, 30.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -8972,6 +8933,10 @@ transform = Transform3D(0.68127, 0, -0.73203, 0, 1, 0, 0.73203, 0, 0.68127, 47.4
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -8990,6 +8955,10 @@ transform = Transform3D(0.51911, 0, -0.85471, 0, 1, 0, 0.85471, 0, 0.51911, 63.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -9006,6 +8975,10 @@ transform = Transform3D(0.26166, 0, -0.96516, 0, 1, 0, 0.96516, 0, 0.26166, 83.6
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9024,6 +8997,10 @@ transform = Transform3D(-0.02119, 0, -0.99978, 0, 1, 0, 0.99978, 0, -0.02119, 98
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -9040,6 +9017,10 @@ transform = Transform3D(-0.32846, 0, -0.94452, 0, 1, 0, 0.94452, 0, -0.32846, 10
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board11"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9058,6 +9039,10 @@ transform = Transform3D(-0.99761, 0, -0.06905, 0, 1, 0, 0.06905, 0, -0.99761, 10
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board12"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -9074,6 +9059,10 @@ transform = Transform3D(-0.97128, 0, 0.23793, 0, 1, 0, -0.23793, 0, -0.97128, 97
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board13"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9092,6 +9081,10 @@ transform = Transform3D(-0.84424, 0, 0.53596, 0, 1, 0, -0.53596, 0, -0.84424, 82
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board14"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -9108,6 +9101,10 @@ transform = Transform3D(0.29964, 0, 0.95405, 0, 1, 0, -0.95405, 0, 0.29964, -24.
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board15"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board15"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9126,6 +9123,10 @@ transform = Transform3D(0.04001, 0, 0.9992, 0, 1, 0, -0.9992, 0, 0.04001, -39.20
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board16"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = "<<<"
@@ -9142,6 +9143,10 @@ transform = Transform3D(-0.32151, 0, 0.94691, 0, 1, 0, -0.94691, 0, -0.32151, -5
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board17"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board17"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9160,6 +9165,10 @@ transform = Transform3D(-0.61745, 0, 0.78661, 0, 1, 0, -0.78661, 0, -0.61745, -1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board18"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = ">>>"
@@ -9176,6 +9185,10 @@ transform = Transform3D(-0.22245, 0, 0.97494, 0, 1, 0, -0.97494, 0, -0.22245, -1
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board19"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board19"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9194,6 +9207,10 @@ transform = Transform3D(-0.06483, 0, 0.9979, 0, 1, 0, -0.9979, 0, -0.06483, -217
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board20"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = "<<<"
@@ -9210,6 +9227,10 @@ transform = Transform3D(-0.4289, 0, 0.90335, 0, 1, 0, -0.90335, 0, -0.4289, -232
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board21"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board21"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9228,6 +9249,10 @@ transform = Transform3D(-0.68607, 0, 0.72753, 0, 1, 0, -0.72753, 0, -0.68607, -2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
 
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
+
 [node name="Text" type="Label3D" parent="Arrows/Board22"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
 text = "<<<"
@@ -9244,6 +9269,10 @@ transform = Transform3D(-0.8622, 0, 0.50657, 0, 1, 0, -0.50657, 0, -0.8622, -237
 [node name="Back" type="MeshInstance3D" parent="Arrows/Board23"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s495")
+
+[node name="Pole" type="MeshInstance3D" parent="Arrows/Board23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.13)
+mesh = SubResource("s496")
 
 [node name="Text" type="Label3D" parent="Arrows/Board23"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
@@ -9270,34 +9299,24 @@ mesh = SubResource("s193")
 
 [node name="Board" type="MeshInstance3D" parent="Posters/Poster0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-mesh = SubResource("s496")
+mesh = SubResource("s497")
 
 [node name="Rim" type="MeshInstance3D" parent="Posters/Poster0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Rim2" type="MeshInstance3D" parent="Posters/Poster0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Title" type="Label3D" parent="Posters/Poster0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.15)
 text = "WE WANT YOU"
 font = ExtResource("e9")
 font_size = 130
 pixel_size = 0.010073710073710072
 modulate = Color(0.96, 0.94, 0.82, 1)
 outline_size = 10
-double_sided = false
-
-[node name="Sub" type="Label3D" parent="Posters/Poster0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.15)
-text = "AND YOUR INSURANCE"
-font = ExtResource("e9")
-font_size = 80
-pixel_size = 0.009903381642512076
-modulate = Color(0.96, 0.94, 0.82, 1)
-outline_size = 8
 double_sided = false
 
 [node name="Poster1" type="Node3D" parent="Posters"]
@@ -9313,15 +9332,15 @@ mesh = SubResource("s193")
 
 [node name="Board" type="MeshInstance3D" parent="Posters/Poster1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-mesh = SubResource("s498")
+mesh = SubResource("s499")
 
 [node name="Rim" type="MeshInstance3D" parent="Posters/Poster1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Rim2" type="MeshInstance3D" parent="Posters/Poster1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Title" type="Label3D" parent="Posters/Poster1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.15)
@@ -9356,15 +9375,15 @@ mesh = SubResource("s193")
 
 [node name="Board" type="MeshInstance3D" parent="Posters/Poster2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-mesh = SubResource("s499")
+mesh = SubResource("s500")
 
 [node name="Rim" type="MeshInstance3D" parent="Posters/Poster2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Rim2" type="MeshInstance3D" parent="Posters/Poster2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Title" type="Label3D" parent="Posters/Poster2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.15)
@@ -9399,15 +9418,15 @@ mesh = SubResource("s193")
 
 [node name="Board" type="MeshInstance3D" parent="Posters/Poster3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-mesh = SubResource("s500")
+mesh = SubResource("s501")
 
 [node name="Rim" type="MeshInstance3D" parent="Posters/Poster3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Rim2" type="MeshInstance3D" parent="Posters/Poster3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Title" type="Label3D" parent="Posters/Poster3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.15)
@@ -9442,18 +9461,18 @@ mesh = SubResource("s193")
 
 [node name="Board" type="MeshInstance3D" parent="Posters/Poster4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-mesh = SubResource("s499")
+mesh = SubResource("s500")
 
 [node name="Rim" type="MeshInstance3D" parent="Posters/Poster4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Rim2" type="MeshInstance3D" parent="Posters/Poster4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("s497")
+mesh = SubResource("s498")
 
 [node name="Title" type="Label3D" parent="Posters/Poster4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.15)
 text = "SALUTE"
 font = ExtResource("e9")
 font_size = 130
@@ -9462,44 +9481,34 @@ modulate = Color(0.96, 0.94, 0.82, 1)
 outline_size = 10
 double_sided = false
 
-[node name="Sub" type="Label3D" parent="Posters/Poster4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.15)
-text = "WITH THE ARM YOU HAVE"
-font = ExtResource("e9")
-font_size = 80
-pixel_size = 0.008488612836438923
-modulate = Color(0.96, 0.94, 0.82, 1)
-outline_size = 8
-double_sided = false
-
 [node name="FlagPole" type="StaticBody3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 7.1, 197)
 
 [node name="Mesh" type="MeshInstance3D" parent="Base/FlagPole"]
-mesh = SubResource("s501")
+mesh = SubResource("s502")
 
 [node name="Shape" type="CollisionShape3D" parent="Base/FlagPole"]
-shape = SubResource("s502")
+shape = SubResource("s503")
 
 [node name="Flag" type="MeshInstance3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 12.9, 197)
-mesh = SubResource("s503")
+mesh = SubResource("s504")
 
 [node name="FlagSq0" type="MeshInstance3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.025, 12.275, 197)
-mesh = SubResource("s504")
+mesh = SubResource("s505")
 
 [node name="FlagSq1" type="MeshInstance3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.775, 12.275, 197)
-mesh = SubResource("s505")
+mesh = SubResource("s506")
 
 [node name="FlagSq2" type="MeshInstance3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.025, 13.525, 197)
-mesh = SubResource("s505")
+mesh = SubResource("s506")
 
 [node name="FlagSq3" type="MeshInstance3D" parent="Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.775, 13.525, 197)
-mesh = SubResource("s504")
+mesh = SubResource("s505")
 
 [node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]
 script = ExtResource("e57")
@@ -9688,7 +9697,7 @@ transform = Transform3D(-0.99975, 0, 0.02241, 0, 1, 0, -0.02241, 0, -0.99975, -9
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.66, 182)
 
 [node name="Boards" type="MultiMeshInstance3D" parent="."]
-multimesh = SubResource("s507")
+multimesh = SubResource("s508")
 cast_shadow = 0
 
 [node name="Karts" type="Node3D" parent="."]

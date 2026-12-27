@@ -25,7 +25,7 @@ s.n('Warnings','Node3D'); red_=glow((2.4,.25,.12)); lampsw=[[],[]]
 for i,q_ in enumerate((*mr.MOUTHS1,*mr.MOUTHS2)):
     d,g=q_[2],q_[3]; way=-1 if True else 1
     c,yaw=on(d-7.5,g*11.0,0); s.n(f'Post{i}','Node3D','Warnings',transform=T(*c,ry=yaw)); par=f'Warnings/Post{i}'
-    plate('Pole',(.28,4.4,.28),(0,1.3,0),iron,par); plate('Board',(1.7,1.0,.16),(0,3.1,0),dark,par); look('Lamp',ballm(.33,red_,10),T(0,3.1,.12),par); lampsw[0 if i<len(mr.MOUTHS1) else 1].append(f'NodePath("../Warnings/Post{i}/Lamp")')
+    plate('Pole',(.28,6.4,.28),(0,.3,0),iron,par); plate('Board',(1.7,1.0,.16),(0,3.1,0),dark,par); look('Lamp',ballm(.33,red_,10),T(0,3.1,.12),par); lampsw[0 if i<len(mr.MOUTHS1) else 1].append(f'NodePath("../Warnings/Post{i}/Lamp")')
 def carts(n,pts,lamps__,**k):
     s.n(n,'Node3D',script=s.e('Script','res://mine/mine_carts.gd'),points='PackedVector3Array(%s)'%', '.join(f'{v:.6g}' for p in pts for v in p),**k); refs('warnings = [%s]'%', '.join(lamps__),'warnings')
     s.n('Roll','AudioStreamPlayer3D',n,stream=wav('cart_roll'),volume_db=2.0,unit_size=9.0,max_distance=90.0)
@@ -102,7 +102,7 @@ for q_,(k_,d,sd) in enumerate(((15,110,8.4),(18,330,-8.4),(16,620,8.4),(19,1015,
 s.n('Gantries','Node3D')
 for i,(g,d,t1) in enumerate((('Start',0,'CRUMPLE MINE'),('Carts',436,'CARTS CROSSING'),('Works',835,'STAMP MILL'),('Belts',1050,'CONVEYORS'),('Lip',JF-46,'WAY DOWN'),('Yard',2272,'MIND THE NOISE'))):
     (x,y,z),r=on(d,0); s.n(g,'Node3D','Gantries',transform=T(x,y,z,ry=r)); g='Gantries/'+g
-    for q_,sx in(('L',-10.9),('R',10.9)): plate('Post'+q_,(.8,9.6,.8),(sx,3.7,0),planks_,g)
+    for q_,sx in(('L',-10.9),('R',10.9)): plate('Post'+q_,(.74,9.6,.46),(sx,3.7,0),planks_,g)
     plate('Beam',(22.6,2.5,.5),(0,7.1,0),s.mat((.2,.13,.09),0,.9),g); plate('Edge',(23.4,.4,.7),(0,8.5,0),planks_,g); plate('Low',(23.4,.3,.7),(0,5.75,0),planks_,g); text('Title',t1,T(0,7.1,.28),100,g,cream,out=0,shaded='false')
     for sx in(-8.6,8.6): look(f'Bulb{sx}',ballm(.34,warmglow,8),T(sx,7.1,.42),g)
 s.n('Arrows','Node3D'); ab=0; d=60; board=s.mat((.6,.16,.08),0,.8)
@@ -113,7 +113,7 @@ while d<LEN-30:
         for e in(-14,0,14):
             if any(abs(d+e-q_)<13 for q_ in stay): continue
             side=(1 if b>0 else -1)*10.25; (x,y,z),r=on(d+e,side,2.0); q_=f'Board{ab}'; ab+=1
-            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),board,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
+            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),board,'Arrows/'+q_); plate('Pole',(.16,2.8,.16),(0,-.85,-.13),planks_,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
         d+=40
     d+=3
 # the yard, and whatever is left lying about along the way
@@ -129,7 +129,7 @@ def shed(d,side):
     r=on(d)[1]+(90 if side>0 else -90); n=f'Shed{shed_n}'; shed_n+=1; s.n(n,'Node3D','Yard',transform=T(p[0],p[1]-.2,p[2],ry=r)); n='Yard/'+n # its front, +z, to the road
     plate('Walls',(7,4,5),(0,2,0),planks_,n)
     for g in(-1,1): plate(f'Roof{g}',(8,.25,3.4),(0,4.75,g*1.5),rust,n,rx=g*26); look(f'Gable{g}',s.r('PrismMesh',material=planks_,size=V(5.0,1.4,.2)),T(g*3.4,4.68,0,ry=90),n)
-    plate('Door',(1.3,2.5,.12),(-1.8,1.25,2.53),dark,n); plate('Frame',(2.0,1.6,.1),(1.5,2.3,2.52),s.mat((.2,.13,.09),0,.9),n); plate('Window',(1.6,1.2,.12),(1.5,2.3,2.54),warmglow,n); plate('BarA',(.1,1.2,.14),(1.5,2.3,2.56),dark,n); plate('BarB',(1.6,.1,.14),(1.5,2.3,2.56),dark,n)
+    plate('Door',(1.3,2.5,.12),(-1.8,1.28,2.53),dark,n); plate('Frame',(2.0,1.6,.1),(1.5,2.3,2.52),s.mat((.2,.13,.09),0,.9),n); plate('Window',(1.6,1.2,.12),(1.5,2.3,2.54),warmglow,n); plate('BarA',(.1,1.2,.14),(1.5,2.3,2.56),dark,n); plate('BarB',(1.6,.1,.14),(1.5,2.3,2.56),dark,n)
     look('Chimney',cylm(.22,.22,1.8,iron,8),T(2.2,5.9,-.9),n); q_=n[5:]; s.n(q_+'Body','StaticBody3D','Yard',transform=T(p[0],p[1]+2.2,p[2],ry=r)); s.n('Shape','CollisionShape3D',f'Yard/{q_}Body',shape=box_shape((7,5,5))); return True
 got=sum(shed(d,sd) for d,sd in((28,19),(2440,19),(2380,-19),(2380,21),(2415,21),(70,19),(2330,19),(2330,-19),(870,-20),(990,21),(235,20)))
 s.n('Parked','MultiMeshInstance3D',script=s.e('Script','res://mine/mine_parked.gd'),places='placeholder'); at_=len(s.nodes)-1; places=[]; piles=0; logs=[]

@@ -188,6 +188,12 @@ func _show_replay() -> void:
 		_has_shown_replay = false
 	elif not _has_shown_replay:
 		_has_shown_replay = true
+		while _recorder.is_busy() and _race.phase == Race.Phase.RESULTS:
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+		if _race.phase != Race.Phase.RESULTS or _has_gone_on:
+			return
 		var clip := _recorder.finish()
 		if clip and _input.is_listening:
 			var replay := Replay.new()
@@ -281,7 +287,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	var is_held := _race.phase == Race.Phase.COUNTDOWN or online != null and not online.is_everyone_in and starts_by_itself
+	# Also in the moment before it, for whoever is on the gas already.
+	var is_held := _race.phase == Race.Phase.COUNTDOWN or _race.phase == Race.Phase.WAITING and starts_by_itself or online != null and not online.is_everyone_in and starts_by_itself
 	for kart in _karts:
 		kart.is_held = is_held or _rocket_start.is_choking(kart)
 	var is_waiting := _race.phase == Race.Phase.WAITING and _race.starts_in > SECONDS_ALONE
@@ -371,7 +378,7 @@ func _go_on() -> void:
 
 func _on_race_changed() -> void:
 	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0 and not _has_gone_on:
-		_race.start_in(SECONDS_BETWEEN_RACES + (Replay.seconds(_recorder.best) if _recorder else 0.0))
+		_race.start_in(SECONDS_BETWEEN_RACES + (_recorder.seconds_left() if _recorder else 0.0))
 
 
 ## Adds the chosen number of robots, or as many as fit.

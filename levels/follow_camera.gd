@@ -39,11 +39,24 @@ const SHAKE_REACH := 45.0
 ## view then goes behind the kart as seen from that.
 var watched: Node3D
 static var keeps_watching := true
+## Set where karts drive up walls that can't be seen from behind: the closest
+## place this far away from the walls. Up there, the view steps back through the
+## wall and looks down over the kart, instead of getting stuck against it.
+var room := Callable()
+const WALL_CLOSE := 3.5
+const WALL_FROM := 1.6
+const WALL_BACK := 1.7
+const WALL_UP := 3.8
+const WALL_BEHIND := 3.6
+const WALL_SECONDS := 0.45
+const WALL_GLANCE := 4.0
 const WATCH_FROM := 5.0
 const WATCH_SPEED := 5.0
 
 var yaw := 0.0
 var _watching := 0.0
+## 1 while up a wall.
+var _on_wall := 0.0
 var _watched_at := Vector3.ZERO
 
 ## The kart's idea of up, which rolls over in a corkscrew.
@@ -182,9 +195,18 @@ func _process(delta: float) -> void:
 			var over := heading * Aiming.DRIVER * target.kart.size
 			offset = offset.lerp(over + heading * Vector3(0, 0, kart_distance + boost_distance * _rush) * size, share)
 			look_ahead = look_ahead.lerp(over + heading * Vector3(0, 0, -20.0), share)
+		if room.is_valid():
+			var here := _target_point()
+			var is_up_there: bool = here.y > WALL_FROM and here.distance_to(room.call(here, WALL_CLOSE)) > 0.3
+			_on_wall = move_toward(_on_wall, 1.0 if is_up_there else 0.0, delta / WALL_SECONDS)
+			var share := smoothstep(0.0, 1.0, _on_wall)
+			offset += heading * Vector3(0, WALL_UP, kart_distance * (WALL_BACK - 1.0)) * size * share
+			if _watching > 0.0:
+				look_ahead += (_watched_at - here).limit_length(WALL_GLANCE) * _watching * share
 		wide = clampf(target.kart.forward_speed() / target.kart.stats.top_speed, 0.0, 1.0)
 		_focus = _target_point()
 	else:
+		_on_wall = 0.0
 		_rush = 0.0
 		_up = Vector3.UP
 		_look_with_stick(delta)
@@ -204,7 +226,15 @@ func _process(delta: float) -> void:
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
 	# The view may lean over the table, but what it must not be cut off from is the head.
-	global_position = clear_of_walls(_focus if in_kart else _walk_focus, _focus + offset)
+	var from := _focus if in_kart else _walk_focus
+	var to := _focus + offset
+	var place := clear_of_walls(from, to)
+	if _on_wall > 0.0:
+		var behind: Vector3 = room.call(to, -WALL_BEHIND)
+		# Below the rim of the walls.
+		behind.y = clampf(to.y, 1.0, room.call(Vector3.UP * 1000.0, 2.0).y)
+		place = place.lerp(behind, smoothstep(0.0, 1.0, _on_wall))
+	global_position = place
 	look_at(_focus + look_ahead, _up)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)

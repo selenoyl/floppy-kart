@@ -21,9 +21,12 @@ s.box('Floor',(.62,.06,1.0),(0,-.1,0),d); s.box('SeatBack',(.5,.5,.1),(0,.28,.4)
 s.box('FrontWing',(1.3,.03,.24),(0,-.09,-1.14),w); s.box('FrontFlap',(1.3,.025,.1),(0,-.03,-1.05),r,rx=20); s.box('RearWing',(1.12,.035,.26),(0,.88,.98),r,rx=8); s.box('RearFlap',(1.12,.17,.03),(0,.855,1.13),r)
 shell(s,'Stripe','dentissimo_stripe',w)
 steel=s.r('StandardMaterial3D',albedo_color='Color(0.78, 0.8, 0.84, 1)',metallic=.1,roughness=.45,emission_enabled='true',emission='Color(0.13, 0.14, 0.16, 1)')
+arm=s.mat((.2,.21,.24),.3,.45)
 for e,z in(('Front',-.68),('Back',.68)): # what the axles hang from: the body is too narrow for that
     s.box('Beam'+e,(.58,.07,.1),(0,-.02,z),steel)
     for sx,n in((-1,'L'),(1,'R')): s.box('Damper'+e+n,(.055,.2,.075),(sx*.24,-.1,z),steel)
+    for sx,n in((-1,'L'),(1,'R')): # arms out in the open, high enough to see over the front wing
+        for k,dz in enumerate((-.13,.13)): s.cyl(f'Arm{e}{n}{k}',.034,.034,.62,(sx*.32,.02,z+dz*.75),arm,rz=90-sx*17)
 s.box('Lamp',(.1,.06,.03),(0,.17,1.09),glows(s,(1,.1,.08)))
 p=decal(s,'dentissimo'); p('NameBack',.8,(0,.855,1.147)); p('NameL',.42,(-.594,.09,-.02),ry=-90); p('NameR',.42,(.594,.09,-.02),ry=90)
 s.solid('Floor',(.9,.1,1.8),(0,-.06,0))
@@ -77,7 +80,7 @@ st('ohmy','Amperator','ohmy',engine_pitch=1.7,seat=V(0,.13,.2),knee_bend=0.0,mos
 # billboards for them, to stand beside a road
 for f in('dentissimo','brickwell','ohmy'):
     s=Scene(); s.n('Billboard','Node3D',None); w=s.mat((.93,.92,.88),0,.5); k=s.mat((.2,.22,.25),.3,.6)
-    s.box('Frame',(12.5,6.5,.3),(0,6.2,-.1),w); s.box('Back',(12.1,6.1,.1),(0,6.2,-.28),k); s.box('Walk',(12.5,.12,1.0),(0,2.8,.35),k)
+    s.box('Frame',(12.5,6.5,.3),(0,6.2,-.1),w); s.box('Back',(12.1,6.1,.1),(0,6.2,-.28),k); s.box('Walk',(12.5,.12,1.0),(0,2.9,.35),k)
     for x,n in((-4,'L'),(4,'R')):
         s.box('Post'+n,(.55,10,.55),(x,3.4,-.6),k); s.n('Body'+n,'StaticBody3D',transform=T(x,3.4,-.6)); s.n('Shape','CollisionShape3D','Body'+n,shape=s.r('BoxShape3D',size=V(.55,10,.55)))
     s.n('Sign','StaticBody3D',transform=T(0,6.2,-.1)); s.n('Shape','CollisionShape3D','Sign',shape=s.r('BoxShape3D',size=V(12.5,6.5,.4)))

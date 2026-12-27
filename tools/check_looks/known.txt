@@ -1,2 +1,38 @@
 # What is meant to look like that. One pattern a line, matched against "map KIND thing".
 FLOATING ItemCrates/
+# The glow over the boost pads
+FLOATING .*Pads/
+FLOATING Patio/Sky
+FLOATING Beyond/
+IN ROAD Bumps/
+# One lies over the other on purpose, and is drawn after it
+FLICKER Road/.* \+ Road/
+# Heads in tanks
+FLOATING Science/Kit#/Head#
+# Things that fly
+space_track FLOATING (Shuttle|Space/|Tugs/|Site/|Thrower/EngineGlow|Dock/Wing)
+west_track FLOATING Train/
+# Hung on hinges, or on parts that are drawn many at a time and so not seen here
+west_track FLOATING Saloon/.*/Leaf
+treehouse_track FLOATING (Den/Bunk|Village/)
+# Everything in the house is ten times as big, and so are its gaps
+house_track FLOATING
+# Far cliffs and rock, open at the back where nobody gets
+HOLE (Cliffs|Rock|Meteor|Trunk|Works/Tunnel|Shell/Stands)
+# A road over or beside itself, and what is meant to be in the way
+IN ROAD (Road/|Climbs/|Balls/|LoopLegs/|Swings/|Drill/|Hazards/|Rooms/Quilt)
+# Corners of the same color, or the size of a thumb
+FLICKER Room/.*Rail
+FLICKER Patio/(Hill|Hedge|Meadow|Ground|Golf)
+# Closed, looked at from below: only their corners don't meet one to one
+HOLE Road/
+HOLE Shell/(Busjump|TheDrop)
+# Lampshades, a basket, a quilt over a bed
+house_track HOLE Rooms/
+house_track FLICKER House/Walls
+# In the ground, or two of the same steel
+FLICKER Road/.* \+ (Gantries|SandTraps|Belts|BoostPads)/
+space_track FLICKER Dock/
+space_track FLOATING Road/
+FLICKER Building/CeilCLamp
+FLICKER Patio/Club

@@ -290,7 +290,7 @@ func _build_goal(team: int) -> void:
 	paint.emission = color
 	paint.emission_energy_multiplier = 0.7
 	for side: float in [1.0, -1.0]:
-		_add_bar(Vector3(0.5, h + 0.5, 0.5), Vector3(side * (w + 0.25), (h + 0.5) / 2.0, front), paint)
+		_add_bar(Vector3(0.54, h + 0.5, 0.5), Vector3(side * (w + 0.23), (h + 0.5) / 2.0, front), paint)
 		_add_bar(Vector3(0.24, h, 0.24), Vector3(side * (w + 0.12), h / 2.0, back), paint)
 		_add_bar(Vector3(0.24, 0.24, GOAL_DEPTH), Vector3(side * (w + 0.12), h + 0.12, middle * end), paint)
 	_add_bar(Vector3(w * 2.0 + 0.02, 0.5, 0.5), Vector3(0, h + 0.25, front), paint)

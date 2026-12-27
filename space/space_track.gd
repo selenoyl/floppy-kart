@@ -101,7 +101,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "Gravity has the hiccups"
+	return "GRAVITATIONAL DISRUPTION"
 
 
 func malfunction_seconds() -> float:

@@ -27,7 +27,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "Everyone fell asleep at the wheel"
+	return "DRUNK DRIVERS"
 
 
 func malfunction_seconds() -> float:

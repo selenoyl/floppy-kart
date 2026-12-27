@@ -123,13 +123,14 @@ roughness = 0.45
 emission_enabled = true
 emission = Color(0.13, 0.14, 0.16, 1)
 
-[sub_resource type="BoxMesh" id="s25"]
-material = SubResource("s24")
-size = Vector3(0.58, 0.07, 0.1)
+[sub_resource type="StandardMaterial3D" id="s25"]
+albedo_color = Color(0.2, 0.21, 0.24, 1)
+metallic = 0.3
+roughness = 0.45
 
 [sub_resource type="BoxMesh" id="s26"]
 material = SubResource("s24")
-size = Vector3(0.055, 0.2, 0.075)
+size = Vector3(0.58, 0.07, 0.1)
 
 [sub_resource type="BoxMesh" id="s27"]
 material = SubResource("s24")
@@ -137,69 +138,137 @@ size = Vector3(0.055, 0.2, 0.075)
 
 [sub_resource type="BoxMesh" id="s28"]
 material = SubResource("s24")
+size = Vector3(0.055, 0.2, 0.075)
+
+[sub_resource type="CylinderMesh" id="s29"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s30"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s31"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s32"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="s33"]
+material = SubResource("s24")
 size = Vector3(0.58, 0.07, 0.1)
 
-[sub_resource type="BoxMesh" id="s29"]
+[sub_resource type="BoxMesh" id="s34"]
 material = SubResource("s24")
 size = Vector3(0.055, 0.2, 0.075)
 
-[sub_resource type="BoxMesh" id="s30"]
+[sub_resource type="BoxMesh" id="s35"]
 material = SubResource("s24")
 size = Vector3(0.055, 0.2, 0.075)
 
-[sub_resource type="StandardMaterial3D" id="s31"]
+[sub_resource type="CylinderMesh" id="s36"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s37"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s38"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s39"]
+material = SubResource("s25")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="s40"]
 shading_mode = 0
 albedo_color = Color(1.7, 0.17, 0.136, 1)
 
-[sub_resource type="BoxMesh" id="s32"]
-material = SubResource("s31")
+[sub_resource type="BoxMesh" id="s41"]
+material = SubResource("s40")
 size = Vector3(0.1, 0.06, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="s33"]
+[sub_resource type="StandardMaterial3D" id="s42"]
 transparency = 2
 alpha_scissor_threshold = 0.5
 albedo_texture = ExtResource("e5")
 roughness = 0.5
 texture_filter = 5
 
-[sub_resource type="QuadMesh" id="s34"]
-material = SubResource("s33")
+[sub_resource type="QuadMesh" id="s43"]
+material = SubResource("s42")
 size = Vector2(0.8, 0.1096)
 
-[sub_resource type="QuadMesh" id="s35"]
-material = SubResource("s33")
+[sub_resource type="QuadMesh" id="s44"]
+material = SubResource("s42")
 size = Vector2(0.42, 0.0576)
 
-[sub_resource type="QuadMesh" id="s36"]
-material = SubResource("s33")
+[sub_resource type="QuadMesh" id="s45"]
+material = SubResource("s42")
 size = Vector2(0.42, 0.0576)
 
-[sub_resource type="BoxShape3D" id="s37"]
+[sub_resource type="BoxShape3D" id="s46"]
 size = Vector3(0.9, 0.1, 1.8)
 
-[sub_resource type="BoxShape3D" id="s38"]
+[sub_resource type="BoxShape3D" id="s47"]
 size = Vector3(0.3, 0.38, 0.76)
 
-[sub_resource type="BoxShape3D" id="s39"]
+[sub_resource type="BoxShape3D" id="s48"]
 size = Vector3(0.3, 0.38, 0.76)
 
-[sub_resource type="BoxShape3D" id="s40"]
+[sub_resource type="BoxShape3D" id="s49"]
 size = Vector3(0.56, 0.4, 0.7)
 
-[sub_resource type="BoxShape3D" id="s41"]
+[sub_resource type="BoxShape3D" id="s50"]
 size = Vector3(0.56, 0.75, 0.5)
 
-[sub_resource type="BoxShape3D" id="s42"]
+[sub_resource type="BoxShape3D" id="s51"]
 size = Vector3(1.14, 0.36, 0.36)
 
-[sub_resource type="TorusMesh" id="s43"]
+[sub_resource type="TorusMesh" id="s52"]
 material = SubResource("s1")
 inner_radius = 0.165
 outer_radius = 0.205
 rings = 20
 ring_segments = 8
 
-[sub_resource type="CylinderMesh" id="s44"]
+[sub_resource type="CylinderMesh" id="s53"]
 material = SubResource("s1")
 top_radius = 0.05
 bottom_radius = 0.06
@@ -207,15 +276,15 @@ height = 0.05
 radial_segments = 12
 rings = 1
 
-[sub_resource type="BoxMesh" id="s45"]
+[sub_resource type="BoxMesh" id="s54"]
 material = SubResource("s1")
 size = Vector3(0.34, 0.02, 0.035)
 
-[sub_resource type="BoxMesh" id="s46"]
+[sub_resource type="BoxMesh" id="s55"]
 material = SubResource("s1")
 size = Vector3(0.035, 0.02, 0.17)
 
-[sub_resource type="CylinderMesh" id="s47"]
+[sub_resource type="CylinderMesh" id="s56"]
 material = SubResource("s1")
 top_radius = 0.028
 bottom_radius = 0.028
@@ -328,89 +397,121 @@ material_override = SubResource("s2")
 
 [node name="BeamFront" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.68)
-mesh = SubResource("s25")
+mesh = SubResource("s26")
 
 [node name="DamperFrontL" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, -0.1, -0.68)
-mesh = SubResource("s26")
+mesh = SubResource("s27")
 
 [node name="DamperFrontR" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.1, -0.68)
-mesh = SubResource("s27")
+mesh = SubResource("s28")
+
+[node name="ArmFrontL0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.29237, -0.9563, 0, 0.9563, -0.29237, 0, 0, 0, 1, -0.32, 0.02, -0.7775)
+mesh = SubResource("s29")
+
+[node name="ArmFrontL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.29237, -0.9563, 0, 0.9563, -0.29237, 0, 0, 0, 1, -0.32, 0.02, -0.5825)
+mesh = SubResource("s30")
+
+[node name="ArmFrontR0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29237, -0.9563, 0, 0.9563, 0.29237, 0, 0, 0, 1, 0.32, 0.02, -0.7775)
+mesh = SubResource("s31")
+
+[node name="ArmFrontR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29237, -0.9563, 0, 0.9563, 0.29237, 0, 0, 0, 1, 0.32, 0.02, -0.5825)
+mesh = SubResource("s32")
 
 [node name="BeamBack" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.68)
-mesh = SubResource("s28")
+mesh = SubResource("s33")
 
 [node name="DamperBackL" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, -0.1, 0.68)
-mesh = SubResource("s29")
+mesh = SubResource("s34")
 
 [node name="DamperBackR" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.1, 0.68)
-mesh = SubResource("s30")
+mesh = SubResource("s35")
+
+[node name="ArmBackL0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.29237, -0.9563, 0, 0.9563, -0.29237, 0, 0, 0, 1, -0.32, 0.02, 0.5825)
+mesh = SubResource("s36")
+
+[node name="ArmBackL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.29237, -0.9563, 0, 0.9563, -0.29237, 0, 0, 0, 1, -0.32, 0.02, 0.7775)
+mesh = SubResource("s37")
+
+[node name="ArmBackR0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29237, -0.9563, 0, 0.9563, 0.29237, 0, 0, 0, 1, 0.32, 0.02, 0.5825)
+mesh = SubResource("s38")
+
+[node name="ArmBackR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29237, -0.9563, 0, 0.9563, 0.29237, 0, 0, 0, 1, 0.32, 0.02, 0.7775)
+mesh = SubResource("s39")
 
 [node name="Lamp" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 1.09)
-mesh = SubResource("s32")
+mesh = SubResource("s41")
 
 [node name="NameBack" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.855, 1.147)
 cast_shadow = 0
-mesh = SubResource("s34")
+mesh = SubResource("s43")
 
 [node name="NameL" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.594, 0.09, -0.02)
 cast_shadow = 0
-mesh = SubResource("s35")
+mesh = SubResource("s44")
 
 [node name="NameR" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.594, 0.09, -0.02)
 cast_shadow = 0
-mesh = SubResource("s36")
+mesh = SubResource("s45")
 
 [node name="SolidFloor" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
-shape = SubResource("s37")
+shape = SubResource("s46")
 
 [node name="SolidLeft" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 0.09, 0)
-shape = SubResource("s38")
+shape = SubResource("s47")
 
 [node name="SolidRight" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 0.09, 0)
-shape = SubResource("s39")
+shape = SubResource("s48")
 
 [node name="SolidNose" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.72)
-shape = SubResource("s40")
+shape = SubResource("s49")
 
 [node name="SolidTail" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.66)
-shape = SubResource("s41")
+shape = SubResource("s50")
 
 [node name="SolidWing" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 1)
-shape = SubResource("s42")
+shape = SubResource("s51")
 
 [node name="Steering" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.46947, -0.88295, 0, 0.88295, 0.46947, 0, 0.43, -0.26)
 
 [node name="Rim" type="MeshInstance3D" parent="Steering"]
-mesh = SubResource("s43")
+mesh = SubResource("s52")
 
 [node name="Hub" type="MeshInstance3D" parent="Steering"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0)
-mesh = SubResource("s44")
+mesh = SubResource("s53")
 
 [node name="SpokeA" type="MeshInstance3D" parent="Steering"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
-mesh = SubResource("s45")
+mesh = SubResource("s54")
 
 [node name="SpokeB" type="MeshInstance3D" parent="Steering"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.09)
-mesh = SubResource("s46")
+mesh = SubResource("s55")
 
 [node name="Column" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.46947, -0.88295, 0, 0.88295, 0.46947, 0, 0.31263, -0.48074)
-mesh = SubResource("s47")
+mesh = SubResource("s56")

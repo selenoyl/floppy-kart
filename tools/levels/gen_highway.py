@@ -129,7 +129,7 @@ for i,x in enumerate((-8,-4,0,4,8)): plate(f'Tube{i}',(.3,.12,7),(x,8.9,0),lampw
 s.n('Arms','Node3D',g)
 for i,x in enumerate((-8,-4,0,4,8)):
     q_=f'Arm{i}'; s.n(q_,'Node3D',g+'/Arms',transform=T(x-1.5,1.05,.4)); q_=f'{g}/Arms/{q_}'; look('Hinge',cylm(.13,.13,.24,dark,10),T(0,0,0,rx=90),q_)
-    for j in range(5): plate(f'Bit{j}',(.58,.13,.07),(.32+j*.56,0,0),white if j%2 else red,q_)
+    for j in range(5): plate(f'Bit{j}',(.56,.13,.07),(.32+j*.56,0,0),white if j%2 else red,q_)
     sound(s,'Snap','clang',q_,-6,60,7)
 plate('EndPost',(.24,1.1,.3),(-9.62,.5,.4),dark,g)
 NUIS=[(TOLL,x) for x in(-6,-2,2,6)]
@@ -235,7 +235,7 @@ tail=G_[G_.index("s.n('Karts','Node3D')"):G_.index("s.save('levels/lab_track.tsc
 s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "Rush Hour"\ncamera = NodePath("../RaceCamera")') for q_ in s.nodes]
 s.n('Ads','Node3D')
 for i,(d,sd,f) in enumerate(((318,-1,'brickwell'),(1130,1,'ohmy'),(1560,1,'dentissimo'))):
-    p,r=on(d,sd*22); s.n(f'Ad{i}',None,'Ads',inst=s.e('PackedScene',f'res://ads/billboard_{f}.tscn'),transform=T(p[0],max(GY-.1,p[1]-2) if p[1]<3 else p[1]-2,p[2],ry=r-sd*14))
+    p,r=on(d,sd*22); s.n(f'Ad{i}',None,'Ads',inst=s.e('PackedScene',f'res://ads/billboard_{f}.tscn'),transform=T(p[0],GY-.1 if p[1]<6 else p[1]-2,p[2],ry=r-sd*14))
 s.save('highway/highway_track.tscn')
 if os.environ.get('BENDS'):
     for d_ in range(0,int(LEN),20): print(d_,'%+.0f'%bend(d_),'%.2f'%tan(slope(d_)*pi/180),'y%.1f'%on(d_,0)[0][1],end=' | ')

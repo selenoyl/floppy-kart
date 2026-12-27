@@ -3,6 +3,9 @@ extends Node3D
 ## Runs every item in the level. The host decides what they do; other PCs only
 ## show what the host says.
 
+## Something that can be seen or heard happened there.
+signal shown(what: Event, where: Vector3, which: int)
+
 enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD, KABOOM, WRECKED, TRAFFIC, CLOSE_CALL }
 
 const CRATE_REACH := 1.7
@@ -1721,6 +1724,12 @@ func _show_event(what: Event, where: Vector3, which: int) -> void:
 		_show_reeling(where, deg_to_rad(which % 1000), (which / 1000) / 10.0)
 	if what in [Event.BANG, Event.KABOOM]:
 		get_tree().call_group("cameras", "shake", where, 1.0)
+	add_effect(what, where, which)
+	shown.emit(what, where, which)
+
+
+## Only what there is to see and hear.
+func add_effect(what: Event, where: Vector3, which: int) -> void:
 	var effect: Node3D = preload("res://items/effect.tscn").instantiate()
 	add_child(effect)
 	effect.global_position = where

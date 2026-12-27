@@ -478,11 +478,11 @@ rings = 1
 
 [sub_resource type="BoxMesh" id="s91"]
 material = SubResource("s8")
-size = Vector3(0.58, 0.13, 0.07)
+size = Vector3(0.56, 0.13, 0.07)
 
 [sub_resource type="BoxMesh" id="s92"]
 material = SubResource("s7")
-size = Vector3(0.58, 0.13, 0.07)
+size = Vector3(0.56, 0.13, 0.07)
 
 [sub_resource type="BoxMesh" id="s93"]
 material = SubResource("s6")
@@ -5588,4 +5588,4 @@ transform = Transform3D(0.81616, 0, 0.57783, 0, 1, 0, -0.57783, 0, 0.81616, 225.
 transform = Transform3D(-0.88951, 0, 0.45691, 0, 1, 0, -0.45691, 0, -0.88951, -277.47, -0.5, -146.987)
 
 [node name="Ad2" parent="Ads" instance=ExtResource("e53")]
-transform = Transform3D(0.99183, 0, -0.12753, 0, 1, 0, 0.12753, 0, 0.99183, 47.4493, 2.61927, -72.9095)
+transform = Transform3D(0.99183, 0, -0.12753, 0, 1, 0, 0.12753, 0, 0.99183, 47.4493, -0.5, -72.9095)

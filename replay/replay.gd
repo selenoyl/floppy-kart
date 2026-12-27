@@ -4,11 +4,16 @@ extends CanvasLayer
 ## karts and dummies hide meanwhile, and copies of what they look like do it all
 ## over.
 
-const NEARBY := 45.0
+const NEARBY := 80.0
+## The camera stands still while the action is this close to where the hit was,
+## and goes along when it is further away.
+const ROOM := 6.0
+## Once to see it, and once more to decide whether to save it.
+const TIMES := 2
 ## How fast it goes: up to the hit, through it, and after it.
 const BEFORE := 0.9
 const DURING := 0.3
-const AFTER := 0.55
+const AFTER := 0.75
 const SLOW_FROM := 0.35
 const SLOW_TO := 0.95
 const SIZE := Vector2i(960, 540)
@@ -29,6 +34,10 @@ var _hidden: Array[Node] = []
 var _camera := Camera3D.new()
 var _camera_before: Camera3D
 var _look := Vector3.ZERO
+## Where the camera stands at the hit.
+var _stand := Vector3.ZERO
+## Of the clip's events, the next one to show.
+var _event := 0
 var _victim: Ghost
 ## In steps, like the recording.
 var _at := 0.0
@@ -44,13 +53,15 @@ var _film: Avi
 var _path := ""
 var _frames := 0
 var _is_over := false
+## How often it has been shown.
+var _shown := 0
 
 
 ## How long it takes, in seconds.
 static func seconds(of: ReplayRecorder.Clip) -> float:
 	if of == null:
 		return 0.0
-	return ((of.hit - of.from) * ReplayRecorder.STEP - SLOW_FROM) / BEFORE + (SLOW_FROM + SLOW_TO) / DURING + ((of.to - of.hit) * ReplayRecorder.STEP - SLOW_TO) / AFTER
+	return TIMES * (((of.hit - of.from) * ReplayRecorder.STEP - SLOW_FROM) / BEFORE + (SLOW_FROM + SLOW_TO) / DURING + ((of.to - of.hit) * ReplayRecorder.STEP - SLOW_TO) / AFTER)
 
 
 func _ready() -> void:
@@ -190,8 +201,21 @@ func _choose_view() -> void:
 					score += 1.5 if step == clip.hit else 0.8
 			if score > best:
 				best = score
-				_camera.global_position = from
+				_stand = from
 	_look = _victim_place(_at)
+	_travel(1.0)
+
+
+## Goes along, but never behind a wall.
+func _travel(share: float) -> void:
+	var gone := _victim_place(_at) - _victim_place(clip.hit)
+	var from := _look + Vector3.UP * 0.6
+	var to := _stand + gone - gone.limit_length(ROOM)
+	var ray := PhysicsRayQueryParameters3D.create(from, to, Dummy.WORLD)
+	var wall := track.get_world_3d().direct_space_state.intersect_ray(ray)
+	if wall:
+		to = from.lerp(wall.position, 0.9)
+	_camera.global_position = _camera.global_position.lerp(to, share)
 
 
 func _aim(share: float) -> void:
@@ -233,9 +257,31 @@ func _go_on(delta: float) -> void:
 	if not track.has_node("Barrage"):
 		track.time = clip.time + since - (Engine.get_physics_interpolation_fraction() - 1.0) * ReplayRecorder.STEP
 	_pose()
+	_show_events()
+	_travel(1.0 - exp(-5.0 * delta))
 	_aim(1.0 - exp(-7.0 * delta))
 	if _at >= clip.to:
-		stop()
+		_shown += 1
+		if _film or _shown >= TIMES:
+			stop()
+		else:
+			_rewind()
+
+
+func _rewind() -> void:
+	_at = clip.from
+	_event = 0
+	_look = _victim_place(_at)
+	_has_hit = false
+	_travel(1.0)
+
+
+func _show_events() -> void:
+	while _event < clip.events.size() and clip.events[_event][0] <= _at:
+		var event := clip.events[_event]
+		_event += 1
+		if _victim_place(_at).distance_to(event[2]) < NEARBY:
+			track.items.add_effect(event[1], event[2], event[3])
 
 
 #region Saving
@@ -270,9 +316,7 @@ func _start_film() -> void:
 	twin.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_view.add_child(twin)
 	twin.make_current()
-	_at = clip.from
-	_look = _victim_place(_at)
-	_has_hit = false
+	_rewind()
 	_frames = 0
 
 

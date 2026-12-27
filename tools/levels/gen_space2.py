@@ -15,18 +15,18 @@ block('Cabin',(12,9,8),(p0[0]+14,51.5,250.5),hullw,parent=g); plate('CabinGlass'
 NR=8
 for i in range(NR):
     d=JF-RAIL+3+i*(RAIL-6)/(NR-1); q,r=on(d,0); k_=group(f'Coil{i}',q,r,g,rx=slope(d)); m=hullo if i%2 else hullw
-    for t_,sx in(('L',-1),('R',1)): plate('Post'+t_,(1.4,10.6,1.8),(sx*11.7,3.6,0),m,k_); plate('Glow'+t_,(.25,8,.7),(sx*10.95,4.4,0),cyan,k_); plate('Corner'+t_,(1.4,4.6,1.8),(sx*10.2,9.6,0),m,k_,rz=sx*42)
+    for t_,sx in(('L',-1),('R',1)): plate('Post'+t_,(1.4,10.6,1.8),(sx*11.7,3.6,0),m,k_); plate('Foot'+t_,(1.4,.6,1.7),(sx*11.0,-1.0,0),m,k_); plate('Glow'+t_,(.25,8,.7),(sx*10.95,4.4,0),cyan,k_); plate('Corner'+t_,(1.4,4.6,1.8),(sx*10.2,9.6,0),m,k_,rz=sx*42)
     plate('Top',(17.6,1.4,1.8),(0,11.2,0),m,k_); plate('GlowTop',(15,.25,.7),(0,10.45,0),cyan,k_)
 s.n('Launcher','Node3D',script=s.e('Script','res://space/launcher.gd'),reach=RAIL); refs('road = NodePath("../Road")','road'); sound(s,'Whoosh','rocket','Launcher',2,260,40); s.nodes[-1]=s.nodes[-1].rstrip()+f'\nposition = {V(*on(JF,0,2)[0])}\n'
 # catching ship
 g=group('Catcher'); q0=on(JT,0)[0]; block('Hull',(104,10,40),(q0[0]+54,42.9,239),hullb,parent=g); plate('Belt',(104.6,1.4,40.4),(q0[0]+54,45.6,239),hullo,g); plate('Belly',(80,6,26),(q0[0]+54,35.4,239),hulld,g); plate('Nose',(10,7,30),(q0[0]+108,42,239),hulld,g); block('Pad',(26,3.0,21.6),(q0[0]+13.2,46.9,239),hulld,parent=g)
-for i,sz in enumerate((-1,1)): plate(f'Edge{i}',(104,.4,.8),(q0[0]+54,48.0,239+sz*19.6),hazard,g)
+for i,sz in enumerate((-1,1)): plate(f'Edge{i}',(104,.4,.8),(q0[0]+54,48.0,239+sz*19.64),hazard,g)
 block('House',(20,13,9),(q0[0]+58,54.4,254),hullw,parent=g); plate('HouseGlass',(20.4,2.0,7),(q0[0]+58,58.4,253.6),window,g); plate('HouseRoof',(22,.7,11),(q0[0]+58,61.2,254),hulld,g); plate('HouseUp',(9,4,6),(q0[0]+60,63.4,254.6),hullo,g); look('Mast',cylm(.12,.3,12,steel,8),T(q0[0]+62,71,255),g); look('MastLamp',ballm(.5,beacon,10),T(q0[0]+62,77.2,255),g); look('Dish',cylm(2.8,.5,1.1,white,16),T(q0[0]+54,64.4,254,rx=30,rz=25),g)
 for i,(x,z,ry,m) in enumerate(((q0[0]+36,255,0,hullo),(q0[0]+43,255,0,red),(q0[0]+40,223.4,0,hullb),(q0[0]+47,223.2,0,hullo),(q0[0]+36,252,0,white))): crate_stack(x,47.9,z,ry,m,g,i)
 crate_stack(q0[0]+43,50.7,223.3,3,white,g,'t')
 for i in range(5): # arms with lamps that show where to land
     (x,y,z),r=on(JT+4+i*9,0); k_=group(f'Guide{i}',(x,y,z),r,g)
-    for t_,sx in(('L',-1),('R',1)): plate('Arm'+t_,(.7,7-i*.8,.7),(sx*(13.5-i*.3),2.4-i*.4,0),darks,k_,rz=-sx*24); look('Lamp'+t_,ballm(.55,beacon,10),T(sx*(15.0-i*.45),5.8-i*.8,0),k_)
+    for t_,sx in(('L',-1),('R',1)): plate('Arm'+t_,(.7,7-i*.8,.7),(sx*(13.5-i*.3),2.4-i*.4,0),darks,k_,rz=-sx*24); plate('Foot'+t_,(2.8,.5,.9),(sx*11.6,-.7,0),darks,k_); look('Lamp'+t_,ballm(.55,beacon,10),T(sx*(15.0-i*.45),5.8-i*.8,0),k_)
 # things about the rock: derricks, huts, crystals and loose stones
 MET=json.load(open('tools/levels/space_road.json')); s.n('Site','Node3D'); g='Site'
 heights=json.load(open('tools/levels/space_heights.json')) if os.path.exists('tools/levels/space_heights.json') else None
@@ -106,7 +106,7 @@ while d<LEN-30:
     b=bend(d)
     if abs(b)>15 and not(BAY0-10<d<CB+30) and not(TUN[0]-10<d<TUN[1]+6) and not(JF-60<d<JT+60):
         side=(1 if b>0 else -1)
-        if not is_open(d,side): (x,y,z),r=on(d,side*10.25,2.75); q_=f'Board{ab}'; ab+=1; s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+side*-38)); plate('Back',(3.2,1.4,.14),(0,0,0),board,'Arrows/'+q_); plate('Pole',(.16,1.4,.16),(0,-1.1,-.1),darks,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.09),110,'Arrows/'+q_,'Color(1.3, 0.85, 0.2, 1)'); d+=13
+        if not is_open(d,side): (x,y,z),r=on(d,side*10.25,2.75); q_=f'Board{ab}'; ab+=1; s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+side*-38)); plate('Back',(3.2,1.4,.14),(0,0,0),board,'Arrows/'+q_); plate('Pole',(.16,2.6,.16),(0,-1.7,-.1),darks,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.09),110,'Arrows/'+q_,'Color(1.3, 0.85, 0.2, 1)'); d+=13
     d+=3
 print('arrow boards',ab)
 # crates, pads and coins

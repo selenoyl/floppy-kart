@@ -108,13 +108,13 @@ def hut(x,z,ry,name='',sub='',c=green,l_=15,r_=5.2):
     block('Solid',(r_*2-.6,r_*.86,l_),(0,r_*.43,0),None,parent=g,mesh=False); look('Roof',cylm(r_,r_,l_,c,24),T(0,0,0,rx=90),g); many('Ribs',s.r('TorusMesh',material=green2,inner_radius=r_-.05,outer_radius=r_+.13,rings=24,ring_segments=4),[(0,0,-l_/2+.3+k*2.4,1,0,90) for k in range(int(l_/2.4)+1)],g)
     plate('Door',(2.0,2.8,.12),(0,1.4,l_/2+.03),green2,g); [plate(f'Pane{k}',(1.3,1.0,.12),(k*3.0,2.0,l_/2+.03),glass,g) for k in(-1,1)]; plate('Lamp',(.5,.2,.4),(0,3.2,l_/2+.15),lamp,g)
     if name: plate('Board',(5.6,1.0,.14),(0,3.9,l_/2+.06),white,g); text('Name',name,T(0,4.02 if sub else 3.9,l_/2+.15),64,g,'Color(0.12, 0.15, 0.08, 1)',px=min(.0105,5.2/(len(name)*36))); sub and text('Sub',sub,T(0,3.6,l_/2+.15),30,g,'Color(0.3, 0.3, 0.2, 1)',px=.0095)
-for i,(nm,sb) in enumerate((('BARRACKS A',''),('BARRACKS B',''),('MESS HALL','It is'),('LAUNDRY',''),('SICK BAY',''),('HQ',''),('LOST LIMBS','Please take only your own'),('BAND ROOM',''),('SUPPLY',''))): hut(-148+i*31,207,180,nm,sb,(green,green2,green)[i%3])
+for i,(nm,sb) in enumerate((('BARRACKS A',''),('BARRACKS B',''),('MESS HALL',''),('LAUNDRY',''),('SICK BAY',''),('HQ',''),('LOST LIMBS',''),('BAND ROOM',''),('SUPPLY',''))): hut(-148+i*31,207,180,nm,sb,(green,green2,green)[i%3])
 # the motor pool: a long roof on posts, open to the road
 s.n('Shed','Node3D','Base',transform=T(76,GY,112)); g='Base/Shed'
 block('Back',(66,5.4,.5),(0,2.7,-8),conc,parent=g); block('Roof',(68,.4,18),(0,5.9,0),green,parent=g,rx=4)
 for k in range(5): block(f'Post{k}',(.5,5.8,.5),(-32+k*16,2.9,8),steel,parent=g)
 for k,sx in enumerate((-1,1)): block(f'End{k}',(.5,5.4,16),(sx*33,2.7,0),conc,parent=g)
-plate('Slab',(68,.06,40),(0,.03,12),conc2,g); plate('Sign',(26,2.4,.3),(0,7.4,8.6),green2,g); text('Name','MOTOR POOL',T(0,7.35,8.8),165,g,cream,px=.0125)
+plate('Slab',(68,.06,40),(0,.03,12),conc2,g); plate('Sign',(26,2.4,.3),(0,6.6,8.6),green2,g); text('Name','MOTOR POOL',T(0,6.55,8.8),165,g,cream,px=.0125)
 many('Lines',box_mesh((.2,.02,7),yellow),[(-28+k*8,.075,9,1,0) for k in range(8)],g)
 s.n('MotorPool','Node3D'); pks=s.e('Script','res://army/parking_spot.gd'); hv,tk=s.e('Resource','res://karts/stats/humvee.tres'),s.e('Resource','res://karts/stats/tank.tres'); npk=0
 def park(kind,x,z,ry):
@@ -134,7 +134,7 @@ ramp_('RampBack',32.5,22.8); ramp_('RampFront',-32.5,-22.8)
 look('Visor',s.r('SphereMesh',material=hull,radius=5.0,height=6.4,is_hemisphere='true',radial_segments=24,rings=8),T(0,9.4,-24.5,rx=-20),g); plate('Fin',(.7,10,7),(0,14,19),hull,g,rx=-14); plate('Tailplane',(22,.5,4.4),(0,18.4,21),hull,g); block('Wing',(66,.8,8),(0,9.9,-3),hull,parent=g)
 for k,x in enumerate((-24,-13,13,24)):
     look(f'Engine{k}',cylm(1.25,1.0,5,hull2,16),T(x,8.9,-7.2,rx=-90),g); s.n(f'Prop{k}','Node3D',g,transform=T(x,8.9,-9.9),script=s.e('Script','res://army/spinner.gd'),axis=V(0,0,1),speed=1.6); look('Cone',ballm(.5,red,10),T(0,0,0),f'{g}/Prop{k}'); [plate(f'Blade{b}',(.42,5.4,.1),(0,0,-.1),dkm,f'{g}/Prop{k}',rz=b*60) for b in range(3)]
-for k,(x,z) in enumerate(((-4.2,3),(4.2,3),(-4.2,-1),(4.2,-1))): look(f'Wheel{k}',cylm(.95,.95,.8,dkm,14),T(x,.95,z,rz=90),g)
+for k,(x,z) in enumerate(((-4.45,3),(4.45,3),(-4.45,-1),(4.45,-1))): look(f'Wheel{k}',cylm(.95,.95,.8,dkm,14),T(x,.95,z,rz=90),g)
 def paint(n,file,mesh,rad,wide,at,par,along=0,up=0):
     from PIL import Image
     im=Image.open(f'army/words/{file}.png'); m=s.r('ShaderMaterial',shader=s.e('Shader','res://army/painted_words.gdshader'),**{'shader_parameter/words':s.e('Texture2D',f'res://army/words/{file}.png'),'shader_parameter/radius':float(rad),'shader_parameter/size':f'Vector2({wide}, {wide*im.height/im.width:.3f})','shader_parameter/middle':f'Vector2({along}, {up})'})
@@ -145,7 +145,7 @@ def inplane(x,z,y): return (PX+z,GY+y,PZ-x)
 s.n('Airfield','Node3D','Base'); g='Base/Airfield'; plate('Apron',(150,.06,34),(30,GY+.03,-152),conc2,g); many('Dashes',box_mesh((6,.02,.5),white),[(-34+k*14,GY+.075,-137,1,0) for k in range(10)],g)
 block('Tower',(6,13,6),(126,GY+6.5,-140),conc,parent=g); plate('Cab',(8.4,3.4,8.4),(126,GY+14.6,-140),glass,g); plate('CabTop',(9.4,.5,9.4),(126,GY+16.5,-140),green2,g); plate('CabFloor',(9.4,.4,9.4),(126,GY+12.9,-140),green2,g)
 s.n('Radar','Node3D',g,transform=T(126,GY+17,-140),script=s.e('Script','res://army/spinner.gd'),speed=.18); plate('Mast',(.4,2.4,.4),(0,1.0,0),steel,g+'/Radar'); look('Dish',s.r('SphereMesh',material=white,radius=2.6,height=1.7,is_hemisphere='true',radial_segments=18,rings=6),T(0,2.6,-.5,rx=100),g+'/Radar'); look('Horn',cylm(.05,.2,1.5,orange,8),T(0,2.6,-1.9,rx=-90),g+'/Radar')
-text('TowerName','CONTROL',T(126,GY+9.6,-136.95),120,g,'Color(0.15, 0.2, 0.1, 1)',px=.0125); text('TowerSub','(NONE)',T(126,GY+8.2,-136.95),70,g,'Color(0.15, 0.2, 0.1, 1)',px=.0125)
+text('TowerName','CONTROL',T(126,GY+9.6,-136.95),120,g,'Color(0.15, 0.2, 0.1, 1)',px=.0125)
 s.n('Helicopter','Node3D',script=s.e('Script','res://army/helicopter.gd')); h_='Helicopter'
 look('Cabin','%s'%s.r('CapsuleMesh',material=green,radius=1.7,height=6.4,radial_segments=16,rings=6),T(0,0,0,rx=90),h_); look('Glass',ballm(1.55,glass,14),T(0,.25,-1.95),h_); plate('Boom',(.6,.7,6.5),(0,.5,5.4),green,h_); plate('Fin',(.2,2.0,1.2),(0,1.5,8.4),green2,h_); plate('Hub',(.6,1.0,.6),(0,1.95,0),dkm,h_)
 s.n('Rotor','Node3D',h_,transform=T(0,2.5,0),script=s.e('Script','res://army/spinner.gd'),speed=3.1); [plate(f'Blade{b}',(13,.08,.5),(0,0,0),dkm,h_+'/Rotor',ry=b*90) for b in range(2)]; s.n('Tail','Node3D',h_,transform=T(.3,1.6,8.5),script=s.e('Script','res://army/spinner.gd'),axis=V(1,0,0),speed=4.0); [plate(f'Blade{b}',(.06,2.4,.25),(0,0,0),dkm,h_+'/Tail',rx=b*90) for b in range(2)]
@@ -178,7 +178,7 @@ def tower(x,z,ry): # a deck five metres up, with a plank to walk up
     global nf
     g=f'Tower{nf}'; nf+=1; s.n(g,'Node3D','Field',transform=T(x,GY,z,ry=ry)); g='Field/'+g
     block('Deck',(5,.3,5),(0,5,0),wood,parent=g); [block(f'Leg{k}',(.35,5,.35),(sx*2.2,2.5,sz*2.2),beam,parent=g) for k,(sx,sz) in enumerate(((-1,-1),(1,-1),(-1,1),(1,1)))]; [plate(f'Brace{k}',(.15,6.4,.15),(0,2.5,sz*2.25),beam,g,rz=42*(1 if k else -1)) for k,sz in enumerate((-1,1))]
-    block('RailN',(5,1,.2),(0,5.6,-2.4),wood,parent=g); block('RailE',(.2,1,5),(2.4,5.6,0),wood,parent=g); block('RailW',(.2,1,5),(-2.4,5.6,0),wood,parent=g); [plate(f'Pole{k}',(.18,3,.18),(sx*2.3,6.6,sz*2.3),beam,g) for k,(sx,sz) in enumerate(((-1,-1),(1,-1),(-1,1),(1,1)))]; plate('Roof',(6,.2,6),(0,8.2,0),green,g,rx=6)
+    block('RailN',(5,1,.2),(0,5.6,-2.4),wood,parent=g); block('RailE',(.2,1,5),(2.4,5.6,0),wood,parent=g); block('RailW',(.2,1,5),(-2.4,5.6,0),wood,parent=g); [plate(f'Pole{k}',(.24,3,.24),(sx*2.41,6.6,sz*2.41),beam,g) for k,(sx,sz) in enumerate(((-1,-1),(1,-1),(-1,1),(1,1)))]; plate('Roof',(6,.2,6),(0,8.2,0),green,g,rx=6)
     l_=hypot(9,5.1); block('Plank',(1.7,.2,l_),(0,2.5,2.4+4.5),wood,parent=g,rx=atan2(5.1,9)*180/pi)
     return x,GY+5.4,z
 def target(x,z,ry,words=''):
@@ -195,11 +195,11 @@ for x,z,ry in((178,92,90),(18,92,-90),(60,-96,0),(-150,-92,200),(-170,122,150)):
 for x,z,ry,w,b in((120,84,0,9,1.2),(96,70,30,7,1),(140,66,-40,7,1),(118,104,180,9,1.2),(150,96,90,6,.8),(-60,-60,20,8,1),(-96,-88,-15,9,1.2),(-120,-60,100,7,1),(20,-104,0,8,1),(-20,-88,60,7,1),(110,-94,-30,8,1),(-190,108,0,8,1),(30,-14,90,8,1),(56,0,0,9,1.2),(76,-22,-60,7,1)):
     if free(x,z,3): bagwall(x,z,ry,w,4,b); used.append((x,z,6))
     else: print('no room for bags',x,z)
-sj=('','THIS SIDE DOWN','','NOT SNACKS','','','LEFT BOOTS','')
+sj=('','THIS SIDE DOWN','','AMMO','','','LEFT BOOTS','')
 for i,(x,z,ry) in enumerate(((158,70,10),(166,112,80),(100,98,60),(36,86,15),(-40,-100,70),(-140,-120,20),(-100,-120,95),(-70,-88,40),(80,-104,5),(150,-96,60),(-150,126,30),(-176,98,100),(64,-30,20),(40,4,80))):
     if free(x,z,4): container(x,z,ry,0,None,sj[i%8]); used.append((x,z,5.5)); i%3==0 and container(x+.4,z+.3,ry+12,1)
     else: print('no room for box',x,z)
-for i,(x,z,w_) in enumerate(((128,-104,'ME'),(134,-104,''),(140,-104,'YOU'),(-80,-108,'THEM'),(-74,-108,''),(-86,-108,'US'),(132,92,''),(108,88,'CHAD'),(130,78,''),(-160,108,'BOSS'),(44,-10,''),(66,-8,'MIME'))):
+for i,(x,z,w_) in enumerate(((128,-104,'ME'),(134,-104,''),(140,-104,'YOU'),(-80,-108,'THEM'),(-74,-108,''),(-86,-108,'US'),(132,92,''),(108,88,'CHAD'),(130,78,''),(-160,108,'BOSS'),(44,-10,''),(66,-8,''))):
     if free(x,z,1): target(x,z,rnd.uniform(-25,25),w_); used.append((x,z,1.6))
 def place(r_,far=200):
     for _ in range(6000):
@@ -213,7 +213,7 @@ used.append((142,108,18))
 canvas=s.mat((.36,.4,.24),0,1)
 def tent(x,z,ry):
     global nf
-    g=f'Tent{nf}'; nf+=1; s.n(g,'StaticBody3D','Field',transform=T(x,GY,z,ry=ry)); g='Field/'+g; s.n('Shape','CollisionShape3D',g,shape=s.r('ConvexPolygonShape3D',points='PackedVector3Array(-3, 0, -4, 3, 0, -4, 0, 3.6, -4, -3, 0, 4, 3, 0, 4, 0, 3.6, 4)')); s.n('Mesh','MeshInstance3D',g,transform=T(0,1.8,0),mesh=s.r('PrismMesh',material=canvas,size=V(6,3.6,8))); plate('Flap',(1.7,2.0,.05),(0,1.0,4.01),dkm,g); plate('Pole',(.12,4.1,.12),(0,2.0,4.1),beam,g); plate('Mark',(.9,.9,.05),(0,2.6,4.03),white,g); plate('MarkA',(.45,.45,.06),(-.22,2.82,4.04),dkm,g); plate('MarkB',(.45,.45,.06),(.22,2.38,4.04),dkm,g)
+    g=f'Tent{nf}'; nf+=1; s.n(g,'StaticBody3D','Field',transform=T(x,GY,z,ry=ry)); g='Field/'+g; s.n('Shape','CollisionShape3D',g,shape=s.r('ConvexPolygonShape3D',points='PackedVector3Array(-3, 0, -4, 3, 0, -4, 0, 3.6, -4, -3, 0, 4, 3, 0, 4, 0, 3.6, 4)')); s.n('Mesh','MeshInstance3D',g,transform=T(0,1.8,0),mesh=s.r('PrismMesh',material=canvas,size=V(6,3.6,8))); plate('Flap',(1.7,2.0,.05),(0,1.0,4.01),dkm,g); plate('Pole',(.12,4.1,.12),(0,2.0,4.1),beam,g); plate('Mark',(.94,.94,.05),(0,2.6,4.03),white,g); plate('MarkA',(.45,.45,.06),(-.225,2.825,4.05),dkm,g); plate('MarkB',(.45,.45,.06),(.225,2.375,4.05),dkm,g)
 for x,z,ry in((-8,-92,20),(4,-108,-10),(-30,-108,15),(-196,96,100),(-178,130,20),(-150,102,-60),(20,108,30),(16,124,60),(8,68,-20),(28,66,10),(-160,-100,60),(-150,-68,10)):
     if free(x,z,3.5): tent(x,z,ry); used.append((x,z,6))
 def wreck(x,z,ry):
@@ -264,9 +264,9 @@ for i,(kd,at) in enumerate(W): s.n(f'Spot{i}','Marker3D','Weapons',transform=T(*
 print('weapons',len(W),'props',k,'crates',q)
 # signs over the road
 s.n('Gantries','Node3D')
-for i,(g,d,t1,t2) in enumerate((('Start',0,'CAMP CRUMPLE','BE ALL THAT IS LEFT OF YOU'),('Range',300,'LIVE FIRE',''),('Runway',612,'RUNWAY',''),('Hill',850,'PAPERCUT HILL',''),('Jump',JF-62,'BRIDGE OUT','ORDERS ARE ORDERS'),('Course',1262,'OBSTACLE COURSE',''),('Duck',1545,'DUCK','NOT THE BIRD'),('Home',1960,'AT EASE',''))):
+for i,(g,d,t1,t2) in enumerate((('Start',0,'CAMP CRUMPLE',''),('Range',300,'LIVE FIRE',''),('Runway',612,'RUNWAY',''),('Hill',850,'PAPERCUT HILL',''),('Jump',JF-62,'BRIDGE OUT',''),('Course',1262,'OBSTACLE COURSE',''),('Duck',1545,'DUCK',''),('Home',1960,'AT EASE',''))):
     (x,y,z),r=on(d,0); s.n(g,'Node3D','Gantries',transform=T(x,y,z,ry=r)); g='Gantries/'+g
-    for q_,sx in(('L',-10.9),('R',10.9)): plate('Post'+q_,(.8,9,.8),(sx,4,0),steel,g); look('Lamp'+q_,ballm(.4,lamp,10),T(sx,8.9,0),g)
+    for q_,sx in(('L',-10.9),('R',10.9)): plate('Post'+q_,(.74,8.9,.46),(sx,4,0),steel,g); look('Lamp'+q_,ballm(.4,lamp,10),T(sx,8.9,0),g)
     plate('Beam',(22.6,2.9,.5),(0,7.1,0),green2,g); plate('Edge',(23.2,.3,.7),(0,8.6,0),hz,g); plate('Edge2',(23.2,.3,.7),(0,5.6,0),hz,g); text('Title',t1,T(0,7.62 if t2 else 7.1,.33),88,g,cream,out=18); t2 and text('What',t2,T(0,6.35,.33),44,g,cream,out=12)
 s.n('Arrows','Node3D'); ab=0; d=60; clear=[*OPEN,*LEFT]
 while d<LEN-30:
@@ -275,12 +275,12 @@ while d<LEN-30:
         for e in(-14,0,14):
             if any(a-4<d+e<c+4 for a,c in(OPEN if b>0 else clear)): continue
             side=(1 if b>0 else -1)*10.25; (x,y,z),r=on(d+e,side,2.0); q_=f'Board{ab}'; ab+=1
-            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),green2,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
+            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); plate('Back',(3.4,1.4,.14),(0,0,0),green2,'Arrows/'+q_); plate('Pole',(.16,2.8,.16),(0,-.85,-.13),steel,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
         d+=40
     d+=3
 s.n('Posters','Node3D')
-for i,(d,sd,t1,t2,c) in enumerate(((120,17,'WE WANT YOU','AND YOUR INSURANCE',red),(205,16,'LOOSE LIMBS','SINK SHIPS',green2),(500,17,'DENTS ARE','JUST MEDALS',cont[1]),(1330,-16,'IF YOU CAN READ THIS','DUCK',yellow),(1735,16,'SALUTE','WITH THE ARM YOU HAVE',cont[1]))):
-    (x,y,z),r=on(d,sd); y=GY; g=f'Poster{i}'; s.n(g,'Node3D','Posters',transform=T(x,y,z,ry=r+(-34 if sd>0 else 34))); g='Posters/'+g; [plate(f'Leg{k_}',(.35,5,.35),(sx*3.4,2.5,-.2),beam,g) for k_,sx in enumerate((-1,1))]; plate('Board',(9,4.2,.25),(0,5.2,0),c,g); plate('Rim',(9.4,.25,.4),(0,7.4,0),white,g); plate('Rim2',(9.4,.25,.4),(0,3.0,0),white,g); text('Title',t1,T(0,6.05,.15),130,g,cream,px=min(.0125,8.2/(len(t1)*74)),out=10); text('Sub',t2,T(0,4.5,.15),80,g,cream,px=min(.0125,8.2/(len(t2)*46)),out=8)
+for i,(d,sd,t1,t2,c) in enumerate(((120,17,'WE WANT YOU','',red),(205,16,'LOOSE LIMBS','SINK SHIPS',green2),(500,17,'DENTS ARE','JUST MEDALS',cont[1]),(1330,-16,'IF YOU CAN READ THIS','DUCK',yellow),(1735,16,'SALUTE','',cont[1]))):
+    (x,y,z),r=on(d,sd); y=GY; g=f'Poster{i}'; s.n(g,'Node3D','Posters',transform=T(x,y,z,ry=r+(-34 if sd>0 else 34))); g='Posters/'+g; [plate(f'Leg{k_}',(.35,5,.35),(sx*3.4,2.5,-.2),beam,g) for k_,sx in enumerate((-1,1))]; plate('Board',(9,4.2,.25),(0,5.2,0),c,g); plate('Rim',(9.4,.25,.4),(0,7.4,0),white,g); plate('Rim2',(9.4,.25,.4),(0,3.0,0),white,g); text('Title',t1,T(0,6.05 if t2 else 5.2,.15),130,g,cream,px=min(.0125,8.2/(len(t1)*74)),out=10); t2 and text('Sub',t2,T(0,4.5,.15),80,g,cream,px=min(.0125,8.2/(len(t2)*46)),out=8)
 # a flag for the parade ground
 block('FlagPole',(.3,15,.3),(-30,GY+7.5,197),steel,parent='Base'); plate('Flag',(5,3,.08),(-27.4,GY+13.3,197),orange,'Base'); [plate(f'FlagSq{k_}',(1.25,1.25,.1),(-27.4+(k_%2-.5)*1.25,GY+13.3+(k_//2-.5)*1.25,197),(dkm if k_ in(0,3) else white),'Base') for k_ in range(4)]
 # soldiers, each at a crossing

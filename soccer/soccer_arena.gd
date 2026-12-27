@@ -72,6 +72,7 @@ func _ready() -> void:
 		_park(i)
 	super()
 	$FollowCamera.watched = ball
+	$FollowCamera.room = ArenaShell.keep_inside
 	ball.put(BALL_START)
 	ball.is_held = true
 	for board: Node3D in $Boards.get_children():

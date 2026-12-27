@@ -124,7 +124,7 @@ for i,(x,z,r_) in enumerate(((-18,14,2.4),(-22,9,1.7),(16,-17,2.2),(21,-12,1.6),
 # the windmill
 WM=722; (x,y,z),r=on(WM,0); s.n('Windmill','Node3D',transform=T(x,y,z,ry=r),script=s.e('Script','res://golf/windmill.gd')); g='Windmill'
 for q_,sx in(('L',-1),('R',1)): block('Pier'+q_,(6,11,13),(sx*14.2,5,-8),white,parent=g); look('Foot'+q_,box_mesh((7,2,14),beam),T(sx*14.2,.2,-8),g)
-block('Lintel',(34.4,3.2,13),(0,11.2,-8),beam,parent=g)
+block('Lintel',(34.5,3.2,13.1),(0,11.2,-8),beam,parent=g)
 look('Tower',cylm(8,13,17,white,8),T(0,21,-8,ry=22.5),g); look('Collar',cylm(9.4,9.4,1.2,beam,8),T(0,29.4,-8,ry=22.5),g); look('Cap',cylm(.3,10,8,roof,8),T(0,34,-8,ry=22.5),g); look('Bobble',ballm(1.1,s.mat((.98,.78,.1)),12),T(0,38.6,-8),g)
 s.n('TowerBody','StaticBody3D',g,transform=T(0,21,-8)); s.n('Shape','CollisionShape3D',g+'/TowerBody',shape=s.r('CylinderShape3D',height=17.0,radius=10.0))
 for i,(wx,wy) in enumerate(((-4.4,24.8),(4.4,24.8))): look(f'Window{i}',box_mesh((2.4,3,.4),beam),T(wx,wy,1.1-.2,rx=-16),g); look(f'Glass{i}',box_mesh((1.8,2.4,.5),s.r('StandardMaterial3D',shading_mode=0,albedo_color='Color(1.3, 1.0, 0.5, 1)')),T(wx,wy,1.1-.2,rx=-16),g)
@@ -144,7 +144,7 @@ def exit_pipe(n_,d,band):
     for j in range(3): look(f'Ring{j}',cylm(2.16,2.16,.9,band,28),T(0,0,2.2+j*2.6,rx=90),g)
     look('Elbow',ballm(2.1,pipe,24),T(0,0,9.1),g); look('Down',cylm(2.1,2.1,14,pipe,24),T(7.0,0,9.1,rz=90),g); look('Elbow2',ballm(2.1,pipe,24),T(14,0,9.1),g); h=y-GY+.5; look('Drop',cylm(2.1,2.1,h,pipe,24),T(14,-h/2,9.1),g)
     for sx in(-1,1): look(f'Leg{sx+1}',box_mesh((.5,round(y-on(d,0)[0][1]+.6,2),.5),beam),T(sx*9.6,-2.2,2),g)
-    look('Cross',box_mesh((19.7,.5,.5),beam),T(0,-2.35,2),g); return g
+    look('Cross',box_mesh((19.7,.52,.54),beam),T(0,-2.35,2),g); return g
 green_=s.mat((.1,.62,.2),0,.5); red_=s.mat((.82,.12,.1),0,.5)
 CUP=1565; e1=exit_pipe('Ahead',1775,green_); e2=exit_pipe('Behind',1425,red_)
 s.nodes.append('[node name="Cups" type="Node3D" parent="." node_paths=PackedStringArray("road", "cups", "exits")]\n'+f'script = {s.e("Script","res://golf/cups.gd")}\nroad = NodePath("../Road")\ncups = [NodePath("Left"), NodePath("Right")]\nexits = [NodePath("../Pipes/Ahead"), NodePath("../Pipes/Behind")]\n')
@@ -157,10 +157,10 @@ for n_,sd in(('Left',-4.1),('Right',4.1)):
     text('Text','AHEAD',T(0,0,.05),64,g+'/Pole/Flag',out=14); text('TextBehind','AHEAD',T(0,0,-.05,ry=180),64,g+'/Pole/Flag',out=14)
 # signs over the road
 s.n('Gantries','Node3D'); cream='Color(1, 0.95, 0.82, 1)'
-for i,(d,t1,t2) in enumerate(((0,'MINI GOLF','THE FLOOR IS FELT'),(385,'HOLE 4','PAR 2. GRAVITY OPTIONAL'),(690,'HOLE 7','MIND THE BLADES'),(1060,'HOLE 9','UPHILL. WE CHECKED'),(1500,'HOLE 12','PICK A HOLE. ANY HOLE'),(JF-50,'HOLE 17','NO SWIMMING'),(2300,'HOLE 18','PLEASE RETURN YOUR PUTTER'))):
+for i,(d,t1,t2) in enumerate(((0,'MINI GOLF',''),(385,'HOLE 4','PAR 2'),(690,'HOLE 7','MIND THE BLADES'),(1060,'HOLE 9','UPHILL'),(1500,'HOLE 12',''),(JF-50,'HOLE 17','NO SWIMMING'),(2300,'HOLE 18',''))):
     (x,y,z),r=on(d,0); g=f'Gantry{i}'; s.n(g,'Node3D','Gantries',transform=T(x,y,z,ry=r)); g='Gantries/'+g
     for q_,sx in(('L',-10.9),('R',10.9)): look('Post'+q_,box_mesh((.9,9,.9),beam),T(sx,4,0),g); look('Knob'+q_,ballm(.8,ball_mat,16),T(sx,9.1,0),g)
-    look('Beam',box_mesh((22.6,2.9,.6),redwood),T(0,7.1,0),g); text('Title',t1,T(0,7.62,.33),84,g,cream,out=16); text('What',t2,T(0,6.35,.33),40,g,cream,out=10)
+    look('Beam',box_mesh((22.6,2.9,.6),redwood),T(0,7.1,0),g); text('Title',t1,T(0,7.62 if t2 else 7.1,.33),84,g,cream,out=16); t2 and text('What',t2,T(0,6.35,.33),40,g,cream,out=10)
 # arrow boards on sharp corners
 def bend(d): return (on(d+15,0)[1]-on(d-15,0)[1]+180)%360-180
 s.n('Arrows','Node3D'); ab=0; d=60
@@ -171,7 +171,7 @@ while d<LEN-30:
         for e in(-14,0,14):
             if any(abs(d+e-q_)<8 for q_,_,_ in BALLS): continue
             side=(1 if b>0 else -1)*10.25; (x,y,z),r=on(d+e,side,2.0); q_=f'Board{ab}'; ab+=1
-            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); look('Back',box_mesh((3.4,1.4,.14),redwood),T(0,0,0),'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
+            s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+(1 if b>0 else -1)*-38)); look('Back',box_mesh((3.4,1.4,.14),redwood),T(0,0,0),'Arrows/'+q_); look('Pole',box_mesh((.16,2.8,.16),beam),T(0,-.85,-.13),'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.1),110,'Arrows/'+q_,cream)
         d+=40
     d+=3
 # legs holding the loop up
@@ -219,11 +219,11 @@ def wrap(n,file,r1,r2,h,wide,at,par,c='Color(0.95, 0.93, 0.84, 1)',turn=0.0,both
     q_=scene or s; im=Image.open(file+'.png'); m=q_.r('ShaderMaterial',shader=q_.e('Shader','res://looks/wrapped_words.gdshader'),**{'shader_parameter/words':q_.e('Texture2D',f'res://{file}.png'),'shader_parameter/paint':c,'shader_parameter/radius':(r1+r2)/2,'shader_parameter/size':f'Vector2({wide}, {wide*im.height/im.width:.4f})','shader_parameter/turn':float(turn),'shader_parameter/is_on_both_sides':'true' if both else 'false'})
     q_.n(n,'MeshInstance3D',par,transform=at,cast_shadow=0,mesh=q_.r('CylinderMesh',material=m,top_radius=float(r1),bottom_radius=float(r2),height=float(h),radial_segments=28,rings=1,cap_top='false',cap_bottom='false'))
 def cup(i,x,z): # a paper cup of soda
-    g=f'Soda{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=rnd.uniform(0,360))); g='Clutter/'+g; look('Cup',cylm(7,5.2,17,s.mat((.93,.93,.9),0,.7),28),T(0,8.5,0),g); look('Band',cylm(6.55,5.9,6,red,28),T(0,9.4,0),g); look('Lid',cylm(7.2,7.4,1.1,s.mat((.97,.97,.97),0,.3),28),T(0,17.4,0),g); look('Straw',cylm(.6,.6,16,red,10),T(1.5,24,0,rz=-14),g); solid_cyl(g,(0,9,0),6.8,18)
+    g=f'Soda{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=rnd.uniform(0,360))); g='Clutter/'+g; look('Cup',cylm(7,5.2,17,s.mat((.93,.93,.9),0,.7),28),T(0,8.5,0),g); look('Band',cylm(6.74,6.1,6,red,28),T(0,9.4,0),g); look('Lid',cylm(7.2,7.4,1.1,s.mat((.97,.97,.97),0,.3),28),T(0,17.4,0),g); look('Straw',cylm(.6,.6,16,red,10),T(1.5,24,0,rz=-14),g); solid_cyl(g,(0,9,0),6.8,18)
     wrap('Label','golf/oil_cola',6.6,5.95,6,13,T(0,9.4,0),g,both=True)
 def card(i,x,z,ry): # a score card and a stubby pencil
     g=f'Card{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=ry)); g='Clutter/'+g; block('Paper',(24,.5,15),(0,.25,0),s.mat((.96,.95,.88),0,.9),parent=g); text('Scores','SCORE CARD\\nME   ||||  ||||  |||\\nYOU  ||||  ||||  ||||  ||||\\nGRANDMA   3',T(0,.53,0,rx=-90),120,g,'Color(0.12, 0.16, 0.3, 1)',px=.018)
-    s.n('Pencil','Node3D',g,transform=T(4,1.6,9.6,rz=90,ry=14)); look('Wood',cylm(1.1,1.1,17,s.mat((.98,.72,.1),0,.5),6),T(0,0,0),g+'/Pencil'); look('Tip',cylm(.15,1.1,3,s.mat((.88,.7,.5)),6),T(0,10,0),g+'/Pencil'); solid=s.n('Body','StaticBody3D',g+'/Pencil'); s.n('Shape','CollisionShape3D',g+'/Pencil/Body',shape=s.r('CylinderShape3D',height=20.0,radius=1.1))
+    s.n('Pencil','Node3D',g,transform=T(4,1.42,9.6,rz=90,ry=14)); look('Wood',cylm(1.1,1.1,17,s.mat((.98,.72,.1),0,.5),6),T(0,0,0),g+'/Pencil'); look('Tip',cylm(.15,1.1,3,s.mat((.88,.7,.5)),6),T(0,10,0),g+'/Pencil'); solid=s.n('Body','StaticBody3D',g+'/Pencil'); s.n('Shape','CollisionShape3D',g+'/Pencil/Body',shape=s.r('CylinderShape3D',height=20.0,radius=1.1))
 for i,(r_,) in enumerate([(7,)]*5):
     x,z=place(r_,32); a,b=min(flat,key=lambda f:hypot(x-f[0],z-f[1])); gnome(i,x,z,atan2(a-x,b-z)*180/pi)
 for i in range(3): x,z=place(9,60); putter(i,x,z,rnd.uniform(0,360),rnd.uniform(6,14))
@@ -241,7 +241,7 @@ for az in range(int(D/11)): bulbs+=[(X0+3,Z0+az*11),(X1-3,Z0+az*11)]
 buf=[]
 for i,(x,z) in enumerate(bulbs): buf+=[1,0,0,x,0,1,0,20.6-1.6*abs(sin(((x if abs(z)>260 else z)+300)*pi/44)),0,0,1,z]
 s.n('Bulbs','MultiMeshInstance3D',multimesh=s.r('MultiMesh',transform_format=1,instance_count=len(bulbs),mesh=ballm(.75,s.r('StandardMaterial3D',shading_mode=0,albedo_color='Color(1.6, 1.25, 0.6, 1)'),8),buffer='PackedFloat32Array(%s)'%', '.join(f'{v:.4g}' for v in buf)),cast_shadow=0)
-for n_,t_,tr,sz,c_ in(('Sign1','PUTT-PUTT PLANET',T(-60,14,Z0+1.4),620,'Color(0.95, 0.9, 0.75, 1)'),('Sign2','CLOSED FOR THE SEASON',T(60,14,Z1-1.4,ry=180),480,'Color(0.95, 0.9, 0.75, 1)'),('Sign3','NO DUMMIES',T(X0+1.4,14,20,ry=90),560,'Color(0.8, 0.12, 0.08, 1)'),('Sign4','LOST BALLS ARE OURS NOW',T(X1-1.4,14,-60,ry=-90),420,'Color(0.95, 0.9, 0.75, 1)')): text(n_,t_,tr,sz,'.',c_,out=40)
+for n_,t_,tr,sz,c_ in(('Sign1','PUTT-PUTT PLANET',T(-60,14,Z0+1.4),620,'Color(0.95, 0.9, 0.75, 1)'),('Sign2','CLOSED FOR THE SEASON',T(60,14,Z1-1.4,ry=180),480,'Color(0.95, 0.9, 0.75, 1)'),('Sign3','NO DUMMIES',T(X0+1.4,14,20,ry=90),560,'Color(0.8, 0.12, 0.08, 1)')): text(n_,t_,tr,sz,'.',c_,out=40)
 # golfers and staff, each at a crossing
 s.nodes.append('[node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("road", "race")]\n'+f'script = {s.e("Script","res://people/crowd.gd")}\nroad = NodePath("../Road")\nrace = NodePath("../Race")\n')
 WK=[s.e('PackedScene',f'res://people/{q_}.tscn') for q_ in('golfer','inspector','subject_zero')]; q=0; coats=((.95,.55,.6),(.55,.75,.95),(.98,.85,.45),(.6,.85,.6),(.8,.65,.95),(.95,.7,.45),(.9,.9,.85),(.45,.75,.75))

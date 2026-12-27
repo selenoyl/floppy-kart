@@ -27,9 +27,28 @@ def tidy(name):
     return re.sub(r'\d+', '#', re.sub(r'@(\w+)@\d+', r'\1', name))
 
 
-def flicker(tri, part, names, color):
-    a = tri[:, 1] - tri[:, 0]; b = tri[:, 2] - tri[:, 0]; n = np.cross(a, b); area = np.linalg.norm(n, axis=1) / 2
-    ok = (area > 4e-4) & (n[:, 1] > -1.9 * area - 1e-9); idx = np.nonzero(ok)[0]; n = n[ok] / (2 * area[ok, None]); t = tri[ok]
+def alike(a, b):
+    """Two paints nobody can tell apart."""
+    try: return len(a) == len(b) == 8 and max(abs(int(a[i:i+2], 16) - int(b[i:i+2], 16)) for i in (0, 2, 4)) < 14
+    except ValueError: return False
+
+
+def p3(q, u, v, n, d):
+    return q[0] * u + q[1] * v + d * n
+
+
+def in_sight(tri, part, at, n, x, y):
+    """Whether that spot can be seen from outside: nothing right on top of it, and not inside of something."""
+    o = at - n * .004; near = (part != x) & (part != y); t = tri[near]; e1 = t[:, 1] - t[:, 0]; e2 = t[:, 2] - t[:, 0]; h = np.cross(n, e2); a = (e1 * h).sum(1); ok = abs(a) > 1e-9; f = np.where(ok, 1 / np.where(ok, a, 1), 0)
+    s_ = o - t[:, 0]; u = f * (s_ * h).sum(1); q = np.cross(s_, e1); v = f * (q @ n); d = f * (e2 * q).sum(1); hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (d > 0)
+    if not hit.any(): return True
+    k = np.nonzero(hit)[0][d[hit].argmin()]
+    return d[k] > .06 and np.cross(e2[k], e1[k]) @ n < 0
+
+
+def flicker(tri, part, names, color, shade):
+    a = tri[:, 1] - tri[:, 0]; b = tri[:, 2] - tri[:, 0]; n = np.cross(b, a); area = np.linalg.norm(n, axis=1) / 2
+    ok = area > 4e-4; idx = np.nonzero(ok)[0]; n = n[ok] / (2 * area[ok, None]); t = tri[ok]
     d = (n * t[:, 0]).sum(1)
     keys = np.concatenate([np.round(n * 200), np.round(d * 400)[:, None]], 1).astype(np.int64)
     _, inv, count = np.unique(keys, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel()
@@ -37,7 +56,7 @@ def flicker(tri, part, names, color):
     found = {}
     for g in np.nonzero(count > 1)[0]:
         m = order[starts[g]:starts[g + 1]]
-        if len(set(color[part[idx[m]]])) < 2: continue
+        if (color[part[idx[m]]] == color[part[idx[m[0]]]]).all(): continue
         nn = n[m[0]]; u = np.cross(nn, [0, 1, 0] if abs(nn[1]) < .9 else [1, 0, 0]); u /= np.linalg.norm(u); v = np.cross(nn, u)
         p = np.stack([t[m] @ u, t[m] @ v], -1); lo = p.min(1); hi = p.max(1); c = color[part[idx[m]]]
         o = np.argsort(lo[:, 0]); p, lo, hi, c, mm = p[o], lo[o], hi[o], c[o], m[o]
@@ -48,12 +67,24 @@ def flicker(tri, part, names, color):
             for k in j[:40]:
                 area2 = overlap(p[i], p[k])
                 if area2 > 4e-4:
-                    x, y = sorted((part[idx[mm[i]]], part[idx[mm[k]]])); e = found.setdefault((x, y), [0, t[mm[k]].mean(0)]); e[0] += area2
-    return [('FLICKER', f'{names[x]} + {names[y]}', f'{e[0]*1e4:.0f} cm2', e[1]) for (x, y), e in found.items() if e[0] > 6e-3]
+                    x, y = sorted((part[idx[mm[i]]], part[idx[mm[k]]])); e = found.setdefault((x, y), [0, None, nn, 0])
+                    e[0] += area2
+                    if area2 > e[3]: e[1], e[2], e[3] = p3(meet(p[i], p[k]), u, v, nn, t[mm[i]][0] @ nn), nn, area2
+    return [('FLICKER', f'{names[x]} + {names[y]}', f'{e[0]*1e4:.0f} cm2', e[1]) for (x, y), e in found.items() if e[0] > 6e-3 and not alike(shade[x], shade[y]) and in_sight(tri, part, e[1], e[2], x, y)]
+
+
+def meet(a, b):
+    """The middle of what two triangles share."""
+    return np.mean(shared(a, b), 0)
 
 
 def overlap(a, b):
     """Area two triangles share."""
+    q = shared(a, b)
+    return 0. if q is None else abs(np.dot(q[:, 0], np.roll(q[:, 1], 1)) - np.dot(q[:, 1], np.roll(q[:, 0], 1))) / 2
+
+
+def shared(a, b):
     def turn(p): return p if (p[1, 0]-p[0, 0])*(p[2, 1]-p[0, 1]) - (p[1, 1]-p[0, 1])*(p[2, 0]-p[0, 0]) > 0 else p[::-1]
     out = [tuple(q) for q in turn(a)]; b = turn(b)
     for i in range(3):
@@ -63,8 +94,8 @@ def overlap(a, b):
             if x >= 0: new.append(r)
             if (x > 0) != (y > 0) and x != y: f = x / (x - y); new.append((r[0]+(s[0]-r[0])*f, r[1]+(s[1]-r[1])*f))
         out = new
-        if len(out) < 3: return 0.
-    q = np.array(out); return abs(np.dot(q[:, 0], np.roll(q[:, 1], 1)) - np.dot(q[:, 1], np.roll(q[:, 0], 1))) / 2
+        if len(out) < 3: return None
+    return np.array(out)
 
 
 def pieces(tri, part):
@@ -90,7 +121,7 @@ def sample(tri, gap):
     return np.concatenate(points), np.concatenate(owner)
 
 
-BIG = 6.
+BIG = 9.
 
 
 def longest(tri):
@@ -100,7 +131,9 @@ def longest(tri):
 def against(tri, p, gap):
     """For each big triangle, which points lie on it."""
     order = np.argsort(p[:, 0]); q = p[order]
-    for i in np.nonzero(longest(tri) > BIG)[0]:
+    # Many boxes in a row are the same few triangles over and over.
+    big = np.nonzero(longest(tri) > BIG)[0]; _, one = np.unique(np.round(tri[big] * 50).reshape(-1, 9), axis=0, return_index=True)
+    for i in big[one]:
         t = tri[i]; lo, hi = t.min(0) - gap, t.max(0) + gap; f, e = np.searchsorted(q[:, 0], [lo[0], hi[0]]); m = q[f:e]
         near = np.nonzero(((m > lo) & (m < hi)).all(1))[0]
         if len(near) == 0: continue
@@ -112,34 +145,77 @@ def against(tri, p, gap):
         yield i, order[f + near[ok]]
 
 
+def fine_enough(tri, gap, most=5e6):
+    """Big maps are looked at a little less closely, or it would take forever."""
+    long = longest(tri)
+    while (np.clip(np.ceil(long / gap), 1, 60) ** 2 / 2).sum() > most: gap *= 1.2
+    return gap
+
+
 def cells(p, size):
     q = np.floor(p / size).astype(np.int64) + 100000
     return (q[:, 0] << 40) | (q[:, 1] << 20) | q[:, 2]
 
 
+# Closer than this looks attached.
+NEAR = .07
+
+
+def touch(a, b, gap=NEAR):
+    """Which triangles of a may touch one of b. Never says no when they do."""
+    na = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); na /= np.linalg.norm(na, axis=1)[:, None] + 1e-12
+    nb = np.cross(b[:, 1] - b[:, 0], b[:, 2] - b[:, 0]); nb /= np.linalg.norm(nb, axis=1)[:, None] + 1e-12
+    hit = np.zeros(len(b), bool); step = max(1, 400000 // len(b))
+    for i in range(0, len(a), step):
+        x, nx = a[i:i + step], na[i:i + step]; ok = ((x.min(1)[:, None] - gap <= b.max(1)[None]) & (x.max(1)[:, None] + gap >= b.min(1)[None])).all(2); j, k = np.nonzero(ok)
+        if len(j) == 0: continue
+        d = ((b[k] - x[j][:, :1]) * nx[j][:, None]).sum(2); e = ((x[j] - b[k][:, :1]) * nb[k][:, None]).sum(2)
+        good = (d.min(1) <= gap) & (d.max(1) >= -gap) & (e.min(1) <= gap) & (e.max(1) >= -gap); hit[k[good]] = True
+        if hit.all(): break
+    return hit
+
+
+def away(a, b):
+    """How far it is from one heap of triangles to the other, about."""
+    if len(b) == 0: return 9.
+    best = 9.
+    for x, y in ((a, b), (b, a)):
+        lo, hi = y.reshape(-1, 3).min(0) - best, y.reshape(-1, 3).max(0) + best
+        p = np.concatenate([x.reshape(-1, 3), ((x + np.roll(x, 1, 1)) / 2).reshape(-1, 3), x.mean(1)]); p = np.unique(p.round(2), axis=0); p = p[((p >= lo) & (p <= hi)).all(1)]
+        if len(p) > 300: p = p[np.linspace(0, len(p) - 1, 300).astype(int)]
+        for q in p:
+            t = y[((y.min(1) <= q + best) & (y.max(1) >= q - best)).all(1)]
+            if len(t) == 0: continue
+            n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; h = ((q - t[:, 0]) * n).sum(1); foot = q - h[:, None] * n; inside = np.ones(len(t), bool); d = np.full(len(t), 9.)
+            for i in range(3):
+                e = t[:, (i + 1) % 3] - t[:, i]; r = q - t[:, i]; inside &= (np.cross(e, foot - t[:, i]) * n).sum(1) >= -1e-9; d = np.minimum(d, np.linalg.norm(r - np.clip((r * e).sum(1) / ((e * e).sum(1) + 1e-12), 0, 1)[:, None] * e, axis=1))
+            best = min(best, np.where(inside, abs(h), d).min())
+    return best
+
+
 def floating(tri, part, comp, names):
-    gap = .12; small = longest(tri) <= BIG; p, owner = sample(tri[small], gap); owner = np.nonzero(small)[0][owner]; c = comp[owner]; parent = np.arange(comp.max() + 1)
+    count = comp.max() + 1; order = np.argsort(comp, kind='stable'); starts = np.r_[0, np.cumsum(np.bincount(comp, minlength=count))]
+    lo, hi = tri.min(1), tri.max(1); clo = np.minimum.reduceat(lo[order], starts[:-1]); chi = np.maximum.reduceat(hi[order], starts[:-1]); parent = np.arange(count)
     def top(x):
         while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
         return x
-    for shift in (0., gap / 2):
-        pairs = np.unique(np.stack([cells(p + shift, gap), c], 1), axis=0); same = pairs[1:, 0] == pairs[:-1, 0]
-        for x, y in np.unique(np.stack([pairs[:-1, 1], pairs[1:, 1]], 1)[same], axis=0):
-            x, y = top(x), top(y)
-            if x != y: parent[x] = y
-    corners = np.nonzero(~small)[0]
-    for i, on in against(tri, np.concatenate([p, tri[corners].reshape(-1, 3)]), .06):
-        for x in np.unique(np.concatenate([c, np.repeat(comp[corners], 3)])[on]):
-            x, y = top(x), top(comp[i])
-            if x != y: parent[x] = y
-    # What goes right through a big face touches it, wherever its corners are.
-    group = np.array([top(i) for i in range(len(parent))])[comp]; ids, first, count = np.unique(group, return_index=True, return_counts=True)
-    area = np.bincount(np.unique(group, return_inverse=True)[1], np.linalg.norm(np.cross(tri[:, 1]-tri[:, 0], tri[:, 2]-tri[:, 0]), axis=1)); main = ids[area.argmax()]
+    for c in np.argsort(-(chi - clo).max(1)):
+        other = np.nonzero(((clo <= chi[c] + NEAR) & (chi >= clo[c] - NEAR)).all(1))[0]; other = [o for o in other if o != c and top(o) != top(c)]
+        if not other: continue
+        mine = order[starts[c]:starts[c + 1]]
+        for o in other:
+            if top(o) == top(c): continue
+            his = order[starts[o]:starts[o + 1]]; m = mine[((lo[mine] <= chi[o] + NEAR) & (hi[mine] >= clo[o] - NEAR)).all(1)]; h = his[((lo[his] <= chi[c] + NEAR) & (hi[his] >= clo[c] - NEAR)).all(1)]
+            if len(m) and len(h) and touch(tri[m], tri[h]).any(): parent[top(o)] = top(c)
+    group = np.array([top(i) for i in range(count)])[comp]; ids, first, inv = np.unique(group, return_index=True, return_inverse=True); main = ids[np.bincount(inv, ((hi - lo) ** 2).sum(1)).argmax()]
     out = []
     for g, f in zip(ids, first):
         if g == main: continue
         t = tri[group == g].reshape(-1, 3); size = t.max(0) - t.min(0)
-        if size.max() > .08: out.append(('FLOATING', names[part[f]], 'size %.1f %.1f %.1f' % tuple(size), t.mean(0)))
+        if size.max() <= .08: continue
+        off = away(tri[group == g], tri[(group != g) & ((lo <= t.max(0) + 3) & (hi >= t.min(0) - 3)).all(1)])
+        # In a big thing nobody sees a small gap.
+        if off > max(NEAR, .006 * size.max()): out.append(('FLOATING', names[part[f]], '%.2f away, size %.1f %.1f %.1f' % (off, *size), t.mean(0)))
     return out
 
 
@@ -149,7 +225,7 @@ def holes(tri, part, comp, v, names, two):
     mid = ((t + np.roll(t, -1, 1)) / 2).reshape(-1, 3); long = np.linalg.norm(t - np.roll(t, -1, 1), axis=2).ravel(); who = np.repeat(cc, 3)
     _, inv, count = np.unique(e, axis=0, return_inverse=True, return_counts=True); alone = keep & (count[inv.ravel()] == 1) & (long > .05)
     if not alone.any(): return []
-    gap = .1; small = longest(tri) <= BIG; p, owner = sample(tri[small], gap); owner = np.nonzero(small)[0][owner]; near = np.unique(np.stack([cells(p, gap), comp[owner]], 1), axis=0); bare = np.nonzero(alone)[0]
+    small = longest(tri) <= BIG; gap = fine_enough(tri[small], .1); p, owner = sample(tri[small], gap); owner = np.nonzero(small)[0][owner]; near = np.unique(np.stack([cells(p, gap), comp[owner]], 1), axis=0); bare = np.nonzero(alone)[0]
     touched = np.zeros(len(bare), bool)
     for dx in (-1, 0, 1):
         for dy in (-1, 0, 1):
@@ -164,6 +240,8 @@ def holes(tri, part, comp, v, names, two):
         n = np.cross(t[cc == c][:, 1]-t[cc == c][:, 0], t[cc == c][:, 2]-t[cc == c][:, 0]); n = n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
         if np.sort(size)[1] < .15 or (n @ n[0]).min() > .5: continue
         if long[mine].sum() < .5: continue
+        # Nobody looks at things from below.
+        if (mid[mine][:, 1] < b[:, 1].min() + .06 * size[1] + .05).all(): continue
         out.append(('HOLE', names[pp[mine[0] // 3]], 'open for %.1f m, size %.1f %.1f %.1f' % (long[mine].sum(), *size), mid[mine].mean(0)))
     return out
 
@@ -190,9 +268,9 @@ def in_road(tri, part, roads, names):
 bad = 0
 for name in sys.argv[2:]:
     info = json.load(open(f'{folder}/{name}.json')); tri = np.fromfile(f'{folder}/{name}.bin', np.float32).reshape(-1, 3, 3).astype(np.float64)
-    part = np.repeat(np.arange(len(info['counts'])), info['counts']); names = [x[0] for x in info['names']]; color = np.array([x[1] for x in info['names']]); clear = np.array([bool(x[2]) for x in info['names']]); two = np.array([bool(x[3]) for x in info['names']])
+    part = np.repeat(np.arange(len(info['counts'])), info['counts']); names = [x[0] for x in info['names']]; color = np.unique([x[1] for x in info['names']], return_inverse=True)[1]; clear = np.array([bool(x[2]) for x in info['names']]); two = np.array([bool(x[3]) for x in info['names']])
     
-    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + in_road(tri[see], part[see], info['roads'], names)
+    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color, [x[1] for x in info['names']]) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + in_road(tri[see], part[see], info['roads'], names)
     shown = {}
     for kind, who, what, at in faults:
         key = f'{name} {kind} {tidy(who)}'

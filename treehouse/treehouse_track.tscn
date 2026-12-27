@@ -2321,7 +2321,7 @@ size = Vector3(3.6, 1.2, 1.5)
 
 [sub_resource type="BoxMesh" id="s409"]
 material = SubResource("s407")
-size = Vector3(3.6, 0.55, 1.5)
+size = Vector3(3.6, 0.66, 1.5)
 
 [sub_resource type="BoxMesh" id="s410"]
 material = SubResource("s407")
@@ -2338,7 +2338,7 @@ roughness = 0.95
 
 [sub_resource type="BoxMesh" id="s413"]
 material = SubResource("s412")
-size = Vector3(3.6, 0.55, 1.5)
+size = Vector3(3.6, 0.66, 1.5)
 
 [sub_resource type="BoxMesh" id="s414"]
 material = SubResource("s412")
@@ -2355,7 +2355,7 @@ roughness = 0.95
 
 [sub_resource type="BoxMesh" id="s417"]
 material = SubResource("s416")
-size = Vector3(3.6, 0.55, 1.5)
+size = Vector3(3.6, 0.66, 1.5)
 
 [sub_resource type="BoxMesh" id="s418"]
 material = SubResource("s416")
@@ -3329,7 +3329,7 @@ transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4
 mesh = SubResource("s114")
 
 [node name="PanelStripe" type="MeshInstance3D" parent="Village/Cabin4"]
-transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4, 4.15, 2.58)
+transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4, 4.15, 2.59)
 mesh = SubResource("s116")
 
 [node name="Rail0" type="MeshInstance3D" parent="Village/Cabin4"]
@@ -3892,7 +3892,7 @@ transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4
 mesh = SubResource("s114")
 
 [node name="PanelStripe" type="MeshInstance3D" parent="Village/Cabin9"]
-transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4, 3.45, 2.58)
+transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.4, 3.45, 2.59)
 mesh = SubResource("s116")
 
 [node name="Rail0" type="MeshInstance3D" parent="Village/Cabin9"]
@@ -4433,7 +4433,7 @@ transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.3
 mesh = SubResource("s114")
 
 [node name="PanelStripe" type="MeshInstance3D" parent="Village/Cabin14"]
-transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.35, 4.85, 2.18)
+transform = Transform3D(0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0, 0, 1, -0.35, 4.85, 2.19)
 mesh = SubResource("s116")
 
 [node name="Rail0" type="MeshInstance3D" parent="Village/Cabin14"]
@@ -4974,11 +4974,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 7.3, 0)
 mesh = SubResource("s234")
 
 [node name="Board" type="MeshInstance3D" parent="Clubhouse"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11.64)
 mesh = SubResource("s235")
 
 [node name="Name" type="Label3D" parent="Clubhouse"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11.81)
 text = "CLUBHOUSE"
 font = ExtResource("e9")
 font_size = 130
@@ -6246,27 +6246,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, -0.05, 1.25)
 mesh = SubResource("s346")
 
 [node name="Feather1" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.99813, 0, -0.06105, 0, 1, 0, 0.06105, 0, 0.99813, -1.33, -0.05, 1.25)
+transform = Transform3D(0.99813, 0, -0.06105, 0, 1, 0, 0.06105, 0, 0.99813, -1.33, -0.062, 1.25)
 mesh = SubResource("s347")
 
 [node name="Feather2" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, -2.11, -0.05, 1.25)
+transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, -2.11, -0.074, 1.25)
 mesh = SubResource("s346")
 
 [node name="Feather3" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.98325, 0, -0.18224, 0, 1, 0, 0.18224, 0, 0.98325, -2.89, -0.05, 1.25)
+transform = Transform3D(0.98325, 0, -0.18224, 0, 1, 0, 0.18224, 0, 0.98325, -2.89, -0.086, 1.25)
 mesh = SubResource("s347")
 
 [node name="Feather4" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, -3.67, -0.05, 1.73)
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, -3.67, -0.098, 1.73)
 mesh = SubResource("s348")
 
 [node name="Feather5" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.95372, 0, -0.30071, 0, 1, 0, 0.30071, 0, 0.95372, -4.45, -0.05, 1.85)
+transform = Transform3D(0.95372, 0, -0.30071, 0, 1, 0, 0.30071, 0, 0.95372, -4.45, -0.11, 1.85)
 mesh = SubResource("s349")
 
 [node name="Feather6" type="MeshInstance3D" parent="Owl/WingL"]
-transform = Transform3D(0.93358, 0, -0.35837, 0, 1, 0, 0.35837, 0, 0.93358, -5.23, -0.05, 1.97)
+transform = Transform3D(0.93358, 0, -0.35837, 0, 1, 0, 0.35837, 0, 0.93358, -5.23, -0.122, 1.97)
 mesh = SubResource("s348")
 
 [node name="WingR" type="Node3D" parent="Owl"]
@@ -6285,27 +6285,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.05, 1.25)
 mesh = SubResource("s346")
 
 [node name="Feather1" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.99813, 0, 0.06105, 0, 1, 0, -0.06105, 0, 0.99813, 1.33, -0.05, 1.25)
+transform = Transform3D(0.99813, 0, 0.06105, 0, 1, 0, -0.06105, 0, 0.99813, 1.33, -0.062, 1.25)
 mesh = SubResource("s347")
 
 [node name="Feather2" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.99255, 0, 0.12187, 0, 1, 0, -0.12187, 0, 0.99255, 2.11, -0.05, 1.25)
+transform = Transform3D(0.99255, 0, 0.12187, 0, 1, 0, -0.12187, 0, 0.99255, 2.11, -0.074, 1.25)
 mesh = SubResource("s346")
 
 [node name="Feather3" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.98325, 0, 0.18224, 0, 1, 0, -0.18224, 0, 0.98325, 2.89, -0.05, 1.25)
+transform = Transform3D(0.98325, 0, 0.18224, 0, 1, 0, -0.18224, 0, 0.98325, 2.89, -0.086, 1.25)
 mesh = SubResource("s347")
 
 [node name="Feather4" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 3.67, -0.05, 1.73)
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 3.67, -0.098, 1.73)
 mesh = SubResource("s348")
 
 [node name="Feather5" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.95372, 0, 0.30071, 0, 1, 0, -0.30071, 0, 0.95372, 4.45, -0.05, 1.85)
+transform = Transform3D(0.95372, 0, 0.30071, 0, 1, 0, -0.30071, 0, 0.95372, 4.45, -0.11, 1.85)
 mesh = SubResource("s349")
 
 [node name="Feather6" type="MeshInstance3D" parent="Owl/WingR"]
-transform = Transform3D(0.93358, 0, 0.35837, 0, 1, 0, -0.35837, 0, 0.93358, 5.23, -0.05, 1.97)
+transform = Transform3D(0.93358, 0, 0.35837, 0, 1, 0, -0.35837, 0, 0.93358, 5.23, -0.122, 1.97)
 mesh = SubResource("s348")
 
 [node name="Hoot" type="AudioStreamPlayer3D" parent="Owl"]
@@ -6466,7 +6466,7 @@ stream = ExtResource("e61")
 volume_db = 2.0
 
 [node name="Den" type="Node3D" parent="."]
-transform = Transform3D(-0.99995, 0, -0.01003, 0, 1, 0, 0.01003, 0, -0.99995, 0.01061, 95.4857, 2.04035)
+transform = Transform3D(-0.99995, 0, -0.01003, 0, 1, 0, 0.01003, 0, -0.99995, 0.01061, 95.3757, 2.04035)
 
 [node name="Rug0" type="MeshInstance3D" parent="Den"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.03, 3)
@@ -6512,7 +6512,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("s408")
 
 [node name="Seat" type="MeshInstance3D" parent="Den/Couch0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 mesh = SubResource("s409")
 
 [node name="Back" type="MeshInstance3D" parent="Den/Couch0"]
@@ -6535,7 +6535,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("s408")
 
 [node name="Seat" type="MeshInstance3D" parent="Den/Couch1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 mesh = SubResource("s413")
 
 [node name="Back" type="MeshInstance3D" parent="Den/Couch1"]
@@ -6558,7 +6558,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("s408")
 
 [node name="Seat" type="MeshInstance3D" parent="Den/Couch2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 mesh = SubResource("s417")
 
 [node name="Back" type="MeshInstance3D" parent="Den/Couch2"]
