@@ -82,7 +82,7 @@ func _throw(who: Node3D) -> void:
 			get_tree().call_group("feats", "credit", driver, feat)
 	var aside := Vector3.ZERO
 	if exit_z:
-		aside = Vector3(0.0, 1.5, exit_z - who.global_position.z)
+		aside = Vector3(0.0, goal.y + 1.0 - who.global_position.y, exit_z - who.global_position.z)
 		if driver and driver.kart == null:
 			driver.place_at(driver.global_position + aside, 0.0)
 	var from := kart.global_position + aside if kart else driver.torso.global_position
