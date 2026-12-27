@@ -38,13 +38,14 @@ const GOLDEN_CHANCE := Vector2(0.005, 0.05)
 
 
 ## Picks an item. place_share is 0 for the leader and 1 for whoever is last.
-static func draw(place_share: float) -> Kind:
+## Malfunctions come up malfunction_share times as often as usual.
+static func draw(place_share: float, malfunction_share := 1.0) -> Kind:
 	if randf() < lerpf(GOLDEN_CHANCE.x, GOLDEN_CHANCE.y, place_share):
 		return Kind.GOLDEN_WHEEL
 	var odds: Array[float] = []
 	var total := 0.0
 	for i in COUNT + 1:
-		odds.append(lerpf(ODDS_FIRST[i], ODDS_LAST[i], place_share))
+		odds.append(lerpf(ODDS_FIRST[i], ODDS_LAST[i], place_share) * (malfunction_share if i == Kind.MALFUNCTION else 1.0))
 		total += odds[i]
 	var roll := randf() * total
 	for i in COUNT + 1:

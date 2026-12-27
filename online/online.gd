@@ -57,6 +57,8 @@ var open_tracks := 0
 ## How many AI racers the host has chosen.
 var robots := 0
 var laps := Settings.USUAL_LAPS
+## The twist the host wants for the first race, as HouseRule.choices() gives them.
+var first_rule := 0
 ## The twist of the race that is on, and those of the maps to vote for, by map.
 var rule: HouseRule.Kind = HouseRule.Kind.NONE
 var offers := {}
@@ -159,7 +161,12 @@ func update_lobby() -> void:
 	for id: int in members:
 		if id != 1:
 			_tell_cup.rpc_id(id, cup.pack() if cup else PackedInt64Array())
-			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones(), rule)
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones(), rule if is_playing else first_rule)
+
+
+## Host only: from the Break Room.
+func start_first_race() -> void:
+	start_game(HouseRule.settle(level, first_rule, rule))
 
 
 ## Host only.
@@ -281,7 +288,7 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int, new_rule: HouseRule.Kind) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int, new_rule: int) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	var is_another := number != game_number
@@ -295,8 +302,10 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 	members = new_members
 	points = new_points
 	open_tracks = new_open
-	rule = new_rule
-	if not playing:
+	if playing:
+		rule = new_rule as HouseRule.Kind
+	else:
+		first_rule = new_rule
 		cup = null
 	if is_another or not playing:
 		is_voting = false

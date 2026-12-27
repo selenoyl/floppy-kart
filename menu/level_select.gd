@@ -5,6 +5,8 @@ extends Control
 
 signal picked(which: int)
 signal closed
+## Another map has come to the front.
+signal turned_to(which: int)
 
 const PICTURES: Array[Texture2D] = [
 	preload("res://menu/maps/lab.jpg"), preload("res://menu/maps/golf.jpg"), preload("res://menu/maps/west.jpg"),
@@ -167,6 +169,11 @@ func open(maps: Array[int], which: int, play_text: String) -> void:
 	_play.grab_focus()
 
 
+## The map in front.
+func which() -> int:
+	return _which
+
+
 ## Lets the scenery wobble away again.
 func leave() -> void:
 	if _wanted == -1 and _shown == -1:
@@ -246,6 +253,7 @@ func _come_to_front() -> void:
 	if not is_open:
 		_how.text = "%s to open it" % Tracks.TO_OPEN[_which]
 	_play.text = _play_text if is_open else "Locked"
+	turned_to.emit(_which)
 	%Laps.modulate.a = 1.0 if Tracks.has_race(_which) else 0.35
 	%Robots.modulate.a = 1.0 if Tracks.has_race(_which) else 0.35
 

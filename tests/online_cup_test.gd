@@ -28,8 +28,8 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 	await _until(func() -> bool: return online.is_voting, 5.0)
 	online.offers = {0: ICE}
 	online._share_votes()
-	await _until(func() -> bool: return _link.notes.get("badge", "") == "Black ice", 5.0)
-	_check("the guest sees the rule on the card", _link.notes.get("badge", "") == "Black ice", str(_link.notes.get("badge", "")))
+	await _until(func() -> bool: return "Black ice" in _link.notes.get("badge", ""), 5.0)
+	_check("the guest sees the rule on the card", "Black ice" in _link.notes.get("badge", ""), str(_link.notes.get("badge", "")))
 	online.vote(0)
 	online.vote_left = 0.2
 	await _until(func() -> bool: return _link.notes.get("rule", 0) == ICE and _players().size() == 2, 15.0)

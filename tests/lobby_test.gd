@@ -6,6 +6,7 @@ extends "res://tests/online_test.gd"
 const WAITING := 0
 const COUNTDOWN := 1
 const RESULTS := 3
+const BIG_HEADS := 3
 
 var _link: Node
 
@@ -48,11 +49,17 @@ func _in_lobby() -> void:
 	menu.lobby_edited.emit(1, -2, 3)
 	await _until(func() -> bool: return _link.notes.get("level", "") == Tracks.NAMES[_game.online.level], 5.0)
 	_check("the guest sees what the host picks", _game.online.level != 0 and _link.notes.get("level", "") == Tracks.NAMES[_game.online.level] and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
+	load("res://menu/settings.gd").first_rule = BIG_HEADS
+	menu.first_rule_picked.emit()
+	_game._pick_map(Tracks.LAB)
+	await _until(func() -> bool: return _link.notes.get("rule", "") == "Big heads", 5.0)
+	_check("and the house rule for the first race", _link.notes.get("rule", "") == "Big heads", str(_link.notes.get("rule")))
 	_check("but can't start or change it", not _link.notes.get("can_start", true))
 
 
 func _host_plays(_me: Node, guest: Node) -> void:
 	var race: Node = _game._level.get_node("Race")
+	_check("the first race has the house rule", _game._level.rule == BIG_HEADS)
 	_check("the race has the laps the host picked", race.laps == 5, "%d laps" % race.laps)
 	await _until(func() -> bool: return race.phase == COUNTDOWN, 8.0)
 	_check("the race starts once both are there", race.phase == COUNTDOWN and race.racers.any(func(racer: Object) -> bool: return racer.dummy == guest))
@@ -145,6 +152,7 @@ func _be_guest() -> void:
 			notes.laps = menu.get_node("%LobbyLaps").text
 			notes.robots = menu.get_node("%LobbyRobots").text
 			notes.members = _shown_members()
+			notes.rule = menu._lobby_rule_name.text
 			notes.can_start = menu.get_node("%StartRace").visible or menu.get_node("%NextLevel").visible
 			notes.points = _game.online.points.get(1, 0)
 		if str(notes) != last and multiplayer_is_up():

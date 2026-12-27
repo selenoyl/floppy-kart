@@ -14,8 +14,8 @@ signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
 signal map_picked(level: int)
 signal leave_lobby
-## Settings.house_rules has just changed.
-signal rules_switched
+## Settings.first_rule has just changed.
+signal first_rule_picked
 ## A Grand Prix instead of a single race.
 signal cup_picked
 ## Puts the lobby page away and goes back to brawling.
@@ -29,7 +29,11 @@ var _join_code := ""
 var _is_for_lobby := false
 var _last_picked := Tracks.LAB
 var _lobby_level := Tracks.LAB
-var _lobby_rules := CheckButton.new()
+## Where the host and players alone choose the house rule of the first race.
+var _rule_name := Label.new()
+var _rule_row := HBoxContainer.new()
+var _lobby_rule_name := Label.new()
+var _lobby_rule_row := HBoxContainer.new()
 var _lobby_cup := Button.new()
 var _cup := Button.new()
 var _dares := DaresCard.new()
@@ -54,6 +58,16 @@ func _ready() -> void:
 	%Host.pressed.connect(host.emit)
 	_where.picked.connect(_pick)
 	_where.closed.connect(_leave_carousel)
+	_where.turned_to.connect(_show_first_rule)
+	_build_rule_row(_rule_row, _rule_name)
+	_where.add_child(_rule_row)
+	_rule_row.z_index = 25
+	_rule_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_rule_row.offset_top = -158.0
+	_rule_row.offset_bottom = -106.0
+	_rule_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_build_rule_row(_lobby_rule_row, _lobby_rule_name)
+	_lobby_rule_row.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	%BackToRoom.pressed.connect(back_to_room.emit)
 	%Fewer.pressed.connect(_change_robots.bind(-1))
 	%More.pressed.connect(_change_robots.bind(1))
@@ -82,12 +96,18 @@ func _ready() -> void:
 	%LobbyPicture.material.shader = preload("res://menu/map_picture.gdshader")
 	%LobbyPicture.material.set_shader_parameter("size", Vector2(520.0, 302.0))
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
-	_lobby_rules.text = "House rules"
-	_lobby_rules.toggled.connect(func(on: bool) -> void:
-		Settings.house_rules = on
-		Settings.save()
-		rules_switched.emit())
-	%LobbyLapsRow.add_child(_lobby_rules)
+	# Both on one row, or the page gets too tall.
+	var numbers_row := HBoxContainer.new()
+	numbers_row.add_theme_constant_override("separation", 24)
+	%LobbyLapsRow.add_sibling(numbers_row)
+	for row: Control in [%LobbyRobots.get_parent(), %LobbyLapsRow]:
+		row.reparent(numbers_row)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for number: Label in [%LobbyRobots, %LobbyLaps]:
+		number.custom_minimum_size.x = 40.0
+	# Wide enough for every name.
+	%LobbyLevel.custom_minimum_size.x = 230.0
+	numbers_row.add_sibling(_lobby_rule_row)
 	var maps_row := HBoxContainer.new()
 	maps_row.add_theme_constant_override("separation", 12)
 	%PickMap.add_sibling(maps_row)
@@ -171,12 +191,15 @@ func show_lobby(online: Online) -> void:
 	%LobbyPicture.texture = LevelSelect.PICTURES[online.level]
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(online.laps)
-	%LobbyLapsRow.visible = Tracks.has_race(online.level)
+	# The page would change size without these rows.
+	for row: Control in [%LobbyLapsRow, _lobby_rule_row]:
+		row.modulate.a = 1.0 if Tracks.has_race(online.level) else 0.35
 	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace, _lobby_cup]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
-	_lobby_rules.visible = is_host
-	_lobby_rules.set_pressed_no_signal(Settings.house_rules)
+	_lobby_rule_name.text = HouseRule.choice_name(online.level, online.first_rule)
+	for button: Button in _lobby_rule_row.find_children("*", "Button", false, false):
+		button.visible = is_host
 	var ids := online.members.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return online.members[a] < online.members[b])
 	while %Members.get_child_count() < Online.MOST_PLAYERS:
@@ -252,6 +275,40 @@ func _change_robots(by: int) -> void:
 		Settings.save()
 		if _is_for_lobby:
 			lobby_edited.emit(0, 0, 0)
+
+
+func _build_rule_row(row: HBoxContainer, shown: Label) -> void:
+	row.add_theme_constant_override("separation", 8)
+	var title := Label.new()
+	title.text = "House rule"
+	title.add_theme_constant_override("outline_size", 6)
+	title.add_theme_color_override("font_outline_color", Color(0.07, 0.08, 0.11, 0.8))
+	row.add_child(title)
+	shown.custom_minimum_size.x = 220.0
+	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shown.add_theme_constant_override("outline_size", 6)
+	shown.add_theme_color_override("font_outline_color", Color(0.07, 0.08, 0.11, 0.8))
+	for by: int in [-1, 1]:
+		var button := Button.new()
+		button.text = "<" if by < 0 else ">"
+		button.custom_minimum_size.x = 56.0
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.pressed.connect(_change_first_rule.bind(by))
+		row.add_child(button)
+		if by < 0:
+			row.add_child(shown)
+
+
+func _change_first_rule(by: int) -> void:
+	var which := _where.which() if _where.visible else _lobby_level
+	Settings.first_rule = HouseRule.next_choice(which, Settings.first_rule, by)
+	_show_first_rule(which)
+	first_rule_picked.emit()
+
+
+func _show_first_rule(which: int) -> void:
+	_rule_name.text = HouseRule.choice_name(which, Settings.first_rule)
+	_rule_row.modulate.a = 1.0 if Tracks.has_race(which) else 0.0
 
 
 func _change_laps(by: int) -> void:

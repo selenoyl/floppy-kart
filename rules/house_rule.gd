@@ -7,8 +7,8 @@ enum Kind { NONE, LOW_GRAVITY, ICE, BIG_HEADS, BUMPERS, PIES, GOLD, HUMVEES, GLU
 const NAMES: Array[String] = ["", "Low gravity", "Black ice", "Big heads", "Bumper karts", "Pie fight", "Golden wheels", "Humvees only",
 	"Superglued pairs", "Loose wheels", "Way too fast"]
 const COLOR := Color(1.0, 0.36, 0.3)
-## How likely it is that there are any at all after a race.
-const CHANCE := 0.65
+## Instead of a Kind, when choosing the rule of the first race.
+const RANDOM := -1
 const MOST_AT_ONCE := 3
 ## These work everywhere, also on maps nobody has tried the others on.
 const EVERYWHERE: Array[Kind] = [Kind.BIG_HEADS, Kind.PIES]
@@ -40,16 +40,44 @@ static func for_map(which: int) -> Array[Kind]:
 	return found
 
 
+## What the first race on this map can have.
+static func choices(which: int) -> Array[int]:
+	var found: Array[int] = [Kind.NONE]
+	var fitting := for_map(which)
+	if fitting:
+		found.append(RANDOM)
+		found.append_array(fitting)
+	return found
+
+
+static func choice_name(which: int, wanted: int) -> String:
+	if wanted == Kind.NONE or wanted not in choices(which):
+		return "None"
+	return "Random" if wanted == RANDOM else NAMES[wanted]
+
+
+static func next_choice(which: int, wanted: int, by: int) -> int:
+	var all := choices(which)
+	return all[posmod(maxi(all.find(wanted), 0) + by, all.size())]
+
+
+## What it comes down to when the race starts. Maps that don't go with it have none.
+static func settle(which: int, wanted: int, last := Kind.NONE) -> Kind:
+	if wanted not in choices(which):
+		return Kind.NONE
+	return one_for(which, [last]) if wanted == RANDOM else wanted as Kind
+
+
 ## Which of these maps get one, by map. At least one race is always left without.
 ## Each rule turns up only once, and not the one that was just played.
 static func draw(maps: Array, last := Kind.NONE) -> Dictionary:
 	var offers := {}
 	var races := maps.filter(Tracks.has_race)
-	if not Settings.house_rules or races.size() < 2 or randf() > CHANCE:
+	if not Settings.house_rules or races.size() < 2:
 		return offers
 	races.shuffle()
 	var used: Array[Kind] = [last]
-	for which: int in races.slice(0, randi_range(1, mini(MOST_AT_ONCE, races.size() / 2))):
+	for which: int in races.slice(0, mini(MOST_AT_ONCE, races.size() / 2)):
 		var rule := one_for(which, used)
 		if rule != Kind.NONE:
 			offers[which] = rule

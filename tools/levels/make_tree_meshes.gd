@@ -41,7 +41,7 @@ func _turn(tool: SurfaceTool, outline: Array, color: Color, sides: int, place: T
 			for spot: Array in [[a, j], [b, j], [b, j + 1], [a, j + 1]]:
 				var angle: float = TAU * spot[1] / sides
 				corners.append(Vector3(cos(angle) * spot[0].x, spot[0].y, sin(angle) * spot[0].x))
-			for corner: int in [0, 1, 2, 0, 2, 3]:
+			for corner: int in [0, 2, 1, 0, 3, 2]:
 				var out := Vector3(corners[corner].x, 0.0, corners[corner].z).normalized() * (b.y - a.y) + Vector3.UP * (a.x - b.x)
 				tool.set_color(color)
 				tool.set_normal(place.basis * out.normalized())

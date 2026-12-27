@@ -186,6 +186,11 @@ func give_own_kart(_dummy: Dummy) -> void:
 	pass
 
 
+## How often crates hold a malfunction, compared to other maps.
+func malfunction_share() -> float:
+	return 1.0
+
+
 ## What goes wrong here when someone sets off a malfunction.
 func malfunction_kind() -> Malfunction.Kind:
 	return Malfunction.Kind.GRAVITY

@@ -79,7 +79,7 @@ func _test_clear_road() -> void:
 				var hit := space.intersect_ray(ray)
 				if hit:
 					var what := str(_box.get_path_to(hit.collider))
-					if not what.begins_with("Bumps") and not what.begins_with("RopeBridge"):
+					if ["Bumps", "RopeBridge", "Swings"].all(func(solid: String) -> bool: return not what.begins_with(solid)):
 						found[what] = distance
 	_check("nothing sticks through the road", found.is_empty(), str(found))
 

@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(_away)
 	_away.left.connect(_on_left)
 	_add_clicks()
-	_menu.play_alone.connect(_start_level.bind(false))
+	_menu.play_alone.connect(_play_alone)
 	_menu.host.connect(_host)
 	_menu.join.connect(_join)
 	_menu.cancel_joining.connect(_cancel_joining)
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_pause.username_changed.connect(online.rename)
 	_menu.username_changed.connect(online.rename)
 	_pause.leave.connect(back_to_menu)
-	_menu.start.connect(online.start_game)
+	_menu.start.connect(online.start_first_race)
 	_menu.leave_lobby.connect(back_to_menu)
 	_menu.lobby_edited.connect(_edit_lobby)
 	_menu.map_picked.connect(_pick_map)
@@ -68,7 +68,7 @@ func _ready() -> void:
 	_next.left.connect(back_to_menu)
 	_next.edited.connect(_edit_lobby)
 	_next.rules_switched.connect(_switch_rules)
-	_menu.rules_switched.connect(_switch_rules)
+	_menu.first_rule_picked.connect(_set_first_rule)
 	online.vote_changed.connect(_show_vote)
 	_menu.cup_picked.connect(_start_cup)
 	_standings.left.connect(back_to_menu)
@@ -272,6 +272,7 @@ func _host() -> void:
 	else:
 		online.robots = Settings.robots
 		online.laps = Settings.laps
+		online.first_rule = Settings.first_rule
 		_open_lobby()
 
 
@@ -327,10 +328,21 @@ func _close_lobby_page() -> void:
 func _start_through_door(which: int) -> void:
 	if _room:
 		online.level = which
-		online.start_game()
+		online.start_first_race()
 	elif _level:
 		_close_level()
-		_start_level(which, false)
+		_play_alone(which)
+
+
+func _play_alone(which: int) -> void:
+	_start_level(which, false, HouseRule.settle(which, Settings.first_rule, _last_rule))
+
+
+## Host only, or a player alone.
+func _set_first_rule() -> void:
+	if online.is_online():
+		online.first_rule = Settings.first_rule
+		online.update_lobby()
 
 
 func _show_lobby() -> void:

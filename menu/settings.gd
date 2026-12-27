@@ -29,6 +29,8 @@ static var direct3d := false
 ## How many AI racers join in.
 static var robots := USUAL_ROBOTS
 static var laps := USUAL_LAPS
+## The house rule of the first race, as HouseRule.choices() gives them. Not kept.
+static var first_rule := 0
 ## Whether maps can come with a house rule.
 static var house_rules := true
 ## Which scene was behind the start menu last.

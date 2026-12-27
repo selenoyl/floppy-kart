@@ -91,6 +91,29 @@ def trunk(h,a,out=0): r=54+(max(70-h,0)/90)**2.2*40-max(h-120,0)*.2+out; return 
 def between(P_,t): # along a bent limb of (x,y,z,r)
     k=t*(len(P_)-1); i=min(int(k),len(P_)-2); f=k-i; return [P_[i][j]+(P_[i+1][j]-P_[i][j])*f for j in range(4)]
 LIMBS=[];TWIGS=[];CL=[]
+# ---- what a branch can grow out of: the trunk, the road's own branches, and other limbs
+def in_road(p,slack=0):
+    for a,b in BR:
+        for d in range(int(a),int(b),3):
+            x,y,z=on(d,0)[0]
+            if hypot(p[0]-x,p[2]-z)>12: continue
+            e=min(d-a,b-d); dep=8.5*.8*sqrt(max(1-(1-min(max(e/14,0),1))**2,0)); side=hypot(p[0]-x,p[2]-z)
+            if side<9.6+slack and y-dep*sqrt(max(1-(side/(9.6+slack))**2,0))-slack<p[1]<y+.5: return True
+    return False
+def to_limb(p,but=None): # how far outside the nearest limb, and where the middle of that is
+    best=(999,None)
+    for L in LIMBS:
+        if L is but: continue
+        for i in range(49):
+            q=between(L,i/48); g=dist(q[:3],p[:3])-q[3]
+            if g<best[0]: best=(g,q)
+    return best
+def grows(pts):
+    p=pts[0]; r=p[3]
+    return hypot(p[0],p[2])<hypot(*trunk(p[1],0)[::2])+r*.5 or p[1]<-20 or in_road(p[:3],r*.5) or to_limb(p,pts)[0]<r*.5
+def root(d,side): # where something beside the road can start
+    if any(a+9<d<b-9 for a,b in BR): return on(d,side*5.5,-3.2)[0]
+    p=on(d,side*12,-5)[0]; g,q=to_limb(p); return q[:3] if g<34 and q[3]>1.4 else None
 def limb(pts,twig=False,check=True,own=None,**k):
     bad={in_way(q[:3],q[3],own=own,**k) for q in(between(pts,i/24) for i in range(25))}-{None} if check else 0
     if bad and not twig: print('limb in the way at',sorted(bad),[tuple(round(v) for v in p) for p in pts])
@@ -128,12 +151,12 @@ for i in range(15):
 bunch(0,232,0,26,48,11,17,.3); bunch(SX,186,SZ,20,34,8,13,.35); bunch(SX+6,152,SZ,12,26,7,10,.3)
 # boughs beside the road, some over it
 def bough(d,side,up=0,reach=12):
-    a,_=on(d,side*9.5,-3.5); b,_=on(d+rnd.uniform(-5,5),side*(11+reach*.5),up-2); c,_=on(d+rnd.uniform(-8,8),side*(11+reach),up+2)
-    if not limb([(*a,1.1),(*b,.8),(*c,.35)],twig=True,below=-3.0): return 0
+    a=root(d,side); b,_=on(d+rnd.uniform(-5,5),side*(11+reach*.5),up-2); c,_=on(d+rnd.uniform(-8,8),side*(11+reach),up+2)
+    if a is None or not limb([(*a,1.3),(*b,.85),(*c,.35)],twig=True,own=d if in_road(a) else None,below=-3.0): return 0
     k=sum(clump(c[0]+rnd.uniform(-5,5),c[1]+rnd.uniform(-2,4),c[2]+rnd.uniform(-5,5),rnd.uniform(3,5.6)) for _ in range(4)); return k
 def arch(d,side): # from beside the road up and over it
-    a,_=on(d,side*9.6,-4); b,_=on(d,side*15,7); c,_=on(d+3,side*9,16); e,_=on(d+5,-side*4,18.5)
-    if not limb([(*a,1.5),(*b,1.3),(*c,1.0),(*e,.4)],twig=True,above=11,below=-3.5): return
+    a=root(d,side); b,_=on(d,side*15,7); c,_=on(d+3,side*9,16); e,_=on(d+5,-side*4,18.5); g_,_=on(d,side*13.5,-2.5)
+    if a is None or not limb([(*a,1.7),(*g_,1.55),(*b,1.3),(*c,1.0),(*e,.4)],twig=True,above=11,below=-3.5): return
     for q,k in((c,3),(e,4),(b,2)): [clump(q[0]+rnd.uniform(-5,5),q[1]+rnd.uniform(1,6),q[2]+rnd.uniform(-5,5),rnd.uniform(3.4,6)) for _ in range(k)]
 KEEP=[] # stretches where something else stands beside the road: (from, to, side or 0 for both)
 KEEP+=[(IN-26,OUT+14,0),(B1[0]-10,B1[1]+8,0),(B2[0]-10,B2[1]+8,0),(JF-46,JT+34,0),(LEN-70,LEN,1),(0,20,1),(160,440,-1),(1318,1394,0),(585,640,0)]
@@ -155,6 +178,9 @@ TK=[]; TIRES=(1331,1356,1381)
 for d in TIRES: # one limb from the trunk for each tire
     p,r=on(d,0,18.6); a_=atan2(p[2],p[0]); e,_=on(d,9*(1 if hypot(*[on(d,9)[0][i] for i in(0,2)])>hypot(p[0],p[2]) else -1),20.5); limb([(*trunk(p[1]-7,a_,-5),3.4),(p[0]*.8,p[1]+1.6,p[2]*.8,2.4),(p[0],p[1]+1.2,p[2],1.7),(*e,.8)],below=-9); TK.append((d,p,r)); bunch(e[0]*1.06,e[1]+4,e[2]*1.06,5,7,4,6)
 a_=-1.05; PQ=trunk(127,a_,11); limb([(*trunk(121,a_,-6),4.5),(*trunk(124,a_,5),3.4),(PQ[0],PQ[1]-1.6,PQ[2],2.0),(*trunk(128.5,a_,19),.9)]) # the owl's
+for w_,L_ in(('limb',LIMBS),('twig',TWIGS)):
+    for q in L_:
+        if not grows(q): print('loose',w_,[tuple(round(v,1) for v in p) for p in q])
 print('limbs',len(LIMBS),'twigs',len(TWIGS),'clumps',len(CL))
 arr=lambda L:'Array[PackedFloat32Array]([%s])'%', '.join('PackedFloat32Array(%s)'%', '.join(f'{v:.4g}' for p in q for v in p) for q in L)
 s.n('Trunk','StaticBody3D',script=s.e('Script',F+'tree_trunk.gd'),enters=IN,leaves=OUT,bark=bark,inside=shader('treehouse/inside')); refs('road = NodePath("../Road")','road')

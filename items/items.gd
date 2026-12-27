@@ -277,7 +277,7 @@ func _run_crates(delta: float) -> void:
 		if crate.is_here:
 			var taker := _who_touches(crate.global_position, CRATE_REACH, takers)
 			if taker:
-				taker.item = Item.draw(_level.place_share(taker)) if _level.crate_extras.is_empty() or randf() > EXTRAS_CHANCE else _level.crate_extras.pick_random()
+				taker.item = Item.draw(_level.place_share(taker), _level.malfunction_share()) if _level.crate_extras.is_empty() or randf() > EXTRAS_CHANCE else _level.crate_extras.pick_random()
 				if _level.only_item != Item.Kind.NONE:
 					taker.item = _level.only_item
 				crate.is_here = false

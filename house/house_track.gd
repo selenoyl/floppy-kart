@@ -38,6 +38,11 @@ func _physics_process(delta: float) -> void:
 				_rescue_kart(kart)
 
 
+## It is a wild one.
+func malfunction_share() -> float:
+	return 0.35
+
+
 func malfunction_kind() -> Malfunction.Kind:
 	return Malfunction.Kind.OWN
 

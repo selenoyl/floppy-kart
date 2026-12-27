@@ -26,6 +26,8 @@ const AHEAD := 6.0
 ## Far below the world, where no lamp or shadow gets in the way.
 const DEPTH := 3000.0
 const SIDE := 64
+const PLACE_SIZE := 3.0
+const OF_PLACE := &"of_place"
 
 ## What has been drawn in each level already. Racing there again needs none of it.
 static var _known := {}
@@ -182,6 +184,11 @@ func _new_looks() -> Array[Node3D]:
 		thing.queue_free()
 		copy.top_level = false
 		copy.position = Vector3.ZERO
+		if copy.has_meta(OF_PLACE):
+			# Parts of the place are of any size, and may lie far from their own middle.
+			var box := copy.get_aabb()
+			var small := PLACE_SIZE / maxf(box.get_longest_axis_size(), 0.01)
+			copy.transform = Transform3D(Basis.from_scale(Vector3.ONE * small), -box.get_center() * small)
 		copy.visibility_range_end = 0.0
 		copy.hide()
 		if copy is CPUParticles3D:
@@ -297,6 +304,24 @@ func _gather() -> void:
 			for i in mesh.get_surface_override_material_count():
 				copy.set_surface_override_material(i, mesh.get_surface_override_material(i))
 			_things.add_child(copy)
+	_gather_place()
 	# What people hold, blow and wear on their faces.
 	var worn: Node = level.player.get_node("Parts/Torso/ItemView").duplicate(0)
 	_things.add_child(worn)
+
+
+## One part of the place itself for each look. Whatever is around a corner would
+## otherwise be new to the graphics card when someone first drives up to it.
+func _gather_place() -> void:
+	var seen := {}
+	for thing: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		var look := " ".join(_keys_of(thing))
+		if look in seen or is_ancestor_of(thing) or thing is not MeshInstance3D and thing is not MultiMeshInstance3D and thing is not Label3D:
+			continue
+		seen[look] = true
+		var copy := thing.duplicate(0) as GeometryInstance3D
+		for child in copy.get_children():
+			child.free()
+		copy.set_meta(OF_PLACE, true)
+		copy.visible = true
+		_things.add_child(copy)

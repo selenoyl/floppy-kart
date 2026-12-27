@@ -138,7 +138,8 @@ func _new_card(which: int) -> Button:
 func _new_badge() -> Label:
 	var badge := Label.new()
 	badge.name = "Rule"
-	_write(badge, 19, 0, LevelSelect.CREAM)
+	_write(badge, 21, 0, LevelSelect.CREAM)
+	badge.add_theme_constant_override("line_spacing", -4)
 	var paint := StyleBoxFlat.new()
 	paint.bg_color = HouseRule.COLOR.darkened(0.12)
 	paint.border_color = LevelSelect.DARK
@@ -267,7 +268,7 @@ func refresh() -> void:
 	for which in _cards.size():
 		var badge: Label = _cards[which].get_node("Rule")
 		badge.visible = which in twists
-		badge.text = HouseRule.name_of(twists.get(which, HouseRule.Kind.NONE))
+		badge.text = "HOUSE RULE\n" + HouseRule.name_of(twists.get(which, HouseRule.Kind.NONE))
 	if not is_vote:
 		return
 	for id: int in _heads.keys():
@@ -411,7 +412,7 @@ func _lay_out() -> void:
 		why.position = Vector2(0.0, card_size.y / 2.0 - 15.0)
 		var badge: Label = card.get_node("Rule")
 		badge.reset_size()
-		badge.position = Vector2((wide - badge.size.x) / 2.0, card_size.y - 58.0)
+		badge.position = Vector2((wide - badge.size.x) / 2.0, card_size.y - 84.0)
 		badge.pivot_offset = badge.size / 2.0
 		badge.rotation = sin(_age * 2.1 + i) * 0.03
 		var fresh: Label = card.get_node("New")

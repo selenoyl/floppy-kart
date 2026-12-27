@@ -42,11 +42,19 @@ func _test_draw(tracks: GDScript, rules: GDScript, settings: GDScript) -> int:
 		for which: int in offers:
 			all_fit = all_fit and offers[which] in rules.for_map(which) and offers[which] != 3 and offers[which] not in seen
 			seen.append(offers[which])
+	var goes_with := true
+	for which: int in range(8):
+		var wanted := 0
+		for step in 30:
+			wanted = rules.next_choice(which, wanted, 1)
+			var ends_up: int = rules.settle(which, wanted, 3)
+			goes_with = goes_with and (ends_up == wanted or wanted == rules.RANDOM and ends_up in rules.for_map(which) and ends_up != 3)
 	settings.house_rules = false
 	var none: Dictionary = rules.draw(maps)
 	settings.house_rules = true
-	for check: Array in [["now and then there are rules", with_some > 200 and with_some < 450], ["they suit the map, once each, and not the last one again", all_fit],
-			["some races stay plain", all_leave], ["two open maps leave one plain", rules.draw([0, 1]).size() < 2], ["one open map gets none", rules.draw([0]).is_empty()], ["none when switched off", none.is_empty()]]:
+	for check: Array in [["there are always rules to vote for", with_some == 500], ["they suit the map, once each, and not the last one again", all_fit],
+			["some races stay plain", all_leave], ["two open maps leave one plain", rules.draw([0, 1]).size() < 2], ["one open map gets none", rules.draw([0]).is_empty()], ["none when switched off", none.is_empty()], ["the first race gets the one picked", goes_with],
+			["but not one the map does not go with", rules.settle(6, 1) == 0 and rules.settle(tracks.TEST_AREA, 3) == 0]]:
 		failures += int(not check[1])
 		print("  %s %s" % ["ok  " if check[1] else "FAIL", check[0]])
 	return failures

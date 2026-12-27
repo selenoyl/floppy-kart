@@ -146,7 +146,7 @@ func _add_branch(stretch: Vector2) -> void:
 	for i in steps:
 		for j in BRANCH_COLUMNS:
 			var a := i * row + j
-			for corner: int in [a, a + 1, a + row, a + 1, a + row + 1, a + row]:
+			for corner: int in [a, a + row, a + 1, a + 1, a + row, a + row + 1]:
 				tool.add_index(corner)
 	tool.generate_normals()
 	_finish_strip(tool, bark, _body)
