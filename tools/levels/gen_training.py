@@ -107,7 +107,7 @@ for r in range(3):
 # 8: up and over
 a=13*pi/180; l=14.0; block('Ramp',(10,1,l),(0,FL+l/2*sin(a)-.5*cos(a),-190-l/2*cos(a)-.5*sin(a)),low,parent=O,rx=13); top_=l*sin(a)
 for k_ in range(3): block(f'RampArrow{k_}',(6-k_*1.4,.03,.7),(0,FL+(3+k_*3.4)*sin(a)+.02,-190-(3+k_*3.4)*cos(a)),yel,parent=O,rx=13,solid=False)
-slab('RampBack',-5,5,FL,FL+top_-1,-204.0,-203.4,low); s.n('Pad0',None,O,inst=bp,transform=T(0,FL+.01,-181))
+slab('RampBack',-5,5,FL,FL+top_-1,-204.0,-203.4,low)
 for i in range(5): boxed(-4+i*2,FL+.46,-208,i*17)
 # 10: the way out, with a wall of boxes in it
 for r in range(4):

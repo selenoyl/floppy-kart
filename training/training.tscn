@@ -3372,9 +3372,6 @@ mesh = SubResource("s167")
 [node name="Shape" type="CollisionShape3D" parent="Building/RampBack"]
 shape = SubResource("s168")
 
-[node name="Pad0" parent="Things" instance=ExtResource("e35")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.99, -181)
-
 [node name="Box20" parent="Props" instance=ExtResource("e32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -3.54, -208)
 
