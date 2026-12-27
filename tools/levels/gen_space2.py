@@ -19,7 +19,7 @@ for i in range(NR):
     plate('Top',(17.6,1.4,1.8),(0,11.2,0),m,k_); plate('GlowTop',(15,.25,.7),(0,10.45,0),cyan,k_)
 s.n('Launcher','Node3D',script=s.e('Script','res://space/launcher.gd'),reach=RAIL); refs('road = NodePath("../Road")','road'); sound(s,'Whoosh','rocket','Launcher',2,260,40); s.nodes[-1]=s.nodes[-1].rstrip()+f'\nposition = {V(*on(JF,0,2)[0])}\n'
 # catching ship
-g=group('Catcher'); q0=on(JT,0)[0]; block('Hull',(104,10,40),(q0[0]+54,42.9,239),hullb,parent=g); plate('Belt',(104.6,1.4,40.4),(q0[0]+54,45.6,239),hullo,g); plate('Belly',(80,6,26),(q0[0]+54,35.4,239),hulld,g); plate('Nose',(10,7,30),(q0[0]+108,42,239),hulld,g); block('Pad',(26,3.6,21.6),(q0[0]+13.2,48.0,239),hulld,parent=g)
+g=group('Catcher'); q0=on(JT,0)[0]; block('Hull',(104,10,40),(q0[0]+54,42.9,239),hullb,parent=g); plate('Belt',(104.6,1.4,40.4),(q0[0]+54,45.6,239),hullo,g); plate('Belly',(80,6,26),(q0[0]+54,35.4,239),hulld,g); plate('Nose',(10,7,30),(q0[0]+108,42,239),hulld,g); block('Pad',(26,3.0,21.6),(q0[0]+13.2,46.9,239),hulld,parent=g)
 for i,sz in enumerate((-1,1)): plate(f'Edge{i}',(104,.4,.8),(q0[0]+54,48.0,239+sz*19.6),hazard,g)
 block('House',(20,13,9),(q0[0]+58,54.4,254),hullw,parent=g); plate('HouseGlass',(20.4,2.0,7),(q0[0]+58,58.4,253.6),window,g); plate('HouseRoof',(22,.7,11),(q0[0]+58,61.2,254),hulld,g); plate('HouseUp',(9,4,6),(q0[0]+60,63.4,254.6),hullo,g); look('Mast',cylm(.12,.3,12,steel,8),T(q0[0]+62,71,255),g); look('MastLamp',ballm(.5,beacon,10),T(q0[0]+62,77.2,255),g); look('Dish',cylm(2.8,.5,1.1,white,16),T(q0[0]+54,64.4,254,rx=30,rz=25),g)
 for i,(x,z,ry,m) in enumerate(((q0[0]+36,255,0,hullo),(q0[0]+43,255,0,red),(q0[0]+40,223.4,0,hullb),(q0[0]+47,223.2,0,hullo),(q0[0]+36,252,0,white))): crate_stack(x,47.9,z,ry,m,g,i)
@@ -106,12 +106,12 @@ while d<LEN-30:
     b=bend(d)
     if abs(b)>15 and not(BAY0-10<d<CB+30) and not(TUN[0]-10<d<TUN[1]+6) and not(JF-60<d<JT+60):
         side=(1 if b>0 else -1)
-        if not is_open(d,side): (x,y,z),r=on(d,side*10.25,2.1); q_=f'Board{ab}'; ab+=1; s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+side*-38)); plate('Back',(3.2,1.4,.14),(0,0,0),board,'Arrows/'+q_); plate('Pole',(.16,1.4,.16),(0,-1.1,-.1),darks,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.09),110,'Arrows/'+q_,'Color(1.3, 0.85, 0.2, 1)'); d+=13
+        if not is_open(d,side): (x,y,z),r=on(d,side*10.25,2.75); q_=f'Board{ab}'; ab+=1; s.n(q_,'Node3D','Arrows',transform=T(x,y,z,ry=r+side*-38)); plate('Back',(3.2,1.4,.14),(0,0,0),board,'Arrows/'+q_); plate('Pole',(.16,1.4,.16),(0,-1.1,-.1),darks,'Arrows/'+q_); text('Text','<<<' if b>0 else '>>>',T(0,.05,.09),110,'Arrows/'+q_,'Color(1.3, 0.85, 0.2, 1)'); d+=13
     d+=3
 print('arrow boards',ab)
 # crates, pads and coins
 s.n('ItemCrates','Node3D'); ic=s.e('PackedScene','res://items/item_crate.tscn'); q=0
-for d in(190,350,640,870,1085,1288,1490,1700,2036,2214):
+for d in(190,350,640,870,1085,1262,1490,1700,2036,2214):
     for sd in(-5.4,-1.8,1.8,5.4): (x,y,z),_r=on(d,sd); s.n(f'Crate{q}',None,'ItemCrates',inst=ic,transform=T(x,y,z)); q+=1
 for x,z in((-10,-36),(-14,-40)): s.n(f'Crate{q}',None,'ItemCrates',inst=ic,transform=T(x,ground(x,z)+.1,z)); q+=1
 s.n('Bumps','Node3D'); rmp=s.e('PackedScene','res://levels/ramp.tscn')
@@ -141,7 +141,7 @@ for ci,(d,many_) in enumerate(((14,4),(2262,3),(BAY0+12,2),(BAY1-10,2),(1000,3),
     for i in range(8): (x,y,z),r=on(d,-6.3+i*1.8,.012); stripes.append((x,y,z,1,r,slope(d,3)))
     for i in range(many_): person((i+ci)%2,d+(i-(many_-1)/2)*1.6,8.7*(-1)**i,coats[(ci*3+i)%6])
 for d,sd in((1016,8.7),(2024,-8.7)): person(2,d,sd)
-person(3,1290,9); many('Boards',box_mesh((.9,.02,3.6),s.mat((.62,.6,.55),0,.8)),stripes,cast_shadow=0)
+person(3,2236,9); many('Boards',box_mesh((.9,.02,3.6),s.mat((.62,.6,.55),0,.8)),stripes,cast_shadow=0)
 tail=G_[G_.index("s.n('Karts','Node3D')"):G_.index("s.save('levels/lab_track.tscn')")]; exec(tail)
 s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "Nowhere Rock"\ncamera = NodePath("../RaceCamera")').replace('far = 750.0','far = 900.0') for q_ in s.nodes]
 s.n('Adrift','Camera3D',script=s.e('Script','res://space/adrift.gd'),far=900.0)

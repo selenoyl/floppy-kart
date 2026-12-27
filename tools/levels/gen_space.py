@@ -1,4 +1,4 @@
-# Generates space/space_track.tscn, its road, its people and its loose things. Run from the repo: python3 ../gen_space.py "$PWD"
+# Generates space/space_track.tscn, its road, its people and its loose things. Run from the repo: python3 tools/levels/gen_space.py "$PWD"
 # then, when the road has changed: godot --headless --path . -s tools/make_meteor.gd
 import os,sys,random,bisect,json,re
 from math import *
@@ -89,9 +89,9 @@ open('space/road.tres','w').write('[gd_resource type="Curve3D" format=3]\n\n[res
 json.dump(dict(on_rock=ROCK,tunnel=TUN),open('tools/levels/space_road.json','w'))
 def spans(L): return 'Array[Vector2]([%s])'%', '.join(f'Vector2({float(a)}, {float(b)})' for a,b in L)
 BOTH=[(24,150),(BAY0+3,BAY1-3),(1292,1398)]
-LEFT=[(150,345),(626,850),(866,955),(CHUTE-6,CHUTE+6),(1092,1118),(1204,1268),(1482,1775),(2085,2205)]
+LEFT=[(150,226),(640,700),(764,850),(866,955),(CHUTE-6,CHUTE+6),(1092,1118),(1204,1268),(1482,1572),(1640,1690),(1730,1775),(2085,2145),(2180,2205)]
 RIGHT=[(296,342),(626,664),(742,806),(1486,1560),(1706,1770),(2062,2092),(2196,2222)]
-s.n('Road','Path3D',curve=s.e('Curve3D','res://space/road.tres'),script=rs,road_material=shader('space/deck',launch_from=JF-RAIL,launch_to=JF),kerb_material=hazard,sidewalk_material=grate,wall_material=hullw,underside_material=hulld,led_material=glow((1.5,.75,.2)),hoop_material=hullo,girder_material=darks,ground_height=61.6,wall_height=1.1,corkscrew_from=float(CA),corkscrew_to=float(CB),jump_from=JF,jump_to=JT,ramp_height=0.0,openings=spans(BOTH),left_openings=spans(LEFT),right_openings=spans(RIGHT),grounded=spans([(964,1004),(1080,TUN[1]),(1984,2040),(BAY0,BAY1)]))
+s.n('Road','Path3D',curve=s.e('Curve3D','res://space/road.tres'),script=rs,road_material=shader('space/deck',launch_from=JF-RAIL,launch_to=JF),kerb_material=hazard,sidewalk_material=grate,wall_material=hullw,underside_material=hulld,led_material=glow((1.5,.75,.2)),hoop_material=hullo,girder_material=darks,ground_height=61.6,wall_height=1.7,corkscrew_from=float(CA),corkscrew_to=float(CB),jump_from=JF,jump_to=JT,ramp_height=0.0,openings=spans(BOTH),left_openings=spans(LEFT),right_openings=spans(RIGHT),grounded=spans([(964,1004),(1080,TUN[1]),(1984,2040),(BAY0,BAY1)]))
 def is_open(d,side): return any(a<d<b for a,b in BOTH+(LEFT if side<0 else RIGHT))
 # the rock
 s.n('Meteor','StaticBody3D',script=s.e('Script','res://space/meteor.gd'),mesh=s.e('ArrayMesh','res://space/meteor.res'),material=rockm)
@@ -181,9 +181,9 @@ group('Bit',(0,0,0),0,q); look('Cone',cylm(1.75,.16,4.2,steel,14),T(0,2.1,0),q+'
 for j in range(9): a=j*47*pi/180; y=.5+j*.42; r_=.16+(1.75-.16)*y/4.2; plate(f'Tooth{j}',(.5,.3,.42),(r_*cos(a),y,r_*sin(a)),yellow,q+'/Bit',ry=-j*47)
 puff(s,'Sparks',q,(1,.75,.3),26,.45,.16,3,7,70,(0,-6,0)); s.nodes[-1]=s.nodes[-1].rstrip()+'\nposition = Vector3(0, 0.15, 0)\n'; sound(s,'Hum','treads',q,-7,60,8); s.nodes[-1]=s.nodes[-1].rstrip()+'\nautoplay = true\n'
 # a chute from the top of the pit to the bottom, for ore and for people in a hurry
-(c0,_),(cx,cy,cz)=on(CHUTE,-10.2,.1),(-10,41.4,-16); L_=dist(c0,(cx,cy,cz)); yaw=degrees(atan2(-(cx-c0[0]),-(cz-c0[2]))); pit_=degrees(asin((cy-c0[1])/L_)); print('chute',c0,'length',L_,'pitch',pit_,'yaw',yaw,'road',on(CHUTE,0)[1])
+(c0,_),(cx,cy,cz)=on(CHUTE,-10.2,.1),(-10,40.5,-16); L_=dist(c0,(cx,cy,cz)); yaw=degrees(atan2(-(cx-c0[0]),-(cz-c0[2]))); pit_=degrees(asin((cy-c0[1])/L_)); print('chute',c0,'length',L_,'pitch',pit_,'yaw',yaw,'road',on(CHUTE,0)[1])
 s.n('Chute','Node3D','Works',transform=Tt((c0[0]+cx)/2,(c0[1]+cy)/2,(c0[2]+cz)/2,pit_,yaw)); g='Works/Chute'
-block('Bed',(6.4,.5,L_+3),(0,-.25,0),steel,parent=g); [block('Side'+q,(.4,1.1,L_+3),(sx*3.3,.3,0),hullo,parent=g) for q,sx in(('L',-1),('R',1))]; many('Rungs',box_mesh((6.2,.05,.3),darks),[(0,.02,-L_/2+2+j*3,1,0) for j in range(int(L_/3))],g,cast_shadow=0)
+block('Bed',(6.4,.5,L_+3),(0,-.25,-1.6),steel,parent=g); [block('Side'+q,(.4,1.1,L_+3),(sx*3.3,.3,-1.6),hullo,parent=g) for q,sx in(('L',-1),('R',1))]; many('Rungs',box_mesh((6.2,.05,.3),darks),[(0,.02,-L_/2+2+j*3,1,0) for j in range(int(L_/3))],g,cast_shadow=0)
 for j,f_ in enumerate((.25,.5,.75)): x,y,z=[c0[k]+((cx,cy,cz)[k]-c0[k])*f_ for k in range(3)]; plate(f'Leg{j}',(.7,y-36,.7),(x,(y+36)/2-.6,z),darks,'Works',ry=yaw)
 s.save_later=None
 exec(open(here+'/gen_space2.py').read())

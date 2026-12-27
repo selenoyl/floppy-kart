@@ -5,7 +5,8 @@ extends "res://tests/kart_test.gd"
 
 const DRIVING := 2
 const RACING := 2
-const LAP_SECONDS := 150
+## With falls and fights a lap takes robots 100 to 150 seconds.
+const LAP_SECONDS := 200
 
 var _road: Node
 var _race: Node
@@ -191,8 +192,8 @@ func _test_lap() -> void:
 	_box._start_race()
 	var round_ := 0
 	var seconds := 0
-	while seconds < LAP_SECONDS and round_ < 3:
+	while seconds < LAP_SECONDS and round_ < 4:
 		await _wait(1.0)
 		seconds += 1
 		round_ = _race.racers.filter(func(racer: Race.Racer) -> bool: return racer.dummy != _player and racer.lap > 1).size()
-	_check("robots get round", round_ >= 3, "%d of 5 after %d s" % [round_, seconds])
+	_check("robots get round", round_ >= 4, "%d of 5 after %d s" % [round_, seconds])
