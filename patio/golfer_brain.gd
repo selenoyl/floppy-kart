@@ -230,7 +230,7 @@ func _line_up_shot(delta: float) -> void:
 		return
 	var charge := clampf(_best_charge + randfn(0.0, SHAKY_HANDS), 0.0, 1.0)
 	_best_way = _best_way.rotated(randfn(0.0, SHAKY_AIM))
-	_hold_for = lerpf(Fists.CHARGE_AFTER, Fists.FULL_AFTER, charge)
+	_hold_for = lerpf(Fists.CHARGE_AFTER, Fists.PUTT_FULL_AFTER, charge)
 	_dummy.swing_held = true
 	_dummy.fists.wind_up()
 

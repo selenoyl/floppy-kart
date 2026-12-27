@@ -5,6 +5,9 @@ extends StandPage
 
 const STOOL_REACH := 0.7
 const URGENT_SECONDS := 5.0
+const CARD_SIZE := Vector2(84, 118)
+## A long hand overlaps to stay this wide.
+const HAND_WIDTH := 300.0
 
 ## The seat this PC's player had the last time anything happened, or -1.
 var seat_before := -1
@@ -14,6 +17,12 @@ var _seat := -1
 var _was_my_turn := false
 var _was_betting := false
 
+var _hands := HBoxContainer.new()
+## The player's own cards and the dealer's, with what they are worth above.
+var _own := HBoxContainer.new()
+var _own_worth := Label.new()
+var _dealers := HBoxContainer.new()
+var _dealers_worth := Label.new()
 var _info := Label.new()
 var _clock := ProgressBar.new()
 var _bet_row := HBoxContainer.new()
@@ -42,6 +51,16 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	_new_box(screen, PanelContainer.new()).add_child(column)
+	_hands.add_theme_constant_override("separation", 28)
+	column.add_child(_hands)
+	for side: Array in [[_own_worth, _own], [_dealers_worth, _dealers]]:
+		var half := VBoxContainer.new()
+		half.custom_minimum_size.x = HAND_WIDTH
+		half.add_theme_constant_override("separation", 6)
+		half.add_child(side[0])
+		side[1].custom_minimum_size.y = CARD_SIZE.y
+		half.add_child(side[1])
+		_hands.add_child(half)
 	_info.custom_minimum_size.x = 520.0
 	column.add_child(_info)
 	_clock.show_percentage = false
@@ -125,6 +144,10 @@ func refresh() -> void:
 	_double.disabled = not _table.may_double()
 	_double.text = "Double to %d" % (place.bet * 2) if is_mine and place.cards.size() == 2 else "Double"
 	_info.text = _sum_up(place)
+	_hands.visible = place != null and place.bet > 0 and not place.cards.is_empty()
+	if _hands.visible:
+		_show_hand(_own, _own_worth, "You", place.cards)
+		_show_hand(_dealers, _dealers_worth, "Dealer", _table.dealer_cards)
 	if is_mine and not _was_my_turn:
 		_tick.play()
 		_hit.grab_focus.call_deferred()
@@ -137,14 +160,33 @@ func refresh() -> void:
 	_was_betting = is_betting
 
 
+func _show_hand(row: HBoxContainer, title: Label, who: String, cards: Array[int]) -> void:
+	var seen: Array[int] = cards.filter(func(card: int) -> bool: return card != BlackjackTable.BACK)
+	title.text = "%s     %d" % [who, BlackjackHand.worth(seen)] if seen else who
+	while row.get_child_count() < cards.size():
+		var view := TextureRect.new()
+		var cut := AtlasTexture.new()
+		cut.atlas = preload("res://poker/cards.png")
+		view.texture = cut
+		view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		view.custom_minimum_size = CARD_SIZE
+		row.add_child(view)
+	var gap := 8.0 if cards.size() < 2 else minf(8.0, (HAND_WIDTH - CARD_SIZE.x) / (cards.size() - 1) - CARD_SIZE.x)
+	row.add_theme_constant_override("separation", floori(gap))
+	for i in row.get_child_count():
+		var view: TextureRect = row.get_child(i)
+		view.visible = i < cards.size()
+		if view.visible:
+			var cell := Vector2(0, 4) if cards[i] == BlackjackTable.BACK else CardLooks.cell_of(cards[i])
+			view.texture.region = Rect2(cell * PokerPage.CARD_SIZE, PokerPage.CARD_SIZE)
+
+
 func _sum_up(place: BlackjackTable.Seat) -> String:
 	if place == null or place.bet == 0:
 		if _table.stage != BlackjackTable.Stage.BETTING:
 			return "Blackjack     In the middle of a hand"
 		return "Blackjack     Place your bet" if Wallet.coins >= BlackjackTable.BETS[0] else "Blackjack     Not enough coins"
 	var start := "Bet %d" % place.bet
-	if place.cards:
-		start += "     You have %d" % BlackjackHand.worth(place.cards)
 	if _table.stage != BlackjackTable.Stage.PAYING:
 		return start + ("     Bust" if place.said == "bust" else "")
 	if place.won > place.bet:

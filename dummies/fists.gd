@@ -11,6 +11,8 @@ const HAYMAKER_SECONDS := 0.36
 ## Holding for longer than this starts charging, until it can't get any harder.
 const CHARGE_AFTER := 0.25
 const FULL_AFTER := 1.2
+## Putting takes a finer touch.
+const PUTT_FULL_AFTER := 2.8
 ## Charged at least this much, a punch knocks people out.
 const KNOCKS_OUT_FROM := 0.5
 ## The part of a swing that can hit.
@@ -64,7 +66,8 @@ func run(delta: float) -> void:
 	if _dummy.is_puppet:
 		return
 	if mode == Mode.WINDING:
-		charge = clampf((time - CHARGE_AFTER) / (FULL_AFTER - CHARGE_AFTER), 0.0, 1.0)
+		var full_after := PUTT_FULL_AFTER if _is_at_golf_ball() else FULL_AFTER
+		charge = clampf((time - CHARGE_AFTER) / (full_after - CHARGE_AFTER), 0.0, 1.0)
 		if not _dummy.has_free_hands():
 			stop()
 		elif not _dummy.swing_held and time > 0.06:
@@ -82,6 +85,10 @@ func run(delta: float) -> void:
 			_go_to(Mode.IDLE)
 		elif share > HITS_FROM and share < HITS_TO and not _has_hit and not _dummy.obeys_host:
 			_try_to_hit()
+
+
+func _is_at_golf_ball() -> bool:
+	return _dummy.item == Item.Kind.CLUB and _dummy.pool_ball.is_finite()
 
 
 ## Online: everything others need to see, in one byte.
@@ -108,7 +115,7 @@ func pose(angles: Dictionary) -> void:
 	if mode == Mode.IDLE:
 		return
 	if mode == Mode.WINDING:
-		is_putt = _dummy.item == Item.Kind.CLUB and _dummy.pool_ball.is_finite()
+		is_putt = _is_at_golf_ball()
 	if is_putt and _dummy.has_arms():
 		_pose_putt(angles)
 		return
