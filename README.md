@@ -41,6 +41,8 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Talk to people nearby, online | Hold V | Hold LB |
 | Soccer: jump, when not steering. Again in the air to dodge | Space | A |
 | Soccer: watch the ball, or the road | C | Right stick click |
+| Crash Island: first person, or over the shoulder | C | Right stick click |
+| Crash Island: use the radio in the bunker | E | X |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show frames per second** tells how fast it goes.
 
@@ -211,6 +213,23 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
 It has no laps and nothing to win but points. `stunts/stunt_shell.gd` builds it: every road is a
 list of places and which way is up at each, so a new loop or ramp is a few lines. Robots drive
 whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crates and weapons in it.
+
+## Crash Island
+
+Two teams, two flags and a pile of lives. `island/flag_match.gd` is the referee, `island/island_battle.gd`
+the level, and `island/island_shell.gd` builds everything on the island. Robots think in
+`island/flag_brain.gd` and find their way with `island/island_map.gd`.
+
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
+    godot --headless --path . -s tests/online_island_test.gd
+
+## No freezes
+
+Graphics cards prepare every new look when it is first drawn, which can freeze the game for seconds.
+`levels/warm_up.gd` draws all of them behind the loading screen, and `Level._light_evenly` keeps the
+number down. This lists what it missed:
+
+    godot --headless --fixed-fps 60 --path . -s tests/warm_up_test.gd
 
 ## Test
 

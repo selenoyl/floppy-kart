@@ -185,19 +185,19 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -9, 0, -30)
 seconds = 1.1
 
 [node name="Pad4" parent="Pads" instance=ExtResource("e5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.8, 0, 9)
 seconds = 1.1
 
 [node name="Pad5" parent="Pads" instance=ExtResource("e5")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 25, 0, -9)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 22.8, 0, -9)
 seconds = 1.1
 
 [node name="Pad6" parent="Pads" instance=ExtResource("e5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.8, 0, 9)
 seconds = 1.1
 
 [node name="Pad7" parent="Pads" instance=ExtResource("e5")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -25, 0, -9)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -22.8, 0, -9)
 seconds = 1.1
 
 [node name="ItemCrates" type="Node3D" parent="."]

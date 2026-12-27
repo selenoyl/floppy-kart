@@ -11,6 +11,11 @@ const POINTS_PER_COIN := 150.0
 const MOST_COINS := 60
 const LEAST_AIR := 0.9
 const LEAST_WALL := 0.6
+const LEAST_DRIFT := 0.8
+## Drifting in circles all day gets nobody further than this.
+const MOST_DRIFT := 8.0
+## A drift may hop for this long.
+const DRIFT_GAP := 0.3
 const CHEERS_FROM := 2500
 const SHOW_SECONDS := 2.6
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
@@ -28,6 +33,8 @@ var _quiet := 0.0
 var _air := 0.0
 var _left_at := Vector3.ZERO
 var _wall := 0.0
+var _drift := 0.0
+var _drift_gap := 0.0
 var _trick := 0
 var _was_over := false
 var _last_place := Vector3.ZERO
@@ -85,12 +92,14 @@ func _physics_process(delta: float) -> void:
 			_lose()
 		_air = 0.0
 		_wall = 0.0
+		_drift = 0.0
 		_was_over = false
 		_last_place = me.global_position
 		return
 	var here := kart.global_position
 	_watch_air(kart, here, delta)
 	_watch_road(kart, here, delta)
+	_watch_drift(kart, delta)
 	for hoop in level.shell.hoops:
 		var from := hoop.affine_inverse() * _last_place
 		var to := hoop.affine_inverse() * here
@@ -104,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	_pins_down = down
 	if names.is_empty():
 		return
-	if kart.wheels_on_ground > 1 and _wall <= 0.0:
+	if kart.wheels_on_ground > 1 and _wall <= 0.0 and _drift < LEAST_DRIFT:
 		_quiet += delta
 	if _quiet > COMBO_SECONDS:
 		_bank()
@@ -156,6 +165,23 @@ func _watch_road(kart: Kart, here: Vector3, delta: float) -> void:
 		_wall = 0.0
 
 
+## Longer ones are worth more for each second.
+func _watch_drift(kart: Kart, delta: float) -> void:
+	if kart.is_sliding:
+		_drift += delta
+		_drift_gap = 0.0
+		if _drift >= LEAST_DRIFT:
+			_write("Drift %.1f s" % minf(_drift, MOST_DRIFT))
+	elif _drift > 0.0:
+		_drift_gap += delta
+		if _drift_gap > DRIFT_GAP:
+			if _drift >= LEAST_DRIFT:
+				_drift = minf(_drift, MOST_DRIFT)
+				add("Drift %.1f s" % _drift, 80.0 * pow(_drift, 1.5))
+				Feats.reach("longest_drift", _drift)
+			_drift = 0.0
+
+
 func _bank() -> void:
 	var sum := total()
 	level.coins.win(clampi(roundi(sum / POINTS_PER_COIN), 1, MOST_COINS))
@@ -183,14 +209,18 @@ func _finish() -> void:
 	_shown = SHOW_SECONDS
 
 
-func _write() -> void:
+## With what is still going on at the end, if anything.
+func _write(ongoing := "") -> void:
 	_shown = 0.0
 	_box.show()
 	_box.modulate.a = 1.0
 	_sum.modulate = Color.WHITE
 	var times := clampi(names.size(), 1, MOST_TIMES)
 	_sum.text = with_commas(roundi(points / 10.0) * 10) + (" x %d" % times if times > 1 else "")
-	_line.text = " + ".join(names.slice(-4)) if names.size() < 5 else "... + " + " + ".join(names.slice(-4))
+	var shown := names.slice(-4)
+	if ongoing:
+		shown.append(ongoing)
+	_line.text = ("... + " if names.size() > 4 else "") + " + ".join(shown)
 
 
 func _process(delta: float) -> void:

@@ -28,6 +28,7 @@ func _run() -> void:
 		await _drive_through(wanted[0], wanted[1])
 	await _jump_the_buses()
 	await _go_up_the_wall()
+	await _drift_about()
 	_test_springs_and_pins()
 	_bowl.free()
 	settings.robots = 5
@@ -92,6 +93,22 @@ func _go_up_the_wall() -> void:
 		await physics_frame
 		is_on_deck = is_on_deck or kart.wheels_on_ground > 2 and kart.up.y > 0.9 and kart.global_position.y > _shell.deck_height() - 0.2
 	_check("driving at a wall ends up on the deck above it", is_on_deck, str(kart.global_position))
+
+
+## What a slide of each length is worth, without the ramps getting in the way.
+func _drift_about() -> void:
+	var kart: RigidBody3D = _bowl.player.kart
+	var worth := []
+	_score.set_physics_process(false)
+	for seconds: float in [0.4, 1.5, 4.0]:
+		_forget()
+		for i in roundi(seconds * 60.0) + 40:
+			kart.is_sliding = i < seconds * 60.0
+			_score._watch_drift(kart, 1.0 / 60.0)
+		worth.append(_score.points)
+	_score.set_physics_process(true)
+	_check("drifts count, but not the tiniest", worth[0] == 0.0 and worth[1] > 50.0, str(worth))
+	_check("a longer one is worth more for each second", worth[2] / 4.0 > worth[1] / 1.5 * 1.3)
 
 
 func _test_springs_and_pins() -> void:

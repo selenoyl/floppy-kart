@@ -63,6 +63,8 @@ var first_rule := 0
 ## The twist of the race that is on, and those of the maps to vote for, by map.
 var rule: HouseRule.Kind = HouseRule.Kind.NONE
 var offers := {}
+## The maps to vote for.
+var choices: Array[int] = []
 ## The Grand Prix that is on, if any, and the one that has just ended. Only the
 ## host's keeps the score.
 var cup: Cup
@@ -482,6 +484,7 @@ func open_vote() -> void:
 		_end_round()
 		return
 	is_voting = true
+	choices = Tracks.some_after(level, can_go_to)
 	draw_rules()
 	votes = {}
 	vote_winner = -1
@@ -491,7 +494,7 @@ func open_vote() -> void:
 
 ## Host only: new twists for some of the maps, or none if those are switched off.
 func draw_rules() -> void:
-	offers = HouseRule.draw(Tracks.after_a_race().filter(can_go_to), rule)
+	offers = HouseRule.draw(choices.filter(can_go_to), rule)
 
 
 ## Host only: they have just been switched on or off.
@@ -520,7 +523,7 @@ func _ask_vote(which: int) -> void:
 
 
 func _count_vote(id: int, which: int) -> void:
-	if not is_voting or vote_winner >= 0 or which not in Tracks.after_a_race() or not can_go_to(which) or votes.get(id) == which:
+	if not is_voting or vote_winner >= 0 or which not in choices or not can_go_to(which) or votes.get(id) == which:
 		return
 	votes[id] = which
 	if votes.size() >= members.size():
@@ -532,12 +535,13 @@ func _share_votes() -> void:
 	vote_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_votes.rpc_id(id, votes, vote_left, vote_winner, offers)
+			_tell_votes.rpc_id(id, votes, vote_left, vote_winner, offers, choices)
 
 
 @rpc("authority", "reliable")
-func _tell_votes(new_votes: Dictionary, left: float, winner: int, new_offers: Dictionary) -> void:
+func _tell_votes(new_votes: Dictionary, left: float, winner: int, new_offers: Dictionary, new_choices: Array[int]) -> void:
 	offers = new_offers
+	choices = new_choices
 	is_voting = true
 	votes = new_votes
 	vote_left = left

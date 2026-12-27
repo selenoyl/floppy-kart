@@ -4,14 +4,10 @@ extends Node
 ## cards prepare each new look the first time it is drawn, which would otherwise
 ## freeze the race for a moment.
 ##
-## Behind the loading screen it only draws the place itself, and what the flight
-## around the track is about to show. The rest is drawn during that flight, bit
-## by bit, on a tiny picture nobody sees.
+## All of it happens behind the loading screen.
 
 ## The loading screen can go.
 signal done
-## Everything is ready.
-signal finished
 ## How far along it is, from 0 to 1.
 signal moved(share: float)
 
@@ -21,13 +17,10 @@ const FRAMES := 2
 ## many come at once depends on how long the last ones took.
 const MOST_AT_ONCE := 8
 const SLOW_MS := 40
-const AT_ONCE := 6
-## During the flight there's one new look every so many frames.
-const FRAMES_EACH := 3
+const AT_ONCE := 4
 const AHEAD := 6.0
 ## Far below the world, where no lamp or shadow gets in the way.
 const DEPTH := 3000.0
-const SIDE := 64
 const PLACE_SIZE := 3.0
 ## Which ways it looks from each spot of a place without a flight.
 const WAYS := 4
@@ -41,31 +34,32 @@ static var is_looking := false
 var level: Level
 
 var _things := Node3D.new()
-var _view := SubViewport.new()
 var _camera := Camera3D.new()
+var _signs := CanvasLayer.new()
 var _lamp := OmniLight3D.new()
 var _spot := SpotLight3D.new()
 
 
 func _ready() -> void:
-	# Behind the start menu there is no time to do the rest later.
-	var has_flight := level is RaceTrack and not level.is_show
-	_build_view()
+	_build_stage()
 	_gather()
+	_draw_signs()
 	var looks := _new_looks()
-	# The same thing is a new look under another kind of light, so everything is
-	# drawn with each mix of those the place has.
-	var mixes := _light_mixes()
+	# The same thing is a new look under another kind of light, but the level
+	# makes sure there's only one kind. See Level._light_evenly.
+	_lamp.visible = _has_light("OmniLight3D")
+	_spot.visible = _has_light("SpotLight3D")
 	var flight_camera: RaceCamera = level.get_node_or_null("RaceCamera")
 	var flights: Array = flight_camera.flights if flight_camera else []
 	var parts := _hide_level()
 	var steps := FRAMES + parts.size() + flights.size() * 2.0
 	var spots := [] if level is RaceTrack else level.look_spots()
 	steps += spots.size() * WAYS
-	if not has_flight:
-		steps += mixes.size() * ceili(looks.size() / float(AT_ONCE))
+	steps += ceili(looks.size() / float(AT_ONCE))
 	var step := 0
 	_see_everything(true)
+	var before := get_viewport().get_camera_3d()
+	var over := _look_over()
 	var at_a_time := 2
 	while parts:
 		for part: Array in parts.slice(0, at_a_time):
@@ -74,16 +68,18 @@ func _ready() -> void:
 					RenderingServer.instance_set_visible(thing.get_instance(), thing.is_visible_in_tree())
 		step += mini(at_a_time, parts.size())
 		parts = parts.slice(at_a_time)
-		var before := Time.get_ticks_msec()
+		var since := Time.get_ticks_msec()
 		await RenderingServer.frame_post_draw
-		at_a_time = maxi(at_a_time / 2, 1) if Time.get_ticks_msec() - before > SLOW_MS else mini(at_a_time + 2, MOST_AT_ONCE)
+		at_a_time = maxi(at_a_time / 2, 1) if Time.get_ticks_msec() - since > SLOW_MS else mini(at_a_time + 2, MOST_AT_ONCE)
 		moved.emit(step / steps)
+	if is_instance_valid(before):
+		before.make_current()
+	over.queue_free()
 	for i in FRAMES:
 		await RenderingServer.frame_post_draw
 		step += 1
 		moved.emit(step / steps)
 	if flights:
-		var before := get_viewport().get_camera_3d()
 		var there := Camera3D.new()
 		there.fov = RaceCamera.FOV
 		add_child(there)
@@ -99,7 +95,6 @@ func _ready() -> void:
 		there.queue_free()
 	if spots:
 		# The tiny picture isn't quite like the real one to every graphics card.
-		var before := get_viewport().get_camera_3d()
 		var there := Camera3D.new()
 		there.fov = RaceCamera.FOV
 		add_child(there)
@@ -117,37 +112,45 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		is_looking = false
 	_see_everything(false)
-	if has_flight:
-		done.emit()
-	else:
-		# Only the tiny picture matters now.
-		get_viewport().disable_3d = true
-	for mix: Vector2i in mixes:
-		_lamp.visible = mix.x == 1
-		_spot.visible = mix.y == 1
-		var at_once := 1 if has_flight else AT_ONCE
-		for i in range(0, looks.size(), at_once):
-			var shown := looks.slice(i, i + at_once)
-			for look: Node3D in shown:
-				look.show()
-			_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-			for frame in FRAMES_EACH if has_flight else 1:
-				await RenderingServer.frame_post_draw
-			for look: Node3D in shown:
-				look.hide()
-			if not has_flight:
-				step += 1
-				moved.emit(step / steps)
-	if not has_flight:
-		get_viewport().disable_3d = false
-		done.emit()
-	finished.emit()
+	# In the real picture, not in a small one on the side. To some graphics cards
+	# those aren't the same.
+	_camera.make_current()
+	for i in range(0, looks.size(), AT_ONCE):
+		var shown := looks.slice(i, i + AT_ONCE)
+		for look: Node3D in shown:
+			look.show()
+		await RenderingServer.frame_post_draw
+		for look: Node3D in shown:
+			look.hide()
+		step += 1
+		moved.emit(step / steps)
+	if is_instance_valid(before):
+		before.make_current()
+	_signs.hide()
+	await RenderingServer.frame_post_draw
+	done.emit()
 	queue_free()
+
+
+## Sees the whole place at once from high up. Whatever the graphics card hasn't
+## drawn yet, it hasn't got yet either, and getting it takes a moment as well.
+func _look_over() -> Camera3D:
+	var box := AABB()
+	for thing: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		if not is_ancestor_of(thing):
+			var its := thing.global_transform * thing.get_aabb()
+			box = box.merge(its) if box.has_volume() else its
+	var size := maxf(box.size.length(), 1.0)
+	var eye := Camera3D.new()
+	eye.set_orthogonal(size, 1.0, size * 2.0)
+	add_child(eye)
+	eye.look_at_from_position(box.get_center() + Vector3(0.3, 1.0, 0.5).normalized() * size, box.get_center())
+	eye.make_current()
+	return eye
 
 
 func _exit_tree() -> void:
 	is_looking = false
-	get_viewport().disable_3d = false
 
 
 ## Small things normally only show from nearby. The graphics card should have had
@@ -171,17 +174,43 @@ func _hide_level() -> Array:
 	return parts.values()
 
 
-func _build_view() -> void:
-	_view.size = Vector2i(SIDE, SIDE)
-	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_view.scaling_3d_scale = get_viewport().scaling_3d_scale
-	_view.msaa_3d = get_viewport().msaa_3d
-	add_child(_view)
-	_view.add_child(_things)
+func _build_stage() -> void:
+	add_child(_things)
 	_things.position = Vector3(0.0, -DEPTH, -AHEAD)
 	_things.add_child(_camera)
 	_camera.position = Vector3(0.0, 0.0, AHEAD)
-	_camera.make_current()
+	add_child(_signs)
+
+
+## The flat things have looks too: every way of drawing them, and what's on the
+## screen only now and then, like the edges during a boost.
+func _draw_signs() -> void:
+	var brush := Node2D.new()
+	_signs.add_child(brush)
+	brush.draw.connect(func() -> void:
+		var corners := PackedVector2Array([Vector2.ZERO, Vector2(4, 0), Vector2(4, 4)])
+		var icon: Texture2D = Item.ICONS[1]
+		brush.draw_colored_polygon(corners, Color.BLACK)
+		brush.draw_polyline(corners, Color.BLACK, 2.0, true)
+		brush.draw_primitive(corners, PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK]), corners)
+		brush.draw_circle(Vector2(2, 2), 2.0, Color.BLACK)
+		brush.draw_arc(Vector2(2, 2), 2.0, 0.0, PI, 8, Color.BLACK, 1.0, true)
+		brush.draw_line(Vector2.ZERO, Vector2(3, 3), Color.BLACK)
+		brush.draw_rect(Rect2(0, 0, 3, 3), Color.BLACK)
+		brush.draw_texture_rect(icon, Rect2(0, 0, 4, 4), false)
+		brush.draw_style_box(StyleBoxFlat.new(), Rect2(0, 0, 4, 4)))
+	var seen := {}
+	for thing: CanvasItem in level.find_children("*", "CanvasItem", true, false):
+		var paint := thing.material as ShaderMaterial
+		if paint == null or paint.shader in seen:
+			continue
+		seen[paint.shader] = true
+		var patch := ColorRect.new()
+		patch.size = Vector2(4, 4)
+		patch.material = paint
+		_signs.add_child(patch)
+
+
 	for light: Light3D in [_lamp, _spot]:
 		_things.add_child(light)
 		light.position = Vector3(0.0, 1.0, AHEAD - 1.0)
@@ -191,18 +220,8 @@ func _build_view() -> void:
 	_spot.spot_angle = 80.0
 
 
-## Lamp and spot, on or off.
-func _light_mixes() -> Array[Vector2i]:
-	var mixes: Array[Vector2i] = [Vector2i.ZERO]
-	var has_lamp := level.find_children("*", "OmniLight3D", true, false).any(_is_of_level)
-	var has_spot := level.find_children("*", "SpotLight3D", true, false).any(_is_of_level)
-	if has_lamp:
-		mixes.append(Vector2i(1, 0))
-	if has_spot:
-		mixes.append(Vector2i(0, 1))
-	if has_lamp and has_spot:
-		mixes.append(Vector2i.ONE)
-	return mixes
+func _has_light(kind: String) -> bool:
+	return level.find_children("*", kind, true, false).any(_is_of_level)
 
 
 func _is_of_level(light: Light3D) -> bool:
@@ -293,7 +312,13 @@ func _gather() -> void:
 		_things.add_child(star)
 	for model in Item.MODELS + [Item.PUDDLE, preload("res://items/rope.tscn"), preload("res://items/glove_rope.tscn"), preload("res://items/glue_rope.tscn"), preload("res://levels/road_chicken.tscn")]:
 		if model:
-			_things.add_child(model.instantiate())
+			var thing: Node3D = model.instantiate()
+			_things.add_child(thing)
+			# In hands and on the ground they are welded, which looks different to the
+			# graphics card.
+			var welded: Node3D = model.instantiate()
+			_things.add_child(welded)
+			Welder.weld_alike(welded)
 	var wheel := preload("res://karts/loose_wheel.tscn").instantiate()
 	wheel.set_script(null)
 	wheel.freeze = true
@@ -306,11 +331,12 @@ func _gather() -> void:
 	if level is TreehouseTrack:
 		for look in (level as TreehouseTrack).hidden_looks():
 			_things.add_child(look)
+	# There are guns nearly everywhere.
+	for kind: int in Weapon.Shot.values():
+		_things.add_child(ShotLooks.new_shot(kind))
+	_things.add_child(ShotLooks.flash(Vector3.ZERO, Weapon.Shot.BULLET))
+	_things.add_child(ShotLooks.puff(Vector3.ZERO, Vector3.UP))
 	if level is ArmyTrack:
-		for kind: int in Weapon.Shot.values():
-			_things.add_child(ShotLooks.new_shot(kind))
-		_things.add_child(ShotLooks.flash(Vector3.ZERO, Weapon.Shot.BULLET))
-		_things.add_child(ShotLooks.puff(Vector3.ZERO, Vector3.UP))
 		var ring := MeshInstance3D.new()
 		ring.mesh = PlaneMesh.new()
 		ring.material_override = level.get_node("Barrage").ring
@@ -334,7 +360,7 @@ func _gather() -> void:
 	var jacket := hat.duplicate() as MeshInstance3D
 	jacket.material_override = preload("res://outfits/jacket.tres")
 	_things.add_child(jacket)
-	var karts := get_tree().get_nodes_in_group("karts")
+	var karts := level.get_tree().get_nodes_in_group("karts")
 	if karts:
 		_things.add_child(karts[0].get_node("Effects").duplicate(0))
 		for stack in range(1, Kart.STACK_COLORS.size()):

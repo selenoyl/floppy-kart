@@ -10,6 +10,7 @@ const PROGRESS_ENDS := Color(0.95, 0.2, 0.15)
 const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
+const EVERYWHERE := 900.0
 ## Things to drive that nobody starts a race in. They stand about in the level.
 const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres")]
 
@@ -23,6 +24,11 @@ var has_endless_ammo := false
 var crate_extras: Array[Item.Kind] = []
 ## Set by a house rule: the only thing crates hold.
 var only_item: Item.Kind = Item.Kind.NONE
+## What everyone gets back when they have nothing else. Never lies about, and
+## makes way for anything better.
+var spare_gun: Item.Kind = Item.Kind.NONE
+## Whether people can see through their dummy's own eyes here.
+var has_first_person := false
 ## How far people can zoom in here.
 var zoom := 1.0
 var sync: WorldSync
@@ -78,6 +84,7 @@ func _ready() -> void:
 		if is_ancestor_of(prop):
 			Welder.weld_alike(prop)
 	FarThings.hide_in(self, zoom)
+	_light_evenly()
 	if is_show:
 		_be_a_show()
 	else:
@@ -89,6 +96,29 @@ func _ready() -> void:
 		crosshair.level = self
 		$HUD.add_child(crosshair)
 		$HUD.move_child(crosshair, 0)
+
+
+## The graphics card needs every material in another version for each kind of
+## light that reaches it: none, lamps, spotlights or both. Making one can freeze
+## the game for seconds, and people walk from one kind into the next all the
+## time. So where there are any, a far too weak one of each reaches everything,
+## and then there is only one version.
+func _light_evenly() -> void:
+	for kind: String in ["OmniLight3D", "SpotLight3D"]:
+		if find_children("*", kind, true, false).is_empty():
+			continue
+		var light: Light3D = OmniLight3D.new() if kind == "OmniLight3D" else SpotLight3D.new()
+		light.name = "Everywhere" + kind
+		light.light_energy = 0.0001
+		light.light_specular = 0.0
+		if light is OmniLight3D:
+			light.omni_range = EVERYWHERE
+		else:
+			light.spot_range = EVERYWHERE * 2.0
+			light.spot_angle = 89.0
+			light.position.y = EVERYWHERE
+			light.rotation.x = -PI / 2.0
+		add_child(light)
 
 
 ## Scenery that moves or blinks. See Welder.
@@ -146,7 +176,10 @@ func _show_item() -> void:
 	_item_icon.texture = Item.ICONS[kind]
 	if kind != _last_shown:
 		_last_shown = kind
-		items.my_ammo = Weapon.AMMO.get(kind, 0)
+		# How many are left in a used one may have been told already.
+		if items.my_gun != kind:
+			items.my_gun = kind
+			items.my_ammo = Weapon.AMMO.get(kind, 0)
 	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
 	_ammo_label.text = str(items.my_ammo)
 	# Nearly out.
@@ -275,6 +308,16 @@ func make_room(_slot: int) -> void:
 ## 0 for whoever is winning, 1 for whoever is last. Losers get better items.
 func place_share(_dummy: Dummy) -> float:
 	return 0.5
+
+
+## Whether someone's shots do nothing to someone else, such as a friend.
+func spares(_by: Dummy, _victim: Dummy) -> bool:
+	return false
+
+
+## Host only: someone has just been taken out by someone else's shot or bang.
+func shot_down(_by: Dummy, _victim: Dummy) -> void:
+	pass
 
 
 ## Puts a dummy who can't find a kart back into one.

@@ -13,7 +13,14 @@ var _home := Transform3D.IDENTITY
 var _away := 0.0
 var _speed := Vector3.ZERO
 
-@onready var _level: Level = owner.owner if owner.owner else owner
+@onready var _level := _find_level()
+
+
+func _find_level() -> Level:
+	var above := get_parent()
+	while not above is Level:
+		above = above.get_parent()
+	return above
 
 
 func _ready() -> void:

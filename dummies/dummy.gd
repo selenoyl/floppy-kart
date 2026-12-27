@@ -141,6 +141,21 @@ const CLIMB_ANGLES := {
 		if is_node_ready():
 			DummySkin.put_on(self)
 
+## The color of its team, instead of its own.
+var uniform := Color.TRANSPARENT:
+	set(value):
+		if value != uniform:
+			uniform = value
+			if is_node_ready():
+				DummySkin.put_on(self)
+
+## Not when looking out of it.
+var shows_head := true:
+	set(value):
+		if value != shows_head:
+			shows_head = value
+			_parts["Head"].visible = value
+
 ## How much hitting this dummy slows a kart down.
 @export var hit_cost := 38.0
 ## Nothing knocks this one over. Karts come off worse.
@@ -318,7 +333,7 @@ func _ready() -> void:
 
 ## What was picked at the wardrobe, or else the color it came in.
 func skin_color() -> Color:
-	return Outfit.dyed(look, Outfit.Dye.BODY, paint)
+	return uniform if uniform.a > 0.0 else Outfit.dyed(look, Outfit.Dye.BODY, paint)
 
 
 func _physics_process(delta: float) -> void:

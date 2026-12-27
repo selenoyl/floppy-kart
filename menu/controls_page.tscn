@@ -154,6 +154,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Right stick click"
 
+[node name="CellEyes0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Crash Island: first person, or over the shoulder"
+
+[node name="CellEyes1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "C"
+
+[node name="CellEyes2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Right stick click"
+
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19

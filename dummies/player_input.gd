@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		drive = Vector2(Input.get_axis("steer_right", "steer_left"), Input.get_axis("brake", "accelerate"))
 	var held := held_buttons()
 	_dummy.move_input = Basis(Vector3.UP, camera.yaw) * Vector3(stick.x, 0.0, stick.y)
-	_dummy.aim = -camera.global_basis.z
+	_dummy.aim = camera.way_of_aim()
 	_dummy.grab_held = held & HOLD_GRAB
 	_dummy.limp_held = held & HOLD_LIMP
 	_dummy.swing_held = held & HOLD_SWING

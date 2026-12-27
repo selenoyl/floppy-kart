@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Floppy Kart"
 config/project_settings_override="user://graphics.cfg"
-config/version="0.33"
+config/version="0.34"
 run/main_scene="res://menu/game.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.png"
@@ -780,6 +780,7 @@ common/physics_interpolation=true
 
 [rendering]
 
+limits/opengl/max_lights_per_object=12
 renderer/rendering_method="gl_compatibility"
 shader_compiler/shader_cache/enabled=false
 renderer/rendering_method.mobile="gl_compatibility"

@@ -14,9 +14,12 @@ signal rules_switched
 
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const PICTURE := Vector2(560.0, 325.0)
-const WIDEST_CARD := 300.0
+const WIDEST_CARD := 360.0
 const GAP := Vector2(34.0, 96.0)
 const TOP := 206.0
+## Alone there are no heads to leave room for.
+const GAP_ALONE := 52.0
+const TOP_ALONE := 124.0
 const BOTTOM := 96.0
 const HEAD := 78.0
 const HOPS := 1.35
@@ -38,6 +41,8 @@ class Head:
 var online: Online
 ## The house rules of some of the maps, by map. Online, the host draws them.
 var offers := {}
+## The maps to pick from alone. Online, the host draws those too.
+var choices: Array[int] = []
 
 var _level: Level
 var _maps: Array[int] = []
@@ -191,12 +196,23 @@ func _add_stepper(text: String, count: Label, what: Vector2i) -> void:
 func open(last: int, level: Level) -> void:
 	_level = level
 	var is_vote := online.is_online()
-	_maps = Tracks.after_a_race()
+	_maps = online.choices if is_vote else choices
 	_age = 0.0
 	_since_winner = 0.0
 	_lucky = -1
 	_title.text = "Vote for the next map!" if is_vote else "Where to next?"
 	_leave.text = "Leave game" if is_vote else "Main menu"
+	_show_cards()
+	for head: Head in _heads.values():
+		_drop(head)
+	_heads.clear()
+	show()
+	refresh()
+	_lay_out()
+	_first_card(last).grab_focus()
+
+
+func _show_cards() -> void:
 	for which in _cards.size():
 		var card := _cards[which]
 		var is_open := _is_open(which)
@@ -207,13 +223,6 @@ func open(last: int, level: Level) -> void:
 		card.get_node("Picture").material.set_shader_parameter("closed", 0.0 if is_open else 1.0)
 		card.get_node("Why").text = "" if is_open else Tracks.TO_OPEN.get(which, "")
 		card.get_node("New").visible = is_open and Tracks.is_new(which)
-	for head: Head in _heads.values():
-		_drop(head)
-	_heads.clear()
-	show()
-	refresh()
-	_lay_out()
-	_first_card(last).grab_focus()
 
 
 func close() -> void:
@@ -258,6 +267,9 @@ func refresh() -> void:
 	if not visible:
 		return
 	var is_vote := online.is_online()
+	if is_vote and _maps != online.choices:
+		_maps = online.choices
+		_show_cards()
 	_robots.text = str(online.robots if is_vote else Settings.robots)
 	_laps.text = str(online.laps if is_vote else Settings.laps)
 	for button in _steppers:
@@ -373,9 +385,11 @@ func _lay_out() -> void:
 	var size := _shade.size
 	var columns := ceili(_maps.size() / 2.0)
 	var rows := ceili(_maps.size() / float(columns))
-	var room := Vector2(size.x - 90.0, size.y - TOP - BOTTOM)
-	var wide := minf(WIDEST_CARD, (room.x - GAP.x * (columns - 1)) / columns)
-	wide = minf(wide, (room.y - GAP.y * (rows - 1)) / rows * PICTURE.x / PICTURE.y)
+	var top := TOP if online.is_online() else TOP_ALONE
+	var gap := Vector2(GAP.x, GAP.y if online.is_online() else GAP_ALONE)
+	var room := Vector2(size.x - 90.0, size.y - top - BOTTOM)
+	var wide := minf(WIDEST_CARD, (room.x - gap.x * (columns - 1)) / columns)
+	wide = minf(wide, (room.y - gap.y * (rows - 1)) / rows * PICTURE.x / PICTURE.y)
 	var card_size := Vector2(wide, wide * PICTURE.y / PICTURE.x)
 	_title.size = Vector2(size.x, 70.0)
 	_title.position = Vector2(0.0, 14.0)
@@ -389,9 +403,9 @@ func _lay_out() -> void:
 		var card := _cards[which]
 		var row := i / columns
 		var in_row := mini(columns, _maps.size() - row * columns)
-		var x := size.x / 2.0 + ((i % columns) - (in_row - 1) / 2.0) * (wide + GAP.x) - wide / 2.0
+		var x := size.x / 2.0 + ((i % columns) - (in_row - 1) / 2.0) * (wide + gap.x) - wide / 2.0
 		card.size = card_size
-		card.position = Vector2(x, TOP + row * (card_size.y + GAP.y) + sin(_age * 1.6 + i * 1.3) * 2.5)
+		card.position = Vector2(x, top + row * (card_size.y + gap.y) + sin(_age * 1.6 + i * 1.3) * 2.5)
 		card.pivot_offset = card_size / 2.0
 		var is_lit := which == _lucky if is_decided else card.has_focus()
 		var goal := 1.0

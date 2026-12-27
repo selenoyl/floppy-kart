@@ -107,9 +107,17 @@ const ALL := [
 	["hat_trick", "Hat Trick", "Score 3 goals in one match", "match_goals", 3, 100],
 	["saves_10", "Human Airbag", "Make 10 saves", "saves", 10, 100],
 	["own_goal", "Team Player", "Score for the other team", "own_goals", 1, 25],
+	["island_1", "Beachhead", "Finish a battle on Crash Island", "island_matches", 1, 100],
+	["island_win_10", "Island Time", "Win 10 battles", "island_wins", 10, 150],
+	["flag_1", "Finders Keepers", "Bring home the other team's flag", "flag_captures", 1, 50],
+	["flag_25", "Flag Collector", "Bring home 25 flags", "flag_captures", 25, 250],
+	["flag_back_10", "Lost and Found", "Return your own flag 10 times", "flag_returns", 10, 100],
+	["island_hits_100", "Recall Notice", "Take out 100 enemies on Crash Island", "island_hits", 100, 200],
+	["raid_5", "Friends in High Places", "Call in 5 air raids", "air_raids", 5, 100],
 	["loop_1", "Lunch Optional", "Drive through a loop in the Stunt Bowl", "loops", 1, 25],
 	["loop_50", "Fruit Loops", "Go upside down 50 times in the Stunt Bowl", "loops", 50, 150],
 	["hoop_10", "Show Pony", "Jump through 10 hoops", "hoops", 10, 75],
+	["drift_5", "Sideways Is a Direction", "Hold a drift for 5 seconds in the Stunt Bowl", "longest_drift", 5, 75],
 	["bus_1", "Bus Pass", "Clear the buses in the Stunt Bowl", "bus_jumps", 1, 50],
 	["strike_5", "Perfect Game", "Bowl 5 strikes with a kart", "strikes", 5, 100],
 	["stunt_3000", "Crowd Pleaser", "Land a stunt combo worth 3,000 points", "best_stunt", 3000, 100],
@@ -180,7 +188,7 @@ static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("feats", "counts", counts)
 	file.set_value("feats", "done", done.keys())
-	if file.save(FILE) == OK:
+	if Watchdog.save(file, FILE) == OK:
 		_is_changed = false
 
 

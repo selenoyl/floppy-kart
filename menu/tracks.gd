@@ -2,15 +2,17 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, HIGHWAY, SOCCER, STUNTS, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, HIGHWAY, SOCCER, ISLAND, STUNTS, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://highway/highway_track.tscn", "res://soccer/soccer_arena.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://highway/highway_track.tscn", "res://soccer/soccer_arena.tscn", "res://island/island_battle.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Rush Hour", "The Dummy Dome", "The Stunt Bowl", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Rush Hour", "The Dummy Dome", "Crash Island", "The Stunt Bowl", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
-const TO_PICK := 11
+## How many maps there are to choose from after a race, with the Break Room.
+const CHOICES := 6
+const TO_PICK := 12
 ## Why a track is still closed.
 const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown", MINE: "Finish a race at Camp Crumple",
 		SPACE: "Finish a race in Crumple Mine", HOUSE: "Finish a race at Nowhere Rock", TREE: "Finish a race in The Big House", HIGHWAY: "Finish a race in The Treehouse"}
@@ -45,16 +47,16 @@ static func has_race(which: int) -> bool:
 
 ## Two teams and a clock, instead of laps.
 static func has_match(which: int) -> bool:
-	return which == SOCCER
+	return which == SOCCER or which == ISLAND
 
 
-## Laps, or minutes for a match, which take the same setting.
+## Laps, minutes for soccer or lives on the island, which take the same setting.
 static func length_name(which: int) -> String:
-	return "Minutes" if has_match(which) else "Laps"
+	return "Minutes" if which == SOCCER else "Lives" if which == ISLAND else "Laps"
 
 
 static func length_of(which: int, laps: int) -> int:
-	return SoccerArena.minutes(laps) if has_match(which) else laps
+	return SoccerArena.minutes(laps) if which == SOCCER else lives(laps) if which == ISLAND else laps
 
 
 ## Whether robots come along.
@@ -77,7 +79,7 @@ static func is_open(which: int) -> bool:
 ## Open, but nobody on this PC has finished a race there yet.
 static func is_new(which: int) -> bool:
 	if has_match(which):
-		return Feats.counts.get("soccer_matches", 0.0) == 0.0
+		return Feats.counts.get("soccer_matches" if which == SOCCER else "island_matches", 0.0) == 0.0
 	if not has_race(which) or not is_open(which):
 		return false
 	return which != LAB and Feats.counts.get(COUNTS[which], 0.0) == 0.0
@@ -91,6 +93,33 @@ static func after_a_race() -> Array[int]:
 		if has_race(which) or has_match(which) or which == BREAK_ROOM:
 			found.append(which)
 	return found
+
+
+## A few of those to pick from, since they don't all fit on the screen: what is
+## new first, then any others, and always the way back to the Break Room. Not the
+## last one again if there are enough others. With too few open, it shows what
+## could be opened next.
+static func some_after(last: int, can_go: Callable) -> Array[int]:
+	var others := after_a_race()
+	others.erase(BREAK_ROOM)
+	others.shuffle()
+	var rank := func(which: int) -> int:
+		return 3 if not can_go.call(which) else 2 if which == last else 0 if is_new(which) else 1
+	var found: Array[int] = []
+	for wanted in 3:
+		found.append_array(others.filter(func(which: int) -> bool: return rank.call(which) == wanted))
+	var shut := others.filter(func(which: int) -> bool: return rank.call(which) == 3)
+	shut.sort()
+	found.append_array(shut)
+	found.resize(mini(found.size(), CHOICES - 1))
+	found.sort()
+	found.append(BREAK_ROOM)
+	return found
+
+
+## Each, on the island. Here and not there, or the scripts go round in circles.
+static func lives(laps: int) -> int:
+	return laps + 2
 
 
 static func all() -> Array[int]:

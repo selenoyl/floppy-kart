@@ -150,6 +150,8 @@ class Thing:
 	var side := 0.0
 	var along := -1.0
 	var hits := []
+	## Dropped guns: shots left in it, or -1 when it is full.
+	var ammo := -1
 	## Other PCs only: where the host has it.
 	var place := Vector3.ZERO
 	var yaw := 0.0
@@ -336,16 +338,20 @@ func weapon_near(point: Vector3, reach: float) -> Node3D:
 func _who_touches(point: Vector3, reach: float, takers: Dictionary) -> Dummy:
 	for dummy: Dummy in takers:
 		var gap: Vector3 = takers[dummy] - point
-		if absf(gap.x) < reach and Vector2(gap.x, gap.z).length() < reach and absf(gap.y) < 2.0 and dummy.item == Item.Kind.NONE:
+		if absf(gap.x) < reach and Vector2(gap.x, gap.z).length() < reach and absf(gap.y) < 2.0 and _has_room(dummy):
 			return dummy
 	return null
+
+
+func _has_room(dummy: Dummy) -> bool:
+	return dummy.item == Item.Kind.NONE or dummy.item == _level.spare_gun
 
 
 ## Everyone with a free hand, and where they are.
 func _who_can_take() -> Dictionary:
 	var found := {}
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy.takes_items and dummy.item == Item.Kind.NONE and dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and not dummy.lost & Dummy.ARM_R and not dummy.is_blowing:
+		if dummy.takes_items and _has_room(dummy) and dummy.state in [Dummy.State.DRIVING, Dummy.State.ON_FOOT] and not dummy.lost & Dummy.ARM_R and not dummy.is_blowing:
 			found[dummy] = dummy.kart.global_position if dummy.kart else dummy.global_position
 	return found
 
@@ -414,11 +420,17 @@ func _use_up_gold(dummy: Dummy) -> void:
 
 
 func _drop(dummy: Dummy) -> void:
+	if dummy.item == _level.spare_gun:
+		dummy.item = Item.Kind.NONE
+		return
 	if _golden.has(dummy):
 		_use_up_gold(dummy)
 		return
 	var thing := _add_thing(dummy.item, dummy.torso.global_position, true)
 	thing.speed = dummy.torso.linear_velocity * 0.3 + Vector3.UP * 4.0
+	if Weapon.is_gun(dummy.item):
+		thing.ammo = _ammo.get(dummy, -1)
+	_ammo.erase(dummy)
 	dummy.item = Item.Kind.NONE
 
 
@@ -429,7 +441,7 @@ func drop_from(dummy: Dummy) -> void:
 
 
 func drop(dummy: Dummy) -> void:
-	if dummy.item == Item.Kind.NONE or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
+	if _has_room(dummy) or dummy.state not in [Dummy.State.DRIVING, Dummy.State.ON_FOOT]:
 		return
 	if _golden.has(dummy):
 		_use_up_gold(dummy)
@@ -814,6 +826,9 @@ func _run_thing(thing: Thing, delta: float) -> void:
 			if taker:
 				_ammo.erase(taker)
 				taker.item = thing.kind
+				if thing.ammo > 0:
+					_ammo[taker] = thing.ammo
+					_tell_ammo(taker)
 			if taker or thing.age > DROPPED_SECONDS and not thing.is_waiting:
 				_remove_thing(thing)
 	else:
@@ -871,7 +886,7 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 	var drivers := []
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var push := _bang_push(at, kart.global_position) * power
-		if push != Vector3.ZERO:
+		if push != Vector3.ZERO and not (kart.driver and _level.spares(by, kart.driver)):
 			var driver := kart.driver
 			if driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor) / kart.sturdiness:
 				drivers.append(driver)
@@ -882,7 +897,7 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 				_blame(by, driver)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _bang_push(at, dummy.torso.global_position)
-		if dummy.kart == null and dummy not in drivers and push != Vector3.ZERO:
+		if dummy.kart == null and dummy not in drivers and push != Vector3.ZERO and not _level.spares(by, dummy):
 			dummy.knock_out(push * power + Vector3.UP * 3.0)
 			if by:
 				dummy.wound(2.5 * (1.0 - dummy.torso.global_position.distance_to(at) / BANG_RANGE))
@@ -901,6 +916,7 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 func _blame(by: Dummy, victim: Dummy) -> void:
 	victim.wronged.emit(by)
 	victim.punched.emit(by)
+	_level.shot_down(by, victim)
 	tell_hit(by)
 	get_tree().call_group("feats", "credit", by, "shot_down")
 	get_tree().call_group("crowd", "see_punch", by, victim)
@@ -1308,20 +1324,23 @@ func _shoot(dummy: Dummy) -> void:
 		_blast(dummy, from, way)
 
 
-## Shots left in the gun of whoever plays on this PC. Guns are always full when
-## picked up.
+## Shots left in the gun of whoever plays on this PC, and which gun that is. Guns
+## are full, unless someone dropped them after shooting.
 var my_ammo := 0
+var my_gun := Item.Kind.NONE
 
 
 func _tell_ammo(dummy: Dummy) -> void:
 	if dummy == _level.player:
 		my_ammo = _ammo[dummy]
+		my_gun = dummy.item
 	elif _level.sync and _level.sync.id_of(dummy) > 1:
-		_hear_ammo.rpc_id(_level.sync.id_of(dummy), _ammo[dummy])
+		_hear_ammo.rpc_id(_level.sync.id_of(dummy), dummy.item, _ammo[dummy])
 
 
 @rpc("authority", "reliable")
-func _hear_ammo(left: int) -> void:
+func _hear_ammo(gun: Item.Kind, left: int) -> void:
+	my_gun = gun
 	my_ammo = left
 
 
@@ -1382,7 +1401,7 @@ func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: f
 	var found := way
 	var mine := dummy.kart.linear_velocity if dummy.kart else Vector3.ZERO
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if other == dummy or other.state == Dummy.State.LIMP and other.is_in_pieces:
+		if other == dummy or other.state == Dummy.State.LIMP and other.is_in_pieces or _level.spares(dummy, other):
 			continue
 		var gap := (Aiming.middle_of(other) if other.kart else other.torso.global_position) - from
 		var straight := gap.normalized().dot(way)
@@ -1399,7 +1418,7 @@ func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: f
 func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var gap := other.torso.global_position - from
-		if other == dummy or gap.length() > BLAST_RANGE or gap.length() > 0.8 and gap.normalized().dot(way) < BLAST_AIM:
+		if other == dummy or gap.length() > BLAST_RANGE or gap.length() > 0.8 and gap.normalized().dot(way) < BLAST_AIM or _level.spares(dummy, other):
 			continue
 		var near := 1.0 - gap.length() / BLAST_RANGE
 		if other.blocks(way):
@@ -1413,6 +1432,7 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 			other.wound(1.5 + 2.0 * near)
 			other.punched.emit(dummy)
 			get_tree().call_group("feats", "judge", dummy, other, was_limp, other.is_in_pieces)
+			_level.shot_down(dummy, other)
 			get_tree().call_group("crowd", "see_punch", dummy, other)
 	for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):
 		var gap := prop.global_position - from
@@ -1570,6 +1590,8 @@ func _land_shot(shot: Shot, what: Node) -> void:
 		return
 	if what is AnimatableBody3D and what.get_parent() is Kart:
 		what = what.get_parent()
+	if _is_spared(by, what):
+		return
 	if what is Dummy and what.kart:
 		if shot.kind == Weapon.Shot.SLUG:
 			_snipe(shot, what, way)
@@ -1615,6 +1637,12 @@ func _land_shot(shot: Shot, what: Node) -> void:
 			if was_up and person.state == Dummy.State.LIMP:
 				person.wound(2.0)
 				_blame(by, person)
+
+
+## Friends are bulletproof, and so is what they drive.
+func _is_spared(by: Dummy, what: Node) -> bool:
+	var victim: Dummy = what.driver if what is Kart else what if what is Dummy else what.owner if what.owner is Dummy else null
+	return victim != null and _level.spares(by, victim)
 
 
 ## Bullets only sting, but they add up.

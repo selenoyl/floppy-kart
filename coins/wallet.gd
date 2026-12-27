@@ -46,7 +46,7 @@ static func save() -> void:
 	file.set_value("wallet", "coins", coins)
 	file.set_value("wallet", "look", look)
 	file.set_value("wallet", "owned", owned.keys())
-	if file.save(FILE) == OK:
+	if Watchdog.save(file, FILE) == OK:
 		_is_changed = false
 
 

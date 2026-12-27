@@ -42,6 +42,18 @@ func _test_draw(tracks: GDScript, rules: GDScript, settings: GDScript) -> int:
 		for which: int in offers:
 			all_fit = all_fit and offers[which] in rules.for_map(which) and offers[which] != 3 and offers[which] not in seen
 			seen.append(offers[which])
+	var fits := true
+	var seen_ever := {}
+	for i in 200:
+		var some: Array = tracks.some_after(2, func(_which: int) -> bool: return true)
+		fits = fits and some.size() == 6 and some[5] == tracks.BREAK_ROOM and 2 not in some and tracks.STUNTS not in some
+		for which: int in some:
+			seen_ever[which] = true
+	var early: Array = tracks.some_after(0, func(which: int) -> bool: return which in [0, 1, tracks.BREAK_ROOM])
+	print("  %s six maps to pick from, with the Break Room and not the last one" % ("ok  " if fits else "FAIL"))
+	print("  %s every other one comes up sometimes" % ("ok  " if seen_ever.size() == maps.size() - 1 else "FAIL"))
+	print("  %s early on, what is open is there  %s" % ["ok  " if 0 in early and 1 in early and early.size() == 6 else "FAIL", early])
+	failures += int(not fits) + int(seen_ever.size() != maps.size() - 1) + int(not (0 in early and 1 in early))
 	var goes_with := true
 	for which: int in range(Tracks.SOCCER):
 		var wanted := 0

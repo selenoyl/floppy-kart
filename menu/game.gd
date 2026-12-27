@@ -223,7 +223,8 @@ func _choose_next() -> void:
 		return
 	Watchdog.place = "picking the next map"
 	_put_away_controls()
-	_next.offers = HouseRule.draw(Tracks.after_a_race().filter(Tracks.is_open), _last_rule)
+	_next.choices = Tracks.some_after(_last_level, Tracks.is_open)
+	_next.offers = HouseRule.draw(_next.choices.filter(Tracks.is_open), _last_rule)
 	# From training it's on to the first race.
 	_next.open(Tracks.BREAK_ROOM if _last_level == Tracks.TRAINING else _last_level, _level)
 
@@ -233,7 +234,7 @@ func _switch_rules() -> void:
 	if online.is_online():
 		online.switch_rules()
 	else:
-		_next.offers = HouseRule.draw(Tracks.after_a_race().filter(Tracks.is_open), _last_rule)
+		_next.offers = HouseRule.draw(_next.choices.filter(Tracks.is_open), _last_rule)
 	_next.refresh()
 
 
@@ -425,7 +426,7 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 	if _level is RaceTrack:
 		_level.rule = _last_rule
 		_level.cup = null if with_others else _cup
-	if _level is SoccerArena:
+	if _level is SoccerArena or _level is IslandBattle:
 		_level.rule = _last_rule
 	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)

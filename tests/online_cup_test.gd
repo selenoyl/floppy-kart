@@ -27,6 +27,7 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 	race.start_in(0.3)
 	await _until(func() -> bool: return online.is_voting, 5.0)
 	online.offers = {0: ICE}
+	online.choices.assign([0, 1, 2, 3, 4, Tracks.BREAK_ROOM])
 	online._share_votes()
 	await _until(func() -> bool: return "Black ice" in _link.notes.get("badge", ""), 5.0)
 	_check("the guest sees the rule on the card", "Black ice" in _link.notes.get("badge", ""), str(_link.notes.get("badge", "")))
@@ -78,8 +79,8 @@ func _end_race(first: int, race_number: int) -> void:
 	for racer: Object in race.racers:
 		racer.finished_at = 1.0 if racer.id == first else 2.0 if racer.id > 0 else 3.0 + racer.slot
 	await _until(func() -> bool: return race.phase == RESULTS, 5.0)
-	race.start_in(1.0)
-	await _until(func() -> bool: return _game._level == null or _game._standings.visible, 5.0)
+	race.start_in(4.0 if race_number == 0 else 1.0)
+	await _until(func() -> bool: return _game._level == null or _game._standings.visible, 9.0)
 	await _wait(1.0)
 
 

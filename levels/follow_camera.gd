@@ -36,7 +36,7 @@ const SHAKE_REACH := 45.0
 @export var boost_distance := 1.1
 
 ## Something drivers want to keep an eye on, if there is such a thing here. The
-## view then goes behind the kart as seen from that.
+## view then turns towards it a bit.
 var watched: Node3D
 static var keeps_watching := true
 ## Set where karts drive up walls that can't be seen from behind: the closest
@@ -52,8 +52,20 @@ const WALL_SECONDS := 0.45
 const WALL_GLANCE := 4.0
 const WATCH_FROM := 5.0
 const WATCH_SPEED := 5.0
+## Never further to the side than this, or drivers can't see where they go. When
+## it is behind them, the view stays straight.
+const MOST_ASIDE := 0.5
+const LETS_GO_FROM := 1.5
+const LETS_GO_TO := 2.4
+
+## Out of the dummy's own eyes, where the level has that. Only on foot: falling
+## over is better seen from outside.
+static var uses_eyes := true
+const EYES := Vector3(0.0, 0.26, -0.14)
 
 var yaw := 0.0
+## Where the kart points, the last time that could be told.
+var _heading := 0.0
 var _watching := 0.0
 ## 1 while up a wall.
 var _on_wall := 0.0
@@ -113,6 +125,29 @@ func shake(where: Vector3, amount: float) -> void:
 	_shake = maxf(_shake, amount * clampf(1.0 - global_position.distance_to(where) / SHAKE_REACH, 0.0, 1.0))
 
 
+func _has_eyes() -> bool:
+	return owner is Level and owner.has_first_person
+
+
+func is_first_person() -> bool:
+	return uses_eyes and _has_eyes() and target.kart == null and target.state in [Dummy.State.ON_FOOT, Dummy.State.GETTING_UP]
+
+
+## Which way to shoot to hit what is in the middle of the screen. Shots know
+## nothing of the eyes, and look over the shoulder. See Aiming.
+func way_of_aim() -> Vector3:
+	var straight := -global_basis.z
+	if not is_first_person():
+		return straight
+	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + straight * Aiming.FAR, Dummy.WORLD | Dummy.KARTS | Dummy.KART_SHELLS | Dummy.PEOPLE | Dummy.PARTS)
+	ray.exclude = Aiming.bodies(target)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var end: Vector3 = hit.position if hit else ray.to
+	if end.distance_to(global_position) < 3.0:
+		return straight
+	return (end - Aiming.eye(target)).normalized()
+
+
 ## Whether shots go to the middle of the screen.
 func is_armed() -> bool:
 	if target.kart:
@@ -133,6 +168,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("watch_ball") and watched:
 		keeps_watching = not keeps_watching
+	elif event.is_action_pressed("watch_ball") and _has_eyes():
+		uses_eyes = not uses_eyes
 
 
 ## Gently at first, and slower down the sights, for aiming.
@@ -159,13 +196,18 @@ func _process(delta: float) -> void:
 	var offset: Vector3
 	var look_ahead := Vector3.ZERO
 	if target.kart:
+		target.shows_head = true
 		var forward := -target.kart.get_global_transform_interpolated().basis.z
 		# Pointing straight up or down has no heading, so keep the last one.
 		if watched:
 			_watch(delta)
 		if _watching > 0.5:
 			var gap := _watched_at - _target_point()
-			yaw = lerp_angle(yaw, atan2(-gap.x, -gap.z), 1.0 - exp(-WATCH_SPEED * delta))
+			if Vector2(forward.x, forward.z).length() > 0.2:
+				_heading = atan2(-forward.x, -forward.z)
+			var aside := angle_difference(_heading, atan2(-gap.x, -gap.z))
+			var share := 1.0 - smoothstep(LETS_GO_FROM, LETS_GO_TO, absf(aside))
+			yaw = lerp_angle(yaw, _heading + clampf(aside, -MOST_ASIDE, MOST_ASIDE) * share, 1.0 - exp(-WATCH_SPEED * delta))
 		elif Vector2(forward.x, forward.z).length() > 0.2:
 			yaw = lerp_angle(yaw, atan2(-forward.x, -forward.z), weight)
 		var heading := _roll_with(target.kart, Basis(Vector3.UP, yaw), delta)
@@ -217,6 +259,10 @@ func _process(delta: float) -> void:
 		_lean = move_toward(_lean, 1.0 if is_shooting else 0.0, delta / LEAN_SECONDS)
 		var lean := smoothstep(0.0, 1.0, _lean)
 		_walk_focus = _walk_focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
+		if is_first_person():
+			_look_out_of_eyes(delta)
+			return
+		target.shows_head = true
 		_focus = _walk_focus.lerp(_leans_to, lean)
 		var pitch := lerpf(_pitch, minf(_pitch, POOL_PITCH), lean)
 		offset = Basis.from_euler(Vector3(pitch, yaw, 0)) * Vector3(0, 0, foot_distance * lerpf(1.0, 0.8, lean))
@@ -236,6 +282,20 @@ func _process(delta: float) -> void:
 		place = place.lerp(behind, smoothstep(0.0, 1.0, _on_wall))
 	global_position = place
 	look_at(_focus + look_ahead, _up)
+	if _blend < 1.0:
+		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
+		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
+	_shake_about(delta)
+
+
+func _look_out_of_eyes(delta: float) -> void:
+	target.shows_head = _blend < 0.8
+	var close := smoothstep(0.0, 1.0, _zoom)
+	var eyes := _walk_focus + Basis(Vector3.UP, yaw) * EYES
+	global_transform = Transform3D(Basis.from_euler(Vector3(_pitch, yaw, 0.0)), eyes)
+	_focus = _walk_focus
+	_base_fov = lerpf(_base_fov, normal_fov + 6.0, 1.0 - exp(-follow_speed * delta))
+	fov = lerpf(_base_fov, Weapon.ZOOMED_FOV.get(target.item, _base_fov), close)
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
@@ -308,7 +368,7 @@ func _look(turn: Vector2) -> void:
 		_aside = Vector2(wrapf(_aside.x + turn.x, -PI, PI), clampf(_aside.y + turn.y, -0.5, 0.65))
 	if target.kart == null:
 		yaw = wrapf(yaw + turn.x, -PI, PI)
-		_pitch = clampf(_pitch + turn.y, -1.2, 1.1 if is_armed() else 0.6)
+		_pitch = clampf(_pitch + turn.y, -1.4 if is_first_person() else -1.2, 1.1 if is_armed() or is_first_person() else 0.6)
 
 
 func _target_point() -> Vector3:

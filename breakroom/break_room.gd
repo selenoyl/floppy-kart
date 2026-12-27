@@ -51,7 +51,7 @@ var _was_down := {}
 
 ## As Tracks numbers them.
 @onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/MineTrack,
-		$Doors/SpaceTrack, $Doors/HouseTrack, $Doors/TreeTrack, $Doors/HighwayTrack, $Doors/SoccerArena, $Doors/StuntBowl]
+		$Doors/SpaceTrack, $Doors/HouseTrack, $Doors/TreeTrack, $Doors/HighwayTrack, $Doors/SoccerArena, $Doors/IslandBattle, $Doors/StuntBowl]
 @onready var _sign: Label3D = $Incidents/Count
 
 

@@ -6,7 +6,7 @@ extends CanvasLayer
 enum Kind { GRAVITY, FLOOR, BALLS, STAMPEDE, OWN }
 
 const SECONDS := 9.0
-const NAMES: Array[String] = ["GRAVITY: OFF", "FLOOR TEST RUNNING", "BALL MACHINE MALFUNCTION", "CHICKEN STAMPEDE"]
+const NAMES: Array[String] = ["LOW GRAVITY", "FLOOR TEST RUNNING", "BALL MACHINE MALFUNCTION", "CHICKEN STAMPEDE"]
 ## The name and the red light don't need to stay for a long one.
 const SHOWN_SECONDS := 7.0
 const SECONDS_BETWEEN_SIRENS := 14.0

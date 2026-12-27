@@ -42,6 +42,8 @@ const ALL := [
 	["ore", "Get thrown by the ore launcher twice", "ore_launches", 2, 50, Tracks.SPACE, false],
 	["bed", "Bounce off the bed twice", "bed_bounces", 2, 50, Tracks.HOUSE, false],
 	["goals", "Score 2 goals in the Dummy Dome", "goals", 2, 50, Tracks.SOCCER, false],
+	["flag", "Bring home a flag on Crash Island", "flag_captures", 1, 60, Tracks.ISLAND, false],
+	["island", "Take out 8 enemies on Crash Island", "island_hits", 8, 50, Tracks.ISLAND, false],
 	["fling", "Get flung by the giant branch", "flings", 1, 50, Tracks.TREE, false],
 	["close", "Squeeze past traffic 5 times on Rush Hour", "close_calls", 5, 50, Tracks.HIGHWAY, false],
 ]
@@ -124,5 +126,5 @@ static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("dares", "day", day)
 	file.set_value("dares", "progress", progress)
-	if file.save(FILE) == OK:
+	if Watchdog.save(file, FILE) == OK:
 		_is_changed = false
