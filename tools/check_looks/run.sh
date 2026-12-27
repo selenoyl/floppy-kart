@@ -5,3 +5,5 @@ cd "$(dirname "$0")/../.."; G=$1; export OUT=$2 OMP_NUM_THREADS=1; shift 2
 maps=("$@"); [ $# = 0 ] && maps=(levels/lab_track golf/golf_track west/west_track army/army_track mine/mine_track space/space_track house/house_track treehouse/treehouse_track highway/highway_track soccer/soccer_arena stunts/stunt_bowl breakroom/break_room training/training)
 printf '%s\n' "${maps[@]}" | xargs -P4 -n1 sh -c 'n=$(basename $1); timeout 58 '"$G"' --headless --path . -s tools/check_looks/dump.gd -- res://$1.tscn > $OUT/tris/$n.log 2>&1; timeout 58 python3 tools/check_looks/check.py $OUT/tris $n > $OUT/tris/$n.txt 2>&1; true' _
 for m in "${maps[@]}"; do cat "$OUT/tris/$(basename $m).txt"; done
+# Writing that is buried, sticks out or is flat on something round.
+timeout 100 "$G" --headless --path . -s tests/round_text_check.gd -- $(printf 'res://%s.tscn ' "${maps[@]}") 2>/dev/null | grep "CURVED\|STICKSOUT\|FLOATS"; true

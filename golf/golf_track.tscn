@@ -1879,15 +1879,15 @@ radius = 6.8
 shader = ExtResource("e39")
 shader_parameter/words = ExtResource("e40")
 shader_parameter/paint = Color(0.95, 0.93, 0.84, 1)
-shader_parameter/radius = 6.275
+shader_parameter/radius = 6.470000000000001
 shader_parameter/size = Vector2(13, 3.0365)
 shader_parameter/turn = 0.0
 shader_parameter/is_on_both_sides = true
 
 [sub_resource type="CylinderMesh" id="s318"]
 material = SubResource("s317")
-top_radius = 6.6
-bottom_radius = 5.95
+top_radius = 6.79
+bottom_radius = 6.15
 height = 6.0
 radial_segments = 28
 rings = 1
@@ -1934,15 +1934,15 @@ radius = 6.8
 shader = ExtResource("e41")
 shader_parameter/words = ExtResource("e42")
 shader_parameter/paint = Color(0.95, 0.93, 0.84, 1)
-shader_parameter/radius = 6.275
+shader_parameter/radius = 6.470000000000001
 shader_parameter/size = Vector2(13, 3.0365)
 shader_parameter/turn = 0.0
 shader_parameter/is_on_both_sides = true
 
 [sub_resource type="CylinderMesh" id="s325"]
 material = SubResource("s324")
-top_radius = 6.6
-bottom_radius = 5.95
+top_radius = 6.79
+bottom_radius = 6.15
 height = 6.0
 radial_segments = 28
 rings = 1

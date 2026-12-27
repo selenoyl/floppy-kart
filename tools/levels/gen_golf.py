@@ -220,7 +220,7 @@ def wrap(n,file,r1,r2,h,wide,at,par,c='Color(0.95, 0.93, 0.84, 1)',turn=0.0,both
     q_.n(n,'MeshInstance3D',par,transform=at,cast_shadow=0,mesh=q_.r('CylinderMesh',material=m,top_radius=float(r1),bottom_radius=float(r2),height=float(h),radial_segments=28,rings=1,cap_top='false',cap_bottom='false'))
 def cup(i,x,z): # a paper cup of soda
     g=f'Soda{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=rnd.uniform(0,360))); g='Clutter/'+g; look('Cup',cylm(7,5.2,17,s.mat((.93,.93,.9),0,.7),28),T(0,8.5,0),g); look('Band',cylm(6.74,6.1,6,red,28),T(0,9.4,0),g); look('Lid',cylm(7.2,7.4,1.1,s.mat((.97,.97,.97),0,.3),28),T(0,17.4,0),g); look('Straw',cylm(.6,.6,16,red,10),T(1.5,24,0,rz=-14),g); solid_cyl(g,(0,9,0),6.8,18)
-    wrap('Label','golf/oil_cola',6.6,5.95,6,13,T(0,9.4,0),g,both=True)
+    wrap('Label','golf/oil_cola',6.79,6.15,6,13,T(0,9.4,0),g,both=True)
 def card(i,x,z,ry): # a score card and a stubby pencil
     g=f'Card{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=ry)); g='Clutter/'+g; block('Paper',(24,.5,15),(0,.25,0),s.mat((.96,.95,.88),0,.9),parent=g); text('Scores','SCORE CARD\\nME   ||||  ||||  |||\\nYOU  ||||  ||||  ||||  ||||\\nGRANDMA   3',T(0,.53,0,rx=-90),120,g,'Color(0.12, 0.16, 0.3, 1)',px=.018)
     s.n('Pencil','Node3D',g,transform=T(4,1.42,9.6,rz=90,ry=14)); look('Wood',cylm(1.1,1.1,17,s.mat((.98,.72,.1),0,.5),6),T(0,0,0),g+'/Pencil'); look('Tip',cylm(.15,1.1,3,s.mat((.88,.7,.5)),6),T(0,10,0),g+'/Pencil'); solid=s.n('Body','StaticBody3D',g+'/Pencil'); s.n('Shape','CollisionShape3D',g+'/Pencil/Body',shape=s.r('CylinderShape3D',height=20.0,radius=1.1))
