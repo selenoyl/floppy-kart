@@ -11,7 +11,7 @@ const SECONDS_BETWEEN_SAVES := 30.0
 const BIG := 20
 const ROCKET_SECONDS := 0.5
 const THEFT_SECONDS := 1.5
-const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks", "shot_down", "sniped", "long_shots", "flattened", "shaken", "blackjack_wins", "blackjacks", "dealers", "putts", "aces", "golf_rounds", "golfers", "shafts", "ore_carts", "stamped", "drilled", "lasered", "bed_bounces", "toasted", "vacuumed", "pawed"]
+const ONLY_HOST_KNOWS: Array[String] = ["punches", "knockouts", "blowups", "launches", "zeros", "kart_balls", "balls_sunk", "pool_wins", "holes", "swats", "fores", "splashes", "bridges", "bridge_blasts", "giant_leaps", "trains", "saloons", "golden_sprees", "overboards", "poker_wins", "poker_straights", "poker_stacks", "shot_down", "sniped", "long_shots", "flattened", "shaken", "blackjack_wins", "blackjacks", "dealers", "putts", "aces", "golf_rounds", "golfers", "shafts", "ore_carts", "stamped", "drilled", "lasered", "bed_bounces", "toasted", "vacuumed", "pawed", "flings", "hives", "owls", "tree_falls"]
 
 var _level: Level
 var _me: Dummy
@@ -213,6 +213,8 @@ func _watch_race() -> void:
 		Feats.add("space_races")
 	elif _level.has_node("Vacuum"):
 		Feats.add("house_races")
+	elif _level.has_node("Catapult"):
+		Feats.add("tree_races")
 	Feats.add("races")
 	for track in Tracks.TO_PICK:
 		if Tracks.is_open(track) and not had >> track & 1:

@@ -60,6 +60,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_check("guest picks items up and sees everyone's", notes.items > 0 and notes.crates > 0 and notes.things > 0, "%d loose things at once" % notes.things)
 	_check("guest sees people beside the track", notes.crowd > 0, "%d at once" % notes.crowd)
 	print("  guest watched others after finishing: ", notes.watched)
+	print("  put back on the road: %d, driving %d of %d steps, old corrections on foot %d" % [notes.put_back, notes.driven, notes.steps, notes.on_foot])
 	_check("guest races smoothly", notes.roughest < 0.6, "roughest step %.3f m" % notes.roughest)
 	# Hits from items only reach the guest after a moment, so there are some.
 	_check("guest is rarely corrected", notes.corrections < 0.12, "off by over 1 m %.1f%% of the time" % (notes.corrections * 100.0))
@@ -70,7 +71,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 	var race: Node = _game._level.get_node("Race")
 	await _until(func() -> bool: return race.phase == RACING, 20.0)
-	var notes := {items = 0, crates = 0, things = 0, roughest = 0.0, host_roughest = 0.0, corrections = 0.0, watched = false, crowd = 0}
+	var notes := {items = 0, crates = 0, things = 0, roughest = 0.0, host_roughest = 0.0, corrections = 0.0, put_back = 0, driven = 0, on_foot = 0.0, watched = false, crowd = 0}
 	var last := [me.global_position, host.global_position]
 	var moves := [Vector3.ZERO, Vector3.ZERO]
 	var driving := [0, 0]
@@ -87,12 +88,22 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 		notes.crowd = maxi(notes.crowd, _game._level.crowd.people.filter(_game._level.crowd.is_awake).size())
 		if steps % 120 == 0:
 			_press("use_item")
-		notes.corrections += float(sync._kart_correction.length() > 1.0)
+		# On foot, the last one from the kart is still there and does nothing.
+		if me.state == DRIVING:
+			notes.corrections += float(sync._kart_correction.length() > 1.0)
+			notes.driven += 1
+		else:
+			notes.on_foot += float(sync._kart_correction.length() > 1.0)
 		var at := [me.global_position, host.global_position]
 		for i in 2:
 			var move: Vector3 = at[i] - last[i]
 			# Getting put back in a kart is a jump, and meant to be.
 			driving[i] = driving[i] + 1 if [me, host][i].state == DRIVING else 0
+			# So is getting put back after falling out of the world, which no
+			# kart could drive.
+			if move.length() > 20.0:
+				driving[i] = 0
+				notes.put_back += 1
 			if driving[i] > 30:
 				var key: String = ["roughest", "host_roughest"][i]
 				notes[key] = maxf(notes[key], move.distance_to(moves[i]))
@@ -101,7 +112,8 @@ func _guest_plays(me: Node, host: Node, sync: Node) -> void:
 			moves[i] = move
 			last[i] = at[i]
 	_stop()
-	notes.corrections /= steps
+	notes.corrections /= maxi(notes.driven, 1)
+	notes.steps = steps
 	notes.times = {}
 	notes.order = []
 	for racer in race.racers:

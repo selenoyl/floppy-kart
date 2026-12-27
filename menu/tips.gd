@@ -63,6 +63,7 @@ const ALL: Array[String] = [
 	"No dummies were harmed. They were extremely harmed. They're fine.",
 	"Aim for the hay bales. There are no hay bales.",
 	"Remember: the ground always wins.",
+	"If you fall out of the tree, enjoy the view.",
 	"You miss 100% of the pedestrians you don't aim for.",
 ]
 
