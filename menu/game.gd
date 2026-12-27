@@ -240,6 +240,9 @@ func _show_vote() -> void:
 
 
 func _put_away_controls() -> void:
+	var replay: Replay = _level.get_node_or_null("Replay")
+	if replay:
+		replay.stop()
 	_pause.hide()
 	_level.set_listening(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

@@ -56,6 +56,8 @@ var _taken_over: Race.Racer
 var _taken_kart: Kart
 var _prop_starts := {}
 var _has_won_prize := false
+var _recorder: ReplayRecorder
+var _has_shown_replay := false
 
 ## Whether everyone has moved on from the results.
 var _has_gone_on := false
@@ -99,6 +101,12 @@ func _ready() -> void:
 	ghosts.name = "GhostStart"
 	ghosts.race = _race
 	add_child(ghosts)
+	if ReplayRecorder.is_wanted and not is_show:
+		_recorder = ReplayRecorder.new()
+		_recorder.track = self
+		_recorder.race = _race
+		add_child(_recorder)
+		_race.changed.connect(_show_replay)
 	if rule != HouseRule.Kind.NONE:
 		var keeper := RuleKeeper.new()
 		keeper.name = "RuleKeeper"
@@ -172,6 +180,21 @@ func _give_prize() -> void:
 		if racer:
 			_has_won_prize = true
 			coins.win(PRIZES[racer.place - 1] if racer.place <= PRIZES.size() else LAST_PRIZE)
+
+
+## The hardest hit once more, before the results.
+func _show_replay() -> void:
+	if _race.phase != Race.Phase.RESULTS:
+		_has_shown_replay = false
+	elif not _has_shown_replay:
+		_has_shown_replay = true
+		var clip := _recorder.finish()
+		if clip and _input.is_listening:
+			var replay := Replay.new()
+			replay.name = "Replay"
+			replay.track = self
+			replay.clip = clip
+			add_child(replay)
 
 
 func make_room(slot: int) -> void:
@@ -348,7 +371,7 @@ func _go_on() -> void:
 
 func _on_race_changed() -> void:
 	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0 and not _has_gone_on:
-		_race.start_in(SECONDS_BETWEEN_RACES)
+		_race.start_in(SECONDS_BETWEEN_RACES + (Replay.seconds(_recorder.best) if _recorder else 0.0))
 
 
 ## Adds the chosen number of robots, or as many as fit.
