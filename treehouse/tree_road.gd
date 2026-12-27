@@ -83,7 +83,8 @@ func _curl_at(distance: float) -> float:
 func _corner(slice: int, point: Vector2) -> Vector3:
 	var corner := super(slice, point)
 	var out := absf(point.x) - half_width - KERB_WIDTH
-	if out > 0.0:
+	# Not the bottom, which goes straight across.
+	if out > 0.0 and point.y > -0.1:
 		corner += _slices[slice].basis.y * minf(out / sidewalk_width, 1.0) * CURL * _curl_at(_distances[slice] if slice < _slices.size() - 1 else 0.0)
 	return corner
 

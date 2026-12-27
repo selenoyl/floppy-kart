@@ -118,7 +118,7 @@ func _build_floor() -> void:
 		var along := (i + 0.5) * _length / count
 		var place := road.place_on(_from + along) * Transform3D(Basis(Vector3.UP, luck.randf_range(-0.02, 0.02)), Vector3(luck.randf_range(-0.25, 0.25), -0.14, 0.0))
 		var shade := luck.randf_range(0.75, 1.1)
-		var color := Color(0.62, 0.42, 0.25) * shade
+		var color := Color(0.62, 0.5, 0.38) * shade
 		# Now and then they ran out of planks.
 		if i % 13 == 6:
 			color = [Color(0.95, 0.72, 0.1), Color(0.75, 0.2, 0.13), Color(0.55, 0.62, 0.68)][luck.randi() % 3]

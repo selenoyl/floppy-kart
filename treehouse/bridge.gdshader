@@ -17,7 +17,7 @@ void vertex() {
 void fragment() {
 	float grain = texture(specks, UV * vec2(0.012, 0.35)).r;
 	float fine = texture(specks, UV * vec2(0.05, 1.7)).r;
-	ALBEDO = COLOR.rgb * COLOR.rgb * (0.75 + 0.4 * grain + 0.25 * fine);
+	ALBEDO = pow(COLOR.rgb, vec3(1.45)) * (0.75 + 0.4 * grain + 0.25 * fine);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
 }

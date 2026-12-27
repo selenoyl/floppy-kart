@@ -3,10 +3,10 @@ extends Node3D
 ## The forest far below, and the hills behind it.
 
 const SPACING := 25.0
-const REACH := 470.0
+const REACH := 430.0
 const SLICES := 10
 const FLOOR := -16.0
-const HILLS_AT := 640.0
+const HILLS_AT := 445.0
 const HILL_STEPS := 90
 
 @export var material: Material

@@ -8,7 +8,7 @@ const SIDES := 72
 const HEIGHTS: Array[float] = [-30.0, -14.0, 0.0, 14.0, 28.0, 42.0, 55.0, 67.0, 78.0, 88.0, 0.0, 0.0, 122.0, 134.0, 148.0, 162.0, 178.0, 194.0, 212.0, 232.0]
 const HOLE_BOTTOM_RING := 10
 const HOLE_BELOW := 4.5
-const HOLE_ABOVE := 16.0
+const HOLE_ABOVE := 12.0
 ## Sides of the trunk left out, on either side of the middle of a hole.
 const HOLE_SIDES := 3
 const LIP_SIDES := 20
@@ -75,7 +75,7 @@ func _add_bark(heights: Array[float]) -> void:
 			if i == HOLE_BOTTOM_RING and beside < HOLE_SIDES * 2:
 				continue
 			var a := i * row + j
-			for corner: int in [a, a + row, a + 1, a + 1, a + row, a + row + 1]:
+			for corner: int in [a, a + 1, a + row, a + 1, a + row + 1, a + row]:
 				tool.add_index(corner)
 	tool.generate_normals()
 	_finish(tool, bark)

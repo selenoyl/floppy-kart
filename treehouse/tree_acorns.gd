@@ -160,7 +160,7 @@ func _bonk(number: int, at: Vector3, way: Vector3) -> void:
 			_hit[[number, kart]] = true
 			level.items.happen(Items.Event.BONK, at)
 			kart.dent(0.3)
-			level.items.shove(kart, way + Vector3.UP * LIFT - kart.linear_velocity * 0.4)
+			level.items.shove(kart, way * 0.6 + Vector3.UP * LIFT - kart.linear_velocity * 0.4)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.kart == null and dummy.torso.global_position.distance_to(at) < REACH and [number, dummy] not in _hit:
 			_hit[[number, dummy]] = true

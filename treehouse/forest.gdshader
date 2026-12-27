@@ -17,8 +17,8 @@ void vertex() {
 void fragment() {
 	float blobs = texture(specks, world.xz * 0.03 + world.y * 0.02).r;
 	float fine = texture(specks, world.xz * 0.11).r;
-	vec3 color = mix(vec3(0.13, 0.24, 0.07), vec3(0.3, 0.4, 0.1), own);
-	color = mix(color, vec3(0.62, 0.42, 0.1), step(0.87, own));
+	vec3 color = mix(vec3(0.05, 0.19, 0.08), vec3(0.17, 0.36, 0.09), own);
+	color = mix(color, vec3(0.42, 0.42, 0.1), step(0.93, own));
 	color *= (0.35 + 0.65 * smoothstep(-0.5, 0.9, height)) * (0.55 + 0.6 * blobs + 0.4 * fine);
 	ALBEDO = color;
 	ROUGHNESS = 1.0;

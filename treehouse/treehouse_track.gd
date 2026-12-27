@@ -144,6 +144,10 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 				_rescue_dummy(who)
 			return
 	_last_on[who] = distance
+	if who is Kart and who.driver:
+		# Thrown out from here, perhaps.
+		_last_on[who.driver] = distance
+		_seen_at[who.driver] = at
 
 
 func _way_back(who: Node3D, otherwise: float) -> float:
