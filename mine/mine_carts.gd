@@ -177,7 +177,7 @@ static func cart_mesh() -> ArrayMesh:
 	_tub(tool, Vector2(1.08, 1.51), Vector2(1.08, 1.51), 1.55, 1.7, rust)
 	_tub(tool, Vector2(0.5, 1.3), Vector2(0.5, 1.3), 0.34, 0.52, rust)
 	for z: float in [-0.75, 0.75]:
-		_tub(tool, Vector2(0.98, 0.07), Vector2(0.98, 0.07), 0.26, 0.38, iron)
+		_tub(tool, Vector2(0.98, 0.07), Vector2(0.98, 0.07), 0.26, 0.38, iron, z)
 		for x: float in [-0.75, 0.75]:
 			_wheel(tool, Vector3(x, 0.32, z), 0.31, 0.14, rust.darkened(0.4))
 	# A heap of ore with something shiny in it.
@@ -206,16 +206,17 @@ static func _face(tool: SurfaceTool, corners: Array[Vector3], color: Color, shin
 
 
 ## A box that may be wider at the top. Half sizes, as x and z.
-static func _tub(tool: SurfaceTool, low: Vector2, high: Vector2, from: float, to: float, color: Color) -> void:
+static func _tub(tool: SurfaceTool, low: Vector2, high: Vector2, from: float, to: float, color: Color, z := 0.0) -> void:
 	var ring := func(half: Vector2, y: float) -> Array[Vector3]:
-		var corners: Array[Vector3] = [Vector3(-half.x, y, -half.y), Vector3(half.x, y, -half.y), Vector3(half.x, y, half.y), Vector3(-half.x, y, half.y)]
+		var corners: Array[Vector3] = [Vector3(-half.x, y, z - half.y), Vector3(half.x, y, z - half.y), Vector3(half.x, y, z + half.y), Vector3(-half.x, y, z + half.y)]
 		return corners
 	var a: Array[Vector3] = ring.call(low, from)
 	var b: Array[Vector3] = ring.call(high, to)
 	for i in 4:
 		var j := (i + 1) % 4
-		_face(tool, [a[j], a[i], b[i], b[j]], color.darkened(0.12 * (i % 2)))
-	_face(tool, [b[0], b[3], b[2], b[1]] as Array[Vector3], color.lightened(0.05))
+		_face(tool, [a[i], a[j], b[j], b[i]], color.darkened(0.12 * (i % 2)))
+	_face(tool, [b[0], b[1], b[2], b[3]] as Array[Vector3], color.lightened(0.05))
+	_face(tool, [a[3], a[2], a[1], a[0]] as Array[Vector3], color.darkened(0.3))
 
 
 static func _wheel(tool: SurfaceTool, at: Vector3, radius: float, thick: float, color: Color) -> void:
@@ -225,9 +226,13 @@ static func _wheel(tool: SurfaceTool, at: Vector3, radius: float, thick: float, 
 		var angle := TAU * i / 10.0 * -out
 		rim.append(at + Vector3(out * thick / 2.0, cos(angle) * radius, sin(angle) * radius))
 	_face(tool, rim, color)
+	var back := Vector3(-out * thick, 0.0, 0.0)
+	var inside: Array[Vector3] = []
+	for corner in rim:
+		inside.push_front(corner + back)
+	_face(tool, inside, color.darkened(0.3))
 	for i in 10:
 		var j := (i + 1) % 10
-		var back := Vector3(-out * thick, 0.0, 0.0)
 		_face(tool, [rim[j], rim[i], rim[i] + back, rim[j] + back], color.darkened(0.2))
 
 

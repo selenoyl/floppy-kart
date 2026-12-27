@@ -54,6 +54,10 @@ static func model(stats: KartStats) -> Node3D:
 		var wheel: Node3D = kart.get_node(corner + "/Visual").duplicate()
 		wheel.position = kart.get_node(corner).position + Vector3(0, -0.36, 0)
 		body.add_child(wheel)
+	for end: String in ["AxleFront", "AxleBack"]:
+		var axle: Node3D = kart.get_node(end).duplicate()
+		axle.position.y = kart.get_node("FrontLeft").position.y - 0.36
+		body.add_child(axle)
 	kart.free()
 	return body
 

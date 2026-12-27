@@ -102,6 +102,7 @@ for n,x,z in(('FrontLeft',-.62,-.68),('FrontRight',.62,-.68),('BackLeft',-.62,.6
     s.n(n,'RayCast3D',transform=T(x,.2,z),target_position=V(0,-.73,0))
     s.n('Visual','Node3D',n,transform=T(0,-.4,0))
     s.n('Tire','MeshInstance3D',n+'/Visual',transform=T(0,0,0,rz=90),mesh=tm); s.n('Hub','MeshInstance3D',n+'/Visual',mesh=hm)
+for n in('Front','Back'): s.n('Axle'+n,'MeshInstance3D',transform=T(0,-.2,-.68 if n=='Front' else .68),cast_shadow=0,visibility_range_end=45.0,mesh=s.e('ArrayMesh','res://karts/axle.res'))
 s.n('Shell','AnimatableBody3D',collision_layer=16,collision_mask=0,sync_to_physics='false',physics_material_override=pm)
 ws=s.r('CylinderShape3D',radius=.24,height=.2)
 for n,x,z in(('FrontLeft',-.62,-.68),('FrontRight',.62,-.68),('BackLeft',-.62,.68),('BackRight',.62,.68)): s.n('Wheel'+n,'CollisionShape3D','Shell',transform=T(x,-.13,z,rz=90),shape=ws)

@@ -2,16 +2,18 @@
 
 [ext_resource type="Script" path="res://karts/kart.gd" id="e0"]
 [ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e1"]
-[ext_resource type="Shader" path="res://levels/glow.gdshader" id="e2"]
-[ext_resource type="Script" path="res://karts/kart_sounds.gd" id="e3"]
-[ext_resource type="AudioStream" path="res://sounds/engine.wav" id="e4"]
-[ext_resource type="AudioStream" path="res://sounds/skid.wav" id="e5"]
-[ext_resource type="AudioStream" path="res://sounds/scrape.wav" id="e6"]
-[ext_resource type="AudioStream" path="res://sounds/treads.wav" id="e7"]
-[ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e8"]
-[ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e9"]
-[ext_resource type="Script" path="res://karts/kart_effects.gd" id="e10"]
-[ext_resource type="AudioStream" path="res://sounds/fixed.wav" id="e11"]
+[ext_resource type="ArrayMesh" path="res://karts/axle.res" id="e2"]
+[ext_resource type="ArrayMesh" path="res://karts/axle.res" id="e3"]
+[ext_resource type="Shader" path="res://levels/glow.gdshader" id="e4"]
+[ext_resource type="Script" path="res://karts/kart_sounds.gd" id="e5"]
+[ext_resource type="AudioStream" path="res://sounds/engine.wav" id="e6"]
+[ext_resource type="AudioStream" path="res://sounds/skid.wav" id="e7"]
+[ext_resource type="AudioStream" path="res://sounds/scrape.wav" id="e8"]
+[ext_resource type="AudioStream" path="res://sounds/treads.wav" id="e9"]
+[ext_resource type="AudioStream" path="res://sounds/boost.wav" id="e10"]
+[ext_resource type="AudioStream" path="res://sounds/crash.wav" id="e11"]
+[ext_resource type="Script" path="res://karts/kart_effects.gd" id="e12"]
+[ext_resource type="AudioStream" path="res://sounds/fixed.wav" id="e13"]
 
 [sub_resource type="PhysicsMaterial" id="s0"]
 friction = 0.3
@@ -67,7 +69,7 @@ offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 0.6, 0.3, 1, 0.5, 0.1, 0.05, 1)
 
 [sub_resource type="ShaderMaterial" id="s12"]
-shader = ExtResource("e2")
+shader = ExtResource("e4")
 shader_parameter/is_halo = true
 shader_parameter/strength = 1.4
 
@@ -274,6 +276,18 @@ mesh = SubResource("s4")
 [node name="Hub" type="MeshInstance3D" parent="BackRight/Visual"]
 mesh = SubResource("s5")
 
+[node name="AxleFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.68)
+cast_shadow = 0
+visibility_range_end = 45.0
+mesh = ExtResource("e2")
+
+[node name="AxleBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.68)
+cast_shadow = 0
+visibility_range_end = 45.0
+mesh = ExtResource("e3")
+
 [node name="Shell" type="AnimatableBody3D" parent="."]
 collision_layer = 16
 collision_mask = 0
@@ -341,46 +355,46 @@ cast_shadow = 0
 mesh = SubResource("s13")
 
 [node name="Sounds" type="Node3D" parent="."]
-script = ExtResource("e3")
+script = ExtResource("e5")
 
 [node name="Engine" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e4")
+stream = ExtResource("e6")
 
 [node name="Skid" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e5")
+stream = ExtResource("e7")
 
 [node name="Scrape" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e6")
+stream = ExtResource("e8")
 
 [node name="Treads" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e7")
+stream = ExtResource("e9")
 
 [node name="Boost" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = -3.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e8")
+stream = ExtResource("e10")
 
 [node name="Crash" type="AudioStreamPlayer3D" parent="Sounds"]
 volume_db = 0.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e9")
+stream = ExtResource("e11")
 
 [node name="Effects" type="Node3D" parent="."]
-script = ExtResource("e10")
+script = ExtResource("e12")
 
 [node name="Dust" type="CPUParticles3D" parent="Effects"]
 emitting = false
@@ -524,4 +538,4 @@ position = Vector3(0.341, 0.05, 1)
 volume_db = -4.0
 unit_size = 6.0
 max_distance = 60.0
-stream = ExtResource("e11")
+stream = ExtResource("e13")

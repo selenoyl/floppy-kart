@@ -228,6 +228,7 @@ var _slip_side := 1.0
 @onready var _halo: MeshInstance3D = $Halo
 @onready var _scrape_sparks: CPUParticles3D = $ScrapeSparks
 @onready var _wheels: Array[RayCast3D] = [$FrontLeft, $FrontRight, $BackLeft, $BackRight]
+@onready var _axles: Array[MeshInstance3D] = [$AxleFront, $AxleBack]
 
 
 func _ready() -> void:
@@ -423,6 +424,8 @@ func _apply_stats() -> void:
 	_barrel_at = barrel.position if barrel else Vector3.ZERO
 	for wheel in _wheels:
 		wheel.get_node("Visual").visible = not stats.has_treads
+	for axle in _axles:
+		axle.visible = not stats.has_treads
 	# People bump into the real shape of the kart. The kart itself drives on a
 	# simple box, which keeps the handling smooth.
 	_body_shapes = _body.find_children("Solid*", "CollisionShape3D")
@@ -975,3 +978,8 @@ func _move_wheel_visuals(delta: float) -> void:
 		var angle := steer * MAX_WHEEL_ANGLE if i < 2 else 0.0
 		visual.position.y = -drop
 		visual.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, _wheel_spin) * Basis.from_scale(Vector3.ONE * size)
+	for i in _axles.size():
+		var left: Vector3 = _wheels[i * 2].position + _wheels[i * 2].get_node("Visual").position
+		var right: Vector3 = _wheels[i * 2 + 1].position + _wheels[i * 2 + 1].get_node("Visual").position
+		var tilt := Basis(Vector3.BACK, atan2(right.y - left.y, right.x - left.x))
+		_axles[i].transform = Transform3D(tilt.scaled(Vector3.ONE * size), (left + right) / 2.0)
