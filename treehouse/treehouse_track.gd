@@ -162,7 +162,8 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 
 func _is_on_a_limb(who: Node3D) -> bool:
 	var speed: Vector3 = who.linear_velocity if who is Kart else (who as Dummy).torso.linear_velocity if (who as Dummy).state == Dummy.State.LIMP else Vector3.ZERO
-	if who not in _last_on or speed.length() > LYING_STILL or who.global_position.y > _road.place_on(_last_on[who]).origin.y - TOO_LOW:
+	var last: float = _last_on.get(who, _road.distance_along(who.global_position))
+	if speed.length() > LYING_STILL or who.global_position.y > _road.place_on(last).origin.y - TOO_LOW:
 		_low_for.erase(who)
 		return false
 	_low_for[who] = _low_for.get(who, 0.0) + float(STEPS_BETWEEN_LOOKS) / Engine.physics_ticks_per_second
