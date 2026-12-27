@@ -1,6 +1,7 @@
 class_name HousePaw
 extends HouseHazard
-## The cat under the sofa. First there are eyes, then there is a paw. Its z points at the road.
+## The cat under the sofa. It dozes, until its eyes open and a paw creeps out: then it swats at whoever passes.
+## Its z points at the road.
 
 const SECONDS := 5.0
 const OUT_AT := 2.0
@@ -10,12 +11,15 @@ const BACK_SECONDS := 0.6
 ## The eyes open this long before.
 const EYES_SECONDS := 1.5
 const TUCKED := -30.0
-const PEEKING := -25.0
+const PEEKING := -20.0
+const REACHING := 0.0
 const SWING := 0.42
 const REACH := 2.8
 const PUSH := 17.0
 const LIFT := 8.0
 const LENGTH := 28.0
+## Out of sight, the arm takes less room.
+const SHORTER := 0.45
 
 ## How far to either side it moves along between swats.
 @export var spread := 24.0
@@ -28,6 +32,13 @@ func _spot_of(turn: int) -> float:
 	return spread * sin(turn * 2.4)
 
 
+## Where it lies now. It crawls along to the next spot with its eyes closed.
+func _lies_at(time: float) -> float:
+	var turn := floori(time / SECONDS)
+	var since := fposmod(time, SECONDS) - OUT_AT
+	return lerpf(_spot_of(turn), _spot_of(turn + 1), smoothstep(OUT_SECONDS + SWEEP_SECONDS + BACK_SECONDS + 0.3, SECONDS - OUT_AT, since))
+
+
 func _way_of(turn: int) -> float:
 	return 1.0 if posmod(turn * 7, 5) < 2 else -1.0
 
@@ -37,21 +48,25 @@ func _pose_at(time: float) -> Vector2:
 	var since := fposmod(time, SECONDS) - OUT_AT
 	if since < 0.0:
 		var peek := smoothstep(-EYES_SECONDS, -EYES_SECONDS + 0.4, since)
-		return Vector2(lerpf(TUCKED, PEEKING, peek) + peek * 0.7 * sin(time * 9.0), -SWING)
+		return Vector2(lerpf(TUCKED, PEEKING, peek) + peek * 0.7 * sin(time * 9.0), 0.0)
 	var out := smoothstep(0.0, OUT_SECONDS, since) * smoothstep(OUT_SECONDS + SWEEP_SECONDS + BACK_SECONDS, OUT_SECONDS + SWEEP_SECONDS, since)
-	return Vector2(lerpf(PEEKING if since < OUT_SECONDS else TUCKED, 0.0, out), SWING * (2.0 * smoothstep(OUT_SECONDS, OUT_SECONDS + SWEEP_SECONDS, since) - 1.0))
+	# Reaches out a bit to one side, so that it can swing all the way to the other.
+	var swing := 2.0 * smoothstep(OUT_SECONDS, OUT_SECONDS + SWEEP_SECONDS, since) - 1.0
+	return Vector2(lerpf(PEEKING if since < OUT_SECONDS else TUCKED, REACHING, out), SWING * swing * out)
 
 
 func _pose(time: float) -> void:
 	var turn := floori(time / SECONDS)
 	var pose := _pose_at(time)
 	var since := fposmod(time, SECONDS) - OUT_AT
-	$Arm.position = Vector3(_spot_of(turn), $Arm.position.y, -2.0)
+	var x := _lies_at(time)
+	var short := lerpf(SHORTER, 1.0, clampf((pose.x - TUCKED) / (REACHING - TUCKED), 0.0, 1.0))
+	$Arm.position = Vector3(x, $Arm.position.y, -2.0)
 	$Arm.rotation.y = pose.y * _way_of(turn)
-	$Arm/Paw.position.z = pose.x
-	$Eyes.position.x = _spot_of(turn) + 6.0 * _way_of(turn)
-	var is_blinking := fposmod(time, 1.7) < 0.12
-	$Eyes.scale.y = 0.05 if is_blinking else clampf((since + EYES_SECONDS) * 4.0, 0.01, 1.0) * clampf((SECONDS - OUT_AT - since - 0.4) * 4.0, 0.01, 1.0)
+	$Arm/Paw.position.z = pose.x + LENGTH * (1.0 - short)
+	$Arm/Paw.scale.z = short
+	$Cat.position.x = x
+	$Cat/Eyes.scale.y = clampf((since + EYES_SECONDS) * 4.0, 0.03, 1.0) * clampf((OUT_SECONDS + SWEEP_SECONDS + BACK_SECONDS - since) * 4.0, 0.03, 1.0)
 	var is_out := since > 0.0 and since < SWEEP_SECONDS
 	if is_out and not _was_out:
 		$Swish.play()

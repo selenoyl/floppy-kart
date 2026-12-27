@@ -5,16 +5,17 @@ extends Node3D
 
 const PAW := preload("res://house/house_big_paw.tscn")
 const SECONDS := 14.0
-const SECONDS_EACH := 3.1
+const SECONDS_EACH := 4.2
 const FIRST_AT := 1.6
 const FOLLOWS_FOR := 1.1
-const HOLDS_FOR := 0.32
+## Long enough to brake or swerve once the shadow has stopped.
+const HOLDS_FOR := 0.8
 const DOWN_FOR := 0.45
 const UP_FOR := 0.5
 ## The shadow goes to where they will be by then.
-const LOOKS_AHEAD := 0.45
+const LOOKS_AHEAD := 0.8
 const FROM_HEIGHT := 48.0
-const REACH := 4.2
+const REACH := 3.0
 const HEADROOM := 40.0
 ## Under a bed or a table the paw comes from the side.
 const FROM_THE_SIDE := 1.35
@@ -116,8 +117,10 @@ func _show_paw(pounce: Pounce) -> void:
 	var arm: Node3D = pounce.paw.get_node("Arm")
 	pounce.paw.global_position = pounce.spot
 	var ready_share := clampf(pounce.time / FOLLOWS_FOR, 0.0, 1.0)
-	shadow.scale = Vector3.ONE * lerpf(0.3, 1.0, ready_share)
 	var since := pounce.time - FOLLOWS_FOR - HOLDS_FOR
+	# Throbs once it has stopped, which is the time to get away.
+	var throb := 0.14 * absf(sin((since + HOLDS_FOR) * 12.0)) if ready_share == 1.0 and since < 0.0 else 0.0
+	shadow.scale = Vector3.ONE * (lerpf(0.3, 1.0, ready_share) + throb)
 	# Hangs in the air first, then comes down all at once.
 	var height := lerpf(FROM_HEIGHT, FROM_HEIGHT * 0.45, ready_share)
 	if since > -0.12:

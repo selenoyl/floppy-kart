@@ -65,9 +65,21 @@ def paw(m,L,r_=2.1): # reaches from -z to the tip at z=L, toes ahead
     m.ball(r_*1.3,(0,0,L-2.4),WHITE,.95,KNIT,16,.8,1.05)
     for i in range(4): x=(i-1.5)*r_*.62; m.ball(r_*.5,(x,-.05,L-.6-abs(i-1.5)*.5),WHITE,.95,KNIT,12,.85,1.1); m.lathe([(.2,0),(.13,.5),(0,1.2)],(x,.15,L+.2-abs(i-1.5)*.5),(.95,.92,.85),.3,PLAIN,8,rx=100)
 s.n('Paw','Node3D','Hazards',script=hz('paw'),transform=T(sx,0,45),spread=24.0); s.n('Arm','Node3D','Hazards/Paw',transform=T(0,2.3,-2)); m=Mesh(); paw(m,28,1.75); look('Paw',m.resource(s,paint),T(0,0,-30),'Hazards/Paw/Arm')
+# The rest of it lies under the sofa, which starts at z=-1 and hangs at 5.1. Only the face looks out. The arm comes out at x=0.
+m=Mesh(); hx,hy,hz_=7.2,2.55,1.0
+m.ball(7.0,(4,2.5,-11),fur,.95,KNIT,20,.35,1.25); m.ball(2.5,(0,2.4,-4),fur,.95,KNIT,16,.98,1.2); m.tube([(4.5,2.4,-7),(6.4,2.45,-3),(hx,hy,0)],[2.3,2.3,2.1],fur,.95,KNIT,14)
+m.ball(4.0,(hx,hy,hz_),fur,.95,KNIT,22,.58,.8)
+for e in(-1,1):
+    m.ball(1.25,(hx+e*.95,hy-.95,hz_+2.75),WHITE,.95,KNIT,14,.72,.8)
+    m.lathe([(0,0),(1.25,0),(.75,1.2),(0,2.3)],(hx+e*2.5,hy+1.35,hz_-.1),fur,.95,KNIT,14,rz=-e*58); m.lathe([(0,0),(.75,0),(.42,.8),(0,1.45)],(hx+e*2.75,hy+1.4,hz_+.55),pad,.95,KNIT,10,rz=-e*58)
+    for i in range(3): m.tube([(hx+e*1.7,hy-.75-.15*i,hz_+3.2),(hx+e*4.9,hy-.35-.55*i,hz_+3.7)],[.06,.03],(.95,.93,.88),.5,PLAIN,5)
+m.ball(.42,(hx,hy-.35,hz_+3.55),pad,.4,PLAIN,10,.75,.7)
+for i in(-1,0,1): m.tube([(hx+i*.95,hy+2.2-.28*abs(i),hz_+.2),(hx+i*.8,hy+1.72-.2*abs(i),hz_+1.95)],[.24,.16],dk,.95,KNIT,6)
+m.tube([(12.2,1.1,-6),(12.5,1.05,1.0)],[1.15,1.05],fur,.95,KNIT,12); m.ball(1.4,(12.5,1.1,2.3),WHITE,.95,KNIT,14,.78,1.05)
+s.n('Cat','Node3D','Hazards/Paw'); look('Body',m.resource(s,paint),T(0,0,0),'Hazards/Paw/Cat')
 m=Mesh()
-for e in(-1,1): m.ball(1.25,(e*2.1,0,0),(.75,1,.3),.3,GLOW,16,.8,.4); m.ball(.75,(e*2.1,0,.35),(.02,.03,.02),.2,PLAIN,12,1.1,.5) if False else m.box((.42,1.7,.2),(e*2.1,0,.5),(.02,.03,.02),.3,r=.1)
-s.n('Eyes','Node3D','Hazards/Paw',transform=T(0,2.9,-7)); look('Pair',m.resource(s,paint),T(0,0,0),'Hazards/Paw/Eyes'); sound(s,'Swish','whoosh','Hazards/Paw',-2,70,10)
+for e in(-1,1): m.ball(1.0,(e*1.6,0,0),(.75,1,.3),.3,GLOW,16,.9,.8); m.box((.34,1.35,.2),(e*1.6,0,.75),(.02,.03,.02),.3,r=.08)
+s.n('Eyes','Node3D','Hazards/Paw/Cat',transform=T(hx,hy+.45,hz_+2.3)); look('Pair',m.resource(s,paint),T(0,0,0),'Hazards/Paw/Cat/Eyes'); sound(s,'Swish','whoosh','Hazards/Paw',-2,70,10)
 # marbles
 s.n('Marbles','Node3D','Hazards',script=hz('marbles'),top=K['sill']-34,bottom=K['climb1']+2,gone=K['climb1']-34); refs('road = NodePath("../../Road")','road'); s.n('Marbles','Node3D','Hazards/Marbles')
 for i in range(4):
