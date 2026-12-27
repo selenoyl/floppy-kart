@@ -5,6 +5,7 @@ extends Level
 
 signal race_over
 
+const TANK := preload("res://karts/stats/tank.tres")
 const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
 ## Races start by themselves once everyone from the lobby has loaded, or after
@@ -35,6 +36,9 @@ const COIN_HEIGHT := 0.9
 @export var has_robots := true
 @export var starts_by_itself := true
 
+## The twist of this race, if it has one. Set before adding the level.
+var rule: HouseRule.Kind = HouseRule.Kind.NONE
+
 ## Runs everything that moves by itself here, the same for everyone.
 var time := 0.0
 ## How far from the middle of the road spare karts wait, beyond the wall.
@@ -60,10 +64,12 @@ var _has_gone_on := false
 
 
 func _enter_tree() -> void:
+	if online:
+		rule = online.rule
 	for i in _grid_size():
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
-		kart.stats = garage[i % garage.size()]
+		kart.stats = TANK if rule == HouseRule.Kind.TANKS else garage[i % garage.size()]
 		$Karts.add_child(kart)
 		_karts.append(kart)
 
@@ -88,6 +94,13 @@ func _ready() -> void:
 	ghosts.name = "GhostStart"
 	ghosts.race = _race
 	add_child(ghosts)
+	if rule != HouseRule.Kind.NONE:
+		var keeper := RuleKeeper.new()
+		keeper.name = "RuleKeeper"
+		keeper.rule = rule
+		keeper.track = self
+		keeper.race = _race
+		add_child(keeper)
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -188,7 +201,7 @@ func place_share(dummy: Dummy) -> float:
 
 ## A kart left behind by someone else goes back to being homemade.
 func give_own_kart(dummy: Dummy) -> void:
-	if dummy.kart == null or not multiplayer.is_server() or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
+	if dummy.kart == null or not multiplayer.is_server() or rule == HouseRule.Kind.TANKS or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
 		return
 	var bought := Showroom.ridden(dummy.look)
 	if bought != Showroom.HOMEMADE:

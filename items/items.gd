@@ -278,6 +278,8 @@ func _run_crates(delta: float) -> void:
 			var taker := _who_touches(crate.global_position, CRATE_REACH, takers)
 			if taker:
 				taker.item = Item.draw(_level.place_share(taker)) if _level.crate_extras.is_empty() or randf() > EXTRAS_CHANCE else _level.crate_extras.pick_random()
+				if _level.only_item != Item.Kind.NONE:
+					taker.item = _level.only_item
 				crate.is_here = false
 				crate.away_left = ItemCrate.SECONDS_AWAY
 		else:
@@ -661,11 +663,22 @@ func _closest(karts: Array, to: Vector3, reach: float) -> Kart:
 
 
 func _glue(dummy: Dummy, pair: Array) -> void:
+	glue(dummy, pair[0], pair[1], GLUE_SECONDS)
+
+
+## Lets go of whatever this kart is glued to.
+func unglue(kart: Kart) -> void:
+	for rope: Rope in _ropes.duplicate():
+		if rope.other and kart in [rope.to, rope.other]:
+			_cut(rope)
+
+
+func glue(dummy: Dummy, one: Kart, other: Kart, seconds: float) -> void:
 	var rope := Rope.new()
 	rope.from = dummy
-	rope.to = pair[0]
-	rope.other = pair[1]
-	rope.left = GLUE_SECONDS
+	rope.to = one
+	rope.other = other
+	rope.left = seconds
 	_ropes.append(rope)
 	happen(Event.GLUED, (rope.to.global_position + rope.other.global_position) / 2.0 + Vector3.UP)
 

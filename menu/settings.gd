@@ -29,6 +29,8 @@ static var direct3d := false
 ## How many AI racers join in.
 static var robots := USUAL_ROBOTS
 static var laps := USUAL_LAPS
+## Whether maps can come with a house rule.
+static var house_rules := true
 ## Which scene was behind the start menu last.
 static var last_scene := -1
 ## Off in tests, so that they never change the player's own settings.
@@ -52,6 +54,7 @@ static func load_saved() -> void:
 	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
+	house_rules = bool(file.get_value("race", "house_rules", true))
 	laps = clampi(int(file.get_value("race", "laps", USUAL_LAPS)), 1, MOST_LAPS)
 
 
@@ -73,6 +76,7 @@ static func save() -> void:
 	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)
 	file.set_value("race", "laps", laps)
+	file.set_value("race", "house_rules", house_rules)
 	file.save(FILE)
 
 

@@ -141,6 +141,11 @@ var is_puppet := false:
 		gravity_scale = 0.0 if value else 1.0
 ## True while waiting for a race to start: the engine does nothing.
 var is_held := false
+## House rules change these: how fast it is, how well it holds the road and how
+## easily it falls apart, compared to usual.
+var pace := 1.0
+var grip_share := 1.0
+var frailty := 1.0
 var wheels_on_ground := 0
 ## Which wheels have come off, one bit each.
 var wheels_off := 0:
@@ -286,7 +291,7 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 func dent(amount: float) -> void:
 	if obeys_host or is_puppet:
 		return
-	dents += amount * (1.0 - Upgrades.TOUGHNESS * _upgrade(Upgrades.Kind.BUMPER))
+	dents += amount * frailty * (1.0 - Upgrades.TOUGHNESS * _upgrade(Upgrades.Kind.BUMPER))
 	if dents >= 1.0:
 		dents = 0.0
 		pop_wheel()
@@ -743,8 +748,8 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	if drift_side != 0:
 		speed = linear_velocity.slide(normal).length()
 	var engine := _upgrade(Upgrades.Kind.ENGINE)
-	var top_speed := stats.top_speed * (1.0 + Upgrades.TOP_SPEED * engine)
-	var acceleration := stats.acceleration * (1.0 + Upgrades.ACCELERATION * engine)
+	var top_speed := stats.top_speed * pace * (1.0 + Upgrades.TOP_SPEED * engine)
+	var acceleration := stats.acceleration * pace * (1.0 + Upgrades.ACCELERATION * engine)
 	var target := 0.0
 	var rate := stats.coasting if driver else stats.coasting * EMPTY_KART_DRAG
 	if _slip_left > 0.0:
@@ -782,7 +787,7 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 func _hold_sideways(normal: Vector3, traction: float) -> void:
 	var right := global_basis.x.slide(normal).normalized()
 	var slide := linear_velocity.dot(right)
-	var grip := stats.grip * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TIRES))
+	var grip := stats.grip * grip_share * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TIRES))
 	var push := clampf(-slide * SIDE_GRIP_RESPONSE, -grip, grip)
 	apply_force(right * push * mass * traction, _lean_point())
 
