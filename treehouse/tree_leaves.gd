@@ -4,7 +4,7 @@ extends Node3D
 ## are drawn as one.
 
 const CELL := 160.0
-const KINDS := 3
+const KINDS := 2
 
 ## Four numbers for each clump: where it is and its radius.
 @export var clumps: PackedFloat32Array

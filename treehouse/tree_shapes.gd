@@ -15,7 +15,9 @@ static func limb(points: PackedVector3Array, radii: PackedFloat32Array, sides :=
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var side := Vector3.ZERO
-	for i in rings + 1:
+	# One more ring at either end, with no width, closes it.
+	for ring in rings + 3:
+		var i := clampi(ring - 1, 0, rings)
 		var along := length * i / rings
 		var here := line.sample_baked(along, true)
 		var way := (line.sample_baked(minf(along + 0.5, length), true) - line.sample_baked(maxf(along - 0.5, 0.0), true)).normalized()
@@ -23,13 +25,13 @@ static func limb(points: PackedVector3Array, radii: PackedFloat32Array, sides :=
 			side = way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized()
 		side = side.slide(way).normalized()
 		var up := side.cross(way)
-		var radius := _radius_at(line, points, radii, here, along, length)
+		var radius := _radius_at(line, points, radii, here, along, length) if ring == i + 1 else 0.0
 		for j in sides + 1:
 			var angle := TAU * j / sides
 			var lump := 1.0 + rough * (sin(angle * 3.0 + number + along * 0.05) + 0.7 * sin(angle * 5.0 + number * 2.0 - along * 0.11))
 			tool.set_uv(Vector2(float(j) / sides * roundf(TAU * radii[0]), along))
 			tool.add_vertex(here + (side * cos(angle) + up * sin(angle)) * radius * lump)
-	_sew(tool, rings, sides)
+	_sew(tool, rings + 2, sides)
 	return tool.commit()
 
 
@@ -56,7 +58,7 @@ static func _sew(tool: SurfaceTool, rings: int, sides: int) -> void:
 
 ## A ball of big leaves around something dark, one metre in radius. Colors say
 ## how light each leaf is.
-static func clump(leaves: int, number: int, leaf_size := 0.5) -> ArrayMesh:
+static func clump(leaves: int, number: int, leaf_size := 0.6) -> ArrayMesh:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = number
 	var tool := SurfaceTool.new()

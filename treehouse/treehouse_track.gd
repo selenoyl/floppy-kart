@@ -136,6 +136,8 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 	var at := who.global_position
 	var was_put_here: bool = who not in _seen_at or at.distance_to(_seen_at[who] as Vector3) > TELEPORT
 	_seen_at[who] = at
+	if was_put_here:
+		_last_on.erase(who)
 	if _road.has_on_it(at):
 		_low_for.erase(who)
 	elif _is_on_a_limb(who):
@@ -144,7 +146,7 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 	if not is_down or not _road.has_on_it(at):
 		return
 	var distance := _road.distance_along(at)
-	if who in _last_on and not was_put_here:
+	if who in _last_on:
 		var before: float = _last_on[who]
 		var gap := absf(wrapf(distance - before, -_road.length / 2.0, _road.length / 2.0))
 		if gap > FURTHEST_CUT:
@@ -183,7 +185,7 @@ func _way_back(who: Node3D, otherwise: float) -> float:
 func _rescue_kart(kart: Kart) -> void:
 	var place := _road.place_on(_way_back(kart, _road.distance_along(kart.global_position)), 0.0, 1.4)
 	kart.place_at(place.origin, place.basis.get_euler().y)
-	_seen_at.erase(kart)
+	_seen_at[kart] = place.origin
 
 
 func _rescue_dummy(dummy: Dummy) -> void:
@@ -192,7 +194,7 @@ func _rescue_dummy(dummy: Dummy) -> void:
 		return
 	var place := _road.place_on(_way_back(dummy, _race.rescue_distance(dummy)), 0.0, 1.0)
 	dummy.place_at(place.origin, place.basis.get_euler().y)
-	_seen_at.erase(dummy)
+	_seen_at[dummy] = place.origin
 
 
 ## A puff of leaves far below for everyone who goes through the treetops.
