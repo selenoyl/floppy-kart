@@ -50,6 +50,7 @@ var code := ""
 ## Host only: whether friends outside this home can join, once that is known.
 var is_open_to_internet := false
 var doorway := Doorway.new()
+var voice := VoiceChat.new()
 ## Which level the host has chosen.
 var level := 0
 ## Which tracks the host has opened, as Tracks.open_ones() gives them.
@@ -105,6 +106,9 @@ var _next_call := 0.0
 
 func _ready() -> void:
 	add_child(doorway)
+	voice.name = "Voice"
+	voice.online = self
+	add_child(voice)
 	doorway.ready_for_friends.connect(_on_doorway_ready)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.connected_to_server.connect(_on_connected)

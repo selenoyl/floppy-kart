@@ -41,6 +41,7 @@ const ALL: Array[String] = [
 	"Red coins are worth 50.",
 	"Golf and pool: click to get in position, then hold, drag back and let go.",
 	"Press Q to drop what you're holding.",
+	"Hold V to talk to whoever is close by. Trash talk works best at bumper range.",
 	"Lose a fight by the edge and they may see you off. The track, that is.",
 	"Going limp on purpose doesn't cost you any coins.",
 	"Subject Zero does not move for karts. Go around.",

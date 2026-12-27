@@ -269,6 +269,7 @@ func _gather() -> void:
 	var effect := preload("res://items/effect.tscn").instantiate()
 	effect.set_script(null)
 	_things.add_child(effect)
+	_things.add_child(TalkingHead.new_mouth())
 	var stars := Dizzy.new_stars()
 	for star in stars:
 		_things.add_child(star)

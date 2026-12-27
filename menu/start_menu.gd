@@ -27,6 +27,10 @@ const CLOSED_TEXT := "Friends elsewhere may not get in, because your router didn
 var _join_code := ""
 ## Whether the carousel picks for the lobby rather than for a player alone.
 var _is_for_lobby := false
+## Whether the settings were opened from there.
+var _was_in_lobby := false
+var _lobby_settings := Button.new()
+var _online: Online
 var _last_picked := Tracks.LAB
 var _lobby_level := Tracks.LAB
 ## Where the host and players alone choose the house rule of the first race.
@@ -126,7 +130,12 @@ func _ready() -> void:
 	_dares.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_dares.offset_right = -24.0
 	_dares.offset_top = 24.0
-	_settings.closed.connect(open)
+	_settings.closed.connect(_leave_settings)
+	_lobby_settings.text = "Settings"
+	_lobby_settings.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_lobby_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lobby_settings.pressed.connect(_open_settings)
+	%BackToRoom.add_sibling(_lobby_settings)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
 	_credits.closed.connect(open)
@@ -174,11 +183,13 @@ func open_lobby(online: Online) -> void:
 
 ## The page over the Break Room, with the code and the race settings.
 func show_lobby_page(online: Online) -> void:
-	show()
+	_show_page(_lobby, "")
+	show_lobby(online)
 	(%StartRace if online.is_host() else %BackToRoom).grab_focus()
 
 
 func show_lobby(online: Online) -> void:
+	_online = online
 	var is_host := online.is_host()
 	_join_code = online.code
 	%LobbyCode.visible = is_host
@@ -321,8 +332,17 @@ func _change_laps(by: int) -> void:
 
 
 func _open_settings() -> void:
+	_was_in_lobby = _lobby.visible
 	_show_page(_settings, "")
 	_settings.open()
+
+
+func _leave_settings() -> void:
+	if _was_in_lobby:
+		show_lobby_page(_online)
+		_lobby_settings.grab_focus()
+	else:
+		open()
 
 
 func _open_controls() -> void:

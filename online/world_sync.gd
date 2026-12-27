@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 27
+const VERSION := 28
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -147,6 +147,7 @@ var _showing := -1.0
 
 
 func _ready() -> void:
+	add_to_group("world_sync")
 	# After everything has moved.
 	process_physics_priority = 100
 	get_tree().physics_frame.connect(_before_step)

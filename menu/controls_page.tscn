@@ -124,6 +124,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "X"
 
+[node name="CellTalk0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Talk to people nearby, online"
+
+[node name="CellTalk1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Hold V"
+
+[node name="CellTalk2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Hold LB"
+
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19

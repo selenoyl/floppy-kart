@@ -157,7 +157,9 @@ func _look(camera: Camera3D) -> void:
 			thing[3] = is_seen
 			RenderingServer.instance_set_visible(thing[0].get_instance(), is_seen and thing[0].is_visible_in_tree())
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		dummy.get_node("Parts").visible = _sees(dummy.torso.global_position, 1.4)
+		# Never the player, whom the camera follows: Godot says a hidden body is
+		# somewhere it is not.
+		dummy.get_node("Parts").visible = dummy == _level.player or _sees(dummy.torso.global_position, 1.4)
 	for prop: Node3D in get_tree().get_nodes_in_group("props"):
 		prop.visible = _sees(prop.global_position, 0.6)
 	for thing in _level.items.get_children():

@@ -6,6 +6,11 @@ signal closed
 ## The player has picked another name.
 signal username_changed
 
+var _voice := VoicePage.new()
+var _open_voice := Button.new()
+## What is on the page besides the voice chat.
+var _rows: Array[Control] = []
+
 @onready var _name: LineEdit = $Username/Box
 @onready var _mouse_speed: HSlider = $MouseSpeed/Slider
 @onready var _mouse_speed_value: Label = $MouseSpeed/Value
@@ -36,10 +41,27 @@ func _ready() -> void:
 	_direct3d.toggled.connect(Settings.use_direct3d)
 	_direct3d.visible = Settings.can_use_direct3d()
 	$Back.pressed.connect(_close)
+	_open_voice.text = "Voice chat"
+	_open_voice.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_open_voice.pressed.connect(_show_voice)
+	# On one row, or the page gets too tall.
+	var ways := HBoxContainer.new()
+	ways.add_theme_constant_override("separation", 12)
+	add_child(ways)
+	ways.add_child(_open_voice)
+	$Back.reparent(ways)
+	for button: Control in ways.get_children():
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows.assign(get_children())
+	_voice.hide()
+	_voice.closed.connect(_leave_voice)
+	add_child(_voice)
 
 
 func open() -> void:
 	show()
+	_show_rows(true)
+	_voice.hide()
 	_name.text = Settings.username
 	_mouse_speed.set_value_no_signal(Settings.mouse_speed)
 	_mouse_speed_value.text = "%.1f" % Settings.mouse_speed
@@ -55,6 +77,22 @@ func open() -> void:
 	_fps.set_pressed_no_signal(Settings.shows_fps)
 	_direct3d.set_pressed_no_signal(Settings.direct3d)
 	_mouse_speed.grab_focus()
+
+
+func _show_rows(on: bool) -> void:
+	for row in _rows:
+		row.visible = on
+	_direct3d.visible = on and Settings.can_use_direct3d()
+
+
+func _show_voice() -> void:
+	_show_rows(false)
+	_voice.open()
+
+
+func _leave_voice() -> void:
+	_show_rows(true)
+	_open_voice.grab_focus()
 
 
 func _on_mouse_speed_changed(value: float) -> void:

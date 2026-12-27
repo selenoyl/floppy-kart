@@ -84,6 +84,17 @@ func _test_door() -> void:
 	me.move_input = Vector3.ZERO
 	await _wait(1.0)
 	_check("and back in, where the lamps are on", me.global_position.z < 10.0 and lamps.light_color == inside, "%.1f" % me.global_position.z)
+	var follows := root.get_camera_3d()
+	var elsewhere := Camera3D.new()
+	root.add_child(elsewhere)
+	elsewhere.global_position = Vector3(5, 3, 34)
+	elsewhere.make_current()
+	await _wait(0.3)
+	_check("the player is never hidden, or the camera gets lost", me.get_node("Parts").visible and not _room.get_node("Patrons").get_child(0).get_node("Parts").visible)
+	follows.make_current()
+	elsewhere.free()
+	await _wait(0.5)
+	_check("and it finds its way back", follows.global_position.distance_to(me.torso.global_position) < 6.0, "%.1f m" % follows.global_position.distance_to(me.torso.global_position))
 	# A regular who was thrown out finds the way back to the bar.
 	var patron: Node = _room.get_node("Patrons").get_child(0)
 	patron.place_at(Vector3(4, 0.05, 16.5), 0)

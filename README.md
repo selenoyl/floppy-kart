@@ -38,6 +38,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Watch someone else after finishing | A / D | Left stick |
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
+| Talk to people nearby, online | Hold V | Hold LB |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show frames per second** tells how fast it goes.
 
