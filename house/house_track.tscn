@@ -2297,7 +2297,7 @@ jump_to = 2165.93494817312
 ramp_height = 0.0
 openings = Array[Vector2]([Vector2(-1.0, 306.7), Vector2(1097.5, 1726.7), Vector2(2484.1, 2537.0)])
 left_openings = Array[Vector2]([Vector2(1956.5, 2057.8)])
-right_openings = Array[Vector2]([Vector2(514.2, 708.4), Vector2(740.4, 793.0), Vector2(862.2, 902.2)])
+right_openings = Array[Vector2]([Vector2(740.4, 793.0), Vector2(862.2, 902.2)])
 piles = Array[Vector3]([Vector3(310.7, 502.2, 0), Vector3(941.8, 1101.5, 1), Vector3(1730.7, 1940.5, 0), Vector3(2244.3, 2480.1, 2)])
 
 [node name="House" type="Node3D" parent="."]
@@ -4080,7 +4080,7 @@ transform = Transform3D(-1, 0, 0, 0, 0.99653, -0.08325, 0, -0.08325, -0.99653, -
 transform = Transform3D(-1, 0, 0, 0, 0.99653, -0.08325, 0, -0.08325, -0.99653, -173, 0.50503, -97.0093)
 
 [node name="Pad25" parent="BoostPads" instance=ExtResource("e6")]
-transform = Transform3D(0.88049, 0.08651, 0.46611, 0, 0.98321, -0.18248, -0.47407, 0.16068, 0.8657, -236.316, 20.7815, -62.3447)
+transform = Transform3D(0.88049, 0.08651, 0.46611, 0, 0.98321, -0.18248, -0.47407, 0.16068, 0.8657, -234.555, 20.7815, -63.2928)
 
 [node name="Pad26" parent="BoostPads" instance=ExtResource("e6")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -166, 38.02, -204.6)
@@ -4698,7 +4698,7 @@ collision_layer = 0
 collision_mask = 6
 script = ExtResource("e50")
 goal = Vector3(66.1369, 32, 192.93)
-seconds = 2.2
+seconds = 2.9
 delay = 0.5
 event = 35
 exit_z = 174.6

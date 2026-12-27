@@ -100,7 +100,11 @@ func _slam(pounce: Pounce) -> void:
 		kart.dent(0.35)
 		if kart.driver:
 			get_tree().call_group("feats", "credit", kart.driver, "pawed")
-		level.items.shove(kart, gap.slide(Vector3.UP).normalized() * PUSH + Vector3.UP * LIFT - kart.linear_velocity * 0.6)
+		var aside := gap.slide(Vector3.UP)
+		if aside.length() < 0.7:
+			# Right on top of it. Squeezed out to one side, then.
+			aside = kart.global_basis.x.slide(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
+		level.items.shove(kart, aside.normalized() * PUSH + Vector3.UP * LIFT - kart.linear_velocity * 0.6)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var gap := dummy.torso.global_position - pounce.spot
 		if dummy.kart == null and gap.length() < REACH:
