@@ -1296,7 +1296,7 @@ func _stunt() -> Transform3D:
 		3:
 			turn = Basis(Vector3.RIGHT, -1.45 * minf(up * 1.6, 1.0))
 	var hips := Vector3(0, HIP_HEIGHT, 0)
-	return Transform3D(turn, hips - turn * hips + Vector3.UP * STUNT_HEIGHT * minf(up * 1.3, 1.0))
+	return Transform3D(turn, hips - turn * hips + Vector3.UP * STUNT_HEIGHT * _stunt_height())
 
 
 ## Tucked up for a flip, spread out for a twirl, or stretched out flying.
@@ -1316,7 +1316,17 @@ func _stunt_angles() -> Dictionary:
 		3:
 			for side in ["L", "R"]:
 				angles["Arm" + side] = Vector3(2.9, 0, 0)
+	# In the seat there is a floor under the feet, also when the jump lasts longer than the trick.
+	var seated := _driving_angles()
+	var out_of_seat := smoothstep(0.45, 0.95, _stunt_height())
+	for part: String in ["ThighL", "ThighR", "ShinL", "ShinR"]:
+		angles[part] = (seated[part] as Vector3).lerp(angles[part], out_of_seat)
 	return angles
+
+
+## How far a trick has the dummy out of the seat, from 0 to 1.
+func _stunt_height() -> float:
+	return minf(sin(PI * minf(kart.trick_time / Kart.TRICK_SECONDS, 1.0)) * 1.3, 1.0)
 
 
 func _start_climbing_in(new_kart: Kart) -> void:
