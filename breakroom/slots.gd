@@ -294,7 +294,7 @@ func _process(delta: float) -> void:
 
 func _rest(machine: Machine) -> void:
 	machine.lamp.visible = true
-	if not machine.is_busy():
+	if machine.stopped == 3:
 		machine.display.text = "%d COINS" % machine.price
 	machine.page.refresh()
 

@@ -155,6 +155,12 @@ func _physics_process(_delta: float) -> void:
 			_rescue_dummy(dummy)
 
 
+## Where to look around from behind the loading screen, in a place without a
+## flight around it.
+func look_spots() -> Array[Vector3]:
+	return [player.global_position + Vector3.UP * 2.0]
+
+
 ## The kart the player starts in when alone.
 func first_kart() -> Kart:
 	return $Kart

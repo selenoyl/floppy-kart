@@ -63,19 +63,21 @@ solid((1,top,L_+4),(X0,top/2,(Z0+Z1)/2)); solid((1,top,L_+4),(X1,top/2,(Z0+Z1)/2
 for a,b in((X0+.5,-12.5),(-9.5,-2.5),(.8,8.6),(17.6,X1-.5)): hedge(a,18.9,b,18.9,.62,.55); solid((b-a,.62,.55),((a+b)/2,.31,18.9))
 # ---- the clubhouse. It casts no shadow, or the lamps inside would be in it. The Shades do, in the sun.
 DX0,DX1,DH=9.5,12.5,2.8; H=4.5
+# It goes on past the hedge, or the hall with the race doors sticks out behind it.
+XE=36.0; WB=XE+1.6-(X0-1.6); XB=(XE+X0)/2
 s.n('Club','Node3D')
 def wallp(x0,x1,y0,y1): look('Wall',(x1-x0,y1-y0,.3),((x0+x1)/2,(y0+y1)/2,12.15),white,'Club',cast=False)
-wallp(X0-1,DX0,0,H); wallp(DX1,X1+1,0,H); wallp(DX0,DX1,DH,H)
-solid((DX0-X0+1,top,.3),((X0-1+DX0)/2,top/2,12.15)); solid((X1+1-DX1,top,.3),((X1+1+DX1)/2,top/2,12.15)); solid((DX1-DX0,top-DH,.3),((DX0+DX1)/2,(top+DH)/2,12.15))
-for n,x0,x1,y0,y1 in(('West',X0-1,DX0,0,7.4),('East',DX1,X1+1,0,7.4),('Over',DX0,DX1,DH,7.4)): s.n('Shade'+n,'MeshInstance3D',transform=T((x0+x1)/2,(y0+y1)/2,11.9),visible='false',cast_shadow=3,mesh=s.r('BoxMesh',size=V(x1-x0,y1-y0,.1)))
+wallp(X0-1,DX0,0,H); wallp(DX1,XE,0,H); wallp(DX0,DX1,DH,H)
+solid((DX0-X0+1,top,.3),((X0-1+DX0)/2,top/2,12.15)); solid((XE-DX1,top,.3),((XE+DX1)/2,top/2,12.15)); solid((DX1-DX0,top-DH,.3),((DX0+DX1)/2,(top+DH)/2,12.15))
+for n,x0,x1,y0,y1 in(('West',X0-1,DX0,0,7.4),('East',DX1,XE,0,7.4),('Over',DX0,DX1,DH,7.4)): s.n('Shade'+n,'MeshInstance3D',transform=T((x0+x1)/2,(y0+y1)/2,11.9),visible='false',cast_shadow=3,mesh=s.r('BoxMesh',size=V(x1-x0,y1-y0,.1)))
 for i in range(12):
     y=.35+i*.36
-    for x0,x1 in(((X0-1,DX0),(DX1,X1+1)) if y<DH else((X0-1,X1+1),)): look('Board',(x1-x0,.025,.03),((x0+x1)/2,y,12.31),s.mat((.62,.6,.54),0,.9),'Club',cast=False)
-for x0,x1 in((X0-1,DX0),(DX1,X1+1)): look('Skirt',(x1-x0,.34,.12),((x0+x1)/2,.17,12.34),stone,'Club',cast=False)
+    for x0,x1 in(((X0-1,DX0),(DX1,XE)) if y<DH else((X0-1,XE),)): look('Board',(x1-x0,.025,.03),((x0+x1)/2,y,12.31),s.mat((.62,.6,.54),0,.9),'Club',cast=False)
+for x0,x1 in((X0-1,DX0),(DX1,XE)): look('Skirt',(x1-x0,.34,.12),((x0+x1)/2,.17,12.34),stone,'Club',cast=False)
 # The roof is steep, or the walls of the room would come through it.
-look('Roof',(W_+2.6,.2,3.5),((X0+X1)/2,6.08,12.66),roof,'Club',rx=74.5,cast=False); look('RoofTop',(W_+2.6,.2,2.0),((X0+X1)/2,8.0,11.35),roof,'Club',rx=22,cast=False);
-look('Eave',(W_+2.6,.24,.22),((X0+X1)/2,4.42,13.05),trim,'Club',cast=False); look('Ridge',(W_+2.6,.25,.6),((X0+X1)/2,8.35,10.5),roof,'Club',cast=False)
-for i in range(6): look('Batten',(W_+2.6,.05,.07),((X0+X1)/2,4.8+i*.54,13.14-i*.15),s.mat((.15,.145,.18),0,.9),'Club',rx=74.5,cast=False)
+look('Roof',(WB,.2,3.5),(XB,6.08,12.66),roof,'Club',rx=74.5,cast=False); look('RoofTop',(WB,.2,2.0),(XB,8.0,11.35),roof,'Club',rx=22,cast=False);
+look('Eave',(WB,.24,.22),(XB,4.42,13.05),trim,'Club',cast=False); look('Ridge',(WB,.25,.6),(XB,8.35,10.5),roof,'Club',cast=False)
+for i in range(6): look('Batten',(WB,.05,.07),(XB,4.8+i*.54,13.14-i*.15),s.mat((.15,.145,.18),0,.9),'Club',rx=74.5,cast=False)
 warm=glowm((1,.62,.26),1.15); pane=s.mat((.72,.7,.62),0,.7)
 def window(x,y=1.95,lit=True,boards=False,shut=(1,1)):
     look('Frame',(1.5,1.7,.08),(x,y,12.32),pane,'Club',cast=False); look('Glass',(1.3,1.5,.02),(x,y,12.37),warm if lit else s.mat((.09,.1,.15),.2,.15),'Club',cast=False)
@@ -85,7 +87,7 @@ def window(x,y=1.95,lit=True,boards=False,shut=(1,1)):
         if ok: look('Shutter',(.5,1.7,.06),(x+q*1.06,y+(0 if ok==1 else -.12),12.33),trim,'Club',rz=0 if ok==1 else 11,cast=False)
     if boards:
         for k,(dy,rz) in enumerate(((-.4,7),(.05,-9),(.5,4))): look('Plank',(1.75,.2,.04),(x,y+dy,12.43),wood,'Club',rz=rz,cast=False)
-window(-14.4); window(-10.9,shut=(1,2)); window(-7.4,lit=False,boards=True,shut=(1,0)); window(-3.9); window(-.4); window(15.6); window(19.1,shut=(0,1)); window(22.6)
+window(-14.4); window(-10.9,shut=(1,2)); window(-7.4,lit=False,boards=True,shut=(1,0)); window(-3.9); window(-.4); window(15.6); window(19.1,shut=(0,1)); window(22.6); window(28.4); window(32.6,lit=False)
 # porch over the door, with the club's own coat of arms
 for x in(9.0,13.0): tube('Column',.17,.2,3.4,(x,1.7,14.2),white,'Club',seg=14); look('Foot',(.56,.22,.56),(x,.11,14.2),stone,'Club'); look('Head',(.5,.16,.5),(x,3.42,14.2),white,'Club'); post(.22,3.4,(x,0,14.2))
 look('Beam',(4.7,.34,2.3),(11,3.66,13.35),white,'Club',cast=False)

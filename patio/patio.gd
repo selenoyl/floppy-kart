@@ -134,7 +134,7 @@ func _set_light() -> void:
 	_world.ambient_light_energy = lerpf(_indoors.dusk_energy, DUSK_ENERGY, _out)
 	for wall in _shade:
 		wall.visible = is_sun
-	_crickets.volume_db = lerpf(QUIET, LOUD, sqrt(_out)) if not _level.is_show else -80.0
+	_crickets.volume_db = lerpf(QUIET, LOUD, sqrt(_out)) if not _level.is_show and not WarmUp.is_looking else -80.0
 	if _out > 0.0 != _crickets.playing:
 		_crickets.playing = _out > 0.0
 

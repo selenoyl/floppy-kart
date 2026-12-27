@@ -999,7 +999,7 @@ size = Vector3(27.5, 4.5, 0.3)
 
 [sub_resource type="BoxMesh" id="s182"]
 material = SubResource("s0")
-size = Vector3(13.5, 4.5, 0.3)
+size = Vector3(23.5, 4.5, 0.3)
 
 [sub_resource type="BoxMesh" id="s183"]
 material = SubResource("s0")
@@ -1009,7 +1009,7 @@ size = Vector3(3, 1.7, 0.3)
 size = Vector3(27.5, 16, 0.3)
 
 [sub_resource type="BoxShape3D" id="s185"]
-size = Vector3(13.5, 16, 0.3)
+size = Vector3(23.5, 16, 0.3)
 
 [sub_resource type="BoxShape3D" id="s186"]
 size = Vector3(3, 13.2, 0.3)
@@ -1018,7 +1018,7 @@ size = Vector3(3, 13.2, 0.3)
 size = Vector3(27.5, 7.4, 0.1)
 
 [sub_resource type="BoxMesh" id="s188"]
-size = Vector3(13.5, 7.4, 0.1)
+size = Vector3(23.5, 7.4, 0.1)
 
 [sub_resource type="BoxMesh" id="s189"]
 size = Vector3(3, 4.6, 0.1)
@@ -1034,11 +1034,11 @@ size = Vector3(27.5, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s192"]
 material = SubResource("s190")
-size = Vector3(13.5, 0.025, 0.03)
+size = Vector3(23.5, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s193"]
 material = SubResource("s190")
-size = Vector3(44, 0.025, 0.03)
+size = Vector3(54, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s194"]
 material = SubResource("s5")
@@ -1046,23 +1046,23 @@ size = Vector3(27.5, 0.34, 0.12)
 
 [sub_resource type="BoxMesh" id="s195"]
 material = SubResource("s5")
-size = Vector3(13.5, 0.34, 0.12)
+size = Vector3(23.5, 0.34, 0.12)
 
 [sub_resource type="BoxMesh" id="s196"]
 material = SubResource("s3")
-size = Vector3(44.6, 0.2, 3.5)
+size = Vector3(56.2, 0.2, 3.5)
 
 [sub_resource type="BoxMesh" id="s197"]
 material = SubResource("s3")
-size = Vector3(44.6, 0.2, 2)
+size = Vector3(56.2, 0.2, 2)
 
 [sub_resource type="BoxMesh" id="s198"]
 material = SubResource("s1")
-size = Vector3(44.6, 0.24, 0.22)
+size = Vector3(56.2, 0.24, 0.22)
 
 [sub_resource type="BoxMesh" id="s199"]
 material = SubResource("s3")
-size = Vector3(44.6, 0.25, 0.6)
+size = Vector3(56.2, 0.25, 0.6)
 
 [sub_resource type="StandardMaterial3D" id="s200"]
 albedo_color = Color(0.15, 0.145, 0.18, 1)
@@ -1071,7 +1071,7 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="s201"]
 material = SubResource("s200")
-size = Vector3(44.6, 0.05, 0.07)
+size = Vector3(56.2, 0.05, 0.07)
 
 [sub_resource type="StandardMaterial3D" id="s202"]
 shading_mode = 0
@@ -5139,7 +5139,7 @@ mesh = SubResource("s181")
 cast_shadow = 0
 
 [node name="Wall289" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 2.25, 12.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.25, 12.15)
 mesh = SubResource("s182")
 cast_shadow = 0
 
@@ -5153,7 +5153,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 8, 12.15)
 shape = SubResource("s184")
 
 [node name="Box292" type="CollisionShape3D" parent="Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 8, 12.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 8, 12.15)
 shape = SubResource("s185")
 
 [node name="Box293" type="CollisionShape3D" parent="Solid"]
@@ -5167,7 +5167,7 @@ cast_shadow = 3
 mesh = SubResource("s187")
 
 [node name="ShadeEast" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 3.7, 11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 3.7, 11.9)
 visible = false
 cast_shadow = 3
 mesh = SubResource("s188")
@@ -5184,7 +5184,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board295" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 0.35, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.35, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5194,7 +5194,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board297" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 0.71, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.71, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5204,7 +5204,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board299" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 1.07, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.07, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5214,7 +5214,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board301" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 1.43, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.43, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5224,7 +5224,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board303" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 1.79, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.79, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5234,7 +5234,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board305" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 2.15, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.15, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5244,32 +5244,32 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board307" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 2.51, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.51, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
 [node name="Board308" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.87, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.87, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board309" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.23, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.23, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board310" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.59, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.59, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board311" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.95, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.95, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board312" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.31, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.31, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
@@ -5279,57 +5279,57 @@ mesh = SubResource("s194")
 cast_shadow = 0
 
 [node name="Skirt314" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 0.17, 12.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.17, 12.34)
 mesh = SubResource("s195")
 cast_shadow = 0
 
 [node name="Roof315" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 6.08, 12.66)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.08, 12.66)
 mesh = SubResource("s196")
 cast_shadow = 0
 
 [node name="RoofTop316" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.92718, -0.37461, 0, 0.37461, 0.92718, 4, 8, 11.35)
+transform = Transform3D(1, 0, 0, 0, 0.92718, -0.37461, 0, 0.37461, 0.92718, 9.5, 8, 11.35)
 mesh = SubResource("s197")
 cast_shadow = 0
 
 [node name="Eave317" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.42, 13.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 4.42, 13.05)
 mesh = SubResource("s198")
 cast_shadow = 0
 
 [node name="Ridge318" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 8.35, 10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 8.35, 10.5)
 mesh = SubResource("s199")
 cast_shadow = 0
 
 [node name="Batten319" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 4.8, 13.14)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 4.8, 13.14)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten320" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 5.34, 12.99)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 5.34, 12.99)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten321" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 5.88, 12.84)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 5.88, 12.84)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten322" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 6.42, 12.69)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.42, 12.69)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten323" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 6.96, 12.54)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.96, 12.54)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten324" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 4, 7.5, 12.39)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 7.5, 12.39)
 mesh = SubResource("s201")
 cast_shadow = 0
 
@@ -5658,49 +5658,129 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.66, 1.95, 12.33)
 mesh = SubResource("s209")
 cast_shadow = 0
 
-[node name="Column390" type="MeshInstance3D" parent="Club"]
+[node name="Frame390" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 1.95, 12.32)
+mesh = SubResource("s204")
+cast_shadow = 0
+
+[node name="Glass391" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 1.95, 12.37)
+mesh = SubResource("s205")
+cast_shadow = 0
+
+[node name="Bar392" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.18, 1.95, 12.385)
+mesh = SubResource("s206")
+cast_shadow = 0
+
+[node name="Bar393" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.62, 1.95, 12.385)
+mesh = SubResource("s206")
+cast_shadow = 0
+
+[node name="BarAcross394" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 1.95, 12.385)
+mesh = SubResource("s207")
+cast_shadow = 0
+
+[node name="Sill395" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 1.05, 12.4)
+mesh = SubResource("s208")
+cast_shadow = 0
+
+[node name="Shutter396" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.34, 1.95, 12.33)
+mesh = SubResource("s209")
+cast_shadow = 0
+
+[node name="Shutter397" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.46, 1.95, 12.33)
+mesh = SubResource("s209")
+cast_shadow = 0
+
+[node name="Frame398" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 1.95, 12.32)
+mesh = SubResource("s204")
+cast_shadow = 0
+
+[node name="Glass399" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 1.95, 12.37)
+mesh = SubResource("s211")
+cast_shadow = 0
+
+[node name="Bar400" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.38, 1.95, 12.385)
+mesh = SubResource("s206")
+cast_shadow = 0
+
+[node name="Bar401" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.82, 1.95, 12.385)
+mesh = SubResource("s206")
+cast_shadow = 0
+
+[node name="BarAcross402" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 1.95, 12.385)
+mesh = SubResource("s207")
+cast_shadow = 0
+
+[node name="Sill403" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 1.05, 12.4)
+mesh = SubResource("s208")
+cast_shadow = 0
+
+[node name="Shutter404" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.54, 1.95, 12.33)
+mesh = SubResource("s209")
+cast_shadow = 0
+
+[node name="Shutter405" type="MeshInstance3D" parent="Club"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.66, 1.95, 12.33)
+mesh = SubResource("s209")
+cast_shadow = 0
+
+[node name="Column406" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.7, 14.2)
 mesh = SubResource("s213")
 
-[node name="Foot391" type="MeshInstance3D" parent="Club"]
+[node name="Foot407" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.11, 14.2)
 mesh = SubResource("s214")
 
-[node name="Head392" type="MeshInstance3D" parent="Club"]
+[node name="Head408" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.42, 14.2)
 mesh = SubResource("s215")
 
-[node name="Post393" type="CollisionShape3D" parent="Solid"]
+[node name="Post409" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.7, 14.2)
 shape = SubResource("s216")
 
-[node name="Column394" type="MeshInstance3D" parent="Club"]
+[node name="Column410" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.7, 14.2)
 mesh = SubResource("s213")
 
-[node name="Foot395" type="MeshInstance3D" parent="Club"]
+[node name="Foot411" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.11, 14.2)
 mesh = SubResource("s214")
 
-[node name="Head396" type="MeshInstance3D" parent="Club"]
+[node name="Head412" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 3.42, 14.2)
 mesh = SubResource("s215")
 
-[node name="Post397" type="CollisionShape3D" parent="Solid"]
+[node name="Post413" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.7, 14.2)
 shape = SubResource("s217")
 
-[node name="Beam398" type="MeshInstance3D" parent="Club"]
+[node name="Beam414" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.66, 13.35)
 mesh = SubResource("s218")
 cast_shadow = 0
 
-[node name="Gable399" type="MeshInstance3D" parent="Club"]
+[node name="Gable415" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.89101, -0.45399, 0, 0.45399, 0.89101, 0, 0, 0, 1, 9.78, 4.4, 13.35)
 mesh = SubResource("s219")
 cast_shadow = 0
 
-[node name="Gable400" type="MeshInstance3D" parent="Club"]
+[node name="Gable416" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.89101, 0.45399, 0, -0.45399, 0.89101, 0, 0, 0, 1, 12.22, 4.4, 13.35)
 mesh = SubResource("s219")
 cast_shadow = 0
@@ -5710,27 +5790,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4.3, 14.44)
 cast_shadow = 0
 mesh = SubResource("s220")
 
-[node name="Crest401" type="MeshInstance3D" parent="Club"]
+[node name="Crest417" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 0, 0, 1, 11, 4.2, 14.52)
 mesh = SubResource("s221")
 cast_shadow = 0
 
-[node name="Ball402" type="MeshInstance3D" parent="Club"]
+[node name="Ball418" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11, 4.2, 14.55)
 mesh = SubResource("s223")
 cast_shadow = 0
 
-[node name="Club403" type="MeshInstance3D" parent="Club"]
+[node name="Club419" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.66913, 0.74314, 0, -0.74314, 0.66913, 0, 0, 0, 1, 10.98, 4.18, 14.57)
 mesh = SubResource("s224")
 cast_shadow = 0
 
-[node name="Club404" type="MeshInstance3D" parent="Club"]
+[node name="Club420" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.66913, -0.74314, 0, 0.74314, 0.66913, 0, 0, 0, 1, 11.02, 4.18, 14.57)
 mesh = SubResource("s224")
 cast_shadow = 0
 
-[node name="SignBoard405" type="MeshInstance3D" parent="Club"]
+[node name="SignBoard421" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.66, 14.53)
 mesh = SubResource("s225")
 cast_shadow = 0
@@ -5746,37 +5826,37 @@ outline_size = 0
 double_sided = false
 visibility_range_end = 60.0
 
-[node name="Mat406" type="MeshInstance3D" parent="."]
+[node name="Mat422" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.012, 13.1)
 mesh = SubResource("s227")
 cast_shadow = 0
 
-[node name="Bracket407" type="MeshInstance3D" parent="Club"]
+[node name="Bracket423" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 2.35, 12.4)
 mesh = SubResource("s228")
 cast_shadow = 0
 
-[node name="Lantern408" type="MeshInstance3D" parent="Club"]
+[node name="Lantern424" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 2.25, 12.55)
 mesh = SubResource("s230")
 cast_shadow = 0
 
-[node name="Cap409" type="MeshInstance3D" parent="Club"]
+[node name="Cap425" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 2.43, 12.55)
 mesh = SubResource("s231")
 cast_shadow = 0
 
-[node name="Bracket410" type="MeshInstance3D" parent="Club"]
+[node name="Bracket426" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 2.35, 12.4)
 mesh = SubResource("s228")
 cast_shadow = 0
 
-[node name="Lantern411" type="MeshInstance3D" parent="Club"]
+[node name="Lantern427" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 2.25, 12.55)
 mesh = SubResource("s233")
 cast_shadow = 0
 
-[node name="Cap412" type="MeshInstance3D" parent="Club"]
+[node name="Cap428" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 2.43, 12.55)
 mesh = SubResource("s231")
 cast_shadow = 0
@@ -5792,1934 +5872,1934 @@ light_cull_mask = 2
 [node name="Board" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.2, 12.42)
 
-[node name="Slate413" type="MeshInstance3D" parent="Board"]
+[node name="Slate429" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("s235")
 cast_shadow = 0
 
-[node name="Edge414" type="MeshInstance3D" parent="Board"]
+[node name="Edge430" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0.01)
 mesh = SubResource("s236")
 cast_shadow = 0
 
-[node name="Edge415" type="MeshInstance3D" parent="Board"]
+[node name="Edge431" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.01)
 mesh = SubResource("s236")
 cast_shadow = 0
 
-[node name="Edge416" type="MeshInstance3D" parent="Board"]
+[node name="Edge432" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 0.01)
 mesh = SubResource("s237")
 cast_shadow = 0
 
-[node name="Edge417" type="MeshInstance3D" parent="Board"]
+[node name="Edge433" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 0.01)
 mesh = SubResource("s237")
 cast_shadow = 0
 
-[node name="Chalk418" type="MeshInstance3D" parent="Board"]
+[node name="Chalk434" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0.035)
 mesh = SubResource("s238")
 cast_shadow = 0
 
-[node name="Pipe419" type="MeshInstance3D" parent="Club"]
+[node name="Pipe435" type="MeshInstance3D" parent="Club"]
 transform = Transform3D(0.99756, -0.06976, 0, 0.06976, 0.99756, 0, 0, 0, 1, -12.7, 2.3, 12.42)
 mesh = SubResource("s239")
 cast_shadow = 0
 
-[node name="Table420" type="Node3D" parent="."]
+[node name="Table436" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, 15.8)
 
-[node name="Top421" type="MeshInstance3D" parent="Table420"]
+[node name="Top437" type="MeshInstance3D" parent="Table436"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 mesh = SubResource("s244")
 
-[node name="Pole422" type="MeshInstance3D" parent="Table420"]
+[node name="Pole438" type="MeshInstance3D" parent="Table436"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("s245")
 
-[node name="Foot423" type="MeshInstance3D" parent="Table420"]
+[node name="Foot439" type="MeshInstance3D" parent="Table436"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("s246")
 
-[node name="Post424" type="CollisionShape3D" parent="Solid"]
+[node name="Post440" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.39, 15.8)
 shape = SubResource("s247")
 
-[node name="Umbrella425" type="Node3D" parent="Table420"]
+[node name="Umbrella441" type="Node3D" parent="Table436"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 
-[node name="Stick426" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Stick442" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
 mesh = SubResource("s248")
 
-[node name="Sail427" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail443" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(1, -0, 0, 0, 0.37092, 0.92866, -0, -0.92866, 0.37092, 0, 1.52, 0.62)
 mesh = SubResource("s249")
 
-[node name="Sail428" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail444" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, -0.65667, 0.26228, 0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail429" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail445" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(6.1232e-17, -0.92866, 0.37092, 0, 0.37092, 0.92866, -1, -5.6864e-17, 2.2712e-17, 0.62, 1.52, 3.7964e-17)
 mesh = SubResource("s249")
 
-[node name="Sail430" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail446" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(-0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, 0.65667, -0.26228, 0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail431" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail447" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(-1, -1.1373e-16, 4.5425e-17, 0, 0.37092, 0.92866, -1.2246e-16, 0.92866, -0.37092, 7.5928e-17, 1.52, -0.62)
 mesh = SubResource("s249")
 
-[node name="Sail432" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail448" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(-0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, 0.65667, -0.26228, -0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail433" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail449" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(-1.837e-16, 0.92866, -0.37092, 0, 0.37092, 0.92866, 1, 1.7059e-16, -6.8137e-17, -0.62, 1.52, -1.1389e-16)
 mesh = SubResource("s249")
 
-[node name="Sail434" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Sail450" type="MeshInstance3D" parent="Table436/Umbrella441"]
 transform = Transform3D(0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, -0.65667, 0.26228, -0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Knob435" type="MeshInstance3D" parent="Table420/Umbrella425"]
+[node name="Knob451" type="MeshInstance3D" parent="Table436/Umbrella441"]
 position = Vector3(0, 1.77, 0)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s251")
 
-[node name="Chair436" type="Node3D" parent="."]
+[node name="Chair452" type="Node3D" parent="."]
 transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -12.8608, 0, 16.6809)
 
-[node name="Seat437" type="MeshInstance3D" parent="Chair436"]
+[node name="Seat453" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back438" type="MeshInstance3D" parent="Chair436"]
+[node name="Back454" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg439" type="MeshInstance3D" parent="Chair436"]
+[node name="Leg455" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg440" type="MeshInstance3D" parent="Chair436"]
+[node name="Leg456" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm441" type="MeshInstance3D" parent="Chair436"]
+[node name="Arm457" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg442" type="MeshInstance3D" parent="Chair436"]
+[node name="Leg458" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg443" type="MeshInstance3D" parent="Chair436"]
+[node name="Leg459" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm444" type="MeshInstance3D" parent="Chair436"]
+[node name="Arm460" type="MeshInstance3D" parent="Chair452"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair445" type="Node3D" parent="."]
+[node name="Chair461" type="Node3D" parent="."]
 transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -13.2067, 0, 14.7194)
 
-[node name="Seat446" type="MeshInstance3D" parent="Chair445"]
+[node name="Seat462" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back447" type="MeshInstance3D" parent="Chair445"]
+[node name="Back463" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg448" type="MeshInstance3D" parent="Chair445"]
+[node name="Leg464" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg449" type="MeshInstance3D" parent="Chair445"]
+[node name="Leg465" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm450" type="MeshInstance3D" parent="Chair445"]
+[node name="Arm466" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg451" type="MeshInstance3D" parent="Chair445"]
+[node name="Leg467" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg452" type="MeshInstance3D" parent="Chair445"]
+[node name="Leg468" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm453" type="MeshInstance3D" parent="Chair445"]
+[node name="Arm469" type="MeshInstance3D" parent="Chair461"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair454" type="Node3D" parent="."]
+[node name="Chair470" type="Node3D" parent="."]
 transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -14.7325, 0, 15.9997)
 
-[node name="Seat455" type="MeshInstance3D" parent="Chair454"]
+[node name="Seat471" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back456" type="MeshInstance3D" parent="Chair454"]
+[node name="Back472" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg457" type="MeshInstance3D" parent="Chair454"]
+[node name="Leg473" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg458" type="MeshInstance3D" parent="Chair454"]
+[node name="Leg474" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm459" type="MeshInstance3D" parent="Chair454"]
+[node name="Arm475" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg460" type="MeshInstance3D" parent="Chair454"]
+[node name="Leg476" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg461" type="MeshInstance3D" parent="Chair454"]
+[node name="Leg477" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm462" type="MeshInstance3D" parent="Chair454"]
+[node name="Arm478" type="MeshInstance3D" parent="Chair470"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Table463" type="Node3D" parent="."]
+[node name="Table479" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 16.4)
 
-[node name="Top464" type="MeshInstance3D" parent="Table463"]
+[node name="Top480" type="MeshInstance3D" parent="Table479"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 mesh = SubResource("s244")
 
-[node name="Pole465" type="MeshInstance3D" parent="Table463"]
+[node name="Pole481" type="MeshInstance3D" parent="Table479"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("s245")
 
-[node name="Foot466" type="MeshInstance3D" parent="Table463"]
+[node name="Foot482" type="MeshInstance3D" parent="Table479"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("s246")
 
-[node name="Post467" type="CollisionShape3D" parent="Solid"]
+[node name="Post483" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.39, 16.4)
 shape = SubResource("s256")
 
-[node name="Umbrella468" type="Node3D" parent="Table463"]
+[node name="Umbrella484" type="Node3D" parent="Table479"]
 transform = Transform3D(0.99255, 0.12187, 0, -0.12187, 0.99255, 0, 0, 0, 1, 0, 0.78, 0)
 
-[node name="Stick469" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Stick485" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
 mesh = SubResource("s248")
 
-[node name="Sail470" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail486" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(1, -0, 0, 0, 0.37092, 0.92866, -0, -0.92866, 0.37092, 0, 1.52, 0.62)
 mesh = SubResource("s249")
 
-[node name="Sail471" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail487" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, -0.65667, 0.26228, 0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail472" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail488" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(6.1232e-17, -0.92866, 0.37092, 0, 0.37092, 0.92866, -1, -5.6864e-17, 2.2712e-17, 0.62, 1.52, 3.7964e-17)
 mesh = SubResource("s249")
 
-[node name="Sail473" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail489" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(-0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, 0.65667, -0.26228, 0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail474" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail490" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(-1, -1.1373e-16, 4.5425e-17, 0, 0.37092, 0.92866, -1.2246e-16, 0.92866, -0.37092, 7.5928e-17, 1.52, -0.62)
 mesh = SubResource("s249")
 
-[node name="Sail475" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail491" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(-0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, 0.65667, -0.26228, -0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail476" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail492" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(-1.837e-16, 0.92866, -0.37092, 0, 0.37092, 0.92866, 1, 1.7059e-16, -6.8137e-17, -0.62, 1.52, -1.1389e-16)
 mesh = SubResource("s249")
 
-[node name="Sail477" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Sail493" type="MeshInstance3D" parent="Table479/Umbrella484"]
 transform = Transform3D(0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, -0.65667, 0.26228, -0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Knob478" type="MeshInstance3D" parent="Table463/Umbrella468"]
+[node name="Knob494" type="MeshInstance3D" parent="Table479/Umbrella484"]
 position = Vector3(0, 1.77, 0)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s251")
 
-[node name="Chair479" type="Node3D" parent="."]
+[node name="Chair495" type="Node3D" parent="."]
 transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, -6.15775, 0, 16.886)
 
-[node name="Seat480" type="MeshInstance3D" parent="Chair479"]
+[node name="Seat496" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back481" type="MeshInstance3D" parent="Chair479"]
+[node name="Back497" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg482" type="MeshInstance3D" parent="Chair479"]
+[node name="Leg498" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg483" type="MeshInstance3D" parent="Chair479"]
+[node name="Leg499" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm484" type="MeshInstance3D" parent="Chair479"]
+[node name="Arm500" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg485" type="MeshInstance3D" parent="Chair479"]
+[node name="Leg501" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg486" type="MeshInstance3D" parent="Chair479"]
+[node name="Leg502" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm487" type="MeshInstance3D" parent="Chair479"]
+[node name="Arm503" type="MeshInstance3D" parent="Chair495"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair488" type="Node3D" parent="."]
+[node name="Chair504" type="Node3D" parent="."]
 transform = Transform3D(-0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, -0.99619, -7.30023, 0, 15.2544)
 
-[node name="Seat489" type="MeshInstance3D" parent="Chair488"]
+[node name="Seat505" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back490" type="MeshInstance3D" parent="Chair488"]
+[node name="Back506" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg491" type="MeshInstance3D" parent="Chair488"]
+[node name="Leg507" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg492" type="MeshInstance3D" parent="Chair488"]
+[node name="Leg508" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm493" type="MeshInstance3D" parent="Chair488"]
+[node name="Arm509" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg494" type="MeshInstance3D" parent="Chair488"]
+[node name="Leg510" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg495" type="MeshInstance3D" parent="Chair488"]
+[node name="Leg511" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm496" type="MeshInstance3D" parent="Chair488"]
+[node name="Arm512" type="MeshInstance3D" parent="Chair504"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Table497" type="Node3D" parent="."]
+[node name="Table513" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 15.3)
 
-[node name="Top498" type="MeshInstance3D" parent="Table497"]
+[node name="Top514" type="MeshInstance3D" parent="Table513"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 mesh = SubResource("s244")
 
-[node name="Pole499" type="MeshInstance3D" parent="Table497"]
+[node name="Pole515" type="MeshInstance3D" parent="Table513"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("s245")
 
-[node name="Foot500" type="MeshInstance3D" parent="Table497"]
+[node name="Foot516" type="MeshInstance3D" parent="Table513"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("s246")
 
-[node name="Post501" type="CollisionShape3D" parent="Solid"]
+[node name="Post517" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.39, 15.3)
 shape = SubResource("s257")
 
-[node name="Umbrella502" type="Node3D" parent="Table497"]
+[node name="Umbrella518" type="Node3D" parent="Table513"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 
-[node name="Stick503" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Stick519" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
 mesh = SubResource("s248")
 
-[node name="Sail504" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail520" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(1, -0, 0, 0, 0.37092, 0.92866, -0, -0.92866, 0.37092, 0, 1.52, 0.62)
 mesh = SubResource("s249")
 
-[node name="Sail505" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail521" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, -0.65667, 0.26228, 0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail506" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail522" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(6.1232e-17, -0.92866, 0.37092, 0, 0.37092, 0.92866, -1, -5.6864e-17, 2.2712e-17, 0.62, 1.52, 3.7964e-17)
 mesh = SubResource("s249")
 
-[node name="Sail507" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail523" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(-0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, 0.65667, -0.26228, 0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail508" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail524" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(-1, -1.1373e-16, 4.5425e-17, 0, 0.37092, 0.92866, -1.2246e-16, 0.92866, -0.37092, 7.5928e-17, 1.52, -0.62)
 mesh = SubResource("s249")
 
-[node name="Sail509" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail525" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(-0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, 0.65667, -0.26228, -0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail510" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail526" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(-1.837e-16, 0.92866, -0.37092, 0, 0.37092, 0.92866, 1, 1.7059e-16, -6.8137e-17, -0.62, 1.52, -1.1389e-16)
 mesh = SubResource("s249")
 
-[node name="Sail511" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Sail527" type="MeshInstance3D" parent="Table513/Umbrella518"]
 transform = Transform3D(0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, -0.65667, 0.26228, -0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Knob512" type="MeshInstance3D" parent="Table497/Umbrella502"]
+[node name="Knob528" type="MeshInstance3D" parent="Table513/Umbrella518"]
 position = Vector3(0, 1.77, 0)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s251")
 
-[node name="Chair513" type="Node3D" parent="."]
+[node name="Chair529" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.25, 0, 15.3)
 
-[node name="Seat514" type="MeshInstance3D" parent="Chair513"]
+[node name="Seat530" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back515" type="MeshInstance3D" parent="Chair513"]
+[node name="Back531" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg516" type="MeshInstance3D" parent="Chair513"]
+[node name="Leg532" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg517" type="MeshInstance3D" parent="Chair513"]
+[node name="Leg533" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm518" type="MeshInstance3D" parent="Chair513"]
+[node name="Arm534" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg519" type="MeshInstance3D" parent="Chair513"]
+[node name="Leg535" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg520" type="MeshInstance3D" parent="Chair513"]
+[node name="Leg536" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm521" type="MeshInstance3D" parent="Chair513"]
+[node name="Arm537" type="MeshInstance3D" parent="Chair529"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair522" type="Node3D" parent="."]
+[node name="Chair538" type="Node3D" parent="."]
 transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, -1.975, 0, 14.3041)
 
-[node name="Seat523" type="MeshInstance3D" parent="Chair522"]
+[node name="Seat539" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back524" type="MeshInstance3D" parent="Chair522"]
+[node name="Back540" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg525" type="MeshInstance3D" parent="Chair522"]
+[node name="Leg541" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg526" type="MeshInstance3D" parent="Chair522"]
+[node name="Leg542" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm527" type="MeshInstance3D" parent="Chair522"]
+[node name="Arm543" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg528" type="MeshInstance3D" parent="Chair522"]
+[node name="Leg544" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg529" type="MeshInstance3D" parent="Chair522"]
+[node name="Leg545" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm530" type="MeshInstance3D" parent="Chair522"]
+[node name="Arm546" type="MeshInstance3D" parent="Chair538"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair531" type="Node3D" parent="."]
+[node name="Chair547" type="Node3D" parent="."]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -1.975, 0, 16.2959)
 
-[node name="Seat532" type="MeshInstance3D" parent="Chair531"]
+[node name="Seat548" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back533" type="MeshInstance3D" parent="Chair531"]
+[node name="Back549" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg534" type="MeshInstance3D" parent="Chair531"]
+[node name="Leg550" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg535" type="MeshInstance3D" parent="Chair531"]
+[node name="Leg551" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm536" type="MeshInstance3D" parent="Chair531"]
+[node name="Arm552" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg537" type="MeshInstance3D" parent="Chair531"]
+[node name="Leg553" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg538" type="MeshInstance3D" parent="Chair531"]
+[node name="Leg554" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm539" type="MeshInstance3D" parent="Chair531"]
+[node name="Arm555" type="MeshInstance3D" parent="Chair547"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Table540" type="Node3D" parent="."]
+[node name="Table556" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, 15.6)
 
-[node name="Top541" type="MeshInstance3D" parent="Table540"]
+[node name="Top557" type="MeshInstance3D" parent="Table556"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 mesh = SubResource("s244")
 
-[node name="Pole542" type="MeshInstance3D" parent="Table540"]
+[node name="Pole558" type="MeshInstance3D" parent="Table556"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("s245")
 
-[node name="Foot543" type="MeshInstance3D" parent="Table540"]
+[node name="Foot559" type="MeshInstance3D" parent="Table556"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("s246")
 
-[node name="Post544" type="CollisionShape3D" parent="Solid"]
+[node name="Post560" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0.39, 15.6)
 shape = SubResource("s258")
 
-[node name="Umbrella545" type="Node3D" parent="Table540"]
+[node name="Umbrella561" type="Node3D" parent="Table556"]
 transform = Transform3D(0.99619, -0.08716, 0, 0.08716, 0.99619, 0, 0, 0, 1, 0, 0.78, 0)
 
-[node name="Stick546" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Stick562" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
 mesh = SubResource("s248")
 
-[node name="Sail547" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail563" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(1, -0, 0, 0, 0.37092, 0.92866, -0, -0.92866, 0.37092, 0, 1.52, 0.62)
 mesh = SubResource("s249")
 
-[node name="Sail548" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail564" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, -0.65667, 0.26228, 0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail549" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail565" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(6.1232e-17, -0.92866, 0.37092, 0, 0.37092, 0.92866, -1, -5.6864e-17, 2.2712e-17, 0.62, 1.52, 3.7964e-17)
 mesh = SubResource("s249")
 
-[node name="Sail550" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail566" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(-0.70711, -0.65667, 0.26228, 0, 0.37092, 0.92866, -0.70711, 0.65667, -0.26228, 0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail551" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail567" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(-1, -1.1373e-16, 4.5425e-17, 0, 0.37092, 0.92866, -1.2246e-16, 0.92866, -0.37092, 7.5928e-17, 1.52, -0.62)
 mesh = SubResource("s249")
 
-[node name="Sail552" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail568" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(-0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, 0.65667, -0.26228, -0.43841, 1.52, -0.43841)
 mesh = SubResource("s250")
 
-[node name="Sail553" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail569" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(-1.837e-16, 0.92866, -0.37092, 0, 0.37092, 0.92866, 1, 1.7059e-16, -6.8137e-17, -0.62, 1.52, -1.1389e-16)
 mesh = SubResource("s249")
 
-[node name="Sail554" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Sail570" type="MeshInstance3D" parent="Table556/Umbrella561"]
 transform = Transform3D(0.70711, 0.65667, -0.26228, 0, 0.37092, 0.92866, 0.70711, -0.65667, 0.26228, -0.43841, 1.52, 0.43841)
 mesh = SubResource("s250")
 
-[node name="Knob555" type="MeshInstance3D" parent="Table540/Umbrella545"]
+[node name="Knob571" type="MeshInstance3D" parent="Table556/Umbrella561"]
 position = Vector3(0, 1.77, 0)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s251")
 
-[node name="Chair556" type="Node3D" parent="."]
+[node name="Chair572" type="Node3D" parent="."]
 transform = Transform3D(-0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, -0.42262, 21.6423, 0, 15.114)
 
-[node name="Seat557" type="MeshInstance3D" parent="Chair556"]
+[node name="Seat573" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back558" type="MeshInstance3D" parent="Chair556"]
+[node name="Back574" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg559" type="MeshInstance3D" parent="Chair556"]
+[node name="Leg575" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg560" type="MeshInstance3D" parent="Chair556"]
+[node name="Leg576" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm561" type="MeshInstance3D" parent="Chair556"]
+[node name="Arm577" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg562" type="MeshInstance3D" parent="Chair556"]
+[node name="Leg578" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg563" type="MeshInstance3D" parent="Chair556"]
+[node name="Leg579" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm564" type="MeshInstance3D" parent="Chair556"]
+[node name="Arm580" type="MeshInstance3D" parent="Chair572"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair565" type="Node3D" parent="."]
+[node name="Chair581" type="Node3D" parent="."]
 transform = Transform3D(-0.57358, 0, -0.81915, 0, 1, 0, 0.81915, 0, -0.57358, 19.658, 0, 14.9404)
 
-[node name="Seat566" type="MeshInstance3D" parent="Chair565"]
+[node name="Seat582" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back567" type="MeshInstance3D" parent="Chair565"]
+[node name="Back583" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg568" type="MeshInstance3D" parent="Chair565"]
+[node name="Leg584" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg569" type="MeshInstance3D" parent="Chair565"]
+[node name="Leg585" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm570" type="MeshInstance3D" parent="Chair565"]
+[node name="Arm586" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg571" type="MeshInstance3D" parent="Chair565"]
+[node name="Leg587" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg572" type="MeshInstance3D" parent="Chair565"]
+[node name="Leg588" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm573" type="MeshInstance3D" parent="Chair565"]
+[node name="Arm589" type="MeshInstance3D" parent="Chair581"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair574" type="Node3D" parent="."]
+[node name="Chair590" type="Node3D" parent="."]
 transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 20.4998, 0, 16.7456)
 
-[node name="Seat575" type="MeshInstance3D" parent="Chair574"]
+[node name="Seat591" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back576" type="MeshInstance3D" parent="Chair574"]
+[node name="Back592" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg577" type="MeshInstance3D" parent="Chair574"]
+[node name="Leg593" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg578" type="MeshInstance3D" parent="Chair574"]
+[node name="Leg594" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm579" type="MeshInstance3D" parent="Chair574"]
+[node name="Arm595" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg580" type="MeshInstance3D" parent="Chair574"]
+[node name="Leg596" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg581" type="MeshInstance3D" parent="Chair574"]
+[node name="Leg597" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm582" type="MeshInstance3D" parent="Chair574"]
+[node name="Arm598" type="MeshInstance3D" parent="Chair590"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair583" type="Node3D" parent="."]
+[node name="Chair599" type="Node3D" parent="."]
 transform = Transform3D(-0.34202, -0.9374, -0.06555, 0, -0.06976, 0.99756, -0.93969, 0.34119, 0.02386, -6, 0.24, 17.4)
 
-[node name="Seat584" type="MeshInstance3D" parent="Chair583"]
+[node name="Seat600" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back585" type="MeshInstance3D" parent="Chair583"]
+[node name="Back601" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg586" type="MeshInstance3D" parent="Chair583"]
+[node name="Leg602" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg587" type="MeshInstance3D" parent="Chair583"]
+[node name="Leg603" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm588" type="MeshInstance3D" parent="Chair583"]
+[node name="Arm604" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg589" type="MeshInstance3D" parent="Chair583"]
+[node name="Leg605" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg590" type="MeshInstance3D" parent="Chair583"]
+[node name="Leg606" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm591" type="MeshInstance3D" parent="Chair583"]
+[node name="Arm607" type="MeshInstance3D" parent="Chair599"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Chair592" type="Node3D" parent="."]
+[node name="Chair608" type="Node3D" parent="."]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, 3.4, 0, 17.2)
 
-[node name="Seat593" type="MeshInstance3D" parent="Chair592"]
+[node name="Seat609" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("s252")
 
-[node name="Back594" type="MeshInstance3D" parent="Chair592"]
+[node name="Back610" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0.74, 0.22)
 mesh = SubResource("s253")
 
-[node name="Leg595" type="MeshInstance3D" parent="Chair592"]
+[node name="Leg611" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg596" type="MeshInstance3D" parent="Chair592"]
+[node name="Leg612" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm597" type="MeshInstance3D" parent="Chair592"]
+[node name="Arm613" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Leg598" type="MeshInstance3D" parent="Chair592"]
+[node name="Leg614" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, -0.2)
 mesh = SubResource("s254")
 
-[node name="Leg599" type="MeshInstance3D" parent="Chair592"]
+[node name="Leg615" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.23, 0.2)
 mesh = SubResource("s254")
 
-[node name="Arm600" type="MeshInstance3D" parent="Chair592"]
+[node name="Arm616" type="MeshInstance3D" parent="Chair608"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.66, 0.02)
 mesh = SubResource("s255")
 
-[node name="Pot601" type="MeshInstance3D" parent="."]
+[node name="Pot617" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.25, 13.1)
 mesh = SubResource("s260")
 
-[node name="Post602" type="CollisionShape3D" parent="Solid"]
+[node name="Post618" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.3, 13.1)
 shape = SubResource("s261")
 
-[node name="Stem603" type="MeshInstance3D" parent="."]
+[node name="Stem619" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.8, 13.1)
 mesh = SubResource("s262")
 
-[node name="Bush604" type="MeshInstance3D" parent="."]
+[node name="Bush620" type="MeshInstance3D" parent="."]
 position = Vector3(8.2, 1.4, 13.1)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s263")
 
-[node name="Bush605" type="MeshInstance3D" parent="."]
+[node name="Bush621" type="MeshInstance3D" parent="."]
 position = Vector3(8.2, 1.98, 13.1)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s264")
 
-[node name="Pot606" type="MeshInstance3D" parent="."]
+[node name="Pot622" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0.25, 13.1)
 mesh = SubResource("s260")
 
-[node name="Post607" type="CollisionShape3D" parent="Solid"]
+[node name="Post623" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0.3, 13.1)
 shape = SubResource("s265")
 
-[node name="Stem608" type="MeshInstance3D" parent="."]
+[node name="Stem624" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0.8, 13.1)
 mesh = SubResource("s262")
 
-[node name="Bush609" type="MeshInstance3D" parent="."]
+[node name="Bush625" type="MeshInstance3D" parent="."]
 position = Vector3(13.8, 1.4, 13.1)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s263")
 
-[node name="Bush610" type="MeshInstance3D" parent="."]
+[node name="Bush626" type="MeshInstance3D" parent="."]
 position = Vector3(13.8, 1.98, 13.1)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s264")
 
-[node name="Pot611" type="MeshInstance3D" parent="."]
+[node name="Pot627" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.25, 13)
 mesh = SubResource("s260")
 
-[node name="Post612" type="CollisionShape3D" parent="Solid"]
+[node name="Post628" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.3, 13)
 shape = SubResource("s266")
 
-[node name="Stem613" type="MeshInstance3D" parent="."]
+[node name="Stem629" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.8, 13)
 mesh = SubResource("s262")
 
-[node name="Bush614" type="MeshInstance3D" parent="."]
+[node name="Bush630" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.45, 13)
 mesh = SubResource("s267")
 
-[node name="Pot615" type="MeshInstance3D" parent="."]
+[node name="Pot631" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.25, 13)
 mesh = SubResource("s260")
 
-[node name="Post616" type="CollisionShape3D" parent="Solid"]
+[node name="Post632" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.3, 13)
 shape = SubResource("s268")
 
-[node name="Stem617" type="MeshInstance3D" parent="."]
+[node name="Stem633" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.8, 13)
 mesh = SubResource("s262")
 
-[node name="Bush618" type="MeshInstance3D" parent="."]
+[node name="Bush634" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 1.45, 13)
 mesh = SubResource("s267")
 
-[node name="Pot619" type="MeshInstance3D" parent="."]
+[node name="Pot635" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.25, 13)
 mesh = SubResource("s260")
 
-[node name="Post620" type="CollisionShape3D" parent="Solid"]
+[node name="Post636" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.3, 13)
 shape = SubResource("s269")
 
-[node name="Stem621" type="MeshInstance3D" parent="."]
+[node name="Stem637" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.8, 13)
 mesh = SubResource("s262")
 
-[node name="Bush622" type="MeshInstance3D" parent="."]
+[node name="Bush638" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 1.45, 13)
 mesh = SubResource("s267")
 
-[node name="Pot623" type="MeshInstance3D" parent="."]
+[node name="Pot639" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.25, 13.4)
 mesh = SubResource("s260")
 
-[node name="Post624" type="CollisionShape3D" parent="Solid"]
+[node name="Post640" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.3, 13.4)
 shape = SubResource("s270")
 
-[node name="Stem625" type="MeshInstance3D" parent="."]
+[node name="Stem641" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.8, 13.4)
 mesh = SubResource("s262")
 
-[node name="Bush626" type="MeshInstance3D" parent="."]
+[node name="Bush642" type="MeshInstance3D" parent="."]
 position = Vector3(-16, 1.4, 13.4)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s263")
 
-[node name="Bush627" type="MeshInstance3D" parent="."]
+[node name="Bush643" type="MeshInstance3D" parent="."]
 position = Vector3(-16, 1.98, 13.4)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s264")
 
-[node name="Pot628" type="MeshInstance3D" parent="."]
+[node name="Pot644" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.25, 13.4)
 mesh = SubResource("s260")
 
-[node name="Post629" type="CollisionShape3D" parent="Solid"]
+[node name="Post645" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.3, 13.4)
 shape = SubResource("s271")
 
-[node name="Stem630" type="MeshInstance3D" parent="."]
+[node name="Stem646" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.8, 13.4)
 mesh = SubResource("s262")
 
-[node name="Bush631" type="MeshInstance3D" parent="."]
+[node name="Bush647" type="MeshInstance3D" parent="."]
 position = Vector3(24, 1.4, 13.4)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s263")
 
-[node name="Bush632" type="MeshInstance3D" parent="."]
+[node name="Bush648" type="MeshInstance3D" parent="."]
 position = Vector3(24, 1.98, 13.4)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s264")
 
-[node name="Grill633" type="MeshInstance3D" parent="."]
+[node name="Grill649" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 0.92, 16.6)
 mesh = SubResource("s273")
 
-[node name="Lid634" type="MeshInstance3D" parent="."]
+[node name="Lid650" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 24, 1.09, 16.6)
 mesh = SubResource("s274")
 
-[node name="Leg635" type="MeshInstance3D" parent="."]
+[node name="Leg651" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.76, 0.38, 16.18)
 mesh = SubResource("s275")
 
-[node name="Leg636" type="MeshInstance3D" parent="."]
+[node name="Leg652" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.24, 0.38, 16.18)
 mesh = SubResource("s275")
 
-[node name="Leg637" type="MeshInstance3D" parent="."]
+[node name="Leg653" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.76, 0.38, 17.02)
 mesh = SubResource("s275")
 
-[node name="Leg638" type="MeshInstance3D" parent="."]
+[node name="Leg654" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.24, 0.38, 17.02)
 mesh = SubResource("s275")
 
-[node name="Box639" type="CollisionShape3D" parent="Solid"]
+[node name="Box655" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.65, 16.6)
 shape = SubResource("s276")
 
-[node name="LightPole640" type="MeshInstance3D" parent="."]
+[node name="LightPole656" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post641" type="CollisionShape3D" parent="Solid"]
+[node name="Post657" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.85, 18.2)
 shape = SubResource("s278")
 
-[node name="LightPole642" type="MeshInstance3D" parent="."]
+[node name="LightPole658" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post643" type="CollisionShape3D" parent="Solid"]
+[node name="Post659" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.85, 18.2)
 shape = SubResource("s279")
 
-[node name="LightPole644" type="MeshInstance3D" parent="."]
+[node name="LightPole660" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post645" type="CollisionShape3D" parent="Solid"]
+[node name="Post661" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 18.2)
 shape = SubResource("s280")
 
-[node name="LightPole646" type="MeshInstance3D" parent="."]
+[node name="LightPole662" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post647" type="CollisionShape3D" parent="Solid"]
+[node name="Post663" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 1.85, 18.2)
 shape = SubResource("s281")
 
-[node name="LightPole648" type="MeshInstance3D" parent="."]
+[node name="LightPole664" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post649" type="CollisionShape3D" parent="Solid"]
+[node name="Post665" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 1.85, 18.2)
 shape = SubResource("s282")
 
-[node name="LightPole650" type="MeshInstance3D" parent="."]
+[node name="LightPole666" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.85, 18.2)
 mesh = SubResource("s277")
 
-[node name="Post651" type="CollisionShape3D" parent="Solid"]
+[node name="Post667" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.85, 18.2)
 shape = SubResource("s283")
 
-[node name="Wire652" type="MeshInstance3D" parent="."]
+[node name="Wire668" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.20823, -0.58897, 0, 0.94281, -0.33333, 0.6247, 0.26029, 0.73621, -12.25, 4.05851, 13.5125)
 mesh = SubResource("s286")
 cast_shadow = 0
 
-[node name="Bulb653" type="MeshInstance3D" parent="."]
+[node name="Bulb669" type="MeshInstance3D" parent="."]
 position = Vector3(-12.5, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire654" type="MeshInstance3D" parent="."]
+[node name="Wire670" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.18688, -0.59609, 0, 0.9542, -0.29916, 0.6247, 0.2336, 0.74511, -12.75, 3.79156, 14.1375)
 mesh = SubResource("s288")
 cast_shadow = 0
 
-[node name="Bulb655" type="MeshInstance3D" parent="."]
+[node name="Bulb671" type="MeshInstance3D" parent="."]
 position = Vector3(-13, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire656" type="MeshInstance3D" parent="."]
+[node name="Wire672" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.14552, -0.60751, 0, 0.97249, -0.23295, 0.6247, 0.1819, 0.75939, -13.25, 3.57023, 14.7625)
 mesh = SubResource("s290")
 cast_shadow = 0
 
-[node name="Bulb657" type="MeshInstance3D" parent="."]
+[node name="Bulb673" type="MeshInstance3D" parent="."]
 position = Vector3(-13.5, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire658" type="MeshInstance3D" parent="."]
+[node name="Wire674" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.08836, -0.61841, 0, 0.98995, -0.14145, 0.6247, 0.11045, 0.77302, -13.75, 3.41718, 15.3875)
 mesh = SubResource("s291")
 cast_shadow = 0
 
-[node name="Bulb659" type="MeshInstance3D" parent="."]
+[node name="Bulb675" type="MeshInstance3D" parent="."]
 position = Vector3(-14, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire660" type="MeshInstance3D" parent="."]
+[node name="Wire676" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.02389, -0.62424, 0, 0.99927, -0.03825, 0.6247, 0.02986, 0.7803, -14.25, 3.34468, 16.0125)
 mesh = SubResource("s292")
 cast_shadow = 0
 
-[node name="Bulb661" type="MeshInstance3D" parent="."]
+[node name="Bulb677" type="MeshInstance3D" parent="."]
 position = Vector3(-14.5, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire662" type="MeshInstance3D" parent="."]
+[node name="Wire678" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.03641, -0.62363, 0, 0.9983, 0.05828, 0.6247, -0.04551, 0.77954, -14.75, 3.35273, 16.6375)
 mesh = SubResource("s293")
 cast_shadow = 0
 
-[node name="Bulb663" type="MeshInstance3D" parent="."]
+[node name="Bulb679" type="MeshInstance3D" parent="."]
 position = Vector3(-15, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire664" type="MeshInstance3D" parent="."]
+[node name="Wire680" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.08196, -0.61929, 0, 0.99135, 0.13121, 0.6247, -0.10246, 0.77412, -15.25, 3.42906, 17.2625)
 mesh = SubResource("s294")
 cast_shadow = 0
 
-[node name="Bulb665" type="MeshInstance3D" parent="."]
+[node name="Bulb681" type="MeshInstance3D" parent="."]
 position = Vector3(-15.5, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire666" type="MeshInstance3D" parent="."]
+[node name="Wire682" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.10612, -0.61561, 0, 0.98546, 0.16988, 0.6247, -0.13265, 0.76952, -15.75, 3.55101, 17.8875)
 mesh = SubResource("s295")
 cast_shadow = 0
 
-[node name="Wire667" type="MeshInstance3D" parent="."]
+[node name="Wire683" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, 0.07874, 0.91971, 0, 0.99636, -0.0853, -0.92308, -0.03281, -0.38321, -15.3333, 3.55817, 17.9222)
 mesh = SubResource("s296")
 cast_shadow = 0
 
-[node name="Bulb668" type="MeshInstance3D" parent="."]
+[node name="Bulb684" type="MeshInstance3D" parent="."]
 position = Vector3(-14.6667, 3.42633, 17.6444)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire669" type="MeshInstance3D" parent="."]
+[node name="Wire685" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, 0.06437, 0.92083, 0, 0.99757, -0.06974, -0.92308, -0.02682, -0.38368, -14, 3.44584, 17.3667)
 mesh = SubResource("s297")
 cast_shadow = 0
 
-[node name="Bulb670" type="MeshInstance3D" parent="."]
+[node name="Bulb686" type="MeshInstance3D" parent="."]
 position = Vector3(-13.3333, 3.32536, 17.0889)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire671" type="MeshInstance3D" parent="."]
+[node name="Wire687" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, 0.03725, 0.92233, 0, 0.99919, -0.04035, -0.92308, -0.01552, -0.3843, -12.6667, 3.36619, 16.8111)
 mesh = SubResource("s298")
 cast_shadow = 0
 
-[node name="Bulb672" type="MeshInstance3D" parent="."]
+[node name="Bulb688" type="MeshInstance3D" parent="."]
 position = Vector3(-12, 3.26702, 16.5333)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire673" type="MeshInstance3D" parent="."]
+[node name="Wire689" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, 0.00057, 0.92308, 0, 1, -0.00061, -0.92308, -0.00024, -0.38462, -11.3333, 3.33658, 16.2556)
 mesh = SubResource("s299")
 cast_shadow = 0
 
-[node name="Bulb674" type="MeshInstance3D" parent="."]
+[node name="Bulb690" type="MeshInstance3D" parent="."]
 position = Vector3(-10.6667, 3.26613, 15.9778)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire675" type="MeshInstance3D" parent="."]
+[node name="Wire691" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, -0.04114, 0.92216, 0, 0.99901, 0.04457, -0.92308, 0.01714, -0.38423, -10, 3.36836, 15.7)
 mesh = SubResource("s300")
 cast_shadow = 0
 
-[node name="Bulb676" type="MeshInstance3D" parent="."]
+[node name="Bulb692" type="MeshInstance3D" parent="."]
 position = Vector3(-9.33333, 3.33058, 15.4222)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire677" type="MeshInstance3D" parent="."]
+[node name="Wire693" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, -0.0826, 0.91937, 0, 0.99599, 0.08948, -0.92308, 0.03442, -0.38307, -8.66667, 3.46547, 15.1444)
 mesh = SubResource("s301")
 cast_shadow = 0
 
-[node name="Bulb678" type="MeshInstance3D" parent="."]
+[node name="Bulb694" type="MeshInstance3D" parent="."]
 position = Vector3(-8, 3.46035, 14.8667)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire679" type="MeshInstance3D" parent="."]
+[node name="Wire695" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, -0.11865, 0.91542, 0, 0.9917, 0.12854, -0.92308, 0.04944, -0.38142, -7.33333, 3.62397, 14.5889)
 mesh = SubResource("s302")
 cast_shadow = 0
 
-[node name="Bulb680" type="MeshInstance3D" parent="."]
+[node name="Bulb696" type="MeshInstance3D" parent="."]
 position = Vector3(-6.66667, 3.64758, 14.3111)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire681" type="MeshInstance3D" parent="."]
+[node name="Wire697" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, -0.14507, 0.91161, 0, 0.98757, 0.15716, -0.92308, 0.06045, -0.37984, -6, 3.83251, 14.0333)
 mesh = SubResource("s303")
 cast_shadow = 0
 
-[node name="Bulb682" type="MeshInstance3D" parent="."]
+[node name="Bulb698" type="MeshInstance3D" parent="."]
 position = Vector3(-5.33333, 3.87744, 13.7556)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire683" type="MeshInstance3D" parent="."]
+[node name="Wire699" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.38462, -0.15898, 0.90928, 0, 0.98506, 0.17223, -0.92308, 0.06624, -0.37887, -4.66667, 4.07372, 13.4778)
 mesh = SubResource("s304")
 cast_shadow = 0
 
-[node name="Wire684" type="MeshInstance3D" parent="."]
+[node name="Wire700" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.20823, -0.58897, 0, 0.94281, -0.33333, 0.6247, 0.26029, 0.73621, -4.25, 4.05851, 13.5125)
 mesh = SubResource("s286")
 cast_shadow = 0
 
-[node name="Bulb685" type="MeshInstance3D" parent="."]
+[node name="Bulb701" type="MeshInstance3D" parent="."]
 position = Vector3(-4.5, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire686" type="MeshInstance3D" parent="."]
+[node name="Wire702" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.18688, -0.59609, 0, 0.9542, -0.29916, 0.6247, 0.2336, 0.74511, -4.75, 3.79156, 14.1375)
 mesh = SubResource("s288")
 cast_shadow = 0
 
-[node name="Bulb687" type="MeshInstance3D" parent="."]
+[node name="Bulb703" type="MeshInstance3D" parent="."]
 position = Vector3(-5, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire688" type="MeshInstance3D" parent="."]
+[node name="Wire704" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.14552, -0.60751, 0, 0.97249, -0.23295, 0.6247, 0.1819, 0.75939, -5.25, 3.57023, 14.7625)
 mesh = SubResource("s290")
 cast_shadow = 0
 
-[node name="Bulb689" type="MeshInstance3D" parent="."]
+[node name="Bulb705" type="MeshInstance3D" parent="."]
 position = Vector3(-5.5, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire690" type="MeshInstance3D" parent="."]
+[node name="Wire706" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.08836, -0.61841, 0, 0.98995, -0.14145, 0.6247, 0.11045, 0.77302, -5.75, 3.41718, 15.3875)
 mesh = SubResource("s291")
 cast_shadow = 0
 
-[node name="Bulb691" type="MeshInstance3D" parent="."]
+[node name="Bulb707" type="MeshInstance3D" parent="."]
 position = Vector3(-6, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire692" type="MeshInstance3D" parent="."]
+[node name="Wire708" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, -0.02389, -0.62424, 0, 0.99927, -0.03825, 0.6247, 0.02986, 0.7803, -6.25, 3.34468, 16.0125)
 mesh = SubResource("s292")
 cast_shadow = 0
 
-[node name="Bulb693" type="MeshInstance3D" parent="."]
+[node name="Bulb709" type="MeshInstance3D" parent="."]
 position = Vector3(-6.5, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire694" type="MeshInstance3D" parent="."]
+[node name="Wire710" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.03641, -0.62363, 0, 0.9983, 0.05828, 0.6247, -0.04551, 0.77954, -6.75, 3.35273, 16.6375)
 mesh = SubResource("s293")
 cast_shadow = 0
 
-[node name="Bulb695" type="MeshInstance3D" parent="."]
+[node name="Bulb711" type="MeshInstance3D" parent="."]
 position = Vector3(-7, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire696" type="MeshInstance3D" parent="."]
+[node name="Wire712" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.08196, -0.61929, 0, 0.99135, 0.13121, 0.6247, -0.10246, 0.77412, -7.25, 3.42906, 17.2625)
 mesh = SubResource("s294")
 cast_shadow = 0
 
-[node name="Bulb697" type="MeshInstance3D" parent="."]
+[node name="Bulb713" type="MeshInstance3D" parent="."]
 position = Vector3(-7.5, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire698" type="MeshInstance3D" parent="."]
+[node name="Wire714" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.78087, 0.10612, -0.61561, 0, 0.98546, 0.16988, 0.6247, -0.13265, 0.76952, -7.75, 3.55101, 17.8875)
 mesh = SubResource("s295")
 cast_shadow = 0
 
-[node name="Wire699" type="MeshInstance3D" parent="."]
+[node name="Wire715" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, 0.08108, 0.91348, 0, 0.99608, -0.08841, -0.91707, -0.03525, -0.39716, -7.36111, 3.55817, 17.9222)
 mesh = SubResource("s305")
 cast_shadow = 0
 
-[node name="Bulb700" type="MeshInstance3D" parent="."]
+[node name="Bulb716" type="MeshInstance3D" parent="."]
 position = Vector3(-6.72222, 3.42633, 17.6444)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire701" type="MeshInstance3D" parent="."]
+[node name="Wire717" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, 0.06629, 0.91467, 0, 0.99738, -0.07228, -0.91707, -0.02882, -0.39768, -6.08333, 3.44584, 17.3667)
 mesh = SubResource("s306")
 cast_shadow = 0
 
-[node name="Bulb702" type="MeshInstance3D" parent="."]
+[node name="Bulb718" type="MeshInstance3D" parent="."]
 position = Vector3(-5.44444, 3.32536, 17.0889)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire703" type="MeshInstance3D" parent="."]
+[node name="Wire719" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, 0.03836, 0.91627, 0, 0.99912, -0.04183, -0.91707, -0.01668, -0.39838, -4.80556, 3.36619, 16.8111)
 mesh = SubResource("s307")
 cast_shadow = 0
 
-[node name="Bulb704" type="MeshInstance3D" parent="."]
+[node name="Bulb720" type="MeshInstance3D" parent="."]
 position = Vector3(-4.16667, 3.26702, 16.5333)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire705" type="MeshInstance3D" parent="."]
+[node name="Wire721" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, 0.00058, 0.91707, 0, 1, -0.00064, -0.91707, -0.00025, -0.39873, -3.52778, 3.33658, 16.2556)
 mesh = SubResource("s308")
 cast_shadow = 0
 
-[node name="Bulb706" type="MeshInstance3D" parent="."]
+[node name="Bulb722" type="MeshInstance3D" parent="."]
 position = Vector3(-2.88889, 3.26613, 15.9778)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire707" type="MeshInstance3D" parent="."]
+[node name="Wire723" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, -0.04237, 0.91609, 0, 0.99893, 0.0462, -0.91707, 0.01842, -0.3983, -2.25, 3.36836, 15.7)
 mesh = SubResource("s309")
 cast_shadow = 0
 
-[node name="Bulb708" type="MeshInstance3D" parent="."]
+[node name="Bulb724" type="MeshInstance3D" parent="."]
 position = Vector3(-1.61111, 3.33058, 15.4222)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire709" type="MeshInstance3D" parent="."]
+[node name="Wire725" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, -0.08505, 0.91312, 0, 0.99569, 0.09274, -0.91707, 0.03698, -0.39701, -0.97222, 3.46547, 15.1444)
 mesh = SubResource("s310")
 cast_shadow = 0
 
-[node name="Bulb710" type="MeshInstance3D" parent="."]
+[node name="Bulb726" type="MeshInstance3D" parent="."]
 position = Vector3(-0.333333, 3.46035, 14.8667)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire711" type="MeshInstance3D" parent="."]
+[node name="Wire727" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, -0.12213, 0.9089, 0, 0.99109, 0.13318, -0.91707, 0.0531, -0.39517, 0.30556, 3.62397, 14.5889)
 mesh = SubResource("s311")
 cast_shadow = 0
 
-[node name="Bulb712" type="MeshInstance3D" parent="."]
+[node name="Bulb728" type="MeshInstance3D" parent="."]
 position = Vector3(0.944444, 3.64758, 14.3111)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire713" type="MeshInstance3D" parent="."]
+[node name="Wire729" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, -0.14928, 0.90484, 0, 0.98666, 0.16278, -0.91707, 0.0649, -0.39341, 1.58333, 3.83251, 14.0333)
 mesh = SubResource("s312")
 cast_shadow = 0
 
-[node name="Bulb714" type="MeshInstance3D" parent="."]
+[node name="Bulb730" type="MeshInstance3D" parent="."]
 position = Vector3(2.22222, 3.87744, 13.7556)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire715" type="MeshInstance3D" parent="."]
+[node name="Wire731" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.39873, -0.16356, 0.90237, 0, 0.98397, 0.17835, -0.91707, 0.07111, -0.39233, 2.86111, 4.07372, 13.4778)
 mesh = SubResource("s313")
 cast_shadow = 0
 
-[node name="Wire716" type="MeshInstance3D" parent="."]
+[node name="Wire732" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, -0.19943, -0.53767, 0, 0.93758, -0.34776, 0.57346, 0.2849, 0.7681, 3.28125, 4.05851, 13.5125)
 mesh = SubResource("s314")
 cast_shadow = 0
 
-[node name="Bulb717" type="MeshInstance3D" parent="."]
+[node name="Bulb733" type="MeshInstance3D" parent="."]
 position = Vector3(3.0625, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire718" type="MeshInstance3D" parent="."]
+[node name="Wire734" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, -0.17918, -0.54475, 0, 0.94993, -0.31245, 0.57346, 0.25597, 0.77822, 2.84375, 3.79156, 14.1375)
 mesh = SubResource("s315")
 cast_shadow = 0
 
-[node name="Bulb719" type="MeshInstance3D" parent="."]
+[node name="Bulb735" type="MeshInstance3D" parent="."]
 position = Vector3(2.625, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire720" type="MeshInstance3D" parent="."]
+[node name="Wire736" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, -0.13977, -0.55617, 0, 0.96984, -0.24373, 0.57346, 0.19967, 0.79453, 2.40625, 3.57023, 14.7625)
 mesh = SubResource("s316")
 cast_shadow = 0
 
-[node name="Bulb721" type="MeshInstance3D" parent="."]
+[node name="Bulb737" type="MeshInstance3D" parent="."]
 position = Vector3(2.1875, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire722" type="MeshInstance3D" parent="."]
+[node name="Wire738" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, -0.08502, -0.56713, 0, 0.98895, -0.14825, 0.57346, 0.12145, 0.81018, 1.96875, 3.41718, 15.3875)
 mesh = SubResource("s317")
 cast_shadow = 0
 
-[node name="Bulb723" type="MeshInstance3D" parent="."]
+[node name="Bulb739" type="MeshInstance3D" parent="."]
 position = Vector3(1.75, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire724" type="MeshInstance3D" parent="."]
+[node name="Wire740" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, -0.02301, -0.573, 0, 0.99919, -0.04012, 0.57346, 0.03287, 0.81857, 1.53125, 3.34468, 16.0125)
 mesh = SubResource("s318")
 cast_shadow = 0
 
-[node name="Bulb725" type="MeshInstance3D" parent="."]
+[node name="Bulb741" type="MeshInstance3D" parent="."]
 position = Vector3(1.3125, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire726" type="MeshInstance3D" parent="."]
+[node name="Wire742" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, 0.03506, -0.57239, 0, 0.99813, 0.06113, 0.57346, -0.05008, 0.8177, 1.09375, 3.35273, 16.6375)
 mesh = SubResource("s319")
 cast_shadow = 0
 
-[node name="Bulb727" type="MeshInstance3D" parent="."]
+[node name="Bulb743" type="MeshInstance3D" parent="."]
 position = Vector3(0.875, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire728" type="MeshInstance3D" parent="."]
+[node name="Wire744" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, 0.07887, -0.56801, 0, 0.9905, 0.13753, 0.57346, -0.11267, 0.81145, 0.65625, 3.42906, 17.2625)
 mesh = SubResource("s320")
 cast_shadow = 0
 
-[node name="Bulb729" type="MeshInstance3D" parent="."]
+[node name="Bulb745" type="MeshInstance3D" parent="."]
 position = Vector3(0.4375, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire730" type="MeshInstance3D" parent="."]
+[node name="Wire746" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.81923, 0.10206, -0.56431, 0, 0.98404, 0.17797, 0.57346, -0.1458, 0.80615, 0.21875, 3.55101, 17.8875)
 mesh = SubResource("s321")
 cast_shadow = 0
 
-[node name="Wire731" type="MeshInstance3D" parent="."]
+[node name="Wire747" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, 0.09612, 0.85915, 0, 0.9938, -0.11119, -0.86451, -0.05589, -0.4995, 0.47778, 3.55817, 17.9222)
 mesh = SubResource("s322")
 cast_shadow = 0
 
-[node name="Bulb732" type="MeshInstance3D" parent="."]
+[node name="Bulb748" type="MeshInstance3D" parent="."]
 position = Vector3(0.955556, 3.42633, 17.6444)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire733" type="MeshInstance3D" parent="."]
+[node name="Wire749" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, 0.07865, 0.86092, 0, 0.99585, -0.09098, -0.86451, -0.04573, -0.50054, 1.43333, 3.44584, 17.3667)
 mesh = SubResource("s323")
 cast_shadow = 0
 
-[node name="Bulb734" type="MeshInstance3D" parent="."]
+[node name="Bulb750" type="MeshInstance3D" parent="."]
 position = Vector3(1.91111, 3.32536, 17.0889)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire735" type="MeshInstance3D" parent="."]
+[node name="Wire751" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, 0.04556, 0.86331, 0, 0.99861, -0.0527, -0.86451, -0.02649, -0.50192, 2.38889, 3.36619, 16.8111)
 mesh = SubResource("s324")
 cast_shadow = 0
 
-[node name="Bulb736" type="MeshInstance3D" parent="."]
+[node name="Bulb752" type="MeshInstance3D" parent="."]
 position = Vector3(2.86667, 3.26702, 16.5333)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire737" type="MeshInstance3D" parent="."]
+[node name="Wire753" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, 0.00069, 0.86451, 0, 1, -0.0008, -0.86451, -0.0004, -0.50262, 3.34444, 3.33658, 16.2556)
 mesh = SubResource("s325")
 cast_shadow = 0
 
-[node name="Bulb738" type="MeshInstance3D" parent="."]
+[node name="Bulb754" type="MeshInstance3D" parent="."]
 position = Vector3(3.82222, 3.26613, 15.9778)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire739" type="MeshInstance3D" parent="."]
+[node name="Wire755" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, -0.05032, 0.86304, 0, 0.9983, 0.05821, -0.86451, 0.02926, -0.50177, 4.3, 3.36836, 15.7)
 mesh = SubResource("s326")
 cast_shadow = 0
 
-[node name="Bulb740" type="MeshInstance3D" parent="."]
+[node name="Bulb756" type="MeshInstance3D" parent="."]
 position = Vector3(4.77778, 3.33058, 15.4222)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire741" type="MeshInstance3D" parent="."]
+[node name="Wire757" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, -0.10081, 0.85861, 0, 0.99318, 0.11661, -0.86451, 0.05861, -0.49919, 5.25556, 3.46547, 15.1444)
 mesh = SubResource("s327")
 cast_shadow = 0
 
-[node name="Bulb742" type="MeshInstance3D" parent="."]
+[node name="Bulb758" type="MeshInstance3D" parent="."]
 position = Vector3(5.73333, 3.46035, 14.8667)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire743" type="MeshInstance3D" parent="."]
+[node name="Wire759" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, -0.14438, 0.85237, 0, 0.98596, 0.16701, -0.86451, 0.08394, -0.49556, 6.21111, 3.62397, 14.5889)
 mesh = SubResource("s328")
 cast_shadow = 0
 
-[node name="Bulb744" type="MeshInstance3D" parent="."]
+[node name="Bulb760" type="MeshInstance3D" parent="."]
 position = Vector3(6.68889, 3.64758, 14.3111)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire745" type="MeshInstance3D" parent="."]
+[node name="Wire761" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, -0.17602, 0.8464, 0, 0.97905, 0.20361, -0.86451, 0.10234, -0.49209, 7.16667, 3.83251, 14.0333)
 mesh = SubResource("s329")
 cast_shadow = 0
 
-[node name="Bulb746" type="MeshInstance3D" parent="."]
+[node name="Bulb762" type="MeshInstance3D" parent="."]
 position = Vector3(7.64444, 3.87744, 13.7556)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire747" type="MeshInstance3D" parent="."]
+[node name="Wire763" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.50262, -0.19257, 0.84279, 0, 0.97488, 0.22275, -0.86451, 0.11196, -0.48999, 8.12222, 4.07372, 13.4778)
 mesh = SubResource("s330")
 cast_shadow = 0
 
-[node name="Wire748" type="MeshInstance3D" parent="."]
+[node name="Wire764" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.09403, -0.21359, 0, 0.91523, -0.40294, 0.23337, 0.39181, 0.88996, 8.525, 4.05851, 13.5125)
 mesh = SubResource("s331")
 cast_shadow = 0
 
-[node name="Bulb749" type="MeshInstance3D" parent="."]
+[node name="Bulb765" type="MeshInstance3D" parent="."]
 position = Vector3(8.45, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire750" type="MeshInstance3D" parent="."]
+[node name="Wire766" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.08487, -0.21739, 0, 0.93153, -0.36367, 0.23337, 0.35363, 0.9058, 8.375, 3.79156, 14.1375)
 mesh = SubResource("s332")
 cast_shadow = 0
 
-[node name="Bulb751" type="MeshInstance3D" parent="."]
+[node name="Bulb767" type="MeshInstance3D" parent="."]
 position = Vector3(8.3, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire752" type="MeshInstance3D" parent="."]
+[node name="Wire768" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.06671, -0.22364, 0, 0.95828, -0.28584, 0.23337, 0.27795, 0.93182, 8.225, 3.57023, 14.7625)
 mesh = SubResource("s333")
 cast_shadow = 0
 
-[node name="Bulb753" type="MeshInstance3D" parent="."]
+[node name="Bulb769" type="MeshInstance3D" parent="."]
 position = Vector3(8.15, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire754" type="MeshInstance3D" parent="."]
+[node name="Wire770" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.04088, -0.22976, 0, 0.98454, -0.17518, 0.23337, 0.17034, 0.95735, 8.075, 3.41718, 15.3875)
 mesh = SubResource("s334")
 cast_shadow = 0
 
-[node name="Bulb755" type="MeshInstance3D" parent="."]
+[node name="Bulb771" type="MeshInstance3D" parent="."]
 position = Vector3(8, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire756" type="MeshInstance3D" parent="."]
+[node name="Wire772" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.01111, -0.23311, 0, 0.99887, -0.04761, 0.23337, 0.04629, 0.97128, 7.925, 3.34468, 16.0125)
 mesh = SubResource("s335")
 cast_shadow = 0
 
-[node name="Bulb757" type="MeshInstance3D" parent="."]
+[node name="Bulb773" type="MeshInstance3D" parent="."]
 position = Vector3(7.85, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire758" type="MeshInstance3D" parent="."]
+[node name="Wire774" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.01692, -0.23276, 0, 0.99737, 0.0725, 0.23337, -0.0705, 0.96983, 7.775, 3.35273, 16.6375)
 mesh = SubResource("s336")
 cast_shadow = 0
 
-[node name="Bulb759" type="MeshInstance3D" parent="."]
+[node name="Bulb775" type="MeshInstance3D" parent="."]
 position = Vector3(7.7, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire760" type="MeshInstance3D" parent="."]
+[node name="Wire776" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.03795, -0.23027, 0, 0.98669, 0.16262, 0.23337, -0.15813, 0.95944, 7.625, 3.42906, 17.2625)
 mesh = SubResource("s337")
 cast_shadow = 0
 
-[node name="Bulb761" type="MeshInstance3D" parent="."]
+[node name="Bulb777" type="MeshInstance3D" parent="."]
 position = Vector3(7.55, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire762" type="MeshInstance3D" parent="."]
+[node name="Wire778" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.04898, -0.22817, 0, 0.97773, 0.20988, 0.23337, -0.20409, 0.95073, 7.475, 3.55101, 17.8875)
 mesh = SubResource("s338")
 cast_shadow = 0
 
-[node name="Wire763" type="MeshInstance3D" parent="."]
+[node name="Wire779" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, 0.10838, 0.76054, 0, 0.99, -0.14108, -0.76822, -0.09032, -0.63378, 7.73333, 3.55817, 17.9222)
 mesh = SubResource("s339")
 cast_shadow = 0
 
-[node name="Bulb764" type="MeshInstance3D" parent="."]
+[node name="Bulb780" type="MeshInstance3D" parent="."]
 position = Vector3(8.06667, 3.42633, 17.6444)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire765" type="MeshInstance3D" parent="."]
+[node name="Wire781" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, 0.08879, 0.76307, 0, 0.9933, -0.11558, -0.76822, -0.07399, -0.63589, 8.4, 3.44584, 17.3667)
 mesh = SubResource("s340")
 cast_shadow = 0
 
-[node name="Bulb766" type="MeshInstance3D" parent="."]
+[node name="Bulb782" type="MeshInstance3D" parent="."]
 position = Vector3(8.73333, 3.32536, 17.0889)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire767" type="MeshInstance3D" parent="."]
+[node name="Wire783" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, 0.05153, 0.76649, 0, 0.99775, -0.06707, -0.76822, -0.04294, -0.63874, 9.06667, 3.36619, 16.8111)
 mesh = SubResource("s341")
 cast_shadow = 0
 
-[node name="Bulb768" type="MeshInstance3D" parent="."]
+[node name="Bulb784" type="MeshInstance3D" parent="."]
 position = Vector3(9.4, 3.26702, 16.5333)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire769" type="MeshInstance3D" parent="."]
+[node name="Wire785" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, 0.00078, 0.76822, 0, 1, -0.00102, -0.76822, -0.00065, -0.64018, 9.73333, 3.33658, 16.2556)
 mesh = SubResource("s342")
 cast_shadow = 0
 
-[node name="Bulb770" type="MeshInstance3D" parent="."]
+[node name="Bulb786" type="MeshInstance3D" parent="."]
 position = Vector3(10.0667, 3.26613, 15.9778)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire771" type="MeshInstance3D" parent="."]
+[node name="Wire787" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, -0.05689, 0.76611, 0, 0.99725, 0.07406, -0.76822, 0.04741, -0.63843, 10.4, 3.36836, 15.7)
 mesh = SubResource("s343")
 cast_shadow = 0
 
-[node name="Bulb772" type="MeshInstance3D" parent="."]
+[node name="Bulb788" type="MeshInstance3D" parent="."]
 position = Vector3(10.7333, 3.33058, 15.4222)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire773" type="MeshInstance3D" parent="."]
+[node name="Wire789" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, -0.11362, 0.75977, 0, 0.989, 0.1479, -0.76822, 0.09468, -0.63314, 11.0667, 3.46547, 15.1444)
 mesh = SubResource("s344")
 cast_shadow = 0
 
-[node name="Bulb774" type="MeshInstance3D" parent="."]
+[node name="Bulb790" type="MeshInstance3D" parent="."]
 position = Vector3(11.4, 3.46035, 14.8667)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire775" type="MeshInstance3D" parent="."]
+[node name="Wire791" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, -0.16201, 0.75094, 0, 0.97751, 0.21089, -0.76822, 0.13501, -0.62579, 11.7333, 3.62397, 14.5889)
 mesh = SubResource("s345")
 cast_shadow = 0
 
-[node name="Bulb776" type="MeshInstance3D" parent="."]
+[node name="Bulb792" type="MeshInstance3D" parent="."]
 position = Vector3(12.0667, 3.64758, 14.3111)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire777" type="MeshInstance3D" parent="."]
+[node name="Wire793" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, -0.1967, 0.74261, 0, 0.96666, 0.25605, -0.76822, 0.16392, -0.61884, 12.4, 3.83251, 14.0333)
 mesh = SubResource("s346")
 cast_shadow = 0
 
-[node name="Bulb778" type="MeshInstance3D" parent="."]
+[node name="Bulb794" type="MeshInstance3D" parent="."]
 position = Vector3(12.7333, 3.87744, 13.7556)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire779" type="MeshInstance3D" parent="."]
+[node name="Wire795" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.64018, -0.21467, 0.73762, 0, 0.96016, 0.27943, -0.76822, 0.17889, -0.61468, 13.0667, 4.07372, 13.4778)
 mesh = SubResource("s347")
 cast_shadow = 0
 
-[node name="Wire780" type="MeshInstance3D" parent="."]
+[node name="Wire796" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.09403, 0.21359, 0, 0.91523, -0.40294, -0.23337, 0.39181, 0.88996, 13.475, 4.05851, 13.5125)
 mesh = SubResource("s331")
 cast_shadow = 0
 
-[node name="Bulb781" type="MeshInstance3D" parent="."]
+[node name="Bulb797" type="MeshInstance3D" parent="."]
 position = Vector3(13.55, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire782" type="MeshInstance3D" parent="."]
+[node name="Wire798" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.08487, 0.21739, 0, 0.93153, -0.36367, -0.23337, 0.35363, 0.9058, 13.625, 3.79156, 14.1375)
 mesh = SubResource("s332")
 cast_shadow = 0
 
-[node name="Bulb783" type="MeshInstance3D" parent="."]
+[node name="Bulb799" type="MeshInstance3D" parent="."]
 position = Vector3(13.7, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire784" type="MeshInstance3D" parent="."]
+[node name="Wire800" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.06671, 0.22364, 0, 0.95828, -0.28584, -0.23337, 0.27795, 0.93182, 13.775, 3.57023, 14.7625)
 mesh = SubResource("s333")
 cast_shadow = 0
 
-[node name="Bulb785" type="MeshInstance3D" parent="."]
+[node name="Bulb801" type="MeshInstance3D" parent="."]
 position = Vector3(13.85, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire786" type="MeshInstance3D" parent="."]
+[node name="Wire802" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.04088, 0.22976, 0, 0.98454, -0.17518, -0.23337, 0.17034, 0.95735, 13.925, 3.41718, 15.3875)
 mesh = SubResource("s334")
 cast_shadow = 0
 
-[node name="Bulb787" type="MeshInstance3D" parent="."]
+[node name="Bulb803" type="MeshInstance3D" parent="."]
 position = Vector3(14, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire788" type="MeshInstance3D" parent="."]
+[node name="Wire804" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, 0.01111, 0.23311, 0, 0.99887, -0.04761, -0.23337, 0.04629, 0.97128, 14.075, 3.34468, 16.0125)
 mesh = SubResource("s335")
 cast_shadow = 0
 
-[node name="Bulb789" type="MeshInstance3D" parent="."]
+[node name="Bulb805" type="MeshInstance3D" parent="."]
 position = Vector3(14.15, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire790" type="MeshInstance3D" parent="."]
+[node name="Wire806" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.01692, 0.23276, 0, 0.99737, 0.0725, -0.23337, -0.0705, 0.96983, 14.225, 3.35273, 16.6375)
 mesh = SubResource("s336")
 cast_shadow = 0
 
-[node name="Bulb791" type="MeshInstance3D" parent="."]
+[node name="Bulb807" type="MeshInstance3D" parent="."]
 position = Vector3(14.3, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire792" type="MeshInstance3D" parent="."]
+[node name="Wire808" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.03795, 0.23027, 0, 0.98669, 0.16262, -0.23337, -0.15813, 0.95944, 14.375, 3.42906, 17.2625)
 mesh = SubResource("s337")
 cast_shadow = 0
 
-[node name="Bulb793" type="MeshInstance3D" parent="."]
+[node name="Bulb809" type="MeshInstance3D" parent="."]
 position = Vector3(14.45, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire794" type="MeshInstance3D" parent="."]
+[node name="Wire810" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.97239, -0.04898, 0.22817, 0, 0.97773, 0.20988, -0.23337, -0.20409, 0.95073, 14.525, 3.55101, 17.8875)
 mesh = SubResource("s338")
 cast_shadow = 0
 
-[node name="Wire795" type="MeshInstance3D" parent="."]
+[node name="Wire811" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, 0.1099, 0.69125, 0, 0.9876, -0.15701, -0.69993, -0.11214, -0.70535, 14.8722, 3.55817, 17.9222)
 mesh = SubResource("s348")
 cast_shadow = 0
 
-[node name="Bulb796" type="MeshInstance3D" parent="."]
+[node name="Bulb812" type="MeshInstance3D" parent="."]
 position = Vector3(15.1444, 3.42633, 17.6444)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire797" type="MeshInstance3D" parent="."]
+[node name="Wire813" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, 0.09011, 0.6941, 0, 0.99168, -0.12873, -0.69993, -0.09194, -0.70827, 15.4167, 3.44584, 17.3667)
 mesh = SubResource("s349")
 cast_shadow = 0
 
-[node name="Bulb798" type="MeshInstance3D" parent="."]
+[node name="Bulb814" type="MeshInstance3D" parent="."]
 position = Vector3(15.6889, 3.32536, 17.0889)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire799" type="MeshInstance3D" parent="."]
+[node name="Wire815" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, 0.05234, 0.69797, 0, 0.9972, -0.07479, -0.69993, -0.05341, -0.71221, 15.9611, 3.36619, 16.8111)
 mesh = SubResource("s350")
 cast_shadow = 0
 
-[node name="Bulb800" type="MeshInstance3D" parent="."]
+[node name="Bulb816" type="MeshInstance3D" parent="."]
 position = Vector3(16.2333, 3.26702, 16.5333)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire801" type="MeshInstance3D" parent="."]
+[node name="Wire817" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, 0.0008, 0.69993, 0, 1, -0.00114, -0.69993, -0.00081, -0.71421, 16.5056, 3.33658, 16.2556)
 mesh = SubResource("s351")
 cast_shadow = 0
 
-[node name="Bulb802" type="MeshInstance3D" parent="."]
+[node name="Bulb818" type="MeshInstance3D" parent="."]
 position = Vector3(16.7778, 3.26613, 15.9778)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire803" type="MeshInstance3D" parent="."]
+[node name="Wire819" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, -0.05779, 0.69754, 0, 0.99659, 0.08257, -0.69993, 0.05897, -0.71177, 17.05, 3.36836, 15.7)
 mesh = SubResource("s352")
 cast_shadow = 0
 
-[node name="Bulb804" type="MeshInstance3D" parent="."]
+[node name="Bulb820" type="MeshInstance3D" parent="."]
 position = Vector3(17.3222, 3.33058, 15.4222)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire805" type="MeshInstance3D" parent="."]
+[node name="Wire821" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, -0.11518, 0.69039, 0, 0.98637, 0.16456, -0.69993, 0.11753, -0.70448, 17.5944, 3.46547, 15.1444)
 mesh = SubResource("s353")
 cast_shadow = 0
 
-[node name="Bulb806" type="MeshInstance3D" parent="."]
+[node name="Bulb822" type="MeshInstance3D" parent="."]
 position = Vector3(17.8667, 3.46035, 14.8667)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire807" type="MeshInstance3D" parent="."]
+[node name="Wire823" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, -0.16379, 0.68049, 0, 0.97223, 0.23401, -0.69993, 0.16713, -0.69438, 18.1389, 3.62397, 14.5889)
 mesh = SubResource("s354")
 cast_shadow = 0
 
-[node name="Bulb808" type="MeshInstance3D" parent="."]
+[node name="Bulb824" type="MeshInstance3D" parent="."]
 position = Vector3(18.4111, 3.64758, 14.3111)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire809" type="MeshInstance3D" parent="."]
+[node name="Wire825" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, -0.19836, 0.67123, 0, 0.959, 0.2834, -0.69993, 0.20241, -0.68493, 18.6833, 3.83251, 14.0333)
 mesh = SubResource("s355")
 cast_shadow = 0
 
-[node name="Bulb810" type="MeshInstance3D" parent="."]
+[node name="Bulb826" type="MeshInstance3D" parent="."]
 position = Vector3(18.9556, 3.87744, 13.7556)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire811" type="MeshInstance3D" parent="."]
+[node name="Wire827" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.71421, -0.21615, 0.66572, 0, 0.95112, 0.30881, -0.69993, 0.22056, -0.6793, 19.2278, 4.07372, 13.4778)
 mesh = SubResource("s356")
 cast_shadow = 0
 
-[node name="Wire812" type="MeshInstance3D" parent="."]
+[node name="Wire828" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, 0.21337, 0.63402, 0, 0.94777, -0.31896, -0.66896, 0.23708, 0.70447, 19.7812, 4.05851, 13.5125)
 mesh = SubResource("s357")
 cast_shadow = 0
 
-[node name="Bulb813" type="MeshInstance3D" parent="."]
+[node name="Bulb829" type="MeshInstance3D" parent="."]
 position = Vector3(20.0625, 3.84702, 13.825)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire814" type="MeshInstance3D" parent="."]
+[node name="Wire830" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, 0.1913, 0.64103, 0, 0.95824, -0.28596, -0.66896, 0.21256, 0.71225, 20.3438, 3.79156, 14.1375)
 mesh = SubResource("s358")
 cast_shadow = 0
 
-[node name="Bulb815" type="MeshInstance3D" parent="."]
+[node name="Bulb831" type="MeshInstance3D" parent="."]
 position = Vector3(20.625, 3.59609, 14.45)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire816" type="MeshInstance3D" parent="."]
+[node name="Wire832" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, 0.14872, 0.65222, 0, 0.97498, -0.22231, -0.66896, 0.16524, 0.72469, 20.9062, 3.57023, 14.7625)
 mesh = SubResource("s359")
 cast_shadow = 0
 
-[node name="Bulb817" type="MeshInstance3D" parent="."]
+[node name="Bulb833" type="MeshInstance3D" parent="."]
 position = Vector3(21.1875, 3.40437, 15.075)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire818" type="MeshInstance3D" parent="."]
+[node name="Wire834" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, 0.09016, 0.66286, 0, 0.99088, -0.13477, -0.66896, 0.10017, 0.73651, 21.4688, 3.41718, 15.3875)
 mesh = SubResource("s360")
 cast_shadow = 0
 
-[node name="Bulb819" type="MeshInstance3D" parent="."]
+[node name="Bulb835" type="MeshInstance3D" parent="."]
 position = Vector3(21.75, 3.29, 15.7)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire820" type="MeshInstance3D" parent="."]
+[node name="Wire836" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, 0.02436, 0.66852, 0, 0.99934, -0.03641, -0.66896, 0.02706, 0.7428, 22.0312, 3.34468, 16.0125)
 mesh = SubResource("s361")
 cast_shadow = 0
 
-[node name="Bulb821" type="MeshInstance3D" parent="."]
+[node name="Bulb837" type="MeshInstance3D" parent="."]
 position = Vector3(22.3125, 3.25937, 16.325)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire822" type="MeshInstance3D" parent="."]
+[node name="Wire838" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, -0.03712, 0.66793, 0, 0.99846, 0.05548, -0.66896, -0.04124, 0.74215, 22.5938, 3.35273, 16.6375)
 mesh = SubResource("s362")
 cast_shadow = 0
 
-[node name="Bulb823" type="MeshInstance3D" parent="."]
+[node name="Bulb839" type="MeshInstance3D" parent="."]
 position = Vector3(22.875, 3.30609, 16.95)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s289")
 cast_shadow = 0
 
-[node name="Wire824" type="MeshInstance3D" parent="."]
+[node name="Wire840" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, -0.08362, 0.66372, 0, 0.99216, 0.12499, -0.66896, -0.09291, 0.73746, 23.1562, 3.42906, 17.2625)
 mesh = SubResource("s363")
 cast_shadow = 0
 
-[node name="Bulb825" type="MeshInstance3D" parent="."]
+[node name="Bulb841" type="MeshInstance3D" parent="."]
 position = Vector3(23.4375, 3.41202, 17.575)
 scale = Vector3(1, 1, 1)
 mesh = SubResource("s287")
 cast_shadow = 0
 
-[node name="Wire826" type="MeshInstance3D" parent="."]
+[node name="Wire842" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.74329, -0.10832, 0.66014, 0, 0.9868, 0.16193, -0.66896, -0.12036, 0.73348, 23.7188, 3.55101, 17.8875)
 mesh = SubResource("s364")
 cast_shadow = 0
 
-[node name="RackPost827" type="MeshInstance3D" parent="."]
+[node name="RackPost843" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.45, 0.57, 19.36)
 mesh = SubResource("s365")
 
-[node name="RackPost828" type="MeshInstance3D" parent="."]
+[node name="RackPost844" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 0.57, 19.36)
 mesh = SubResource("s365")
 
-[node name="RackRail829" type="MeshInstance3D" parent="."]
+[node name="RackRail845" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 1, 19.3)
 mesh = SubResource("s366")
 
-[node name="RackFoot830" type="MeshInstance3D" parent="."]
+[node name="RackFoot846" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 0.2, 19.36)
 mesh = SubResource("s367")
 
-[node name="RackBack831" type="MeshInstance3D" parent="."]
+[node name="RackBack847" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 1.34, 19.4)
 mesh = SubResource("s368")
 
@@ -7734,1525 +7814,1525 @@ outline_size = 0
 double_sided = false
 visibility_range_end = 30.0
 
-[node name="RackBrace832" type="MeshInstance3D" parent="."]
+[node name="RackBrace848" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 1.25, 19.37)
 mesh = SubResource("s369")
 
-[node name="RackBrace833" type="MeshInstance3D" parent="."]
+[node name="RackBrace849" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1, 1.25, 19.37)
 mesh = SubResource("s369")
 
-[node name="Box834" type="CollisionShape3D" parent="Solid"]
+[node name="Box850" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 0.6, 19.32)
 shape = SubResource("s370")
 
-[node name="Trunk835" type="MeshInstance3D" parent="."]
+[node name="Trunk851" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.38, 24.6)
 mesh = SubResource("s376")
 
-[node name="Leaves836" type="MeshInstance3D" parent="."]
+[node name="Leaves852" type="MeshInstance3D" parent="."]
 position = Vector3(4.4, 3.45, 24.6)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s377")
 
-[node name="Leaves837" type="MeshInstance3D" parent="."]
+[node name="Leaves853" type="MeshInstance3D" parent="."]
 position = Vector3(5.32, 2.99, 24.945)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s378")
 
-[node name="Leaves838" type="MeshInstance3D" parent="."]
+[node name="Leaves854" type="MeshInstance3D" parent="."]
 position = Vector3(3.595, 3.105, 24.14)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s379")
 
-[node name="Leaves839" type="MeshInstance3D" parent="."]
+[node name="Leaves855" type="MeshInstance3D" parent="."]
 position = Vector3(4.515, 4.255, 24.83)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s380")
 
-[node name="Post840" type="CollisionShape3D" parent="Solid"]
+[node name="Post856" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.495, 24.6)
 shape = SubResource("s381")
 
-[node name="Trunk841" type="MeshInstance3D" parent="."]
+[node name="Trunk857" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 1.2, 39.6)
 mesh = SubResource("s382")
 
-[node name="Leaves842" type="MeshInstance3D" parent="."]
+[node name="Leaves858" type="MeshInstance3D" parent="."]
 position = Vector3(-14.8, 3, 39.6)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s383")
 
-[node name="Leaves843" type="MeshInstance3D" parent="."]
+[node name="Leaves859" type="MeshInstance3D" parent="."]
 position = Vector3(-14, 2.6, 39.9)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s384")
 
-[node name="Leaves844" type="MeshInstance3D" parent="."]
+[node name="Leaves860" type="MeshInstance3D" parent="."]
 position = Vector3(-15.5, 2.7, 39.2)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s385")
 
-[node name="Leaves845" type="MeshInstance3D" parent="."]
+[node name="Leaves861" type="MeshInstance3D" parent="."]
 position = Vector3(-14.7, 3.7, 39.8)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s386")
 
-[node name="Post846" type="CollisionShape3D" parent="Solid"]
+[node name="Post862" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 1.3, 39.6)
 shape = SubResource("s387")
 
-[node name="Trunk847" type="MeshInstance3D" parent="."]
+[node name="Trunk863" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 1.38, 37.6)
 mesh = SubResource("s376")
 
-[node name="Leaves848" type="MeshInstance3D" parent="."]
+[node name="Leaves864" type="MeshInstance3D" parent="."]
 position = Vector3(22.6, 3.45, 37.6)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s388")
 
-[node name="Leaves849" type="MeshInstance3D" parent="."]
+[node name="Leaves865" type="MeshInstance3D" parent="."]
 position = Vector3(23.52, 2.99, 37.945)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s389")
 
-[node name="Leaves850" type="MeshInstance3D" parent="."]
+[node name="Leaves866" type="MeshInstance3D" parent="."]
 position = Vector3(21.795, 3.105, 37.14)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s390")
 
-[node name="Leaves851" type="MeshInstance3D" parent="."]
+[node name="Leaves867" type="MeshInstance3D" parent="."]
 position = Vector3(22.715, 4.255, 37.83)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s391")
 
-[node name="Post852" type="CollisionShape3D" parent="Solid"]
+[node name="Post868" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 1.495, 37.6)
 shape = SubResource("s392")
 
-[node name="Trunk853" type="MeshInstance3D" parent="."]
+[node name="Trunk869" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 1.2, 40.4)
 mesh = SubResource("s382")
 
-[node name="Leaves854" type="MeshInstance3D" parent="."]
+[node name="Leaves870" type="MeshInstance3D" parent="."]
 position = Vector3(9.4, 3, 40.4)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s393")
 
-[node name="Leaves855" type="MeshInstance3D" parent="."]
+[node name="Leaves871" type="MeshInstance3D" parent="."]
 position = Vector3(10.2, 2.6, 40.7)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s394")
 
-[node name="Leaves856" type="MeshInstance3D" parent="."]
+[node name="Leaves872" type="MeshInstance3D" parent="."]
 position = Vector3(8.7, 2.7, 40)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s395")
 
-[node name="Leaves857" type="MeshInstance3D" parent="."]
+[node name="Leaves873" type="MeshInstance3D" parent="."]
 position = Vector3(9.5, 3.7, 40.6)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s396")
 
-[node name="Post858" type="CollisionShape3D" parent="Solid"]
+[node name="Post874" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 1.3, 40.4)
 shape = SubResource("s397")
 
-[node name="Trunk859" type="MeshInstance3D" parent="."]
+[node name="Trunk875" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.38, 29)
 mesh = SubResource("s376")
 
-[node name="Leaves860" type="MeshInstance3D" parent="."]
+[node name="Leaves876" type="MeshInstance3D" parent="."]
 position = Vector3(-4.6, 3.45, 29)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s377")
 
-[node name="Leaves861" type="MeshInstance3D" parent="."]
+[node name="Leaves877" type="MeshInstance3D" parent="."]
 position = Vector3(-3.68, 2.99, 29.345)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s378")
 
-[node name="Leaves862" type="MeshInstance3D" parent="."]
+[node name="Leaves878" type="MeshInstance3D" parent="."]
 position = Vector3(-5.405, 3.105, 28.54)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s379")
 
-[node name="Leaves863" type="MeshInstance3D" parent="."]
+[node name="Leaves879" type="MeshInstance3D" parent="."]
 position = Vector3(-4.485, 4.255, 29.23)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s380")
 
-[node name="Post864" type="CollisionShape3D" parent="Solid"]
+[node name="Post880" type="CollisionShape3D" parent="Solid"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.495, 29)
 shape = SubResource("s398")
 
-[node name="Hill865" type="MeshInstance3D" parent="."]
+[node name="Hill881" type="MeshInstance3D" parent="."]
 position = Vector3(4, -1.2, 78)
 scale = Vector3(46, 5, 24)
 cast_shadow = 0
 mesh = SubResource("s403")
 
-[node name="Hill866" type="MeshInstance3D" parent="."]
+[node name="Hill882" type="MeshInstance3D" parent="."]
 position = Vector3(-38, -1.2, 70)
 scale = Vector3(34, 6.5, 22)
 cast_shadow = 0
 mesh = SubResource("s404")
 
-[node name="Hill867" type="MeshInstance3D" parent="."]
+[node name="Hill883" type="MeshInstance3D" parent="."]
 position = Vector3(48, -1.2, 74)
 scale = Vector3(36, 7, 24)
 cast_shadow = 0
 mesh = SubResource("s404")
 
-[node name="Hill868" type="MeshInstance3D" parent="."]
+[node name="Hill884" type="MeshInstance3D" parent="."]
 position = Vector3(-6, -1.2, 118)
 scale = Vector3(80, 15, 30)
 cast_shadow = 0
 mesh = SubResource("s405")
 
-[node name="Hill869" type="MeshInstance3D" parent="."]
+[node name="Hill885" type="MeshInstance3D" parent="."]
 position = Vector3(-74, -1.2, 96)
 scale = Vector3(50, 13, 40)
 cast_shadow = 0
 mesh = SubResource("s406")
 
-[node name="Hill870" type="MeshInstance3D" parent="."]
+[node name="Hill886" type="MeshInstance3D" parent="."]
 position = Vector3(82, -1.2, 100)
 scale = Vector3(52, 14, 38)
 cast_shadow = 0
 mesh = SubResource("s406")
 
-[node name="Hill871" type="MeshInstance3D" parent="."]
+[node name="Hill887" type="MeshInstance3D" parent="."]
 position = Vector3(-60, -1.2, 40)
 scale = Vector3(30, 5, 26)
 cast_shadow = 0
 mesh = SubResource("s403")
 
-[node name="Hill872" type="MeshInstance3D" parent="."]
+[node name="Hill888" type="MeshInstance3D" parent="."]
 position = Vector3(70, -1.2, 38)
 scale = Vector3(30, 5.5, 26)
 cast_shadow = 0
 mesh = SubResource("s403")
 
-[node name="Hill873" type="MeshInstance3D" parent="."]
+[node name="Hill889" type="MeshInstance3D" parent="."]
 position = Vector3(-50, -1.2, 10)
 scale = Vector3(30, 6, 24)
 cast_shadow = 0
 mesh = SubResource("s404")
 
-[node name="Hill874" type="MeshInstance3D" parent="."]
+[node name="Hill890" type="MeshInstance3D" parent="."]
 position = Vector3(62, -1.2, 8)
 scale = Vector3(30, 6, 24)
 cast_shadow = 0
 mesh = SubResource("s404")
 
-[node name="Meadow875" type="MeshInstance3D" parent="."]
+[node name="Meadow891" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.5, 64)
 mesh = SubResource("s407")
 cast_shadow = 0
 
-[node name="Meadow876" type="MeshInstance3D" parent="."]
+[node name="Meadow892" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -0.5, 30)
 mesh = SubResource("s408")
 cast_shadow = 0
 
-[node name="Meadow877" type="MeshInstance3D" parent="."]
+[node name="Meadow893" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, -0.5, 30)
 mesh = SubResource("s408")
 cast_shadow = 0
 
-[node name="Trunk878" type="MeshInstance3D" parent="."]
+[node name="Trunk894" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.2154, 12.9208, 88.244)
 mesh = SubResource("s409")
 cast_shadow = 0
 
-[node name="Leaves879" type="MeshInstance3D" parent="."]
+[node name="Leaves895" type="MeshInstance3D" parent="."]
 position = Vector3(65.2154, 15.6179, 88.244)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s410")
 cast_shadow = 0
 
-[node name="Leaves880" type="MeshInstance3D" parent="."]
+[node name="Leaves896" type="MeshInstance3D" parent="."]
 position = Vector3(66.4141, 15.0185, 88.6935)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s411")
 cast_shadow = 0
 
-[node name="Leaves881" type="MeshInstance3D" parent="."]
+[node name="Leaves897" type="MeshInstance3D" parent="."]
 position = Vector3(64.1665, 15.1684, 87.6446)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s412")
 cast_shadow = 0
 
-[node name="Leaves882" type="MeshInstance3D" parent="."]
+[node name="Leaves898" type="MeshInstance3D" parent="."]
 position = Vector3(65.3652, 16.6667, 88.5436)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s413")
 cast_shadow = 0
 
-[node name="Trunk883" type="MeshInstance3D" parent="."]
+[node name="Trunk899" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.52834, 3.63594, 59.8884)
 mesh = SubResource("s414")
 cast_shadow = 0
 
-[node name="Leaves884" type="MeshInstance3D" parent="."]
+[node name="Leaves900" type="MeshInstance3D" parent="."]
 position = Vector3(-5.52834, 6.52054, 59.8884)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s415")
 cast_shadow = 0
 
-[node name="Leaves885" type="MeshInstance3D" parent="."]
+[node name="Leaves901" type="MeshInstance3D" parent="."]
 position = Vector3(-4.24629, 5.87951, 60.3692)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s416")
 cast_shadow = 0
 
-[node name="Leaves886" type="MeshInstance3D" parent="."]
+[node name="Leaves902" type="MeshInstance3D" parent="."]
 position = Vector3(-6.65013, 6.03977, 59.2474)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s417")
 cast_shadow = 0
 
-[node name="Leaves887" type="MeshInstance3D" parent="."]
+[node name="Leaves903" type="MeshInstance3D" parent="."]
 position = Vector3(-5.36808, 7.64232, 60.2089)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s418")
 cast_shadow = 0
 
-[node name="Trunk888" type="MeshInstance3D" parent="."]
+[node name="Trunk904" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4294, 9.92447, 96.8311)
 mesh = SubResource("s419")
 cast_shadow = 0
 
-[node name="Leaves889" type="MeshInstance3D" parent="."]
+[node name="Leaves905" type="MeshInstance3D" parent="."]
 position = Vector3(15.4294, 12.1512, 96.8311)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s420")
 cast_shadow = 0
 
-[node name="Leaves890" type="MeshInstance3D" parent="."]
+[node name="Leaves906" type="MeshInstance3D" parent="."]
 position = Vector3(16.4191, 11.6564, 97.2022)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s421")
 cast_shadow = 0
 
-[node name="Leaves891" type="MeshInstance3D" parent="."]
+[node name="Leaves907" type="MeshInstance3D" parent="."]
 position = Vector3(14.5635, 11.7801, 96.3362)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s422")
 cast_shadow = 0
 
-[node name="Leaves892" type="MeshInstance3D" parent="."]
+[node name="Leaves908" type="MeshInstance3D" parent="."]
 position = Vector3(15.5531, 13.0172, 97.0785)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s423")
 cast_shadow = 0
 
-[node name="Trunk893" type="MeshInstance3D" parent="."]
+[node name="Trunk909" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.7852, 5.33685, 19.2776)
 mesh = SubResource("s424")
 cast_shadow = 0
 
-[node name="Leaves894" type="MeshInstance3D" parent="."]
+[node name="Leaves910" type="MeshInstance3D" parent="."]
 position = Vector3(-34.7852, 8.50946, 19.2776)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s425")
 cast_shadow = 0
 
-[node name="Leaves895" type="MeshInstance3D" parent="."]
+[node name="Leaves911" type="MeshInstance3D" parent="."]
 position = Vector3(-33.3752, 7.80444, 19.8063)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s426")
 cast_shadow = 0
 
-[node name="Leaves896" type="MeshInstance3D" parent="."]
+[node name="Leaves912" type="MeshInstance3D" parent="."]
 position = Vector3(-36.019, 7.98069, 18.5725)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s427")
 cast_shadow = 0
 
-[node name="Leaves897" type="MeshInstance3D" parent="."]
+[node name="Leaves913" type="MeshInstance3D" parent="."]
 position = Vector3(-34.609, 9.74325, 19.6301)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s428")
 cast_shadow = 0
 
-[node name="Trunk898" type="MeshInstance3D" parent="."]
+[node name="Trunk914" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.0844, 10.693, 73.1316)
 mesh = SubResource("s429")
 cast_shadow = 0
 
-[node name="Leaves899" type="MeshInstance3D" parent="."]
+[node name="Leaves915" type="MeshInstance3D" parent="."]
 position = Vector3(-59.0844, 13.9285, 73.1316)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s430")
 cast_shadow = 0
 
-[node name="Leaves900" type="MeshInstance3D" parent="."]
+[node name="Leaves916" type="MeshInstance3D" parent="."]
 position = Vector3(-57.6464, 13.2095, 73.6709)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s431")
 cast_shadow = 0
 
-[node name="Leaves901" type="MeshInstance3D" parent="."]
+[node name="Leaves917" type="MeshInstance3D" parent="."]
 position = Vector3(-60.3427, 13.3892, 72.4126)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s432")
 cast_shadow = 0
 
-[node name="Leaves902" type="MeshInstance3D" parent="."]
+[node name="Leaves918" type="MeshInstance3D" parent="."]
 position = Vector3(-58.9047, 15.1868, 73.4912)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s433")
 cast_shadow = 0
 
-[node name="Trunk903" type="MeshInstance3D" parent="."]
+[node name="Trunk919" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.1706, 12.2185, 83.9276)
 mesh = SubResource("s434")
 cast_shadow = 0
 
-[node name="Leaves904" type="MeshInstance3D" parent="."]
+[node name="Leaves920" type="MeshInstance3D" parent="."]
 position = Vector3(68.1706, 14.4552, 83.9276)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s435")
 cast_shadow = 0
 
-[node name="Leaves905" type="MeshInstance3D" parent="."]
+[node name="Leaves921" type="MeshInstance3D" parent="."]
 position = Vector3(69.1647, 13.9581, 84.3004)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s436")
 cast_shadow = 0
 
-[node name="Leaves906" type="MeshInstance3D" parent="."]
+[node name="Leaves922" type="MeshInstance3D" parent="."]
 position = Vector3(67.3008, 14.0824, 83.4306)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s437")
 cast_shadow = 0
 
-[node name="Leaves907" type="MeshInstance3D" parent="."]
+[node name="Leaves923" type="MeshInstance3D" parent="."]
 position = Vector3(68.2949, 15.325, 84.1761)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s438")
 cast_shadow = 0
 
-[node name="Trunk908" type="MeshInstance3D" parent="."]
+[node name="Trunk924" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.1036, 5.47629, 65.2835)
 mesh = SubResource("s439")
 cast_shadow = 0
 
-[node name="Leaves909" type="MeshInstance3D" parent="."]
+[node name="Leaves925" type="MeshInstance3D" parent="."]
 position = Vector3(28.1036, 7.91472, 65.2835)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s440")
 cast_shadow = 0
 
-[node name="Leaves910" type="MeshInstance3D" parent="."]
+[node name="Leaves926" type="MeshInstance3D" parent="."]
 position = Vector3(29.1874, 7.37285, 65.6899)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s441")
 cast_shadow = 0
 
-[node name="Leaves911" type="MeshInstance3D" parent="."]
+[node name="Leaves927" type="MeshInstance3D" parent="."]
 position = Vector3(27.1553, 7.50832, 64.7416)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s442")
 cast_shadow = 0
 
-[node name="Leaves912" type="MeshInstance3D" parent="."]
+[node name="Leaves928" type="MeshInstance3D" parent="."]
 position = Vector3(28.2391, 8.86301, 65.5544)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s443")
 cast_shadow = 0
 
-[node name="Trunk913" type="MeshInstance3D" parent="."]
+[node name="Trunk929" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.926, 1.64127, 42.3968)
 mesh = SubResource("s444")
 cast_shadow = 0
 
-[node name="Leaves914" type="MeshInstance3D" parent="."]
+[node name="Leaves930" type="MeshInstance3D" parent="."]
 position = Vector3(-22.926, 5.00317, 42.3968)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s445")
 cast_shadow = 0
 
-[node name="Leaves915" type="MeshInstance3D" parent="."]
+[node name="Leaves931" type="MeshInstance3D" parent="."]
 position = Vector3(-21.4318, 4.25608, 42.9571)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s446")
 cast_shadow = 0
 
-[node name="Leaves916" type="MeshInstance3D" parent="."]
+[node name="Leaves932" type="MeshInstance3D" parent="."]
 position = Vector3(-24.2334, 4.44286, 41.6497)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s447")
 cast_shadow = 0
 
-[node name="Leaves917" type="MeshInstance3D" parent="."]
+[node name="Leaves933" type="MeshInstance3D" parent="."]
 position = Vector3(-22.7392, 6.31058, 42.7703)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s448")
 cast_shadow = 0
 
-[node name="Trunk918" type="MeshInstance3D" parent="."]
+[node name="Trunk934" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.7833, 2.11968, 33.2959)
 mesh = SubResource("s449")
 cast_shadow = 0
 
-[node name="Leaves919" type="MeshInstance3D" parent="."]
+[node name="Leaves935" type="MeshInstance3D" parent="."]
 position = Vector3(-33.7833, 4.30844, 33.2959)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s450")
 cast_shadow = 0
 
-[node name="Leaves920" type="MeshInstance3D" parent="."]
+[node name="Leaves936" type="MeshInstance3D" parent="."]
 position = Vector3(-32.8105, 3.82205, 33.6607)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s451")
 cast_shadow = 0
 
-[node name="Leaves921" type="MeshInstance3D" parent="."]
+[node name="Leaves937" type="MeshInstance3D" parent="."]
 position = Vector3(-34.6345, 3.94365, 32.8095)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s452")
 cast_shadow = 0
 
-[node name="Leaves922" type="MeshInstance3D" parent="."]
+[node name="Leaves938" type="MeshInstance3D" parent="."]
 position = Vector3(-33.6617, 5.15962, 33.5391)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s453")
 cast_shadow = 0
 
-[node name="Trunk923" type="MeshInstance3D" parent="."]
+[node name="Trunk939" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.3264, 1.30856, 29.7515)
 mesh = SubResource("s454")
 cast_shadow = 0
 
-[node name="Leaves924" type="MeshInstance3D" parent="."]
+[node name="Leaves940" type="MeshInstance3D" parent="."]
 position = Vector3(33.3264, 4.1714, 29.7515)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s455")
 cast_shadow = 0
 
-[node name="Leaves925" type="MeshInstance3D" parent="."]
+[node name="Leaves941" type="MeshInstance3D" parent="."]
 position = Vector3(34.5988, 3.53522, 30.2287)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s456")
 cast_shadow = 0
 
-[node name="Leaves926" type="MeshInstance3D" parent="."]
+[node name="Leaves942" type="MeshInstance3D" parent="."]
 position = Vector3(32.2131, 3.69426, 29.1153)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s457")
 cast_shadow = 0
 
-[node name="Leaves927" type="MeshInstance3D" parent="."]
+[node name="Leaves943" type="MeshInstance3D" parent="."]
 position = Vector3(33.4854, 5.28473, 30.0696)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s458")
 cast_shadow = 0
 
-[node name="Trunk928" type="MeshInstance3D" parent="."]
+[node name="Trunk944" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.9828, 2.00632, 17.7596)
 mesh = SubResource("s459")
 cast_shadow = 0
 
-[node name="Leaves929" type="MeshInstance3D" parent="."]
+[node name="Leaves945" type="MeshInstance3D" parent="."]
 position = Vector3(35.9828, 4.53025, 17.7596)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s460")
 cast_shadow = 0
 
-[node name="Leaves930" type="MeshInstance3D" parent="."]
+[node name="Leaves946" type="MeshInstance3D" parent="."]
 position = Vector3(37.1046, 3.96938, 18.1802)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s461")
 cast_shadow = 0
 
-[node name="Leaves931" type="MeshInstance3D" parent="."]
+[node name="Leaves947" type="MeshInstance3D" parent="."]
 position = Vector3(35.0013, 4.1096, 17.1987)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s462")
 cast_shadow = 0
 
-[node name="Leaves932" type="MeshInstance3D" parent="."]
+[node name="Leaves948" type="MeshInstance3D" parent="."]
 position = Vector3(36.123, 5.51178, 18.04)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s463")
 cast_shadow = 0
 
-[node name="Trunk933" type="MeshInstance3D" parent="."]
+[node name="Trunk949" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.1986, 7.2719, 67.7741)
 mesh = SubResource("s464")
 cast_shadow = 0
 
-[node name="Leaves934" type="MeshInstance3D" parent="."]
+[node name="Leaves950" type="MeshInstance3D" parent="."]
 position = Vector3(-37.1986, 10.5825, 67.7741)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s465")
 cast_shadow = 0
 
-[node name="Leaves935" type="MeshInstance3D" parent="."]
+[node name="Leaves951" type="MeshInstance3D" parent="."]
 position = Vector3(-35.7272, 9.84681, 68.3259)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s466")
 cast_shadow = 0
 
-[node name="Leaves936" type="MeshInstance3D" parent="."]
+[node name="Leaves952" type="MeshInstance3D" parent="."]
 position = Vector3(-38.4861, 10.0307, 67.0384)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s467")
 cast_shadow = 0
 
-[node name="Leaves937" type="MeshInstance3D" parent="."]
+[node name="Leaves953" type="MeshInstance3D" parent="."]
 position = Vector3(-37.0147, 11.87, 68.142)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s468")
 cast_shadow = 0
 
-[node name="Trunk938" type="MeshInstance3D" parent="."]
+[node name="Trunk954" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5805, 7.06335, 72.897)
 mesh = SubResource("s469")
 cast_shadow = 0
 
-[node name="Leaves939" type="MeshInstance3D" parent="."]
+[node name="Leaves955" type="MeshInstance3D" parent="."]
 position = Vector3(-34.5805, 10.1431, 72.897)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s470")
 cast_shadow = 0
 
-[node name="Leaves940" type="MeshInstance3D" parent="."]
+[node name="Leaves956" type="MeshInstance3D" parent="."]
 position = Vector3(-33.2117, 9.45874, 73.4103)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s471")
 cast_shadow = 0
 
-[node name="Leaves941" type="MeshInstance3D" parent="."]
+[node name="Leaves957" type="MeshInstance3D" parent="."]
 position = Vector3(-35.7782, 9.62984, 72.2126)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s472")
 cast_shadow = 0
 
-[node name="Leaves942" type="MeshInstance3D" parent="."]
+[node name="Leaves958" type="MeshInstance3D" parent="."]
 position = Vector3(-34.4094, 11.3408, 73.2392)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s473")
 cast_shadow = 0
 
-[node name="Trunk943" type="MeshInstance3D" parent="."]
+[node name="Trunk959" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.1569, 2.14668, 27.3504)
 mesh = SubResource("s474")
 cast_shadow = 0
 
-[node name="Leaves944" type="MeshInstance3D" parent="."]
+[node name="Leaves960" type="MeshInstance3D" parent="."]
 position = Vector3(44.1569, 4.98958, 27.3504)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s475")
 cast_shadow = 0
 
-[node name="Leaves945" type="MeshInstance3D" parent="."]
+[node name="Leaves961" type="MeshInstance3D" parent="."]
 position = Vector3(45.4204, 4.35782, 27.8243)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s476")
 cast_shadow = 0
 
-[node name="Leaves946" type="MeshInstance3D" parent="."]
+[node name="Leaves962" type="MeshInstance3D" parent="."]
 position = Vector3(43.0513, 4.51576, 26.7187)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s477")
 cast_shadow = 0
 
-[node name="Leaves947" type="MeshInstance3D" parent="."]
+[node name="Leaves963" type="MeshInstance3D" parent="."]
 position = Vector3(44.3148, 6.09514, 27.6663)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s478")
 cast_shadow = 0
 
-[node name="Trunk948" type="MeshInstance3D" parent="."]
+[node name="Trunk964" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6306, 4.999, 79.3233)
 mesh = SubResource("s479")
 cast_shadow = 0
 
-[node name="Leaves949" type="MeshInstance3D" parent="."]
+[node name="Leaves965" type="MeshInstance3D" parent="."]
 position = Vector3(10.6306, 7.18734, 79.3233)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s480")
 cast_shadow = 0
 
-[node name="Leaves950" type="MeshInstance3D" parent="."]
+[node name="Leaves966" type="MeshInstance3D" parent="."]
 position = Vector3(11.6032, 6.70104, 79.688)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s481")
 cast_shadow = 0
 
-[node name="Leaves951" type="MeshInstance3D" parent="."]
+[node name="Leaves967" type="MeshInstance3D" parent="."]
 position = Vector3(9.77959, 6.82262, 78.837)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s482")
 cast_shadow = 0
 
-[node name="Leaves952" type="MeshInstance3D" parent="."]
+[node name="Leaves968" type="MeshInstance3D" parent="."]
 position = Vector3(10.7522, 8.03837, 79.5664)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s483")
 cast_shadow = 0
 
-[node name="Trunk953" type="MeshInstance3D" parent="."]
+[node name="Trunk969" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0452, 7.10468, 70.7152)
 mesh = SubResource("s484")
 cast_shadow = 0
 
-[node name="Leaves954" type="MeshInstance3D" parent="."]
+[node name="Leaves970" type="MeshInstance3D" parent="."]
 position = Vector3(45.0452, 9.49626, 70.7152)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s485")
 cast_shadow = 0
 
-[node name="Leaves955" type="MeshInstance3D" parent="."]
+[node name="Leaves971" type="MeshInstance3D" parent="."]
 position = Vector3(46.1081, 8.9648, 71.1138)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s486")
 cast_shadow = 0
 
-[node name="Leaves956" type="MeshInstance3D" parent="."]
+[node name="Leaves972" type="MeshInstance3D" parent="."]
 position = Vector3(44.1151, 9.09766, 70.1838)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s487")
 cast_shadow = 0
 
-[node name="Leaves957" type="MeshInstance3D" parent="."]
+[node name="Leaves973" type="MeshInstance3D" parent="."]
 position = Vector3(45.178, 10.4263, 70.981)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s488")
 cast_shadow = 0
 
-[node name="Trunk958" type="MeshInstance3D" parent="."]
+[node name="Trunk974" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.9299, 7.03122, 83.5331)
 mesh = SubResource("s489")
 cast_shadow = 0
 
-[node name="Leaves959" type="MeshInstance3D" parent="."]
+[node name="Leaves975" type="MeshInstance3D" parent="."]
 position = Vector3(-34.9299, 9.13594, 83.5331)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s490")
 cast_shadow = 0
 
-[node name="Leaves960" type="MeshInstance3D" parent="."]
+[node name="Leaves976" type="MeshInstance3D" parent="."]
 position = Vector3(-33.9945, 8.66822, 83.8838)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s491")
 cast_shadow = 0
 
-[node name="Leaves961" type="MeshInstance3D" parent="."]
+[node name="Leaves977" type="MeshInstance3D" parent="."]
 position = Vector3(-35.7484, 8.78515, 83.0653)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s492")
 cast_shadow = 0
 
-[node name="Leaves962" type="MeshInstance3D" parent="."]
+[node name="Leaves978" type="MeshInstance3D" parent="."]
 position = Vector3(-34.813, 9.95444, 83.7669)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s493")
 cast_shadow = 0
 
-[node name="Trunk963" type="MeshInstance3D" parent="."]
+[node name="Trunk979" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.1221, 13.2442, 92.3454)
 mesh = SubResource("s494")
 cast_shadow = 0
 
-[node name="Leaves964" type="MeshInstance3D" parent="."]
+[node name="Leaves980" type="MeshInstance3D" parent="."]
 position = Vector3(66.1221, 15.6659, 92.3454)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s495")
 cast_shadow = 0
 
-[node name="Leaves965" type="MeshInstance3D" parent="."]
+[node name="Leaves981" type="MeshInstance3D" parent="."]
 position = Vector3(67.1984, 15.1277, 92.749)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s496")
 cast_shadow = 0
 
-[node name="Leaves966" type="MeshInstance3D" parent="."]
+[node name="Leaves982" type="MeshInstance3D" parent="."]
 position = Vector3(65.1803, 15.2623, 91.8072)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s497")
 cast_shadow = 0
 
-[node name="Leaves967" type="MeshInstance3D" parent="."]
+[node name="Leaves983" type="MeshInstance3D" parent="."]
 position = Vector3(66.2566, 16.6077, 92.6144)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s498")
 cast_shadow = 0
 
-[node name="Trunk968" type="MeshInstance3D" parent="."]
+[node name="Trunk984" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.3613, 4.42197, 47.5396)
 mesh = SubResource("s499")
 cast_shadow = 0
 
-[node name="Leaves969" type="MeshInstance3D" parent="."]
+[node name="Leaves985" type="MeshInstance3D" parent="."]
 position = Vector3(-42.3613, 7.49149, 47.5396)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s500")
 cast_shadow = 0
 
-[node name="Leaves970" type="MeshInstance3D" parent="."]
+[node name="Leaves986" type="MeshInstance3D" parent="."]
 position = Vector3(-40.997, 6.80937, 48.0512)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s501")
 cast_shadow = 0
 
-[node name="Leaves971" type="MeshInstance3D" parent="."]
+[node name="Leaves987" type="MeshInstance3D" parent="."]
 position = Vector3(-43.555, 6.9799, 46.8575)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s502")
 cast_shadow = 0
 
-[node name="Leaves972" type="MeshInstance3D" parent="."]
+[node name="Leaves988" type="MeshInstance3D" parent="."]
 position = Vector3(-42.1907, 8.68519, 47.8807)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s503")
 cast_shadow = 0
 
-[node name="Trunk973" type="MeshInstance3D" parent="."]
+[node name="Trunk989" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6204, 0.88816, 49.3042)
 mesh = SubResource("s504")
 cast_shadow = 0
 
-[node name="Leaves974" type="MeshInstance3D" parent="."]
+[node name="Leaves990" type="MeshInstance3D" parent="."]
 position = Vector3(18.6204, 3.12039, 49.3042)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s505")
 cast_shadow = 0
 
-[node name="Leaves975" type="MeshInstance3D" parent="."]
+[node name="Leaves991" type="MeshInstance3D" parent="."]
 position = Vector3(19.6125, 2.62434, 49.6763)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s506")
 cast_shadow = 0
 
-[node name="Leaves976" type="MeshInstance3D" parent="."]
+[node name="Leaves992" type="MeshInstance3D" parent="."]
 position = Vector3(17.7523, 2.74835, 48.8082)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s507")
 cast_shadow = 0
 
-[node name="Leaves977" type="MeshInstance3D" parent="."]
+[node name="Leaves993" type="MeshInstance3D" parent="."]
 position = Vector3(18.7444, 3.98848, 49.5522)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s508")
 cast_shadow = 0
 
-[node name="Trunk978" type="MeshInstance3D" parent="."]
+[node name="Trunk994" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0224, 4.89932, 80.0006)
 mesh = SubResource("s509")
 cast_shadow = 0
 
-[node name="Leaves979" type="MeshInstance3D" parent="."]
+[node name="Leaves995" type="MeshInstance3D" parent="."]
 position = Vector3(16.0224, 7.13603, 80.0006)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s510")
 cast_shadow = 0
 
-[node name="Leaves980" type="MeshInstance3D" parent="."]
+[node name="Leaves996" type="MeshInstance3D" parent="."]
 position = Vector3(17.0165, 6.63898, 80.3733)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s511")
 cast_shadow = 0
 
-[node name="Leaves981" type="MeshInstance3D" parent="."]
+[node name="Leaves997" type="MeshInstance3D" parent="."]
 position = Vector3(15.1525, 6.76325, 79.5035)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s512")
 cast_shadow = 0
 
-[node name="Leaves982" type="MeshInstance3D" parent="."]
+[node name="Leaves998" type="MeshInstance3D" parent="."]
 position = Vector3(16.1466, 8.00586, 80.2491)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s513")
 cast_shadow = 0
 
-[node name="Trunk983" type="MeshInstance3D" parent="."]
+[node name="Trunk999" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.6293, 7.52234, 66.8265)
 mesh = SubResource("s514")
 cast_shadow = 0
 
-[node name="Leaves984" type="MeshInstance3D" parent="."]
+[node name="Leaves1000" type="MeshInstance3D" parent="."]
 position = Vector3(45.6293, 10.9097, 66.8265)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s515")
 cast_shadow = 0
 
-[node name="Leaves985" type="MeshInstance3D" parent="."]
+[node name="Leaves1001" type="MeshInstance3D" parent="."]
 position = Vector3(47.1349, 10.157, 67.391)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s516")
 cast_shadow = 0
 
-[node name="Leaves986" type="MeshInstance3D" parent="."]
+[node name="Leaves1002" type="MeshInstance3D" parent="."]
 position = Vector3(44.312, 10.3452, 66.0737)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s517")
 cast_shadow = 0
 
-[node name="Leaves987" type="MeshInstance3D" parent="."]
+[node name="Leaves1003" type="MeshInstance3D" parent="."]
 position = Vector3(45.8175, 12.2271, 67.2029)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s518")
 cast_shadow = 0
 
-[node name="Trunk988" type="MeshInstance3D" parent="."]
+[node name="Trunk1004" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.2518, 7.79536, 71.1004)
 mesh = SubResource("s519")
 cast_shadow = 0
 
-[node name="Leaves989" type="MeshInstance3D" parent="."]
+[node name="Leaves1005" type="MeshInstance3D" parent="."]
 position = Vector3(-48.2518, 10.0963, 71.1004)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s520")
 cast_shadow = 0
 
-[node name="Leaves990" type="MeshInstance3D" parent="."]
+[node name="Leaves1006" type="MeshInstance3D" parent="."]
 position = Vector3(-47.2292, 9.585, 71.4839)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s521")
 cast_shadow = 0
 
-[node name="Leaves991" type="MeshInstance3D" parent="."]
+[node name="Leaves1007" type="MeshInstance3D" parent="."]
 position = Vector3(-49.1466, 9.71283, 70.5891)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s522")
 cast_shadow = 0
 
-[node name="Leaves992" type="MeshInstance3D" parent="."]
+[node name="Leaves1008" type="MeshInstance3D" parent="."]
 position = Vector3(-48.124, 10.9911, 71.3561)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s523")
 cast_shadow = 0
 
-[node name="Trunk993" type="MeshInstance3D" parent="."]
+[node name="Trunk1009" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.9661, 9.64446, 77.0422)
 mesh = SubResource("s524")
 cast_shadow = 0
 
-[node name="Leaves994" type="MeshInstance3D" parent="."]
+[node name="Leaves1010" type="MeshInstance3D" parent="."]
 position = Vector3(60.9661, 11.7932, 77.0422)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s525")
 cast_shadow = 0
 
-[node name="Leaves995" type="MeshInstance3D" parent="."]
+[node name="Leaves1011" type="MeshInstance3D" parent="."]
 position = Vector3(61.921, 11.3157, 77.4003)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s526")
 cast_shadow = 0
 
-[node name="Leaves996" type="MeshInstance3D" parent="."]
+[node name="Leaves1012" type="MeshInstance3D" parent="."]
 position = Vector3(60.1305, 11.435, 76.5647)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s527")
 cast_shadow = 0
 
-[node name="Leaves997" type="MeshInstance3D" parent="."]
+[node name="Leaves1013" type="MeshInstance3D" parent="."]
 position = Vector3(61.0854, 12.6288, 77.2809)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s528")
 cast_shadow = 0
 
-[node name="Trunk998" type="MeshInstance3D" parent="."]
+[node name="Trunk1014" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8233, 4.1784, 54.1931)
 mesh = SubResource("s529")
 cast_shadow = 0
 
-[node name="Leaves999" type="MeshInstance3D" parent="."]
+[node name="Leaves1015" type="MeshInstance3D" parent="."]
 position = Vector3(-22.8233, 7.34534, 54.1931)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s530")
 cast_shadow = 0
 
-[node name="Leaves1000" type="MeshInstance3D" parent="."]
+[node name="Leaves1016" type="MeshInstance3D" parent="."]
 position = Vector3(-21.4157, 6.64157, 54.721)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s531")
 cast_shadow = 0
 
-[node name="Leaves1001" type="MeshInstance3D" parent="."]
+[node name="Leaves1017" type="MeshInstance3D" parent="."]
 position = Vector3(-24.0549, 6.81751, 53.4894)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s532")
 cast_shadow = 0
 
-[node name="Leaves1002" type="MeshInstance3D" parent="."]
+[node name="Leaves1018" type="MeshInstance3D" parent="."]
 position = Vector3(-22.6473, 8.57692, 54.545)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s533")
 cast_shadow = 0
 
-[node name="Trunk1003" type="MeshInstance3D" parent="."]
+[node name="Trunk1019" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8616, 7.76828, 93.6676)
 mesh = SubResource("s534")
 cast_shadow = 0
 
-[node name="Leaves1004" type="MeshInstance3D" parent="."]
+[node name="Leaves1020" type="MeshInstance3D" parent="."]
 position = Vector3(20.8616, 10.744, 93.6676)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s535")
 cast_shadow = 0
 
-[node name="Leaves1005" type="MeshInstance3D" parent="."]
+[node name="Leaves1021" type="MeshInstance3D" parent="."]
 position = Vector3(22.1841, 10.0827, 94.1635)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s536")
 cast_shadow = 0
 
-[node name="Leaves1006" type="MeshInstance3D" parent="."]
+[node name="Leaves1022" type="MeshInstance3D" parent="."]
 position = Vector3(19.7044, 10.248, 93.0063)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s537")
 cast_shadow = 0
 
-[node name="Leaves1007" type="MeshInstance3D" parent="."]
+[node name="Leaves1023" type="MeshInstance3D" parent="."]
 position = Vector3(21.0269, 11.9012, 93.9982)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s538")
 cast_shadow = 0
 
-[node name="Trunk1008" type="MeshInstance3D" parent="."]
+[node name="Trunk1024" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8395, 6.63797, 88.9315)
 mesh = SubResource("s539")
 cast_shadow = 0
 
-[node name="Leaves1009" type="MeshInstance3D" parent="."]
+[node name="Leaves1025" type="MeshInstance3D" parent="."]
 position = Vector3(-31.8395, 8.79459, 88.9315)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s540")
 cast_shadow = 0
 
-[node name="Leaves1010" type="MeshInstance3D" parent="."]
+[node name="Leaves1026" type="MeshInstance3D" parent="."]
 position = Vector3(-30.881, 8.31534, 89.2909)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s541")
 cast_shadow = 0
 
-[node name="Leaves1011" type="MeshInstance3D" parent="."]
+[node name="Leaves1027" type="MeshInstance3D" parent="."]
 position = Vector3(-32.6782, 8.43515, 88.4522)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s542")
 cast_shadow = 0
 
-[node name="Leaves1012" type="MeshInstance3D" parent="."]
+[node name="Leaves1028" type="MeshInstance3D" parent="."]
 position = Vector3(-31.7197, 9.63327, 89.1711)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s543")
 cast_shadow = 0
 
-[node name="Trunk1013" type="MeshInstance3D" parent="."]
+[node name="Trunk1029" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4383, 3.45828, 52.8613)
 mesh = SubResource("s544")
 cast_shadow = 0
 
-[node name="Leaves1014" type="MeshInstance3D" parent="."]
+[node name="Leaves1030" type="MeshInstance3D" parent="."]
 position = Vector3(50.4383, 5.82477, 52.8613)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s545")
 cast_shadow = 0
 
-[node name="Leaves1015" type="MeshInstance3D" parent="."]
+[node name="Leaves1031" type="MeshInstance3D" parent="."]
 position = Vector3(51.4901, 5.29888, 53.2557)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s546")
 cast_shadow = 0
 
-[node name="Leaves1016" type="MeshInstance3D" parent="."]
+[node name="Leaves1032" type="MeshInstance3D" parent="."]
 position = Vector3(49.518, 5.43035, 52.3354)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s547")
 cast_shadow = 0
 
-[node name="Leaves1017" type="MeshInstance3D" parent="."]
+[node name="Leaves1033" type="MeshInstance3D" parent="."]
 position = Vector3(50.5698, 6.74507, 53.1243)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s548")
 cast_shadow = 0
 
-[node name="Trunk1018" type="MeshInstance3D" parent="."]
+[node name="Trunk1034" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43347, 5.73447, 82.8222)
 mesh = SubResource("s549")
 cast_shadow = 0
 
-[node name="Leaves1019" type="MeshInstance3D" parent="."]
+[node name="Leaves1035" type="MeshInstance3D" parent="."]
 position = Vector3(1.43347, 9.10105, 82.8222)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s550")
 cast_shadow = 0
 
-[node name="Leaves1020" type="MeshInstance3D" parent="."]
+[node name="Leaves1036" type="MeshInstance3D" parent="."]
 position = Vector3(2.92973, 8.35292, 83.3833)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s551")
 cast_shadow = 0
 
-[node name="Leaves1021" type="MeshInstance3D" parent="."]
+[node name="Leaves1037" type="MeshInstance3D" parent="."]
 position = Vector3(0.124247, 8.53996, 82.0741)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s552")
 cast_shadow = 0
 
-[node name="Leaves1022" type="MeshInstance3D" parent="."]
+[node name="Leaves1038" type="MeshInstance3D" parent="."]
 position = Vector3(1.62051, 10.4103, 83.1963)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s553")
 cast_shadow = 0
 
-[node name="Trunk1023" type="MeshInstance3D" parent="."]
+[node name="Trunk1039" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2634, 10.1538, 97.3859)
 mesh = SubResource("s554")
 cast_shadow = 0
 
-[node name="Leaves1024" type="MeshInstance3D" parent="."]
+[node name="Leaves1040" type="MeshInstance3D" parent="."]
 position = Vector3(-35.2634, 13.3607, 97.3858)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s555")
 cast_shadow = 0
 
-[node name="Leaves1025" type="MeshInstance3D" parent="."]
+[node name="Leaves1041" type="MeshInstance3D" parent="."]
 position = Vector3(-33.8381, 12.6481, 97.9203)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s556")
 cast_shadow = 0
 
-[node name="Leaves1026" type="MeshInstance3D" parent="."]
+[node name="Leaves1042" type="MeshInstance3D" parent="."]
 position = Vector3(-36.5105, 12.8263, 96.6732)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s557")
 cast_shadow = 0
 
-[node name="Leaves1027" type="MeshInstance3D" parent="."]
+[node name="Leaves1043" type="MeshInstance3D" parent="."]
 position = Vector3(-35.0852, 14.6079, 97.7422)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s558")
 cast_shadow = 0
 
-[node name="Trunk1028" type="MeshInstance3D" parent="."]
+[node name="Trunk1044" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.302, 5.03107, 31.8099)
 mesh = SubResource("s559")
 cast_shadow = 0
 
-[node name="Leaves1029" type="MeshInstance3D" parent="."]
+[node name="Leaves1045" type="MeshInstance3D" parent="."]
 position = Vector3(59.302, 7.22453, 31.8099)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s560")
 cast_shadow = 0
 
-[node name="Leaves1030" type="MeshInstance3D" parent="."]
+[node name="Leaves1046" type="MeshInstance3D" parent="."]
 position = Vector3(60.2769, 6.73709, 32.1754)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s561")
 cast_shadow = 0
 
-[node name="Leaves1031" type="MeshInstance3D" parent="."]
+[node name="Leaves1047" type="MeshInstance3D" parent="."]
 position = Vector3(58.449, 6.85895, 31.3224)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s562")
 cast_shadow = 0
 
-[node name="Leaves1032" type="MeshInstance3D" parent="."]
+[node name="Leaves1048" type="MeshInstance3D" parent="."]
 position = Vector3(59.4239, 8.07754, 32.0536)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s563")
 cast_shadow = 0
 
-[node name="Trunk1033" type="MeshInstance3D" parent="."]
+[node name="Trunk1049" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.908, 2.85619, 14.3787)
 mesh = SubResource("s564")
 cast_shadow = 0
 
-[node name="Leaves1034" type="MeshInstance3D" parent="."]
+[node name="Leaves1050" type="MeshInstance3D" parent="."]
 position = Vector3(35.908, 5.49792, 14.3787)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s565")
 cast_shadow = 0
 
-[node name="Leaves1035" type="MeshInstance3D" parent="."]
+[node name="Leaves1051" type="MeshInstance3D" parent="."]
 position = Vector3(37.0821, 4.91087, 14.819)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s566")
 cast_shadow = 0
 
-[node name="Leaves1036" type="MeshInstance3D" parent="."]
+[node name="Leaves1052" type="MeshInstance3D" parent="."]
 position = Vector3(34.8806, 5.05763, 13.7917)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s567")
 cast_shadow = 0
 
-[node name="Leaves1037" type="MeshInstance3D" parent="."]
+[node name="Leaves1053" type="MeshInstance3D" parent="."]
 position = Vector3(36.0547, 6.52525, 14.6722)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s568")
 cast_shadow = 0
 
-[node name="Trunk1038" type="MeshInstance3D" parent="."]
+[node name="Trunk1054" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8604, 4.13409, 56.2307)
 mesh = SubResource("s569")
 cast_shadow = 0
 
-[node name="Leaves1039" type="MeshInstance3D" parent="."]
+[node name="Leaves1055" type="MeshInstance3D" parent="."]
 position = Vector3(69.8604, 6.55323, 56.2307)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s570")
 cast_shadow = 0
 
-[node name="Leaves1040" type="MeshInstance3D" parent="."]
+[node name="Leaves1056" type="MeshInstance3D" parent="."]
 position = Vector3(70.9356, 6.01565, 56.6339)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s571")
 cast_shadow = 0
 
-[node name="Leaves1041" type="MeshInstance3D" parent="."]
+[node name="Leaves1057" type="MeshInstance3D" parent="."]
 position = Vector3(68.9196, 6.15004, 55.6931)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s572")
 cast_shadow = 0
 
-[node name="Leaves1042" type="MeshInstance3D" parent="."]
+[node name="Leaves1058" type="MeshInstance3D" parent="."]
 position = Vector3(69.9948, 7.49401, 56.4995)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s573")
 cast_shadow = 0
 
-[node name="Trunk1043" type="MeshInstance3D" parent="."]
+[node name="Trunk1059" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1227, 9.7997, 90.293)
 mesh = SubResource("s574")
 cast_shadow = 0
 
-[node name="Leaves1044" type="MeshInstance3D" parent="."]
+[node name="Leaves1060" type="MeshInstance3D" parent="."]
 position = Vector3(46.1227, 12.3762, 90.293)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s575")
 cast_shadow = 0
 
-[node name="Leaves1045" type="MeshInstance3D" parent="."]
+[node name="Leaves1061" type="MeshInstance3D" parent="."]
 position = Vector3(47.2678, 11.8036, 90.7224)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s576")
 cast_shadow = 0
 
-[node name="Leaves1046" type="MeshInstance3D" parent="."]
+[node name="Leaves1062" type="MeshInstance3D" parent="."]
 position = Vector3(45.1207, 11.9468, 89.7204)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s577")
 cast_shadow = 0
 
-[node name="Leaves1047" type="MeshInstance3D" parent="."]
+[node name="Leaves1063" type="MeshInstance3D" parent="."]
 position = Vector3(46.2659, 13.3782, 90.5793)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s578")
 cast_shadow = 0
 
-[node name="Trunk1048" type="MeshInstance3D" parent="."]
+[node name="Trunk1064" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0434, 4.49215, 64.207)
 mesh = SubResource("s579")
 cast_shadow = 0
 
-[node name="Leaves1049" type="MeshInstance3D" parent="."]
+[node name="Leaves1065" type="MeshInstance3D" parent="."]
 position = Vector3(14.0434, 7.41516, 64.207)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s580")
 cast_shadow = 0
 
-[node name="Leaves1050" type="MeshInstance3D" parent="."]
+[node name="Leaves1066" type="MeshInstance3D" parent="."]
 position = Vector3(15.3425, 6.7656, 64.6941)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s581")
 cast_shadow = 0
 
-[node name="Leaves1051" type="MeshInstance3D" parent="."]
+[node name="Leaves1067" type="MeshInstance3D" parent="."]
 position = Vector3(12.9066, 6.92799, 63.5574)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s582")
 cast_shadow = 0
 
-[node name="Leaves1052" type="MeshInstance3D" parent="."]
+[node name="Leaves1068" type="MeshInstance3D" parent="."]
 position = Vector3(14.2058, 8.55189, 64.5317)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s583")
 cast_shadow = 0
 
-[node name="Trunk1053" type="MeshInstance3D" parent="."]
+[node name="Trunk1069" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5287, 6.51345, 65.442)
 mesh = SubResource("s584")
 cast_shadow = 0
 
-[node name="Leaves1054" type="MeshInstance3D" parent="."]
+[node name="Leaves1070" type="MeshInstance3D" parent="."]
 position = Vector3(36.5287, 9.16205, 65.442)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s585")
 cast_shadow = 0
 
-[node name="Leaves1055" type="MeshInstance3D" parent="."]
+[node name="Leaves1071" type="MeshInstance3D" parent="."]
 position = Vector3(37.7059, 8.57347, 65.8835)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s586")
 cast_shadow = 0
 
-[node name="Leaves1056" type="MeshInstance3D" parent="."]
+[node name="Leaves1072" type="MeshInstance3D" parent="."]
 position = Vector3(35.4987, 8.72061, 64.8535)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s587")
 cast_shadow = 0
 
-[node name="Leaves1057" type="MeshInstance3D" parent="."]
+[node name="Leaves1073" type="MeshInstance3D" parent="."]
 position = Vector3(36.6758, 10.1921, 65.7363)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s588")
 cast_shadow = 0
 
-[node name="Trunk1058" type="MeshInstance3D" parent="."]
+[node name="Trunk1074" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.9838, 8.3841, 81.2831)
 mesh = SubResource("s589")
 cast_shadow = 0
 
-[node name="Leaves1059" type="MeshInstance3D" parent="."]
+[node name="Leaves1075" type="MeshInstance3D" parent="."]
 position = Vector3(-38.9838, 11.1321, 81.2831)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s590")
 cast_shadow = 0
 
-[node name="Leaves1060" type="MeshInstance3D" parent="."]
+[node name="Leaves1076" type="MeshInstance3D" parent="."]
 position = Vector3(-37.7624, 10.5214, 81.7411)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s591")
 cast_shadow = 0
 
-[node name="Leaves1061" type="MeshInstance3D" parent="."]
+[node name="Leaves1077" type="MeshInstance3D" parent="."]
 position = Vector3(-40.0524, 10.6741, 80.6725)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s592")
 cast_shadow = 0
 
-[node name="Leaves1062" type="MeshInstance3D" parent="."]
+[node name="Leaves1078" type="MeshInstance3D" parent="."]
 position = Vector3(-38.8311, 12.2007, 81.5885)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s593")
 cast_shadow = 0
 
-[node name="Trunk1063" type="MeshInstance3D" parent="."]
+[node name="Trunk1079" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.3478, 7.00911, 69.1184)
 mesh = SubResource("s594")
 cast_shadow = 0
 
-[node name="Leaves1064" type="MeshInstance3D" parent="."]
+[node name="Leaves1080" type="MeshInstance3D" parent="."]
 position = Vector3(34.3478, 10.1447, 69.1184)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s595")
 cast_shadow = 0
 
-[node name="Leaves1065" type="MeshInstance3D" parent="."]
+[node name="Leaves1081" type="MeshInstance3D" parent="."]
 position = Vector3(35.7414, 9.44792, 69.6411)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s596")
 cast_shadow = 0
 
-[node name="Leaves1066" type="MeshInstance3D" parent="."]
+[node name="Leaves1082" type="MeshInstance3D" parent="."]
 position = Vector3(33.1284, 9.62212, 68.4216)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s597")
 cast_shadow = 0
 
-[node name="Leaves1067" type="MeshInstance3D" parent="."]
+[node name="Leaves1083" type="MeshInstance3D" parent="."]
 position = Vector3(34.522, 11.3641, 69.4669)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s598")
 cast_shadow = 0
 
-[node name="Trunk1068" type="MeshInstance3D" parent="."]
+[node name="Trunk1084" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.9727, 9.65732, 82.8155)
 mesh = SubResource("s599")
 cast_shadow = 0
 
-[node name="Leaves1069" type="MeshInstance3D" parent="."]
+[node name="Leaves1085" type="MeshInstance3D" parent="."]
 position = Vector3(-42.9727, 12.3684, 82.8155)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s600")
 cast_shadow = 0
 
-[node name="Leaves1070" type="MeshInstance3D" parent="."]
+[node name="Leaves1086" type="MeshInstance3D" parent="."]
 position = Vector3(-41.7678, 11.7659, 83.2673)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s601")
 cast_shadow = 0
 
-[node name="Leaves1071" type="MeshInstance3D" parent="."]
+[node name="Leaves1087" type="MeshInstance3D" parent="."]
 position = Vector3(-44.027, 11.9166, 82.213)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s602")
 cast_shadow = 0
 
-[node name="Leaves1072" type="MeshInstance3D" parent="."]
+[node name="Leaves1088" type="MeshInstance3D" parent="."]
 position = Vector3(-42.8221, 13.4227, 83.1167)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s603")
 cast_shadow = 0
 
-[node name="Trunk1073" type="MeshInstance3D" parent="."]
+[node name="Trunk1089" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.6257, 5.17504, 38.5)
 mesh = SubResource("s604")
 cast_shadow = 0
 
-[node name="Leaves1074" type="MeshInstance3D" parent="."]
+[node name="Leaves1090" type="MeshInstance3D" parent="."]
 position = Vector3(57.6257, 7.52378, 38.5)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s605")
 cast_shadow = 0
 
-[node name="Leaves1075" type="MeshInstance3D" parent="."]
+[node name="Leaves1091" type="MeshInstance3D" parent="."]
 position = Vector3(58.6696, 7.00184, 38.8915)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s606")
 cast_shadow = 0
 
-[node name="Leaves1076" type="MeshInstance3D" parent="."]
+[node name="Leaves1092" type="MeshInstance3D" parent="."]
 position = Vector3(56.7123, 7.13232, 37.9781)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s607")
 cast_shadow = 0
 
-[node name="Leaves1077" type="MeshInstance3D" parent="."]
+[node name="Leaves1093" type="MeshInstance3D" parent="."]
 position = Vector3(57.7562, 8.43718, 38.761)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s608")
 cast_shadow = 0
 
-[node name="Trunk1078" type="MeshInstance3D" parent="."]
+[node name="Trunk1094" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.3597, 11.849, 91.4874)
 mesh = SubResource("s609")
 cast_shadow = 0
 
-[node name="Leaves1079" type="MeshInstance3D" parent="."]
+[node name="Leaves1095" type="MeshInstance3D" parent="."]
 position = Vector3(-48.3597, 15.1268, 91.4874)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s610")
 cast_shadow = 0
 
-[node name="Leaves1080" type="MeshInstance3D" parent="."]
+[node name="Leaves1096" type="MeshInstance3D" parent="."]
 position = Vector3(-46.9028, 14.3984, 92.0337)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s611")
 cast_shadow = 0
 
-[node name="Leaves1081" type="MeshInstance3D" parent="."]
+[node name="Leaves1097" type="MeshInstance3D" parent="."]
 position = Vector3(-49.6344, 14.5805, 90.759)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s612")
 cast_shadow = 0
 
-[node name="Leaves1082" type="MeshInstance3D" parent="."]
+[node name="Leaves1098" type="MeshInstance3D" parent="."]
 position = Vector3(-48.1776, 16.4016, 91.8516)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s613")
 cast_shadow = 0
 
-[node name="Trunk1083" type="MeshInstance3D" parent="."]
+[node name="Trunk1099" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1785, 4.81755, 84.1634)
 mesh = SubResource("s614")
 cast_shadow = 0
 
-[node name="Leaves1084" type="MeshInstance3D" parent="."]
+[node name="Leaves1100" type="MeshInstance3D" parent="."]
 position = Vector3(-15.1785, 7.60456, 84.1634)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s615")
 cast_shadow = 0
 
-[node name="Leaves1085" type="MeshInstance3D" parent="."]
+[node name="Leaves1101" type="MeshInstance3D" parent="."]
 position = Vector3(-13.9399, 6.98523, 84.6279)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s616")
 cast_shadow = 0
 
-[node name="Leaves1086" type="MeshInstance3D" parent="."]
+[node name="Leaves1102" type="MeshInstance3D" parent="."]
 position = Vector3(-16.2624, 7.14006, 83.544)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s617")
 cast_shadow = 0
 
-[node name="Leaves1087" type="MeshInstance3D" parent="."]
+[node name="Leaves1103" type="MeshInstance3D" parent="."]
 position = Vector3(-15.0237, 8.6884, 84.473)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s618")
 cast_shadow = 0
 
-[node name="Trunk1088" type="MeshInstance3D" parent="."]
+[node name="Trunk1104" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.9015, 10.4516, 92.6173)
 mesh = SubResource("s619")
 cast_shadow = 0
 
-[node name="Leaves1089" type="MeshInstance3D" parent="."]
+[node name="Leaves1105" type="MeshInstance3D" parent="."]
 position = Vector3(-40.9015, 13.7064, 92.6173)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s620")
 cast_shadow = 0
 
-[node name="Leaves1090" type="MeshInstance3D" parent="."]
+[node name="Leaves1106" type="MeshInstance3D" parent="."]
 position = Vector3(-39.4549, 12.9831, 93.1598)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s621")
 cast_shadow = 0
 
-[node name="Leaves1091" type="MeshInstance3D" parent="."]
+[node name="Leaves1107" type="MeshInstance3D" parent="."]
 position = Vector3(-42.1673, 13.1639, 91.894)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s622")
 cast_shadow = 0
 
-[node name="Leaves1092" type="MeshInstance3D" parent="."]
+[node name="Leaves1108" type="MeshInstance3D" parent="."]
 position = Vector3(-40.7207, 14.9722, 92.9789)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s623")
 cast_shadow = 0
 
-[node name="Trunk1093" type="MeshInstance3D" parent="."]
+[node name="Trunk1109" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.3507, 7.55816, 73.2866)
 mesh = SubResource("s624")
 cast_shadow = 0
 
-[node name="Leaves1094" type="MeshInstance3D" parent="."]
+[node name="Leaves1110" type="MeshInstance3D" parent="."]
 position = Vector3(-44.3507, 9.86279, 73.2866)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s625")
 cast_shadow = 0
 
-[node name="Leaves1095" type="MeshInstance3D" parent="."]
+[node name="Leaves1111" type="MeshInstance3D" parent="."]
 position = Vector3(-43.3264, 9.35065, 73.6707)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s626")
 cast_shadow = 0
 
-[node name="Leaves1096" type="MeshInstance3D" parent="."]
+[node name="Leaves1112" type="MeshInstance3D" parent="."]
 position = Vector3(-45.247, 9.47869, 72.7744)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s627")
 cast_shadow = 0
 
-[node name="Leaves1097" type="MeshInstance3D" parent="."]
+[node name="Leaves1113" type="MeshInstance3D" parent="."]
 position = Vector3(-44.2227, 10.759, 73.5426)
 scale = Vector3(1, 0.85, 1)
 mesh = SubResource("s628")
 cast_shadow = 0
 
-[node name="FarPole1098" type="MeshInstance3D" parent="."]
+[node name="FarPole1114" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 4.64988, 66)
 mesh = SubResource("s629")
 cast_shadow = 0
 
-[node name="FarFlag1099" type="MeshInstance3D" parent="."]
+[node name="FarFlag1115" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.45, 5.74988, 66)
 mesh = SubResource("s631")
 cast_shadow = 0
 
-[node name="FarPole1100" type="MeshInstance3D" parent="."]
+[node name="FarPole1116" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.89896, 70)
 mesh = SubResource("s629")
 cast_shadow = 0
 
-[node name="FarFlag1101" type="MeshInstance3D" parent="."]
+[node name="FarFlag1117" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.55, 5.99896, 70)
 mesh = SubResource("s631")
 cast_shadow = 0

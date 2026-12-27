@@ -73,6 +73,12 @@ func _run() -> void:
 		var node: Node = slots.get_node("Machine%d" % i)
 		var says: String = node.get_node("Pays").mesh.material.albedo_texture.resource_path if node.has_node("Pays") and node.get_node("Pays").mesh else ""
 		_check("machine %d shows its price" % i, "%d COINS" % slots.PRICES[i] in [node.get_node("Display").text, "%d COINS" % slots.PRICES[i] if node.get_node("Display").text == "TILT" else ""] and (says == "" or says.ends_with("_%d.png" % slots.PRICES[i])), says)
+	for i in 6:
+		slots._spin(i, 0, [4, 0, 9] if i % 2 else [4, 4, 9])
+	for i in 60 * 8:
+		await physics_frame
+	for i in 6:
+		_check("machine %d shows its price again after a pull" % i, slots.machines[i].display.text == "%d COINS" % slots.PRICES[i], slots.machines[i].display.text)
 	slots._spin(2, 1, [7, 7, 7])
 	room.free()
 	_check("a win isn't lost when a race starts", wallet.coins == 5050, str(wallet.coins))

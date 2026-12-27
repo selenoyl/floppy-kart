@@ -27,10 +27,14 @@ const AHEAD := 6.0
 const DEPTH := 3000.0
 const SIDE := 64
 const PLACE_SIZE := 3.0
+## Which ways it looks from each spot of a place without a flight.
+const WAYS := 4
 const OF_PLACE := &"of_place"
 
 ## What has been drawn in each level already. Racing there again needs none of it.
 static var _known := {}
+## Whether it is looking around a place right now. Nobody should hear that.
+static var is_looking := false
 
 var level: Level
 
@@ -53,6 +57,8 @@ func _ready() -> void:
 	var flights: Array = flight_camera.flights if flight_camera else []
 	var parts := _hide_level()
 	var steps := FRAMES + ceilf(parts.size() / float(LOOKS_AT_ONCE)) + flights.size() * 2.0
+	var spots := [] if has_flight else level.look_spots()
+	steps += spots.size() * WAYS
 	if not has_flight:
 		steps += mixes.size() * ceili(looks.size() / float(AT_ONCE))
 	var step := 0
@@ -83,6 +89,25 @@ func _ready() -> void:
 		if is_instance_valid(before):
 			before.make_current()
 		there.queue_free()
+	if spots:
+		# The tiny picture isn't quite like the real one to every graphics card.
+		var before := get_viewport().get_camera_3d()
+		var there := Camera3D.new()
+		there.fov = RaceCamera.FOV
+		add_child(there)
+		is_looking = true
+		for spot: Vector3 in spots:
+			for way in WAYS:
+				there.global_transform = Transform3D(Basis(Vector3.UP, TAU * way / WAYS), spot)
+				there.make_current()
+				await RenderingServer.frame_post_draw
+				step += 1
+				moved.emit(step / steps)
+		if is_instance_valid(before):
+			before.make_current()
+		there.queue_free()
+		await RenderingServer.frame_post_draw
+		is_looking = false
 	if has_flight:
 		done.emit()
 	else:
@@ -112,6 +137,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	is_looking = false
 	get_viewport().disable_3d = false
 
 
@@ -131,6 +157,7 @@ func _build_view() -> void:
 	_view.size = Vector2i(SIDE, SIDE)
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_view.scaling_3d_scale = get_viewport().scaling_3d_scale
+	_view.msaa_3d = get_viewport().msaa_3d
 	add_child(_view)
 	_view.add_child(_things)
 	_things.position = Vector3(0.0, -DEPTH, -AHEAD)
