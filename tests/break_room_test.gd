@@ -104,10 +104,10 @@ func _run() -> void:
 	await _stand(me)
 	var input: Node = me.get_node("PlayerInput")
 	input.process_mode = Node.PROCESS_MODE_DISABLED
-	me.place_at(_room.get_node("Doors/LabTrack").global_position + Vector3(-1.0, 0, 0), -PI / 2)
+	me.place_at(_room.get_node("Doors/LabTrack").global_position + Vector3(0, 0, 1.0), 0.0)
 	await _wait(1.0)
 	_check("standing in front of a door only opens it", taken == [] and _room.get_node("Doors/LabTrack/Shutter").position.y > 2.0, str(taken))
-	me.move_input = Vector3.RIGHT
+	me.move_input = Vector3.FORWARD
 	await _wait(1.5)
 	_check("walking through it picks that race", taken == [0], "%s at %.1f" % [taken, me.global_position.x])
 	print("%d failure(s)" % _failures)

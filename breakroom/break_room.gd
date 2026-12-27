@@ -6,8 +6,9 @@ extends Level
 ## The host, or a player alone, stood in a race door long enough.
 signal door_taken(which: int)
 
-## A shutter rolls up when the host is this close to it.
-const DOOR_REACH := 3.2
+## A shutter rolls up when the host is this close to it, but not for walking past
+## down the middle of the hall.
+const DOOR_REACH := 2.5
 const DOOR_SPEED := 4.5
 const DOOR_HEIGHT := 2.55
 ## How far behind the wall the race starts.
@@ -49,7 +50,8 @@ var _incidents := 0
 var _was_down := {}
 
 ## As Tracks numbers them.
-@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/MineTrack]
+@onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/MineTrack,
+		$Doors/SpaceTrack, $Doors/HouseTrack, $Doors/TreeTrack]
 @onready var _sign: Label3D = $Incidents/Count
 
 

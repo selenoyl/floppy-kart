@@ -773,18 +773,35 @@ for n,x,z,sx,sz in(('North',0,-D/2-.5,W+2,1),('South',(PX0-W/2-1)/2,D/2+.5,PX0+W
 block('PatioOver',(PX1-PX0,H-PH,1),((PX0+PX1)/2,(H+PH)/2,D/2+.5),wall,cast=False)
 for q_ in(-1,1): look('PatioPost'+'LR'[q_>0],(.16,PH+.16,1.16),((PX0+PX1)/2+q_*(PX1-PX0)/2,(PH+.16)/2,D/2+.5),trimm)
 look('PatioLintel',(PX1-PX0+.16,.16,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
-# the east wall has a way through at each race door
-DZ=(-8.6,-4.3,0,4.3,8.6); DW=3.0; DH=2.6; edges=[-D/2]+[q for z in DZ for q in(z-DW/2,z+DW/2)]+[D/2]
-for i in range(len(DZ)+1):
-    a_,b_=edges[2*i],edges[2*i+1]; m_,l_=(a_+b_)/2,b_-a_
-    block(f'East{i}',(1,H,l_),(W/2+.5,H/2,m_),wall,cast=False); look(f'East{i}Dado',(.06,1.2,l_),(W/2-.02,.6,m_),dado); look(f'East{i}Rail',(.12,.1,l_),(W/2-.02,1.24,m_),trimm)
-tunm=lambda c: s.r('ShaderMaterial',shader=s.e('Shader','res://breakroom/tunnel.gdshader'),**{'shader_parameter/color':'Color(%s, %s, %s, 1)'%c}); tun=tunm((.2,.21,.24)); tunf=tunm((.3,.31,.34)); tuns=tunm((.98,.78,.1)) 
-for i,z in enumerate(DZ):
-    block(f'Over{i}',(1,H-DH,DW),(W/2+.5,(H+DH)/2,z),wall,cast=False)
-    block(f'TunnelFloor{i}',(6,1,DW),(W/2+4,-.5,z),tunf); block(f'TunnelTop{i}',(6,.4,DW+.8),(W/2+4,DH+.2,z),tun,cast=False)
-    for q_ in(-1,1): block(f'TunnelSide{i}{"LR"[q_>0]}',(6,DH,.4),(W/2+4,DH/2,z+q_*(DW/2+.2)),tun,cast=False)
-    block(f'TunnelEnd{i}',(.4,DH,DW),(W/2+7,DH/2,z),tun,cast=False)
-    for j in range(3): look(f'Stripe{i}{j}',(.5,.02,DW),(W/2+1.9+j*1.6,.012,z),tuns)
+# the east wall has an archway to the hall with the race doors, which is as long as it needs to be
+RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)))
+DW,DH=3.0,2.6; AW,AH=5.0,3.4; HX,HZ,HH,GAP=W/2+1,3.5,4.0,4.4; PER=(len(RACES)+1)//2; HL=PER*GAP+.4; HM=HX+HL/2
+for sd,q_ in((-1,'N'),(1,'S')):
+    l_=D/2-AW/2; m_=sd*(AW/2+l_/2)
+    block('East'+q_,(1,H,l_),(W/2+.5,H/2,m_),wall,cast=False); look(f'East{q_}Dado',(.06,1.2,l_),(W/2-.02,.6,m_),dado); look(f'East{q_}Rail',(.12,.1,l_),(W/2-.02,1.24,m_),trimm)
+    look('ArchPost'+q_,(1.16,AH+.16,.16),(W/2+.5,(AH+.16)/2,sd*AW/2),trimm)
+block('ArchOver',(1,H-AH,AW),(W/2+.5,(H+AH)/2,0),wall,cast=False); look('ArchLintel',(1.16,.16,AW+.16),(W/2+.5,AH+.08,0),trimm)
+tunm=lambda c: s.r('ShaderMaterial',shader=s.e('Shader','res://breakroom/tunnel.gdshader'),**{'shader_parameter/color':'Color(%s, %s, %s, 1)'%c}); tun=tunm((.2,.21,.24)); tunf=tunm((.3,.31,.34)); tuns=tunm((.98,.78,.1))
+block('HallFloor',(HL,1,2*HZ+2),(HM,-.5,0),tilem); block('HallCeiling',(HL,.4,2*HZ+2),(HM,HH+.2,0),s.mat((.16,.12,.1),0,.9),cast=False); block('HallEnd',(1,HH,2*HZ+2),(HX+HL+.5,HH/2,0),wall,cast=False)
+look('HallEndDado',(.06,1.2,2*HZ),(HX+HL-.02,.6,0),dado); look('HallEndRail',(.12,.1,2*HZ),(HX+HL-.02,1.24,0),trimm)
+DOORS=[]
+for sd,q_ in((-1,'N'),(1,'S')):
+    here=[HX+.2+GAP*(i+.5) for i in range(PER)]; edges=[HX]+[q for x in here for q in(x-DW/2,x+DW/2)]+[HX+HL]; DOORS.append(here); fz=sd*HZ
+    for i in range(PER+1):
+        a_,b_=edges[2*i],edges[2*i+1]; m_,l_=(a_+b_)/2,b_-a_
+        block(f'Hall{q_}{i}',(l_,HH,1),(m_,HH/2,fz+sd*.5),wall,cast=False); look(f'Hall{q_}{i}Dado',(l_,1.2,.06),(m_,.6,fz-sd*.02),dado); look(f'Hall{q_}{i}Rail',(l_,.1,.12),(m_,1.24,fz-sd*.02),trimm)
+    for i,x in enumerate(here):
+        block(f'Over{q_}{i}',(DW,HH-DH,1),(x,(HH+DH)/2,fz+sd*.5),wall,cast=False)
+        if 2*i+(sd>0)>=len(RACES): block(f'Hall{q_}{i}Shut',(DW,DH,1),(x,DH/2,fz+sd*.5),wall,cast=False); continue
+        block(f'TunnelFloor{q_}{i}',(DW,1,6),(x,-.5,fz+sd*4),tunf); block(f'TunnelTop{q_}{i}',(DW+.8,.4,6),(x,DH+.2,fz+sd*4),tun,cast=False)
+        for w_ in(-1,1): block(f'TunnelSide{q_}{i}{"LR"[w_>0]}',(.4,DH,6),(x+w_*(DW/2+.2),DH/2,fz+sd*4),tun,cast=False)
+        block(f'TunnelEnd{q_}{i}',(DW,DH,.4),(x,DH/2,fz+sd*7),tun,cast=False)
+        for j in range(3): look(f'Stripe{q_}{i}{j}',(DW,.02,.5),(x,.012,fz+sd*(1.9+j*1.6)),tuns)
+for i in range(PER): look(f'HallLamp{i}',(1.7,.07,.3),(HX+.2+GAP*(i+.5),HH-.04,0),glowm((1,.86,.62),1.7))
+for i in range(2): s.n(f'HallGlow{i}','OmniLight3D',transform=T(HX+HL*(.25+.5*i),3.0,0),light_color='Color(1, 0.8, 0.55, 1)',light_energy=1.5,omni_range=8.5)
+# a checkered band on the wall at the end
+look('Flag',(.05,1.0,2*HZ),(HX+HL-.03,2.6,0),s.mat((.07,.07,.08),0,.8)); fw=s.mat((.92,.9,.86),0,.8)
+for i in range(14): look(f'FlagBit{i}',(.05,.5,.5),(HX+HL-.05,2.35+.5*(i%2),-HZ+.25+i*.5),fw)
 for i in range(5): look(f'Beam{i}',(.4,.5,D),(-12+i*6,H-.25,0),dado); s.nodes[-1]=s.nodes[-1].rstrip()+'\ncast_shadow = 0\n'
 # bar
 s.n('Bar','Node3D'); top=s.mat((.5,.28,.12),0,.25); front=s.mat((.28,.15,.09),0,.6); br=s.mat((.85,.62,.2),.7,.3)
@@ -902,13 +919,13 @@ look('SlotSignBoard',(3.0,.9,.1),(-14.92,3.3,-7.75),s.mat((.08,.05,.07),0,.6),'R
 for y_,n_ in((.42,'Top'),(-.42,'Low')): look('SlotNeon'+n_,(3.0,.05,.05),(-14.85,3.3+y_,-7.75),glowm((1,.3,.55)),'Room',ry=90)
 # race doors
 s.n('Doors','Node3D'); shut=s.mat((.55,.58,.62),.5,.4); hz=s.mat((.98,.78,.1),0,.5)
-for n,z,t1,t2 in(('LabTrack',DZ[0],'CRASH LAB','Race'),('GolfTrack',DZ[1],'MINI GOLF','Race'),('WestTrack',DZ[2],'BOOMTOWN','Race'),('ArmyTrack',DZ[3],'CAMP CRUMPLE','Race'),('MineTrack',DZ[4],'CRUMPLE MINE','Race')):
-    P_='Doors/'+n; s.n(n,'Node3D','Doors',transform=T(W/2-.9,.1,z,ry=-90)); s.n('Shutter','Node3D',P_)
+for k_,(n,t1,lc) in enumerate(RACES):
+    sd=k_%2; P_='Doors/'+n; s.n(n,'Node3D','Doors',transform=T(DOORS[sd][k_//2],.1,(-1,1)[sd]*(HZ-.9),ry=180*sd)); s.n('Shutter','Node3D',P_); t2='Race'
     for i in range(9): look(f'Slat{i}',(2.98,.26,.06),(0,.13+i*.285,-1.06),shut,P_+'/Shutter')
     s.n('Block','StaticBody3D',P_,transform=T(0,1.2,-1.0)); s.n('Shape','CollisionShape3D',P_+'/Block',shape=s.r('BoxShape3D',size=V(3.0,2.6,.2)))
     look('Light',(2.9,.08,.05),(0,2.62,-.8),glowm((.4,1,.5)),P_); look('ShutLight',(2.9,.08,.05),(0,2.62,-.8),glowm((1,.2,.15)),P_); s.nodes[-1]=s.nodes[-1].rstrip()+'\nvisible = false\n'
     for x,q_ in((-1.6,'L'),(1.6,'R')): look('Post'+q_,(.3,2.9,.3),(x,1.35,-.75),hz,P_)
-    look('Lintel',(3.5,.8,.3),(0,3.1,-.75),s.mat((.09,.07,.08),0,.5),P_); lit=glowm({'LabTrack':(.3,.8,1),'GolfTrack':(.35,.95,.4),'WestTrack':(1,.55,.15),'ArmyTrack':(.7,.85,.2),'MineTrack':(1,.72,.2)}[n],1.3); [look(f'Lit{q_}',z_,a_,lit,P_) for q_,z_,a_ in(('T',(3.5,.05,.05),(0,3.48,-.6)),('B',(3.5,.05,.05),(0,2.72,-.6)),('L',(.05,.8,.05),(-1.73,3.1,-.6)),('R',(.05,.8,.05),(1.73,3.1,-.6)))]; words('Name',P_,(0,3.2,-.58),t1,58 if len(t1)>10 else 70,(1,.85,.2),px=.0075); words('What',P_,(0,2.88,-.58),t2,30,(1,1,1),px=.0075)
+    look('Lintel',(3.5,.8,.3),(0,3.1,-.75),s.mat((.09,.07,.08),0,.5),P_); lit=glowm(lc,1.3); [look(f'Lit{q_}',z_,a_,lit,P_) for q_,z_,a_ in(('T',(3.5,.05,.05),(0,3.48,-.6)),('B',(3.5,.05,.05),(0,2.72,-.6)),('L',(.05,.8,.05),(-1.73,3.1,-.6)),('R',(.05,.8,.05),(1.73,3.1,-.6)))]; words('Name',P_,(0,3.2,-.58),t1,54 if len(t1)>12 else 58 if len(t1)>10 else 70,(1,.85,.2),px=.0075); words('What',P_,(0,2.88,-.58),t2,30,(1,1,1),px=.0075)
     look('Mat',(2.6,.02,1.5),(0,-.085,0),s.mat((.12,.12,.13),0,.95),P_)
 s.n('Incidents','Node3D',transform=T(-14.93,3.4,-2,ry=90)); sign('Board','Incidents',(0,0,0),'incidents',4.2)
 words('Count','Incidents',(1.25,-.235,.06),'0',110,(1.9,.3,.2),px=.0085,out='Color(1, 1, 1, 0)')
@@ -934,6 +951,11 @@ CX=4.3; look('CueShelf',(1.5,.06,.2),(CX,.42,10.83),top,'Junk'); look('CueRail',
 for x in(-.72,.72): look(f'CueSide{"LR"[x>0]}',(.07,1.25,.1),(CX+x,1.0,10.89),top,'Junk')
 sign('CueSign','Junk',(CX,2.25,11.0),'cues',1.4,180,False)
 for i in range(4): s.n(f'CueSpot{i}','Marker3D','Weapons',transform=T(CX-.45+i*.3,.66,10.81),script=ws,kind=20,is_rack='true')
+# over the archway, and ads on either side of it
+look('RacesBoard',(.12,1.0,4.2),(W/2-.08,4.35,0),s.mat((.08,.05,.07),0,.6)); words('RacesSign','Room',(W/2-.16,4.35,0),'RACES',150,(1,.85,.2),ry=-90,px=.0068)
+for y_,n_ in((.47,'Top'),(-.47,'Low')): look('RacesNeon'+n_,(.05,.05,4.2),(W/2-.16,4.35+y_,0),glowm((1,.45,.15)))
+for z_,f_ in((-6.7,'dentissimo'),(6.7,'ohmy')):
+    look('AdFrame'+f_.title(),(.08,2.3,4.4),(W/2-.04,2.75,z_),trimm); s.n('Ad'+f_.title(),'MeshInstance3D','Room',transform=T(W/2-.09,2.75,z_,ry=-90),cast_shadow=0,mesh=s.r('QuadMesh',material=s.r('StandardMaterial3D',albedo_texture=s.e('Texture2D',f'res://ads/{f_}.png'),roughness=.7),size='Vector2(4.2, 2.1)'))
 # an ad on the south wall
 look('AdFrame',(3.3,1.74,.08),(-9.5,2.6,D/2-.04),trimm); s.n('Ad','MeshInstance3D',transform=T(-9.5,2.6,D/2-.09,ry=180),cast_shadow=0,mesh=s.r('QuadMesh',material=s.r('StandardMaterial3D',albedo_texture=s.e('Texture2D','res://ads/brickwell.png'),roughness=.7),size='Vector2(3.12, 1.56)'))
 # PATIO: everything outside, made by gen_patio.py, the golfers and the clubs by the first tee

@@ -35,7 +35,7 @@ func _in_lobby() -> void:
 	_check("host sees what the guest wears", guest.look == GUEST_LOOK, "%x" % guest.look)
 	load("res://coins/wallet.gd").wear(LATER_LOOK)
 	room.change_look(LATER_LOOK)
-	me.place_at(room.get_node("Doors/LabTrack").global_position + Vector3(-1.5, 0, 0), 0.0)
+	me.place_at(room.get_node("Doors/LabTrack").global_position + Vector3(0, 0, 1.0), 0.0)
 	var pool: Node = room.get_node("Pool")
 	room.get_node("Jukebox").pick(3)
 	# The guest takes this shot, see below.
