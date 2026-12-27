@@ -265,7 +265,7 @@ func _test_golfers() -> void:
 	_check("they mind being hit", victim.is_angry)
 	victim.get_node("Brain")._calm_down()
 	await _wait(0.2)
-	_check("and play on with the club still in hand", not victim.is_angry and victim.item == CLUB)
+	_check("and play on with the club still in hand", not victim.is_angry and victim.item == CLUB, "angry %s, item %d, state %d" % [victim.is_angry, victim.item, victim.state])
 	me.item = 0
 	await _wait(0.2)
 

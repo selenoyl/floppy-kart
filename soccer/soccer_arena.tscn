@@ -1,0 +1,331 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://soccer/soccer_arena.gd" id="e0"]
+[ext_resource type="Script" path="res://dummies/player_input.gd" id="e1"]
+[ext_resource type="Script" path="res://levels/follow_camera.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://dummies/dummy.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://levels/boost_pad.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e6"]
+[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e7"]
+[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e8"]
+[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e9"]
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="e10"]
+[ext_resource type="Script" path="res://soccer/soccer_ball.gd" id="e11"]
+[ext_resource type="Shader" path="res://soccer/ball.gdshader" id="e12"]
+[ext_resource type="Shader" path="res://golf/sky.gdshader" id="e13"]
+[ext_resource type="Texture2D" path="res://levels/noise.png" id="e14"]
+[ext_resource type="AudioStream" path="res://sounds/cheer.wav" id="e15"]
+[ext_resource type="AudioStream" path="res://sounds/goal_horn.wav" id="e16"]
+[ext_resource type="AudioStream" path="res://sounds/referee.wav" id="e17"]
+[ext_resource type="AudioStream" path="res://sounds/ball.wav" id="e18"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e19"]
+[ext_resource type="PackedScene" path="res://ads/billboard_dentissimo.tscn" id="e20"]
+[ext_resource type="PackedScene" path="res://ads/billboard_ohmy.tscn" id="e21"]
+[ext_resource type="PackedScene" path="res://ads/billboard_brickwell.tscn" id="e22"]
+[ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e23"]
+
+[sub_resource type="ShaderMaterial" id="s0"]
+shader = ExtResource("e13")
+shader_parameter/specks = ExtResource("e14")
+
+[sub_resource type="Sky" id="s1"]
+sky_material = SubResource("s0")
+radiance_size = 1
+process_mode = 1
+
+[sub_resource type="Environment" id="s2"]
+background_mode = 2
+sky = SubResource("s1")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.82, 1, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.08
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 1.0
+glow_bloom = 0.02
+glow_hdr_threshold = 1.05
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.12
+fog_enabled = true
+fog_light_color = Color(0.66, 0.8, 0.92, 1)
+fog_density = 0.0011
+fog_sky_affect = 0.0
+
+[sub_resource type="PhysicsMaterial" id="s3"]
+friction = 0.6
+bounce = 0.62
+
+[sub_resource type="SphereShape3D" id="s4"]
+radius = 1.8
+
+[sub_resource type="ShaderMaterial" id="s5"]
+shader = ExtResource("e12")
+
+[sub_resource type="SphereMesh" id="s6"]
+material = SubResource("s5")
+radius = 1.8
+height = 3.6
+radial_segments = 40
+rings = 20
+
+[sub_resource type="StandardMaterial3D" id="s7"]
+vertex_color_use_as_albedo = true
+cull_mode = 2
+roughness = 0.9
+
+[sub_resource type="QuadMesh" id="s8"]
+material = SubResource("s7")
+size = Vector2(0.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="s9"]
+albedo_color = Color(0.05, 0.06, 0.08, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="s10"]
+material = SubResource("s9")
+size = Vector3(17, 7.5, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="s11"]
+albedo_color = Color(0.2, 0.22, 0.27, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="s12"]
+material = SubResource("s11")
+size = Vector3(0.7, 20, 0.7)
+
+[node name="SoccerArena" type="Node3D"]
+script = ExtResource("e0")
+garage = Array[ExtResource("e10")]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9")])
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s2")
+
+[node name="Lights" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915, -0.42625, 0.3838, 0, 0.66913, 0.74314, -0.57358, -0.60875, 0.54812, 0, 20, 0)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_blur = 1.3
+shadow_normal_bias = 3.0
+shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_max_distance = 90.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.76604, 0.13364, -0.62874, 0, 0.97815, 0.20791, 0.64279, 0.15927, -0.7493, 0, 8, 0)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.25
+light_specular = 0.0
+
+[node name="Karts" type="Node3D" parent="."]
+
+[node name="Ball" type="RigidBody3D" parent="." groups=["props", "own_sync"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.82, 0)
+collision_layer = 32
+collision_mask = 3
+mass = 40.0
+physics_material_override = SubResource("s3")
+gravity_scale = 0.8
+can_sleep = false
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 6
+linear_damp = 0.16
+angular_damp = 0.4
+script = ExtResource("e11")
+
+[node name="Shape" type="CollisionShape3D" parent="Ball"]
+shape = SubResource("s4")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("s6")
+
+[node name="Thud" type="AudioStreamPlayer3D" parent="Ball"]
+stream = ExtResource("e18")
+unit_size = 22.0
+max_distance = 130.0
+
+[node name="Player" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.1, 15)
+
+[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]
+script = ExtResource("e1")
+camera = NodePath("../../FollowCamera")
+
+[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+far = 400.0
+script = ExtResource("e2")
+target = NodePath("../Player")
+kart_distance = 6.6
+kart_height = 2.9
+
+[node name="Pads" type="Node3D" parent="."]
+
+[node name="Pad0" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, 30)
+seconds = 1.1
+
+[node name="Pad1" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 9, 0, -30)
+seconds = 1.1
+
+[node name="Pad2" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, 30)
+seconds = 1.1
+
+[node name="Pad3" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -9, 0, -30)
+seconds = 1.1
+
+[node name="Pad4" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, 0, 9)
+seconds = 1.1
+
+[node name="Pad5" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 25, 0, -9)
+seconds = 1.1
+
+[node name="Pad6" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, 9)
+seconds = 1.1
+
+[node name="Pad7" parent="Pads" instance=ExtResource("e5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -25, 0, -9)
+seconds = 1.1
+
+[node name="ItemCrates" type="Node3D" parent="."]
+
+[node name="Crate0" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0, 18)
+
+[node name="Crate1" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, 18)
+
+[node name="Crate2" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0, -18)
+
+[node name="Crate3" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, -18)
+
+[node name="Crate4" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0, 0)
+
+[node name="Crate5" parent="ItemCrates" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, 0)
+
+[node name="Boards" type="Node3D" parent="."]
+
+[node name="Board0" type="Node3D" parent="Boards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 23, -71)
+
+[node name="Panel" type="MeshInstance3D" parent="Boards/Board0"]
+mesh = SubResource("s10")
+
+[node name="PostL" type="MeshInstance3D" parent="Boards/Board0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, -13, -0.4)
+mesh = SubResource("s12")
+
+[node name="PostR" type="MeshInstance3D" parent="Boards/Board0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.5, -13, -0.4)
+mesh = SubResource("s12")
+
+[node name="Text" type="Label3D" parent="Boards/Board0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.34)
+pixel_size = 0.02
+text = "0 - 0"
+font = ExtResource("e23")
+font_size = 135
+outline_size = 0
+modulate = Color(1, 0.85, 0.35, 1)
+line_spacing = -12.0
+
+[node name="Board1" type="Node3D" parent="Boards"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 23, 71)
+
+[node name="Panel" type="MeshInstance3D" parent="Boards/Board1"]
+mesh = SubResource("s10")
+
+[node name="PostL" type="MeshInstance3D" parent="Boards/Board1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, -13, -0.4)
+mesh = SubResource("s12")
+
+[node name="PostR" type="MeshInstance3D" parent="Boards/Board1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.5, -13, -0.4)
+mesh = SubResource("s12")
+
+[node name="Text" type="Label3D" parent="Boards/Board1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.34)
+pixel_size = 0.02
+text = "0 - 0"
+font = ExtResource("e23")
+font_size = 135
+outline_size = 0
+modulate = Color(1, 0.85, 0.35, 1)
+line_spacing = -12.0
+
+[node name="Ads" type="Node3D" parent="."]
+
+[node name="Ad0" parent="Ads" instance=ExtResource("e20")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45.4, 8.3, -24)
+
+[node name="Ad1" parent="Ads" instance=ExtResource("e22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45.4, 8.3, 0)
+
+[node name="Ad2" parent="Ads" instance=ExtResource("e21")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45.4, 8.3, 24)
+
+[node name="Ad3" parent="Ads" instance=ExtResource("e21")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.4, 8.3, -24)
+
+[node name="Ad4" parent="Ads" instance=ExtResource("e20")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.4, 8.3, 0)
+
+[node name="Ad5" parent="Ads" instance=ExtResource("e22")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.4, 8.3, 24)
+
+[node name="Confetti" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 90
+one_shot = true
+explosiveness = 0.9
+lifetime = 3.2
+mesh = SubResource("s8")
+direction = Vector3(0, 1, 0)
+spread = 42.0
+initial_velocity_min = 7.0
+initial_velocity_max = 17.0
+gravity = Vector3(0, -7, 0)
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+hue_variation_min = -0.06
+hue_variation_max = 0.06
+scale_amount_min = 0.7
+scale_amount_max = 1.4
+
+[node name="Cheer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e15")
+volume_db = -7.0
+
+[node name="Horn" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e16")
+volume_db = -9.0
+
+[node name="Whistle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e17")
+volume_db = -6.0
+
+[node name="Go" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e19")
+volume_db = -6.0
+
+[node name="HUD" parent="." instance=ExtResource("e4")]

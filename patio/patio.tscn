@@ -999,7 +999,7 @@ size = Vector3(27.5, 4.5, 0.3)
 
 [sub_resource type="BoxMesh" id="s182"]
 material = SubResource("s0")
-size = Vector3(23.5, 4.5, 0.3)
+size = Vector3(27.9, 4.5, 0.3)
 
 [sub_resource type="BoxMesh" id="s183"]
 material = SubResource("s0")
@@ -1009,7 +1009,7 @@ size = Vector3(3, 1.7, 0.3)
 size = Vector3(27.5, 16, 0.3)
 
 [sub_resource type="BoxShape3D" id="s185"]
-size = Vector3(23.5, 16, 0.3)
+size = Vector3(27.9, 16, 0.3)
 
 [sub_resource type="BoxShape3D" id="s186"]
 size = Vector3(3, 13.2, 0.3)
@@ -1018,7 +1018,7 @@ size = Vector3(3, 13.2, 0.3)
 size = Vector3(27.5, 7.4, 0.1)
 
 [sub_resource type="BoxMesh" id="s188"]
-size = Vector3(23.5, 7.4, 0.1)
+size = Vector3(27.9, 7.4, 0.1)
 
 [sub_resource type="BoxMesh" id="s189"]
 size = Vector3(3, 4.6, 0.1)
@@ -1034,11 +1034,11 @@ size = Vector3(27.5, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s192"]
 material = SubResource("s190")
-size = Vector3(23.5, 0.025, 0.03)
+size = Vector3(27.9, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s193"]
 material = SubResource("s190")
-size = Vector3(54, 0.025, 0.03)
+size = Vector3(58.4, 0.025, 0.03)
 
 [sub_resource type="BoxMesh" id="s194"]
 material = SubResource("s5")
@@ -1046,23 +1046,23 @@ size = Vector3(27.5, 0.34, 0.12)
 
 [sub_resource type="BoxMesh" id="s195"]
 material = SubResource("s5")
-size = Vector3(23.5, 0.34, 0.12)
+size = Vector3(27.9, 0.34, 0.12)
 
 [sub_resource type="BoxMesh" id="s196"]
 material = SubResource("s3")
-size = Vector3(56.2, 0.2, 3.5)
+size = Vector3(60.6, 0.2, 3.5)
 
 [sub_resource type="BoxMesh" id="s197"]
 material = SubResource("s3")
-size = Vector3(56.2, 0.2, 2)
+size = Vector3(60.6, 0.2, 2)
 
 [sub_resource type="BoxMesh" id="s198"]
 material = SubResource("s1")
-size = Vector3(56.2, 0.24, 0.22)
+size = Vector3(60.6, 0.24, 0.22)
 
 [sub_resource type="BoxMesh" id="s199"]
 material = SubResource("s3")
-size = Vector3(56.2, 0.25, 0.6)
+size = Vector3(60.6, 0.25, 0.6)
 
 [sub_resource type="StandardMaterial3D" id="s200"]
 albedo_color = Color(0.15, 0.145, 0.18, 1)
@@ -1071,7 +1071,7 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="s201"]
 material = SubResource("s200")
-size = Vector3(56.2, 0.05, 0.07)
+size = Vector3(60.6, 0.05, 0.07)
 
 [sub_resource type="StandardMaterial3D" id="s202"]
 shading_mode = 0
@@ -5139,7 +5139,7 @@ mesh = SubResource("s181")
 cast_shadow = 0
 
 [node name="Wall289" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.25, 12.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 2.25, 12.15)
 mesh = SubResource("s182")
 cast_shadow = 0
 
@@ -5153,7 +5153,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 8, 12.15)
 shape = SubResource("s184")
 
 [node name="Box292" type="CollisionShape3D" parent="Solid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 8, 12.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 8, 12.15)
 shape = SubResource("s185")
 
 [node name="Box293" type="CollisionShape3D" parent="Solid"]
@@ -5167,7 +5167,7 @@ cast_shadow = 3
 mesh = SubResource("s187")
 
 [node name="ShadeEast" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 3.7, 11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 3.7, 11.9)
 visible = false
 cast_shadow = 3
 mesh = SubResource("s188")
@@ -5184,7 +5184,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board295" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.35, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 0.35, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5194,7 +5194,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board297" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.71, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 0.71, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5204,7 +5204,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board299" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.07, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 1.07, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5214,7 +5214,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board301" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.43, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 1.43, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5224,7 +5224,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board303" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.79, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 1.79, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5234,7 +5234,7 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board305" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.15, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 2.15, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
@@ -5244,32 +5244,32 @@ mesh = SubResource("s191")
 cast_shadow = 0
 
 [node name="Board307" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 2.51, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 2.51, 12.31)
 mesh = SubResource("s192")
 cast_shadow = 0
 
 [node name="Board308" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.87, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 2.87, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board309" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.23, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.23, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board310" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.59, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.59, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board311" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.95, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.95, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
 [node name="Board312" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.31, 12.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.31, 12.31)
 mesh = SubResource("s193")
 cast_shadow = 0
 
@@ -5279,57 +5279,57 @@ mesh = SubResource("s194")
 cast_shadow = 0
 
 [node name="Skirt314" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.17, 12.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.45, 0.17, 12.34)
 mesh = SubResource("s195")
 cast_shadow = 0
 
 [node name="Roof315" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.08, 12.66)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 6.08, 12.66)
 mesh = SubResource("s196")
 cast_shadow = 0
 
 [node name="RoofTop316" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.92718, -0.37461, 0, 0.37461, 0.92718, 9.5, 8, 11.35)
+transform = Transform3D(1, 0, 0, 0, 0.92718, -0.37461, 0, 0.37461, 0.92718, 11.7, 8, 11.35)
 mesh = SubResource("s197")
 cast_shadow = 0
 
 [node name="Eave317" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 4.42, 13.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 4.42, 13.05)
 mesh = SubResource("s198")
 cast_shadow = 0
 
 [node name="Ridge318" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 8.35, 10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 8.35, 10.5)
 mesh = SubResource("s199")
 cast_shadow = 0
 
 [node name="Batten319" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 4.8, 13.14)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 4.8, 13.14)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten320" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 5.34, 12.99)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 5.34, 12.99)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten321" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 5.88, 12.84)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 5.88, 12.84)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten322" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.42, 12.69)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 6.42, 12.69)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten323" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 6.96, 12.54)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 6.96, 12.54)
 mesh = SubResource("s201")
 cast_shadow = 0
 
 [node name="Batten324" type="MeshInstance3D" parent="Club"]
-transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 9.5, 7.5, 12.39)
+transform = Transform3D(1, 0, 0, 0, 0.26724, -0.96363, 0, 0.96363, 0.26724, 11.7, 7.5, 12.39)
 mesh = SubResource("s201")
 cast_shadow = 0
 

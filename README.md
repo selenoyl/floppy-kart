@@ -20,6 +20,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Accelerate / brake and reverse | W / S | Right / left trigger |
 | Steer | A / D | Left stick |
 | Hop / drift | Space, hold while turning | A |
+| Soccer: jump, and again in the air to dodge | Space, without steering | A |
 | Run | WASD | Left stick |
 | Look around on foot | Mouse | Right stick |
 | Jump | Space | A |
@@ -39,6 +40,8 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
 | Talk to people nearby, online | Hold V | Hold LB |
+| Soccer: jump, when not steering. Again in the air to dodge | Space | A |
+| Soccer: watch the ball, or the road | C | Right stick click |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show frames per second** tells how fast it goes.
 

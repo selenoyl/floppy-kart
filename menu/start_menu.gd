@@ -201,10 +201,12 @@ func show_lobby(online: Online) -> void:
 	%LobbyLevel.text = Tracks.NAMES[online.level]
 	%LobbyPicture.texture = LevelSelect.PICTURES[online.level]
 	%LobbyRobots.text = str(online.robots)
-	%LobbyLaps.text = str(online.laps)
+	%LobbyLaps.text = str(Tracks.length_of(online.level, online.laps))
+	%LobbyLapsRow.get_node("Label").text = Tracks.length_name(online.level)
 	# The page would change size without these rows.
 	for row: Control in [%LobbyLapsRow, _lobby_rule_row]:
-		row.modulate.a = 1.0 if Tracks.has_race(online.level) else 0.35
+		row.modulate.a = 1.0 if Tracks.has_race(online.level) or Tracks.has_match(online.level) else 0.35
+	_lobby_rule_row.get_node("Title").text = HouseRule.title(online.level)
 	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace, _lobby_cup]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
@@ -291,6 +293,7 @@ func _change_robots(by: int) -> void:
 func _build_rule_row(row: HBoxContainer, shown: Label) -> void:
 	row.add_theme_constant_override("separation", 8)
 	var title := Label.new()
+	title.name = "Title"
 	title.text = "House rule"
 	title.add_theme_constant_override("outline_size", 6)
 	title.add_theme_color_override("font_outline_color", Color(0.07, 0.08, 0.11, 0.8))
@@ -319,12 +322,16 @@ func _change_first_rule(by: int) -> void:
 
 func _show_first_rule(which: int) -> void:
 	_rule_name.text = HouseRule.choice_name(which, Settings.first_rule)
-	_rule_row.modulate.a = 1.0 if Tracks.has_race(which) else 0.0
+	_rule_row.modulate.a = 1.0 if Tracks.has_race(which) or Tracks.has_match(which) else 0.0
+	_rule_row.get_node("Title").text = HouseRule.title(which)
+	_change_laps(0)
 
 
 func _change_laps(by: int) -> void:
 	Settings.laps = clampi(Settings.laps + by, 1, Settings.MOST_LAPS)
-	%LapCount.text = str(Settings.laps)
+	var which := _where.which()
+	%LapCount.text = str(Tracks.length_of(which, Settings.laps))
+	%LapCount.get_node("../Label").text = Tracks.length_name(which)
 	if by != 0:
 		Settings.save()
 		if _is_for_lobby:

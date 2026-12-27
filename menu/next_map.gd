@@ -408,8 +408,9 @@ func _lay_out() -> void:
 		title.size = Vector2(wide, 36.0)
 		title.position = Vector2(0.0, card_size.y - 24.0)
 		var why: Label = card.get_node("Why")
-		why.size = Vector2(wide, 30.0)
-		why.position = Vector2(0.0, card_size.y / 2.0 - 15.0)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD
+		why.size = Vector2(wide - 16.0, 50.0)
+		why.position = Vector2(8.0, card_size.y / 2.0 - 30.0)
 		var badge: Label = card.get_node("Rule")
 		badge.reset_size()
 		badge.position = Vector2((wide - badge.size.x) / 2.0, card_size.y - 84.0)

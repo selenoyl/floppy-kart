@@ -2,10 +2,10 @@ class_name HouseRule
 ## The twists a race can have. The host draws a few for the maps people can pick
 ## from. RuleKeeper makes them happen.
 
-enum Kind { NONE, LOW_GRAVITY, ICE, BIG_HEADS, BUMPERS, PIES, GOLD, HUMVEES, GLUED, WHEELS, FAST }
+enum Kind { NONE, LOW_GRAVITY, ICE, BIG_HEADS, BUMPERS, PIES, GOLD, HUMVEES, GLUED, WHEELS, FAST, AGAINST_ROBOTS }
 
 const NAMES: Array[String] = ["", "Low gravity", "Black ice", "Big heads", "Bumper karts", "Pie fight", "Golden wheels", "Humvees only",
-	"Superglued pairs", "Loose wheels", "Way too fast"]
+	"Superglued pairs", "Loose wheels", "Way too fast", "Players vs robots"]
 const COLOR := Color(1.0, 0.36, 0.3)
 ## Instead of a Kind, when choosing the rule of the first race.
 const RANDOM := -1
@@ -33,6 +33,8 @@ static func name_of(rule: Kind) -> String:
 
 static func for_map(which: int) -> Array[Kind]:
 	var found := EVERYWHERE.duplicate()
+	if Tracks.has_match(which):
+		return [Kind.AGAINST_ROBOTS]
 	if not Tracks.has_race(which):
 		found.clear()
 		return found
@@ -45,14 +47,15 @@ static func choices(which: int) -> Array[int]:
 	var found: Array[int] = [Kind.NONE]
 	var fitting := for_map(which)
 	if fitting:
-		found.append(RANDOM)
+		if fitting.size() > 1:
+			found.append(RANDOM)
 		found.append_array(fitting)
 	return found
 
 
 static func choice_name(which: int, wanted: int) -> String:
 	if wanted == Kind.NONE or wanted not in choices(which):
-		return "None"
+		return "Mixed" if Tracks.has_match(which) else "None"
 	return "Random" if wanted == RANDOM else NAMES[wanted]
 
 
@@ -66,6 +69,16 @@ static func settle(which: int, wanted: int, last := Kind.NONE) -> Kind:
 	if wanted not in choices(which):
 		return Kind.NONE
 	return one_for(which, [last]) if wanted == RANDOM else wanted as Kind
+
+
+## Matches keep the teams that were picked, also after a vote.
+static func usual(which: int, wanted: int) -> Kind:
+	return settle(which, wanted) if Tracks.has_match(which) else Kind.NONE
+
+
+## What the row to pick it with is called.
+static func title(which: int) -> String:
+	return "Teams" if Tracks.has_match(which) else "House rule"
 
 
 ## Which of these maps get one, by map. At least one race is always left without.

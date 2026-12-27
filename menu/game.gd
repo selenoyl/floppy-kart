@@ -226,7 +226,7 @@ func _go_to_next(which: int) -> void:
 	else:
 		_menu.remember(which)
 		_close_level()
-		_start_level(which, false, _next.offers.get(which, HouseRule.Kind.NONE))
+		_start_level(which, false, _next.offers.get(which, HouseRule.usual(which, Settings.first_rule)))
 
 
 ## Online, after a race.
@@ -408,6 +408,8 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 	if _level is RaceTrack:
 		_level.rule = _last_rule
 		_level.cup = null if with_others else _cup
+	if _level is SoccerArena:
+		_level.rule = _last_rule
 	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)
 	if _level is BreakRoom:

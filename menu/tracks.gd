@@ -2,15 +2,15 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, TEST_AREA, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, SOCCER, TEST_AREA, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://soccer/soccer_arena.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Test area", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "The Dummy Dome", "Test area", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
-const TO_PICK := 9
+const TO_PICK := 10
 ## Why a track is still closed.
 const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown", MINE: "Finish a race at Camp Crumple",
 		SPACE: "Finish a race in Crumple Mine", HOUSE: "Finish a race at Nowhere Rock", TREE: "Finish a race in The Big House"}
@@ -33,7 +33,21 @@ static func name_of(which: int) -> String:
 
 
 static func has_race(which: int) -> bool:
-	return which < TEST_AREA
+	return which < SOCCER
+
+
+## Two teams and a clock, instead of laps.
+static func has_match(which: int) -> bool:
+	return which == SOCCER
+
+
+## Laps, or minutes for a match, which take the same setting.
+static func length_name(which: int) -> String:
+	return "Minutes" if has_match(which) else "Laps"
+
+
+static func length_of(which: int, laps: int) -> int:
+	return SoccerArena.minutes(laps) if has_match(which) else laps
 
 
 ## Whether whoever plays on this PC has opened it.
@@ -50,6 +64,8 @@ static func is_open(which: int) -> bool:
 
 ## Open, but nobody on this PC has finished a race there yet.
 static func is_new(which: int) -> bool:
+	if has_match(which):
+		return Feats.counts.get("soccer_matches", 0.0) == 0.0
 	if not has_race(which) or not is_open(which):
 		return false
 	return which != LAB and Feats.counts.get(COUNTS[which], 0.0) == 0.0
@@ -60,7 +76,7 @@ static func is_new(which: int) -> bool:
 static func after_a_race() -> Array[int]:
 	var found: Array[int] = []
 	for which in SCENES.size():
-		if has_race(which) or which == BREAK_ROOM:
+		if has_race(which) or has_match(which) or which == BREAK_ROOM:
 			found.append(which)
 	return found
 

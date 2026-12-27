@@ -35,7 +35,16 @@ const SHAKE_REACH := 45.0
 ## How much further back the camera falls while boosting.
 @export var boost_distance := 1.1
 
+## Something drivers want to keep an eye on, if there is such a thing here. The
+## view then goes behind the kart as seen from that.
+var watched: Node3D
+static var keeps_watching := true
+const WATCH_FROM := 5.0
+const WATCH_SPEED := 5.0
+
 var yaw := 0.0
+var _watching := 0.0
+var _watched_at := Vector3.ZERO
 
 ## The kart's idea of up, which rolls over in a corkscrew.
 var _up := Vector3.UP
@@ -109,6 +118,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("pause"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event.is_action_pressed("watch_ball") and watched:
+		keeps_watching = not keeps_watching
 
 
 ## Gently at first, and slower down the sights, for aiming.
@@ -137,7 +148,12 @@ func _process(delta: float) -> void:
 	if target.kart:
 		var forward := -target.kart.get_global_transform_interpolated().basis.z
 		# Pointing straight up or down has no heading, so keep the last one.
-		if Vector2(forward.x, forward.z).length() > 0.2:
+		if watched:
+			_watch(delta)
+		if _watching > 0.5:
+			var gap := _watched_at - _target_point()
+			yaw = lerp_angle(yaw, atan2(-gap.x, -gap.z), 1.0 - exp(-WATCH_SPEED * delta))
+		elif Vector2(forward.x, forward.z).length() > 0.2:
 			yaw = lerp_angle(yaw, atan2(-forward.x, -forward.z), weight)
 		var heading := _roll_with(target.kart, Basis(Vector3.UP, yaw), delta)
 		# Kicks in fast and eases off slowly.
@@ -155,6 +171,11 @@ func _process(delta: float) -> void:
 		var size := pow(target.kart.size, 0.7)
 		offset = heading * Vector3(0, kart_height, kart_distance + boost_distance * _rush) * size
 		look_ahead = heading * Vector3(0, 0.4, -2.0)
+		if _watching > 0.0:
+			# Up a bit, when it flies.
+			var above := clampf((_watched_at.y - 2.0) * 0.16, 0.0, 1.6)
+			look_ahead.y += above * smoothstep(0.0, 1.0, _watching)
+			offset.y -= above * 0.5 * smoothstep(0.0, 1.0, _watching)
 		if _armed > 0.0:
 			# Straight behind the crosshair, a bit above the driver.
 			var share := smoothstep(0.0, 1.0, _armed)
@@ -213,6 +234,18 @@ func _look_over_shoulder(delta: float) -> void:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
 	_shake_about(delta)
+
+
+## Lets go when it is out of play or right on top of the kart.
+func _watch(delta: float) -> void:
+	var is_there := keeps_watching and watched.visible and not is_armed()
+	if is_there:
+		_watched_at = watched.get_global_transform_interpolated().origin
+		var gap := (_watched_at - _target_point()).slide(Vector3.UP).length()
+		# Not back and forth when it is just about there.
+		is_there = gap > (WATCH_FROM if _watching > 0.5 else WATCH_FROM + 2.0)
+	_watching = move_toward(_watching, 1.0 if is_there else 0.0, delta * 3.0)
+
 
 ## Turns the view over along with a kart on sticky road. On normal road it
 ## leaves the heading alone.

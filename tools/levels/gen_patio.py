@@ -64,7 +64,7 @@ for a,b in((X0+.5,-12.5),(-9.5,-2.5),(.8,8.6),(17.6,X1-.5)): hedge(a,18.9,b,18.9
 # ---- the clubhouse. It casts no shadow, or the lamps inside would be in it. The Shades do, in the sun.
 DX0,DX1,DH=9.5,12.5,2.8; H=4.5
 # It goes on past the hedge, or the hall with the race doors sticks out behind it.
-XE=36.0; WB=XE+1.6-(X0-1.6); XB=(XE+X0)/2
+XE=40.4; WB=XE+1.6-(X0-1.6); XB=(XE+X0)/2
 s.n('Club','Node3D')
 def wallp(x0,x1,y0,y1): look('Wall',(x1-x0,y1-y0,.3),((x0+x1)/2,(y0+y1)/2,12.15),white,'Club',cast=False)
 wallp(X0-1,DX0,0,H); wallp(DX1,XE,0,H); wallp(DX0,DX1,DH,H)

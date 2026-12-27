@@ -48,7 +48,7 @@ func _in_lobby() -> void:
 	_check("Esc shows the race settings", menu.visible)
 	menu.lobby_edited.emit(1, -2, 3)
 	await _until(func() -> bool: return _link.notes.get("level", "") == Tracks.NAMES[_game.online.level], 5.0)
-	_check("the guest sees what the host picks", _game.online.level != 0 and _link.notes.get("level", "") == Tracks.NAMES[_game.online.level] and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == "5" and _link.notes.members == 2)
+	_check("the guest sees what the host picks", _game.online.level != 0 and _link.notes.get("level", "") == Tracks.NAMES[_game.online.level] and _link.notes.robots == menu.get_node("%LobbyRobots").text and _link.notes.laps == str(Tracks.length_of(_game.online.level, 5)) and _link.notes.members == 2)
 	load("res://menu/settings.gd").first_rule = BIG_HEADS
 	menu.first_rule_picked.emit()
 	_game._pick_map(Tracks.LAB)

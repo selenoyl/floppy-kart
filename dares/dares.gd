@@ -41,6 +41,7 @@ const ALL := [
 	["mine", "Finish a race in Crumple Mine", "mine_races", 1, 60, Tracks.MINE, false],
 	["ore", "Get thrown by the ore launcher twice", "ore_launches", 2, 50, Tracks.SPACE, false],
 	["bed", "Bounce off the bed twice", "bed_bounces", 2, 50, Tracks.HOUSE, false],
+	["goals", "Score 2 goals in the Dummy Dome", "goals", 2, 50, Tracks.SOCCER, false],
 	["fling", "Get flung by the giant branch", "flings", 1, 50, Tracks.TREE, false],
 ]
 enum { ID, WHAT, COUNTS, GOAL, PAYS, MAP, AT_ONCE }

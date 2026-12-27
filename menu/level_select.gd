@@ -10,11 +10,11 @@ signal turned_to(which: int)
 
 const PICTURES: Array[Texture2D] = [
 	preload("res://menu/maps/lab.jpg"), preload("res://menu/maps/golf.jpg"), preload("res://menu/maps/west.jpg"),
-	preload("res://menu/maps/army.jpg"), preload("res://menu/maps/mine.jpg"), preload("res://menu/maps/space.jpg"), preload("res://menu/maps/house.jpg"), preload("res://menu/maps/tree.jpg"), preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
+	preload("res://menu/maps/army.jpg"), preload("res://menu/maps/mine.jpg"), preload("res://menu/maps/space.jpg"), preload("res://menu/maps/house.jpg"), preload("res://menu/maps/tree.jpg"), preload("res://menu/maps/soccer.jpg"), preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
 ]
 const SCENERY: Array[Texture2D] = [
 	preload("res://menu/maps/lab_scenery.jpg"), preload("res://menu/maps/golf_scenery.jpg"), preload("res://menu/maps/west_scenery.jpg"),
-	preload("res://menu/maps/army_scenery.jpg"), preload("res://menu/maps/mine_scenery.jpg"), preload("res://menu/maps/space_scenery.jpg"), preload("res://menu/maps/house_scenery.jpg"), preload("res://menu/maps/tree_scenery.jpg"), preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
+	preload("res://menu/maps/army_scenery.jpg"), preload("res://menu/maps/mine_scenery.jpg"), preload("res://menu/maps/space_scenery.jpg"), preload("res://menu/maps/house_scenery.jpg"), preload("res://menu/maps/tree_scenery.jpg"), preload("res://menu/maps/soccer_scenery.jpg"), preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
 ]
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const YELLOW := Color(0.98, 0.78, 0.1)
@@ -254,8 +254,8 @@ func _come_to_front() -> void:
 		_how.text = "%s to open it" % Tracks.TO_OPEN[_which]
 	_play.text = _play_text if is_open else "Locked"
 	turned_to.emit(_which)
-	%Laps.modulate.a = 1.0 if Tracks.has_race(_which) else 0.35
-	%Robots.modulate.a = 1.0 if Tracks.has_race(_which) else 0.35
+	for part: Control in [%Laps, %Robots]:
+		part.modulate.a = 1.0 if Tracks.has_race(_which) or Tracks.has_match(_which) else 0.35
 
 
 ## How far from the front this one is, going the short way round.

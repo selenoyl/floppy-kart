@@ -139,6 +139,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Hold LB"
 
+[node name="CellWatch0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Soccer: watch the ball, or the road"
+
+[node name="CellWatch1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "C"
+
+[node name="CellWatch2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Right stick click"
+
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19

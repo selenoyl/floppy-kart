@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 28
+const VERSION := 29
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -152,7 +152,7 @@ func _ready() -> void:
 	process_physics_priority = 100
 	get_tree().physics_frame.connect(_before_step)
 	_karts.assign(get_tree().get_nodes_in_group("karts"))
-	_props.assign(get_tree().get_nodes_in_group("props"))
+	_props.assign(get_tree().get_nodes_in_group("props").filter(func(prop: Node) -> bool: return not prop.is_in_group("own_sync")))
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy != me and not dummy.is_in_group("pedestrians"):
 			var bystander := Player.new()

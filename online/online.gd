@@ -557,7 +557,7 @@ func _run_vote(delta: float) -> void:
 		return_to_lobby()
 	else:
 		level = vote_winner
-		start_game(offers.get(vote_winner, HouseRule.Kind.NONE))
+		start_game(offers.get(vote_winner, HouseRule.usual(vote_winner, first_rule)))
 
 
 ## The maps with the most votes. Without any, it's back to the Break Room.

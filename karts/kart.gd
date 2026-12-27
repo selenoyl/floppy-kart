@@ -54,6 +54,12 @@ const TRICK_CLEARANCE := 1.4
 const TRICK_SECONDS := 0.75
 const TRICK_BOOST_SECONDS := 0.8
 const TRICKS := 3
+## Where karts can leap: how much higher than a hop, and what a second press in
+## the air does.
+const LEAP := 2.75
+const LEAPS_STRAIGHTER_THAN := 0.3
+const DODGE_PUSH := 7.0
+const DODGE_LIFT := 2.2
 ## Without a driver, karts slow down this much faster, so they are easier to
 ## catch up with.
 const EMPTY_KART_DRAG := 4.0
@@ -192,6 +198,11 @@ static var _stack_glows := {}
 var _spurs := 0.0
 var _boosts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _trick_wish := 0.0
+## Whether a hop while going straight is a real jump here.
+var can_leap := false
+## How much harder than usual a crash has to be here to throw the driver out.
+var sturdiness := 1.0
+var _has_dodged := false
 var _air_time := 0.0
 var _sticky_left := 0.0
 var _drift_time := 0.0
@@ -577,7 +588,7 @@ func _check_for_crash(delta: float) -> void:
 	var hit := lost.slide(up).length()
 	# So is brushing anything while hanging upside down.
 	var is_scrape := _scrape_left > SCRAPE_SECONDS - 0.03 or _sticky_left > 0.0
-	var limit := WALL_CRASH_SPEED_LOST if is_scrape else CRASH_SPEED_LOST
+	var limit := WALL_CRASH_SPEED_LOST * sturdiness if is_scrape else CRASH_SPEED_LOST * sturdiness
 	limit *= 1.0 + ARMOR_IN_CRASHES * stats.armor
 	if driver and not obeys_host and hit > limit:
 		crashed.emit()
@@ -677,7 +688,12 @@ func _update_drift(delta: float) -> void:
 	if just_pressed:
 		wish_for_trick()
 	if just_pressed and wheels_on_ground > 2:
-		apply_central_impulse(up * stats.hop * mass)
+		var is_leap := can_leap and absf(steer) < LEAPS_STRAIGHTER_THAN
+		apply_central_impulse(up * stats.hop * mass * (LEAP if is_leap else 1.0))
+	elif just_pressed and can_leap and wheels_on_ground == 0 and not _has_dodged and driver:
+		_dodge()
+	elif wheels_on_ground > 2:
+		_has_dodged = false
 	if drift_side == 0:
 		# Steering any time while holding the button starts the drift, so a hop
 		# can come first.
@@ -703,6 +719,16 @@ func _update_drift(delta: float) -> void:
 		if absf(slide) > LEAST_CHARGING_SLIDE:
 			_drift_time += delta
 	show_effects(drift_side != 0 and wheels_on_ground > 0, boost_stack(), boost_level())
+
+
+## Lunges ahead in the air, with a flip.
+func _dodge() -> void:
+	_has_dodged = true
+	trick = randi_range(1, TRICKS)
+	trick_time = 0.0
+	_trick_wish = 0.0
+	var ahead := (-global_basis.z).slide(Vector3.UP).normalized()
+	apply_central_impulse((ahead * DODGE_PUSH + Vector3.UP * DODGE_LIFT) * mass)
 
 
 func show_effects(drifting: bool, stack: int, level: int) -> void:
