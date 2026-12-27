@@ -9,6 +9,8 @@ signal picked(which: int)
 signal left
 ## The host changed the robots or laps. Steps like those in the lobby.
 signal edited(level_step: int, robots_step: int, laps_step: int)
+## Settings.house_rules has just changed.
+signal rules_switched
 
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const PICTURE := Vector2(560.0, 325.0)
@@ -34,6 +36,8 @@ class Head:
 	var beat := 0.0
 
 var online: Online
+## The house rules of some of the maps, by map. Online, the host draws them.
+var offers := {}
 
 var _level: Level
 var _maps: Array[int] = []
@@ -52,6 +56,7 @@ var _bar := HBoxContainer.new()
 var _robots := Label.new()
 var _laps := Label.new()
 var _leave := Button.new()
+var _rules := CheckButton.new()
 var _steppers: Array[Button] = []
 var _tick := AudioStreamPlayer.new()
 var _pop := AudioStreamPlayer.new()
@@ -126,7 +131,23 @@ func _new_card(which: int) -> Button:
 	_write(fresh, 30, 12, Color(1.0, 0.36, 0.3))
 	fresh.rotation = -0.2
 	card.add_child(fresh)
+	card.add_child(_new_badge())
 	return card
+
+
+func _new_badge() -> Label:
+	var badge := Label.new()
+	badge.name = "Rule"
+	_write(badge, 19, 0, LevelSelect.CREAM)
+	var paint := StyleBoxFlat.new()
+	paint.bg_color = HouseRule.COLOR.darkened(0.12)
+	paint.border_color = LevelSelect.DARK
+	paint.set_border_width_all(3)
+	paint.set_corner_radius_all(16)
+	paint.content_margin_left = 12.0
+	paint.content_margin_right = 12.0
+	badge.add_theme_stylebox_override("normal", paint)
+	return badge
 
 
 func _build_bar(screen: Control) -> void:
@@ -136,8 +157,14 @@ func _build_bar(screen: Control) -> void:
 	_add_stepper("AI racers", _robots, Vector2i(1, 0))
 	_add_stepper("Laps", _laps, Vector2i(0, 1))
 	_leave.pressed.connect(left.emit)
+	_rules.text = "House rules"
+	_rules.toggled.connect(func(on: bool) -> void:
+		Settings.house_rules = on
+		Settings.save()
+		rules_switched.emit())
+	_bar.add_child(_rules)
 	_bar.add_child(_leave)
-	for button: Button in _steppers + [_leave]:
+	for button: Button in _steppers + [_leave, _rules]:
 		button.focus_entered.connect(_tick.play)
 		button.mouse_entered.connect(button.grab_focus)
 
@@ -234,6 +261,13 @@ func refresh() -> void:
 	_laps.text = str(online.laps if is_vote else Settings.laps)
 	for button in _steppers:
 		button.visible = not is_vote or online.is_host()
+	_rules.visible = not is_vote or online.is_host()
+	_rules.set_pressed_no_signal(Settings.house_rules)
+	var twists := online.offers if is_vote else offers
+	for which in _cards.size():
+		var badge: Label = _cards[which].get_node("Rule")
+		badge.visible = which in twists
+		badge.text = HouseRule.name_of(twists.get(which, HouseRule.Kind.NONE))
 	if not is_vote:
 		return
 	for id: int in _heads.keys():
@@ -375,6 +409,11 @@ func _lay_out() -> void:
 		var why: Label = card.get_node("Why")
 		why.size = Vector2(wide, 30.0)
 		why.position = Vector2(0.0, card_size.y / 2.0 - 15.0)
+		var badge: Label = card.get_node("Rule")
+		badge.reset_size()
+		badge.position = Vector2((wide - badge.size.x) / 2.0, card_size.y - 58.0)
+		badge.pivot_offset = badge.size / 2.0
+		badge.rotation = sin(_age * 2.1 + i) * 0.03
 		var fresh: Label = card.get_node("New")
 		fresh.position = Vector2(-22.0, -10.0)
 		fresh.scale = Vector2.ONE * (1.0 + sin(_age * 5.0) * 0.07)

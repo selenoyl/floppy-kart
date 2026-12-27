@@ -14,6 +14,8 @@ signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
 signal map_picked(level: int)
 signal leave_lobby
+## Settings.house_rules has just changed.
+signal rules_switched
 ## Puts the lobby page away and goes back to brawling.
 signal back_to_room
 
@@ -25,6 +27,7 @@ var _join_code := ""
 var _is_for_lobby := false
 var _last_picked := Tracks.LAB
 var _lobby_level := Tracks.LAB
+var _lobby_rules := CheckButton.new()
 
 @onready var _main: Control = %Main
 @onready var _where: LevelSelect = %Where
@@ -74,6 +77,12 @@ func _ready() -> void:
 	%LobbyPicture.material.shader = preload("res://menu/map_picture.gdshader")
 	%LobbyPicture.material.set_shader_parameter("size", Vector2(520.0, 302.0))
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
+	_lobby_rules.text = "House rules"
+	_lobby_rules.toggled.connect(func(on: bool) -> void:
+		Settings.house_rules = on
+		Settings.save()
+		rules_switched.emit())
+	%LobbyLapsRow.add_child(_lobby_rules)
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
@@ -140,6 +149,8 @@ func show_lobby(online: Online) -> void:
 	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
+	_lobby_rules.visible = is_host
+	_lobby_rules.set_pressed_no_signal(Settings.house_rules)
 	var ids := online.members.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return online.members[a] < online.members[b])
 	while %Members.get_child_count() < Online.MOST_PLAYERS:

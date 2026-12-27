@@ -55,6 +55,9 @@ var open_tracks := 0
 ## How many AI racers the host has chosen.
 var robots := 0
 var laps := Settings.USUAL_LAPS
+## The twist of the race that is on, and those of the maps to vote for, by map.
+var rule: HouseRule.Kind = HouseRule.Kind.NONE
+var offers := {}
 ## Places on the starting grid of the race that is on.
 var grid := SMALLEST_GRID
 ## Whether the level is on, rather than everyone being in the lobby.
@@ -145,11 +148,12 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones())
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones(), rule)
 
 
 ## Host only.
-func start_game() -> void:
+func start_game(with := HouseRule.Kind.NONE) -> void:
+	rule = with
 	grid = clampi(maxi(members.size() + robots, members.values().max() + 1), SMALLEST_GRID, BIGGEST_GRID)
 	is_playing = true
 	is_voting = false
@@ -262,7 +266,7 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int, new_rule: HouseRule.Kind) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	var is_another := number != game_number
@@ -276,6 +280,7 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 	members = new_members
 	points = new_points
 	open_tracks = new_open
+	rule = new_rule
 	if is_another or not playing:
 		is_voting = false
 		_forget_loaded()
@@ -402,10 +407,23 @@ func still_loading() -> Array[String]:
 ## Host only: the race is over, so everyone picks where to go next.
 func open_vote() -> void:
 	is_voting = true
+	draw_rules()
 	votes = {}
 	vote_winner = -1
 	vote_left = VOTE_SECONDS
 	_share_votes()
+
+
+## Host only: new twists for some of the maps, or none if those are switched off.
+func draw_rules() -> void:
+	offers = HouseRule.draw(Tracks.after_a_race().filter(can_go_to), rule)
+
+
+## Host only: they have just been switched on or off.
+func switch_rules() -> void:
+	if is_voting and vote_winner < 0:
+		draw_rules()
+		_share_votes()
 
 
 func can_go_to(which: int) -> bool:
@@ -439,11 +457,12 @@ func _share_votes() -> void:
 	vote_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_votes.rpc_id(id, votes, vote_left, vote_winner)
+			_tell_votes.rpc_id(id, votes, vote_left, vote_winner, offers)
 
 
 @rpc("authority", "reliable")
-func _tell_votes(new_votes: Dictionary, left: float, winner: int) -> void:
+func _tell_votes(new_votes: Dictionary, left: float, winner: int, new_offers: Dictionary) -> void:
+	offers = new_offers
 	is_voting = true
 	votes = new_votes
 	vote_left = left
@@ -463,7 +482,7 @@ func _run_vote(delta: float) -> void:
 		return_to_lobby()
 	else:
 		level = vote_winner
-		start_game()
+		start_game(offers.get(vote_winner, HouseRule.Kind.NONE))
 
 
 ## The maps with the most votes. Without any, it's back to the Break Room.

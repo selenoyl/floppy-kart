@@ -17,6 +17,7 @@ var _shown := 0.0
 var _cover := ColorRect.new()
 var _bar := Control.new()
 var _name := Label.new()
+var _rule := Label.new()
 var _tip := Label.new()
 var _tip_since := 0
 var _is_waiting := false
@@ -34,6 +35,13 @@ func _ready() -> void:
 	_name.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_name.position.y -= 130.0
 	_cover.add_child(_name)
+	_rule.add_theme_font_override("font", preload("res://menu/fonts/lilita_one.woff2"))
+	_rule.add_theme_font_size_override("font_size", 32)
+	_rule.add_theme_color_override("font_color", HouseRule.COLOR)
+	_rule.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_rule.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_rule.position.y -= 190.0
+	_cover.add_child(_rule)
 	_tip.add_theme_font_override("font", preload("res://menu/fonts/fredoka.woff2"))
 	_tip.add_theme_font_size_override("font_size", 26)
 	_tip.add_theme_color_override("font_color", Color(0.82, 0.85, 0.9))
@@ -50,7 +58,8 @@ func _ready() -> void:
 	hide()
 
 
-func open(place: String) -> void:
+func open(place: String, rule := HouseRule.Kind.NONE) -> void:
+	_rule.text = HouseRule.name_of(rule)
 	if _fade:
 		_fade.kill()
 	_name.text = place

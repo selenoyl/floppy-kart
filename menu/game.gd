@@ -15,6 +15,7 @@ var _graphics := Graphics.new()
 ## nobody is waiting for it any more.
 var _opened := 0
 var _last_level := 0
+var _last_rule: HouseRule.Kind = HouseRule.Kind.NONE
 ## Levels stay in memory once loaded.
 var _scenes := {}
 
@@ -59,6 +60,8 @@ func _ready() -> void:
 	_next.picked.connect(_go_to_next)
 	_next.left.connect(back_to_menu)
 	_next.edited.connect(_edit_lobby)
+	_next.rules_switched.connect(_switch_rules)
+	_menu.rules_switched.connect(_switch_rules)
 	online.vote_changed.connect(_show_vote)
 	online.started.connect(_start_level.bind(true))
 	online.joined_lobby.connect(_open_lobby)
@@ -130,8 +133,18 @@ func back_to_menu(message := "") -> void:
 func _choose_next() -> void:
 	Watchdog.place = "picking the next map"
 	_put_away_controls()
+	_next.offers = HouseRule.draw(Tracks.after_a_race().filter(Tracks.is_open), _last_rule)
 	# From training it's on to the first race.
 	_next.open(Tracks.BREAK_ROOM if _last_level == Tracks.TRAINING else _last_level, _level)
+
+
+## They are drawn anew, or taken away.
+func _switch_rules() -> void:
+	if online.is_online():
+		online.switch_rules()
+	else:
+		_next.offers = HouseRule.draw(Tracks.after_a_race().filter(Tracks.is_open), _last_rule)
+	_next.refresh()
 
 
 func _go_to_next(which: int) -> void:
@@ -140,7 +153,7 @@ func _go_to_next(which: int) -> void:
 	else:
 		_menu.remember(which)
 		_close_level()
-		_start_level(which, false)
+		_start_level(which, false, _next.offers.get(which, HouseRule.Kind.NONE))
 
 
 ## Online, after a race.
@@ -273,18 +286,19 @@ func _cancel_joining() -> void:
 	_menu.open_join()
 
 
-func _start_level(which: int, with_others: bool) -> void:
+func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) -> void:
 	_menu.close()
 	if _level:
 		_close_level()
 	_close_room()
 	_last_level = which
+	_last_rule = online.rule if with_others else rule
 	# Its karts and people would get mixed up with the level's.
 	if _backdrop:
 		_backdrop.free()
 		_backdrop = null
 	_opened += 1
-	var scene := await _load(which)
+	var scene := await _load(which, _last_rule)
 	if scene == null:
 		return
 	_level = scene.instantiate()
@@ -294,6 +308,8 @@ func _start_level(which: int, with_others: bool) -> void:
 	_level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if with_others:
 		_level.online = online
+	if _level is RaceTrack:
+		_level.rule = _last_rule
 	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)
 	if _level is BreakRoom:
@@ -307,12 +323,12 @@ func _start_level(which: int, with_others: bool) -> void:
 
 ## Loads a level behind the loading screen. Returns null if something else was
 ## opened in the meantime. Tests, which draw nothing, get it at once.
-func _load(which: int) -> PackedScene:
+func _load(which: int, rule := HouseRule.Kind.NONE) -> PackedScene:
 	var path := Tracks.scene_of(which)
 	if DisplayServer.get_name() == "headless":
 		return load(path)
 	var mine := _opened
-	_loading.open(Tracks.name_of(which))
+	_loading.open(Tracks.name_of(which), rule)
 	Watchdog.place = "loading " + Tracks.name_of(which)
 	# Reading it takes one long frame, and building it another. Not in another
 	# thread: that saves next to nothing, and Godot warns about it.

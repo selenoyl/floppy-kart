@@ -32,6 +32,7 @@ var _pairs: Array[Array] = []
 
 
 func _ready() -> void:
+	_announce()
 	if rule == HouseRule.Kind.PIES:
 		track.only_item = Item.Kind.PIE
 	elif rule == HouseRule.Kind.GOLD:
@@ -44,6 +45,18 @@ func _ready() -> void:
 				kart.pace = PACE
 			HouseRule.Kind.WHEELS:
 				kart.frailty = FRAILTY
+
+
+## Above the name of the track, before the countdown.
+func _announce() -> void:
+	var title: Control = track.get_node("RaceText/Title")
+	var label: Label = title.get_node("Laps").duplicate()
+	label.name = "Rule"
+	label.text = HouseRule.name_of(rule)
+	label.add_theme_font_size_override("font_size", 46)
+	label.add_theme_color_override("font_color", HouseRule.COLOR)
+	label.position.y = -262.0
+	title.add_child(label)
 
 
 func _exit_tree() -> void:
