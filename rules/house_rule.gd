@@ -13,8 +13,17 @@ const MOST_AT_ONCE := 3
 ## These work everywhere, also on maps nobody has tried the others on.
 const EVERYWHERE: Array[Kind] = [Kind.BIG_HEADS, Kind.PIES]
 ## The others only go with the maps where AI racers got round with them, by the
-## folder of the map. See tests/rule_race_test.gd.
+## folder of the map. See tests/rule_race_test.gd. Humvees and loose wheels are on
+## none yet, because nobody has tried them.
 const ALSO := {
+	"levels": [Kind.LOW_GRAVITY, Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
+	"golf": [Kind.LOW_GRAVITY, Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.GOLD, Kind.FAST],
+	"west": [Kind.BUMPERS, Kind.GLUED, Kind.GOLD, Kind.FAST],
+	"army": [Kind.LOW_GRAVITY, Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.GOLD, Kind.FAST],
+	"mine": [Kind.LOW_GRAVITY, Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
+	"space": [Kind.ICE, Kind.BUMPERS, Kind.FAST],
+	"house": [Kind.BUMPERS, Kind.GLUED],
+	"treehouse": [Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
 }
 
 

@@ -41,6 +41,7 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 15.0)
 	await _end_race(1, 0)
 	_check("both see the same standings", _game._standings.visible and _link.notes.get("standings", "") == _score(online.cup) and online.cup.standings.size() == 5, "%s, %s" % [_link.notes.get("standings", ""), _score(online.cup)])
+	_check("the guest saw its own hardest hit again, until the standings came", _link.notes.get("saw_replay", false) and not _link.notes.get("replay", true))
 	_check("only the host can go on", not _link.notes.get("can_go_on", true))
 	_game._standings.go_on.emit()
 	await _until(func() -> bool: return online.game_number == 4 and _players().size() == 2 and _link.notes.get("game", 0) == 4, 15.0)
@@ -64,16 +65,20 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 
 
 ## The host wins, the guest is second.
-func _end_race(first: int, _round: int) -> void:
+func _end_race(first: int, race_number: int) -> void:
 	var race: Node = _game._level.get_node("Race")
 	await _until(func() -> bool: return race.phase == COUNTDOWN, 20.0)
 	race.skip_ahead()
 	await _until(func() -> bool: return race.phase == 2, 8.0)
 	await _wait(0.5)
+	if race_number == 0:
+		# Something for the guest's replay.
+		_dummy(_players().keys().max()).go_limp(Vector3(5, 14, 0))
+		await _wait(2.5)
 	for racer: Object in race.racers:
 		racer.finished_at = 1.0 if racer.id == first else 2.0 if racer.id > 0 else 3.0 + racer.slot
 	await _until(func() -> bool: return race.phase == RESULTS, 5.0)
-	race.start_in(0.2)
+	race.start_in(1.0)
 	await _until(func() -> bool: return _game._level == null or _game._standings.visible, 5.0)
 	await _wait(1.0)
 
@@ -88,6 +93,8 @@ func _be_guest() -> void:
 	var has_left := false
 	var has_seen_podium := false
 	var last := ""
+	var has_seen_replay := false
+	load("res://replay/recorder.gd").is_wanted = true
 	menu.join.emit(load("res://online/join_code.gd").from_address("127.0.0.1"))
 	for i in 60 * 200:
 		await physics_frame
@@ -101,6 +108,9 @@ func _be_guest() -> void:
 			notes.grip = _game._level.get_node("Karts/Kart0").grip_share
 			var badge: Label = _game._next._cards[0].get_node("Rule")
 			notes.badge = badge.text if _game._next.visible and badge.visible else ""
+			notes.replay = _game._level.has_node("Replay")
+			has_seen_replay = has_seen_replay or notes.replay
+			notes.saw_replay = has_seen_replay
 			if _game._standings.visible:
 				notes.standings = _score(_game.online.cup)
 				notes.can_go_on = _game._standings._next.visible

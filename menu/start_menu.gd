@@ -100,6 +100,7 @@ func _ready() -> void:
 		button.text = "Grand Prix"
 		button.pressed.connect(cup_picked.emit)
 	_cup.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lobby_cup.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	$Screen.add_child(_dares)
 	_dares.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_dares.grow_horizontal = Control.GROW_DIRECTION_BEGIN
