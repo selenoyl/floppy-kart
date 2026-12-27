@@ -11,9 +11,21 @@ const FLIGHTS := [
 	{from = Vector3(1800, 7, -15), to = Vector3(1850, 13, -16), look_from = Vector3(1880, 6, 0), look_to = Vector3(1985, 0, 0)},
 ]
 const JUMP_COINS := 7
+## Whoever is this far below the road and off it doesn't get back up. Dummies
+## can jump.
+const TOO_LOW_FOR_KARTS := 1.35
+const TOO_LOW_FOR_DUMMIES := 2.2
+## Or this far, outside a wall.
+const BEHIND_WALL := 0.3
+const STUCK_SECONDS := 5.0
+const STEPS_BETWEEN_LOOKS := 15
 
 ## What everything here falls with. Malfunctions change it, on every PC alike.
 var gravity := GRAVITY
+
+## Host only: for how long each has been down there.
+var _stuck := {}
+var _step := 0
 
 @onready var _launcher: OreLauncher = $Launcher
 
@@ -36,6 +48,45 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_pull()
 	super(delta)
+	_step += 1
+	if multiplayer.is_server() and _step % STEPS_BETWEEN_LOOKS == 0:
+		_fetch_the_stuck()
+
+
+## The rock is lower than the road in places, and too steep to climb.
+func _fetch_the_stuck() -> void:
+	for who: Variant in _stuck.keys():
+		if not is_instance_valid(who):
+			_stuck.erase(who)
+	for kart: Kart in get_tree().get_nodes_in_group("karts"):
+		if kart.driver and kart.wheels_on_ground > 0 and _is_stuck_at(kart.global_position + Vector3.DOWN * 0.45, TOO_LOW_FOR_KARTS, true):
+			_wait_for(kart, _rescue_kart)
+		else:
+			_stuck.erase(kart)
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.kart or dummy in crowd.people or not dummy.can_process() or not dummy.is_on_floor() and dummy.state != Dummy.State.LIMP:
+			_stuck.erase(dummy)
+		elif _is_stuck_at(dummy.global_position, TOO_LOW_FOR_DUMMIES, false):
+			_wait_for(dummy, _rescue_dummy)
+		else:
+			_stuck.erase(dummy)
+
+
+func _wait_for(who: Node3D, fetch: Callable) -> void:
+	_stuck[who] = _stuck.get(who, 0.0) + float(STEPS_BETWEEN_LOOKS) / Engine.physics_ticks_per_second
+	if _stuck[who] >= STUCK_SECONDS:
+		_stuck.erase(who)
+		fetch.call(who)
+
+
+func _is_stuck_at(point: Vector3, too_low: float, minds_walls: bool) -> bool:
+	var distance := _road.distance_along(point)
+	if _road.is_in_stunt(distance) or _road.is_near_jump(distance, 2.0):
+		return false
+	var local := _road.place_on(distance).affine_inverse() * point
+	if local.y < -too_low:
+		return true
+	return minds_walls and local.y < -BEHIND_WALL and absf(local.x) > _road.edge and not _road.is_open(distance, local.x)
 
 
 ## Every step, because the level before this one may only close after this one opens.

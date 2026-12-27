@@ -33,6 +33,7 @@ func _run() -> void:
 	_kart.stats = _box.garage[0]
 	await _test_drifting()
 	await _test_drifting_on_foot()
+	await _test_ditch()
 	await _test_laser()
 	await _test_drill()
 	await _test_hiccups()
@@ -146,6 +147,30 @@ func _test_drifting_on_foot() -> void:
 			break
 	await _wait(1.5)
 	_check("the same on foot", was_out and _road.has_on_it(_player.torso.global_position), "%s, was out %s" % [_player.torso.global_position, was_out])
+
+
+## Beside the drill the rock is lower than the road. Farther back it is a pit.
+func _test_ditch() -> void:
+	for spot: Array in [[1230.0, -1.0], [1320.0, -1.0], [1330.0, 1.0], [1355.0, 1.0], [1385.0, 1.0]]:
+		await _put(spot[0], spot[1] * 12.6)
+		var way: Vector3 = -_road.place_on(spot[0]).basis.x * spot[1] - _road.place_on(spot[0]).basis.z * 0.6
+		_kart.place_at(_kart.global_position, atan2(-way.x, -way.z))
+		var took := -1.0
+		for i in 60 * 4:
+			_kart.throttle = 1.0
+			await physics_frame
+			if _road.has_on_it(_kart.global_position) and absf(_side_of(_kart)) < 9.0:
+				took = i / 60.0
+				break
+		_check("a kart drives back up from the rock at %d" % spot[0], took >= 0.0, "after %.1f s" % took)
+	for spot: Array in [[1055.0, 14.0], [1012.0, 12.6]]:
+		await _put(spot[0], spot[1])
+		await _wait(6.5)
+		_check("nobody stays in the pit at %d" % spot[0], _road.has_on_it(_kart.global_position) and absf(_side_of(_kart)) < 9.0, "%.1f m to the side" % _side_of(_kart))
+
+
+func _side_of(kart: Node3D) -> float:
+	return (_road.place_on(_road.distance_along(kart.global_position)).affine_inverse() * kart.global_position).x
 
 
 func _test_laser() -> void:

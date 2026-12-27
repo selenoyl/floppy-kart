@@ -2490,6 +2490,8 @@ ramp_height = 0.0
 openings = Array[Vector2]([Vector2(24.0, 150.0), Vector2(378.0, 498.0), Vector2(1292.0, 1398.0)])
 left_openings = Array[Vector2]([Vector2(150.0, 226.0), Vector2(640.0, 700.0), Vector2(764.0, 850.0), Vector2(866.0, 955.0), Vector2(1029.0, 1041.0), Vector2(1092.0, 1118.0), Vector2(1204.0, 1268.0), Vector2(1482.0, 1572.0), Vector2(1640.0, 1690.0), Vector2(1730.0, 1775.0), Vector2(2085.0, 2145.0), Vector2(2180.0, 2205.0)])
 right_openings = Array[Vector2]([Vector2(296.0, 342.0), Vector2(626.0, 664.0), Vector2(742.0, 806.0), Vector2(1486.0, 1560.0), Vector2(1706.0, 1770.0), Vector2(2062.0, 2092.0), Vector2(2196.0, 2222.0)])
+left_shoulders = Array[Vector2]([Vector2(1206.0, 1266.0), Vector2(1294.0, 1396.0)])
+right_shoulders = Array[Vector2]([Vector2(1294.0, 1396.0)])
 grounded = Array[Vector2]([Vector2(964.0, 1004.0), Vector2(1080.0, 1474.0), Vector2(1984.0, 2040.0), Vector2(375.0, 501.0)])
 
 [node name="Meteor" type="StaticBody3D" parent="."]

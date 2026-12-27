@@ -1,4 +1,4 @@
-# Generates space/space_track.tscn, its road, its people and its loose things. Run from the repo: python3 tools/levels/gen_space.py "$PWD"
+# Generates space/space_track.tscn, its road, its people and its loose things. Run from the repo: python3 ../gen_space.py "$PWD"
 # then, when the road has changed: godot --headless --path . -s tools/make_meteor.gd
 import os,sys,random,bisect,json,re
 from math import *
@@ -91,7 +91,7 @@ def spans(L): return 'Array[Vector2]([%s])'%', '.join(f'Vector2({float(a)}, {flo
 BOTH=[(24,150),(BAY0+3,BAY1-3),(1292,1398)]
 LEFT=[(150,226),(640,700),(764,850),(866,955),(CHUTE-6,CHUTE+6),(1092,1118),(1204,1268),(1482,1572),(1640,1690),(1730,1775),(2085,2145),(2180,2205)]
 RIGHT=[(296,342),(626,664),(742,806),(1486,1560),(1706,1770),(2062,2092),(2196,2222)]
-s.n('Road','Path3D',curve=s.e('Curve3D','res://space/road.tres'),script=rs,road_material=shader('space/deck',launch_from=JF-RAIL,launch_to=JF),kerb_material=hazard,sidewalk_material=grate,wall_material=hullw,underside_material=hulld,led_material=glow((1.5,.75,.2)),hoop_material=hullo,girder_material=darks,ground_height=61.6,wall_height=1.7,corkscrew_from=float(CA),corkscrew_to=float(CB),jump_from=JF,jump_to=JT,ramp_height=0.0,openings=spans(BOTH),left_openings=spans(LEFT),right_openings=spans(RIGHT),grounded=spans([(964,1004),(1080,TUN[1]),(1984,2040),(BAY0,BAY1)]))
+s.n('Road','Path3D',curve=s.e('Curve3D','res://space/road.tres'),script=rs,road_material=shader('space/deck',launch_from=JF-RAIL,launch_to=JF),kerb_material=hazard,sidewalk_material=grate,wall_material=hullw,underside_material=hulld,led_material=glow((1.5,.75,.2)),hoop_material=hullo,girder_material=darks,ground_height=61.6,wall_height=1.7,corkscrew_from=float(CA),corkscrew_to=float(CB),jump_from=JF,jump_to=JT,ramp_height=0.0,openings=spans(BOTH),left_openings=spans(LEFT),right_openings=spans(RIGHT),left_shoulders=spans([(1206,1266),(1294,1396)]),right_shoulders=spans([(1294,1396)]),grounded=spans([(964,1004),(1080,TUN[1]),(1984,2040),(BAY0,BAY1)]))
 def is_open(d,side): return any(a<d<b for a,b in BOTH+(LEFT if side<0 else RIGHT))
 # the rock
 s.n('Meteor','StaticBody3D',script=s.e('Script','res://space/meteor.gd'),mesh=s.e('ArrayMesh','res://space/meteor.res'),material=rockm)
