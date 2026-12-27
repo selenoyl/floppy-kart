@@ -11,6 +11,10 @@ const FASTEST := 34.0
 ## the bounce, because the edge of a kart would flick it over everyone's heads.
 const KICK := 1.35
 const KICK_LIFT := 0.16
+## Two karts hitting it within this long share the kick.
+const SHARED_SECONDS := 0.12
+const SHARED_ASIDE := 5.0
+const SHARED_LIFT := 4.0
 ## A kart in the air hits it whichever way it comes.
 const AIR_LIFT := 0.8
 const LEAST_KICK := 1.5
@@ -122,8 +126,19 @@ func _on_body_entered(body: Node) -> void:
 	if kart.wheels_on_ground == 0:
 		way = (flat + Vector3.UP * AIR_LIFT * gap.y / RADIUS).normalized()
 	var closing := (kart.linear_velocity - _last_velocity).dot(way)
-	if closing > LEAST_KICK:
-		linear_velocity = _last_velocity + way * closing * KICK
+	if closing <= LEAST_KICK:
+		return
+	var kicked := _last_velocity + way * closing * KICK * kart.stats.kick
+	if _is_shared(kart):
+		# Neither wins. The ball squirts up between them, a little to one side.
+		kicked = (kicked + linear_velocity) / 2.0
+		kicked += Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * SHARED_ASIDE + Vector3.UP * SHARED_LIFT
+	linear_velocity = kicked
+
+
+## Whether someone else hit it at just about the same time.
+func _is_shared(kart: Kart) -> bool:
+	return _since_kick.keys().any(func(other: Variant) -> bool: return is_instance_valid(other) and other != kart and _since_kick[other] < SHARED_SECONDS)
 
 
 func _knock_people_over(delta: float) -> void:

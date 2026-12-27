@@ -49,7 +49,8 @@ func _enter_tree() -> void:
 	for i in _grid_size():
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
-		kart.stats = garage[i % garage.size()]
+		# Every pair of players across from each other gets the same.
+		kart.stats = garage[i / 2 % garage.size()]
 		kart.can_leap = true
 		kart.sturdiness = STURDINESS
 		$Karts.add_child(kart)
@@ -170,7 +171,6 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 			var place := spot(slot)
 			kart.place_at(place + Vector3.UP * 0.55, 0.0 if place.z > 0.0 else PI)
 		dummy.get_in(kart)
-	give_own_kart(dummy)
 
 
 func _smaller_team() -> int:
@@ -178,16 +178,6 @@ func _smaller_team() -> int:
 	for player_there in game.players:
 		counts[player_there.team] += 1
 	return 0 if counts[0] <= counts[1] else 1
-
-
-func give_own_kart(dummy: Dummy) -> void:
-	if dummy.kart == null or not multiplayer.is_server():
-		return
-	var bought := Showroom.ridden(dummy.look)
-	if bought != Showroom.HOMEMADE:
-		dummy.kart.stats = Showroom.karts()[bought - 1]
-	elif dummy.kart.stats in Showroom.karts():
-		dummy.kart.stats = garage[_karts.find(dummy.kart) % garage.size()]
 
 
 ## The chosen number of robots, or one more to make the teams even.
@@ -210,7 +200,7 @@ func _add_robot(slot: int) -> void:
 	dummy.name = "Robot%d" % slot
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
-	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.random())
+	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.HOMEMADE)
 	dummy.position = spot(slot)
 	_add_brain(dummy)
 	add_child(dummy, true)
@@ -218,7 +208,6 @@ func _add_robot(slot: int) -> void:
 	if _karts[slot].driver == null:
 		_karts[slot].place_at(spot(slot) + Vector3.UP * 0.55, 0.0)
 		dummy.get_in(_karts[slot])
-		give_own_kart(dummy)
 
 
 func _add_brain(dummy: Dummy) -> void:
@@ -334,7 +323,6 @@ func line_everyone_up() -> void:
 			kart.place_at(used[kart][1] + Vector3.UP * 0.55, used[kart][2])
 			kart.fix()
 			there.dummy.get_in(kart)
-			give_own_kart(there.dummy)
 		elif kart.driver == null:
 			_park(i)
 	if online == null or multiplayer.is_server():

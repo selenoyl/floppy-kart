@@ -65,6 +65,9 @@ enum Gun { NONE, MACHINE_GUN, CANNON }
 ## Treads can't be knocked off. Enough dents throw the driver out instead.
 @export var has_treads := false
 
+## How hard it sends a soccer ball off.
+@export_range(0.5, 2.0) var kick := 1.0
+
 @export_group("Sound")
 ## Higher sounds smaller and angrier.
 @export_range(0.4, 2.0) var engine_pitch := 1.0

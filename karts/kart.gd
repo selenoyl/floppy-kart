@@ -202,6 +202,12 @@ var _trick_wish := 0.0
 var can_leap := false
 ## How much harder than usual a crash has to be here to throw the driver out.
 var sturdiness := 1.0
+## The color of a team, on karts with a place for it.
+var team_paint: Material:
+	set(value):
+		if value != team_paint:
+			team_paint = value
+			_paint_team()
 var _has_dodged := false
 var _air_time := 0.0
 var _sticky_left := 0.0
@@ -431,8 +437,9 @@ func _apply_stats() -> void:
 		for shape in _body_shapes:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
-	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel"])
+	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team"])
 	add_child(_body)
+	_paint_team()
 	_steering = _body.get_node("Steering")
 	_steering_at_rest = _steering.basis
 	turret = _body.get_node_or_null("Turret")
@@ -448,6 +455,13 @@ func _apply_stats() -> void:
 	for shape: CollisionShape3D in _body_shapes:
 		shape.owner = null
 		shape.reparent(shell, false)
+
+
+func _paint_team() -> void:
+	var parts: Node = _body.get_node_or_null("Team") if _body else null
+	if parts and team_paint:
+		for part: MeshInstance3D in parts.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = team_paint
 
 
 ## Moves the wheels apart and makes them bigger. The shapes are shared by all

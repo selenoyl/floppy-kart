@@ -44,6 +44,11 @@ func _test_kickoff() -> void:
 		is_right = is_right and kart != null and kart.global_position.z * side > 5.0 and -kart.global_basis.z.z * side < -0.9
 	_check("the teams are even", teams == [4, 4], str(teams))
 	_check("everyone starts on their own half, facing the ball", is_right)
+	var paints := [{}, {}]
+	for there in _arena.game.players:
+		paints[there.team][there.dummy.kart.team_paint] = true
+	_check("their karts wear the color of the team", paints[0].size() == 1 and paints[1].size() == 1 and paints[0].keys()[0] != null and paints[0].keys() != paints[1].keys())
+	_check("and are made for the dome", _arena.garage.any(func(stats: KartStats) -> bool: return stats.kick > 1.0))
 	await _wait(1.0)
 	_check("nobody moves before the whistle", _arena.ball.linear_velocity == Vector3.ZERO and _arena.player.kart.linear_velocity.length() < 0.6)
 	await _until(func() -> bool: return _arena.game.is_on(), 5.0)

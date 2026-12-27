@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/whistle.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "The Whistle"
+body_scene = ExtResource("2")
+engine_pitch = 1.6
+seat = Vector3(0, 0.13, 0.2)
+knee_bend = 0.0
+most_lean_back = 0.16
+most_lean_sideways = 0.25
+top_speed = 24.0
+acceleration = 23.0
+braking = 40.0
+turn_rate = 3.3
+steer_response = 13.0
+grip = 44.0
+mass = 130.0
+hop = 2.9
+spring_frequency = 2.7
+spring_damping = 0.45
+lean = 0.06
+kick = 0.95

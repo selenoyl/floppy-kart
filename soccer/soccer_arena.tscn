@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e4"]
 [ext_resource type="PackedScene" path="res://levels/boost_pad.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="e6"]
-[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e7"]
-[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e8"]
-[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e9"]
+[ext_resource type="Resource" path="res://karts/stats/boot.tres" id="e7"]
+[ext_resource type="Resource" path="res://karts/stats/firework.tres" id="e8"]
+[ext_resource type="Resource" path="res://karts/stats/whistle.tres" id="e9"]
 [ext_resource type="Script" path="res://karts/kart_stats.gd" id="e10"]
 [ext_resource type="Script" path="res://soccer/soccer_ball.gd" id="e11"]
 [ext_resource type="Shader" path="res://soccer/ball.gdshader" id="e12"]
@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://ads/billboard_ohmy.tscn" id="e21"]
 [ext_resource type="PackedScene" path="res://ads/billboard_brickwell.tscn" id="e22"]
 [ext_resource type="FontFile" path="res://menu/fonts/lilita_one.woff2" id="e23"]
+[ext_resource type="Resource" path="res://karts/stats/keeper.tres" id="keep"]
 
 [sub_resource type="ShaderMaterial" id="s0"]
 shader = ExtResource("e13")
@@ -100,7 +101,7 @@ size = Vector3(0.7, 20, 0.7)
 
 [node name="SoccerArena" type="Node3D"]
 script = ExtResource("e0")
-garage = Array[ExtResource("e10")]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9")])
+garage = Array[ExtResource("e10")]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9"), ExtResource("keep")])
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("s2")

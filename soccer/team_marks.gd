@@ -1,6 +1,7 @@
 class_name TeamMarks
 extends Node3D
-## Shows who is on which team: a flag on every kart and a ring under it. Also a
+## Shows who is on which team: a flag on every kart, a ring under it and paint
+## in their color. Also a
 ## ring on the ground below the ball, and an arrow under the player's own kart
 ## that points to it.
 
@@ -11,6 +12,7 @@ var arena: SoccerArena
 
 var _marks := {}
 var _paints: Array[StandardMaterial3D] = []
+var _coats: Array[StandardMaterial3D] = []
 var _shade := MeshInstance3D.new()
 var _arrow := MeshInstance3D.new()
 var _flag: ArrayMesh
@@ -26,6 +28,10 @@ func _ready() -> void:
 		paint.emission = SoccerMatch.COLORS[team]
 		paint.emission_energy_multiplier = 0.45
 		_paints.append(paint)
+		var coat := StandardMaterial3D.new()
+		coat.albedo_color = SoccerMatch.COLORS[team]
+		coat.roughness = 0.35
+		_coats.append(coat)
 	_flag = _flag_mesh()
 	_shade.mesh = _ring(1.85, 2.1)
 	_shade.material_override = _flat(Color(1, 1, 1, 0.75))
@@ -79,6 +85,7 @@ func _mark(kart: Kart) -> void:
 		part.visible = team >= 0
 	if team < 0:
 		return
+	kart.team_paint = _coats[team]
 	parts[0].material_override = _paints[team]
 	parts[2].material_override = _paints[team]
 	parts[0].scale.x = 1.0 + 0.08 * sin(_time * 9.0 + kart.get_index())
