@@ -56,10 +56,11 @@ def gate(i,z,y,half,door,top,title,rows,k,by,hangs=0):
     dw,dh=door; g=f'Gates/Gate{i}'
     s.n(f'Gate{i}','Node3D','Gates',transform=T(0,y,z),script=gs,rises=float(dh+.1),shut=redl,passed=greenl)
     for sx,n in((-1,'L'),(1,'R')):
-        q=half-dw/2; block('Wall'+n,(q,top-y,.8),(sx*(dw/2+q/2),(top-y)/2,0),wall,parent=g); block('Post'+n,(.5,dh+.3,1.1),(sx*(dw/2+.25),(dh+.3)/2,0),hz,parent=g,solid=False)
-    block('Over',(dw,top-y-dh,.8),(0,(top-y+dh)/2,0),wall,parent=g); block('Beam',(dw+1,.4,1.1),(0,dh+.2,0),hz,parent=g,solid=False)
-    s.n('Door','AnimatableBody3D',g,transform=T(0,dh/2,-.1)); s.n('Shape','CollisionShape3D',g+'/Door',shape=box_shape((dw,dh,.3))); look('Mesh',box_mesh((dw,dh,.3),steel),T(0,0,0),g+'/Door')
-    for j in range(3): look(f'Rib{j}',box_mesh((dw,.12,.06),yel if j==1 else dark),T(0,(j-1)*dh*.3,.17),g+'/Door')
+        # The wall starts a bit behind the frame, or the two would flicker.
+        q=half-dw/2-.1; block('Wall'+n,(q,top-y,.8),(sx*(dw/2+.1+q/2),(top-y)/2,0),wall,parent=g); block('Post'+n,(.5,dh,1.1),(sx*(dw/2+.25),dh/2,0),hz,parent=g,solid=False)
+    block('Over',(dw+.2,top-y-dh-.1,.8),(0,(top-y+dh+.1)/2,0),wall,parent=g); block('Beam',(dw+1,.4,1.1),(0,dh+.2,0),hz,parent=g,solid=False)
+    s.n('Door','AnimatableBody3D',g,transform=T(0,dh/2,-.1)); s.n('Shape','CollisionShape3D',g+'/Door',shape=box_shape((dw,dh,.3))); look('Mesh',box_mesh((dw+.1,dh,.3),steel),T(0,0,0),g+'/Door')
+    for j in range(3): look(f'Rib{j}',box_mesh((dw+.1,.12,.06),yel if j==1 else dark),T(0,(j-1)*dh*.3,.17),g+'/Door')
     s.n('Lamps','Node3D',g); [look('Lamp'+n,ballm(.2*k,redl,10),T(sx*(dw/2+.25),dh+.62,.45),g+'/Lamps') for sx,n in((-1,'L'),(1,'R'))]
     sound(s,'Bell','bell',g,-6,80,14); sound(s,'Slide','whoosh',g,-8,60,10)
     board('Board',g,(0,by,.5+hangs),title,rows,k)

@@ -339,21 +339,21 @@ size = Vector3(0.5, 0.1, 8)
 
 [sub_resource type="BoxMesh" id="s59"]
 material = SubResource("s1")
-size = Vector3(5.4, 8, 0.8)
+size = Vector3(5.3, 8, 0.8)
 
 [sub_resource type="BoxShape3D" id="s60"]
-size = Vector3(5.4, 8, 0.8)
+size = Vector3(5.3, 8, 0.8)
 
 [sub_resource type="BoxMesh" id="s61"]
 material = SubResource("s12")
-size = Vector3(0.5, 3, 1.1)
+size = Vector3(0.5, 2.7, 1.1)
 
 [sub_resource type="BoxMesh" id="s62"]
 material = SubResource("s1")
-size = Vector3(3.2, 5.3, 0.8)
+size = Vector3(3.4, 5.2, 0.8)
 
 [sub_resource type="BoxShape3D" id="s63"]
-size = Vector3(3.2, 5.3, 0.8)
+size = Vector3(3.4, 5.2, 0.8)
 
 [sub_resource type="BoxMesh" id="s64"]
 material = SubResource("s12")
@@ -364,15 +364,15 @@ size = Vector3(3.2, 2.7, 0.3)
 
 [sub_resource type="BoxMesh" id="s66"]
 material = SubResource("s6")
-size = Vector3(3.2, 2.7, 0.3)
+size = Vector3(3.3, 2.7, 0.3)
 
 [sub_resource type="BoxMesh" id="s67"]
 material = SubResource("s5")
-size = Vector3(3.2, 0.12, 0.06)
+size = Vector3(3.3, 0.12, 0.06)
 
 [sub_resource type="BoxMesh" id="s68"]
 material = SubResource("s7")
-size = Vector3(3.2, 0.12, 0.06)
+size = Vector3(3.3, 0.12, 0.06)
 
 [sub_resource type="SphereMesh" id="s69"]
 material = SubResource("s13")
@@ -506,17 +506,17 @@ size = Vector3(2.941, 0.135, 0.1)
 
 [sub_resource type="BoxMesh" id="s97"]
 material = SubResource("s1")
-size = Vector3(5.4, 12, 0.8)
+size = Vector3(5.3, 12, 0.8)
 
 [sub_resource type="BoxShape3D" id="s98"]
-size = Vector3(5.4, 12, 0.8)
+size = Vector3(5.3, 12, 0.8)
 
 [sub_resource type="BoxMesh" id="s99"]
 material = SubResource("s1")
-size = Vector3(3.2, 9.3, 0.8)
+size = Vector3(3.4, 9.2, 0.8)
 
 [sub_resource type="BoxShape3D" id="s100"]
-size = Vector3(3.2, 9.3, 0.8)
+size = Vector3(3.4, 9.2, 0.8)
 
 [sub_resource type="SphereMesh" id="s101"]
 material = SubResource("s13")
@@ -550,21 +550,21 @@ size = Vector3(2.157, 0.19, 0.1)
 
 [sub_resource type="BoxMesh" id="s107"]
 material = SubResource("s1")
-size = Vector3(14, 13, 0.8)
+size = Vector3(13.9, 13, 0.8)
 
 [sub_resource type="BoxShape3D" id="s108"]
-size = Vector3(14, 13, 0.8)
+size = Vector3(13.9, 13, 0.8)
 
 [sub_resource type="BoxMesh" id="s109"]
 material = SubResource("s12")
-size = Vector3(0.5, 5.3, 1.1)
+size = Vector3(0.5, 5, 1.1)
 
 [sub_resource type="BoxMesh" id="s110"]
 material = SubResource("s1")
-size = Vector3(12, 8, 0.8)
+size = Vector3(12.2, 7.9, 0.8)
 
 [sub_resource type="BoxShape3D" id="s111"]
-size = Vector3(12, 8, 0.8)
+size = Vector3(12.2, 7.9, 0.8)
 
 [sub_resource type="BoxMesh" id="s112"]
 material = SubResource("s12")
@@ -575,15 +575,15 @@ size = Vector3(12, 5, 0.3)
 
 [sub_resource type="BoxMesh" id="s114"]
 material = SubResource("s6")
-size = Vector3(12, 5, 0.3)
+size = Vector3(12.1, 5, 0.3)
 
 [sub_resource type="BoxMesh" id="s115"]
 material = SubResource("s5")
-size = Vector3(12, 0.12, 0.06)
+size = Vector3(12.1, 0.12, 0.06)
 
 [sub_resource type="BoxMesh" id="s116"]
 material = SubResource("s7")
-size = Vector3(12, 0.12, 0.06)
+size = Vector3(12.1, 0.12, 0.06)
 
 [sub_resource type="SphereMesh" id="s117"]
 material = SubResource("s13")
@@ -1369,7 +1369,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate0/WallL"]
 mesh = SubResource("s59")
@@ -1378,13 +1378,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate0/PostL"]
 mesh = SubResource("s61")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate0/WallR"]
 mesh = SubResource("s59")
@@ -1393,13 +1393,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate0/PostR"]
 mesh = SubResource("s61")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate0/Over"]
 mesh = SubResource("s62")
@@ -1624,7 +1624,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate1/WallL"]
 mesh = SubResource("s59")
@@ -1633,13 +1633,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate1/PostL"]
 mesh = SubResource("s61")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate1/WallR"]
 mesh = SubResource("s59")
@@ -1648,13 +1648,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate1/PostR"]
 mesh = SubResource("s61")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate1/Over"]
 mesh = SubResource("s62")
@@ -1797,7 +1797,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate2/WallL"]
 mesh = SubResource("s59")
@@ -1806,13 +1806,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate2/PostL"]
 mesh = SubResource("s61")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate2/WallR"]
 mesh = SubResource("s59")
@@ -1821,13 +1821,13 @@ mesh = SubResource("s59")
 shape = SubResource("s60")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate2/PostR"]
 mesh = SubResource("s61")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate2/Over"]
 mesh = SubResource("s62")
@@ -1970,7 +1970,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 6, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate3/WallL"]
 mesh = SubResource("s97")
@@ -1979,13 +1979,13 @@ mesh = SubResource("s97")
 shape = SubResource("s98")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate3/PostL"]
 mesh = SubResource("s61")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 6, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate3/WallR"]
 mesh = SubResource("s97")
@@ -1994,13 +1994,13 @@ mesh = SubResource("s97")
 shape = SubResource("s98")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.35, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate3/PostR"]
 mesh = SubResource("s61")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate3/Over"]
 mesh = SubResource("s99")
@@ -2115,7 +2115,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate4/WallL"]
 mesh = SubResource("s107")
@@ -2124,13 +2124,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate4/PostL"]
 mesh = SubResource("s109")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate4/WallR"]
 mesh = SubResource("s107")
@@ -2139,13 +2139,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate4/PostR"]
 mesh = SubResource("s109")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate4/Over"]
 mesh = SubResource("s110")
@@ -2352,7 +2352,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate5/WallL"]
 mesh = SubResource("s107")
@@ -2361,13 +2361,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate5/PostL"]
 mesh = SubResource("s109")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate5/WallR"]
 mesh = SubResource("s107")
@@ -2376,13 +2376,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate5/PostR"]
 mesh = SubResource("s109")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate5/Over"]
 mesh = SubResource("s110")
@@ -2515,7 +2515,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate6/WallL"]
 mesh = SubResource("s107")
@@ -2524,13 +2524,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate6/PostL"]
 mesh = SubResource("s109")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate6/WallR"]
 mesh = SubResource("s107")
@@ -2539,13 +2539,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate6/PostR"]
 mesh = SubResource("s109")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate6/Over"]
 mesh = SubResource("s110")
@@ -2742,7 +2742,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate7/WallL"]
 mesh = SubResource("s107")
@@ -2751,13 +2751,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate7/PostL"]
 mesh = SubResource("s109")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate7/WallR"]
 mesh = SubResource("s107")
@@ -2766,13 +2766,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate7/PostR"]
 mesh = SubResource("s109")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate7/Over"]
 mesh = SubResource("s110")
@@ -2895,7 +2895,7 @@ shut = SubResource("s13")
 passed = SubResource("s14")
 
 [node name="WallL" type="StaticBody3D" parent="Gates/Gate8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate8/WallL"]
 mesh = SubResource("s107")
@@ -2904,13 +2904,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostL" type="Node3D" parent="Gates/Gate8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate8/PostL"]
 mesh = SubResource("s109")
 
 [node name="WallR" type="StaticBody3D" parent="Gates/Gate8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 6.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate8/WallR"]
 mesh = SubResource("s107")
@@ -2919,13 +2919,13 @@ mesh = SubResource("s107")
 shape = SubResource("s108")
 
 [node name="PostR" type="Node3D" parent="Gates/Gate8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate8/PostR"]
 mesh = SubResource("s109")
 
 [node name="Over" type="StaticBody3D" parent="Gates/Gate8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Gates/Gate8/Over"]
 mesh = SubResource("s110")
