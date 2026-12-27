@@ -124,6 +124,7 @@ for i,k_ in enumerate('hthhth'): park(k_,48+i*8+(8 if i>2 else 0),119,180)
 # the cargo plane, nose towards -x, for driving through
 PX,PZ=30,-152; s.n('Plane','Node3D','Base',transform=T(PX,GY,PZ,ry=90)); g='Base/Plane'; hull=s.mat((.44,.48,.42),.2,.55); hull2=s.mat((.34,.38,.32),.2,.6)
 look('Skin',cylm(5,5,46,hull,28,cap_top='false',cap_bottom='false'),T(0,4.7,0,rx=90),g); [look(f'Hoop{k}',s.r('TorusMesh',material=hull2,inner_radius=4.85,outer_radius=5.15,rings=28,ring_segments=6),T(0,4.7,z,rx=90),g) for k,z in enumerate((-23,23))]
+[look('End'+e_,s.e('ArrayMesh','res://army/plane_end.res'),T(0,4.7,z_,ry=r_),g,material_override=hull2) for e_,z_,r_ in(('Front',-23.03,180),('Back',23.03,0))]
 block('Deck',(8.0,.4,46),(0,1.2,0),steel,parent=g); inn=s.mat((.3,.33,.3),0,.8)
 for q_,sx in(('L',-1),('R',1)): block('Side'+q_,(.3,5.6,46),(sx*3.95,4.2,0),inn,parent=g); plate('Bench'+q_,(.7,.12,40),(sx*3.4,2.1,0),red,g); many('Lamps'+q_,box_mesh((.12,.12,1.2),lamp),[(sx*3.75,5.9,-18+k*6,1,0) for k in range(7)],g)
 block('Ceiling',(7.8,.3,46),(0,7.2,0),inn,parent=g)
