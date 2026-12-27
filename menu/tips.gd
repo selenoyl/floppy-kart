@@ -67,6 +67,8 @@ const ALL: Array[String] = [
 	"If you fall out of the tree, enjoy the view.",
 	"The Dummy Dome has karts of its own. Switch between them like any other.",
 	"In the Dummy Dome, hop without steering to jump. Hop again in the air to dodge.",
+	"In the Stunt Bowl, do one stunt right after another. Each more multiplies your points.",
+	"In the Stunt Bowl you can drive right up the walls. There is a deck on top.",
 	"You miss 100% of the pedestrians you don't aim for.",
 ]
 

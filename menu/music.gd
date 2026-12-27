@@ -72,7 +72,7 @@ func start_for(new_level: Level) -> void:
 		start(FOR_THE_WEST)
 	elif level is ArmyTrack:
 		start(FOR_THE_ARMY)
-	elif level is RaceTrack or level is SoccerArena:
+	elif level is RaceTrack or level is SoccerArena or level is StuntBowl:
 		# Never the same one twice in a row.
 		var choices := FOR_RACES.filter(func(tune: int) -> bool: return tune != _last_race_tune)
 		_last_race_tune = choices.pick_random()

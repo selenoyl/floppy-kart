@@ -254,8 +254,8 @@ func _come_to_front() -> void:
 		_how.text = "%s to open it" % Tracks.TO_OPEN[_which]
 	_play.text = _play_text if is_open else "Locked"
 	turned_to.emit(_which)
-	for part: Control in [%Laps, %Robots]:
-		part.modulate.a = 1.0 if Tracks.has_race(_which) or Tracks.has_match(_which) else 0.35
+	%Laps.modulate.a = 1.0 if Tracks.has_race(_which) or Tracks.has_match(_which) else 0.35
+	%Robots.modulate.a = 1.0 if Tracks.has_robots(_which) else 0.35
 
 
 ## How far from the front this one is, going the short way round.

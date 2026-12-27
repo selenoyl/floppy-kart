@@ -70,8 +70,8 @@ func _host_plays(_me: Node, guest: Node) -> void:
 	await _until(func() -> bool: return _link.notes.get("voting", false), 5.0)
 	_check("after the results, everyone gets to vote", online.is_voting and _game._next.visible and _link.notes.get("voting", false))
 	_check("the guest can't change the laps", not _link.notes.get("can_edit", true))
-	online.vote(Tracks.TEST_AREA)
-	_check("not for the Test area", 1 not in online.votes)
+	online.vote(Tracks.STUNTS)
+	_check("not for the Stunt Bowl", 1 not in online.votes)
 	online.vote(Tracks.BREAK_ROOM)
 	await _until(func() -> bool: return online.votes.size() == 2, 5.0)
 	_check("the guest's vote counts", online.votes.values().has(Tracks.LAB), str(online.votes))
@@ -91,7 +91,7 @@ func _host_plays(_me: Node, guest: Node) -> void:
 	_check("with no votes, back to the Break Room", _game._level == null and _game._room != null and _shown_members() == 2 and _game.online.members.size() == 2)
 	await _until(func() -> bool: return _link.notes.get("rounds", 0) == 1 and _link.notes.get("points", 0) == 12, 5.0)
 	_check("the guest comes along, and sees the points", _link.notes.get("points", 0) == 12)
-	_game.online.level = Tracks.TEST_AREA
+	_game.online.level = Tracks.STUNTS
 	_game.get_node("StartMenu").start.emit()
 	await _until(func() -> bool: return _game._level != null and _players().size() == 2, 10.0)
 	_check("and everyone can play again", _players().size() == 2)

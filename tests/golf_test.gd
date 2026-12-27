@@ -41,7 +41,7 @@ func _test_opening() -> void:
 	var feats: GDScript = load("res://feats/feats.gd")
 	var tracks: GDScript = load("res://menu/tracks.gd")
 	feats.counts = {}
-	_check("mini golf starts out closed", not tracks.is_open(1) and tracks.is_open(0) and tracks.step(0, 1) == tracks.TEST_AREA and tracks.step(tracks.TEST_AREA, -1) == 0)
+	_check("mini golf starts out closed", not tracks.is_open(1) and tracks.is_open(0) and tracks.step(0, 1) == tracks.STUNTS and tracks.step(tracks.STUNTS, -1) == 0)
 	feats.counts = {"races": 3.0, "golf_races": 3.0}
 	_check("racing there as someone's guest doesn't open it", not tracks.is_open(1))
 	feats.counts = {"races": 1.0}

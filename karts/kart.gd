@@ -202,6 +202,10 @@ var _trick_wish := 0.0
 var can_leap := false
 ## How much harder than usual a crash has to be here to throw the driver out.
 var sturdiness := 1.0
+## How long it still sticks after leaving a sticky road.
+var sticky_seconds := STICKY_SECONDS
+## How much of its weight it keeps while sticking.
+var weight_on_walls := 0.0
 ## The color of a team, on karts with a place for it.
 var team_paint: Material:
 	set(value):
@@ -653,7 +657,7 @@ func _stick(ground_normal: Vector3, delta: float) -> void:
 	var above := Vector3.ZERO
 	if not is_on_sticky and wheels_on_ground == 0 and _sticky_left > 0.0 and road:
 		above = road.up_in_stunt(global_position)
-	_sticky_left = STICKY_SECONDS if is_on_sticky or above != Vector3.ZERO else _sticky_left - delta
+	_sticky_left = sticky_seconds if is_on_sticky or above != Vector3.ZERO else _sticky_left - delta
 	if _sticky_left <= 0.0 or linear_velocity.length() < SLOWEST_STICKING:
 		up = Vector3.UP
 		_sticky_left = 0.0
@@ -670,7 +674,7 @@ func _stick(ground_normal: Vector3, delta: float) -> void:
 	if not is_puppet:
 		var pull := STICKING if wheels_on_ground > 0 else STICKING_IN_AIR
 		var sideways := road.pull_to_middle(global_position) if above != Vector3.ZERO else Vector3.ZERO
-		apply_central_force((-up * pull + sideways - get_gravity()) * mass)
+		apply_central_force((-up * pull + sideways - get_gravity() * (1.0 - weight_on_walls)) * mass)
 
 
 func _update_trick(delta: float) -> void:

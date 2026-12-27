@@ -17,7 +17,12 @@ var _notes_file := "user://online_test_%d.json" % _port
 
 ## Which level to play, numbered as in Tracks.
 func _level() -> int:
-	return Tracks.TEST_AREA
+	return Tracks.STUNTS
+
+
+## The basics are easier to test in the grey box than in the Stunt Bowl.
+func _uses_grey_box() -> bool:
+	return true
 
 
 ## Tests running at the same time need different ports.
@@ -31,6 +36,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Engine.max_fps = 120
+	Tracks.uses_grey_box = _uses_grey_box()
 	_game = load("res://menu/game.tscn").instantiate()
 	root.add_child(_game)
 	var settings: GDScript = load("res://menu/settings.gd")

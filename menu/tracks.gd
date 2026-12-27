@@ -2,13 +2,13 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, SOCCER, TEST_AREA, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, SOCCER, STUNTS, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://soccer/soccer_arena.tscn", "res://levels/test_box.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://soccer/soccer_arena.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "The Dummy Dome", "Test area", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "The Dummy Dome", "The Stunt Bowl", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
 const TO_PICK := 10
 ## Why a track is still closed.
@@ -24,7 +24,14 @@ const TRAINING := -1
 const TRAINING_SCENE := "res://training/training.tscn"
 
 
+## Tests of the basics go to the grey box where the Stunt Bowl is now.
+static var uses_grey_box := false
+const GREY_BOX := "res://levels/test_box.tscn"
+
+
 static func scene_of(which: int) -> String:
+	if which == STUNTS and uses_grey_box:
+		return GREY_BOX
 	return TRAINING_SCENE if which == TRAINING else SCENES[which]
 
 
@@ -50,6 +57,11 @@ static func length_of(which: int, laps: int) -> int:
 	return SoccerArena.minutes(laps) if has_match(which) else laps
 
 
+## Whether robots come along.
+static func has_robots(which: int) -> bool:
+	return which != BREAK_ROOM
+
+
 ## Whether whoever plays on this PC has opened it.
 static func is_open(which: int) -> bool:
 	if which not in TO_OPEN:
@@ -71,8 +83,8 @@ static func is_new(which: int) -> bool:
 	return which != LAB and Feats.counts.get(COUNTS[which], 0.0) == 0.0
 
 
-## Where a race can lead next. The Test area is only for hosts and players who
-## pick it themselves.
+## Where a race can lead next. Nothing ever ends in the Stunt Bowl, so that is only
+## for hosts and players who pick it themselves.
 static func after_a_race() -> Array[int]:
 	var found: Array[int] = []
 	for which in SCENES.size():
