@@ -52,8 +52,11 @@ float floor_shade(vec3 p) {
 void light() {
 	float facing = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	float is_sun = step(0.97, dot(LIGHT, sun_seen));
-	float strength = mix(1.0, mix(INDOORS, IN_SUN, sun_at(world)), is_sun);
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * facing * strength / PI;
+	// Away from the windows the light comes from everywhere, and shadows are soft.
+	float sun = sun_at(world);
+	float indoors = INDOORS * mix(0.45, 1.0, ATTENUATION);
+	float strength = mix(ATTENUATION, mix(indoors, IN_SUN * ATTENUATION, sun), is_sun);
+	DIFFUSE_LIGHT += LIGHT_COLOR * facing * strength / PI;
 	float shine = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), mix(90.0, 6.0, ROUGHNESS));
-	SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * facing * strength * shine * (1.0 - ROUGHNESS) * 0.5 / PI;
+	SPECULAR_LIGHT += LIGHT_COLOR * facing * strength * shine * (1.0 - ROUGHNESS) * 0.5 / PI;
 }

@@ -58,15 +58,15 @@ void fragment() {
 	} else if (kind == 2) {
 		// Gloss paint, on many layers of older gloss paint.
 		float brush = texture(specks, vec2(along * 0.01, x * 0.3)).r;
-		color = vec3(0.8, 0.78, 0.72) * (0.88 + 0.16 * brush);
+		color = vec3(0.6, 0.58, 0.52) * (0.86 + 0.2 * brush);
 		color *= 1.0 - 0.35 * line_at(along, 60.0, 0.12);
 		rough = 0.3;
 	} else if (kind == 3) {
 		float broad = texture(specks, at * 0.02).r;
-		float fine = texture(specks, at * 0.4).r;
+		float fine = texture(specks, at * 0.22).r;
 		color = mix(vec3(0.3, 0.31, 0.31), vec3(0.46, 0.45, 0.42), broad);
-		color = mix(color, vec3(0.75, 0.73, 0.68), smoothstep(0.6, 0.72, fine));
-		color = mix(color, vec3(0.1, 0.1, 0.11), smoothstep(0.4, 0.28, fine));
+		color = mix(color, vec3(0.6, 0.58, 0.54), 0.6 * smoothstep(0.6, 0.72, fine));
+		color = mix(color, vec3(0.2, 0.2, 0.21), 0.6 * smoothstep(0.4, 0.28, fine));
 		rough = 0.2;
 	} else if (kind == 4) {
 		float flute = 0.5 + 0.5 * sin(along * 7.0);

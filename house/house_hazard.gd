@@ -40,8 +40,9 @@ func _threaten(_time: float) -> void:
 	pass
 
 
-## Throws everyone who is this close to a point along with it, and away from it. Returns how many that were.
-func _strike(at: Vector3, reach: float, way: Vector3, aside: float, what: Items.Event, feat := "", dent := 0.4) -> int:
+## Throws everyone who is this close to a point along with it, and away from it. Karts lose
+## a share of their own speed. Returns how many that were.
+func _strike(at: Vector3, reach: float, way: Vector3, aside: float, what: Items.Event, feat := "", dent := 0.4, stops := 0.7) -> int:
 	var hits := 0
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var gap := kart.global_position - at
@@ -53,7 +54,7 @@ func _strike(at: Vector3, reach: float, way: Vector3, aside: float, what: Items.
 		if kart.driver and feat:
 			get_tree().call_group("feats", "credit", kart.driver, feat)
 		kart.dent(dent)
-		_level.items.shove(kart, way + gap.slide(Vector3.UP).normalized() * aside - kart.linear_velocity * 0.7)
+		_level.items.shove(kart, way + gap.slide(Vector3.UP).normalized() * aside - kart.linear_velocity * stops)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var gap := dummy.torso.global_position - at
 		if dummy.kart or dummy in _hit_lately or gap.length() > reach + PERSON_SIZE:

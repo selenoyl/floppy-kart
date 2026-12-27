@@ -46,4 +46,4 @@ func _threaten(time: float) -> void:
 	for i in _marbles.size():
 		var place := _place(i, time)
 		if place[2] > 0.5:
-			_strike(place[0].origin, RADIUS, place[0].basis.z * SPEED * 0.8 + Vector3.UP * LIFT, 7.0, Items.Event.BOWLED, "", 0.3)
+			_strike(place[0].origin, RADIUS, place[0].basis.z * SPEED * 0.8 + Vector3.UP * LIFT, 7.0, Items.Event.BOWLED, "", 0.3, 0.45)

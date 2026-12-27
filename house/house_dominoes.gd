@@ -16,8 +16,15 @@ const LIFT := 5.0
 
 @export var gap := 6.5
 
-## See Welder.
+var _homes: Array[Basis] = []
+
 @onready var _tiles := $Tiles.get_children()
+
+
+func _ready() -> void:
+	super()
+	for tile: Node3D in _tiles:
+		_homes.append(tile.basis)
 
 
 ## How far over this one is, from 0 for standing to 1 for flat.
@@ -30,18 +37,15 @@ func _lean_of(i: int, time: float) -> float:
 	return 1.0 - smoothstep(FALL_SECONDS + DOWN_SECONDS, FALL_SECONDS + DOWN_SECONDS + UP_SECONDS, since)
 
 
-func _pose(_time: float) -> void:
-	pass
-
-
 ## They are solid, so they move with the physics.
 func _physics_process(delta: float) -> void:
 	super(delta)
 	for i in _tiles.size():
 		var lean := _lean_of(i, _level.time)
 		var tile: AnimatableBody3D = _tiles[i]
-		if not is_equal_approx(tile.rotation.z, -lean * FLAT):
-			tile.rotation.z = -lean * FLAT
+		var pose := _homes[i] * Basis(Vector3.BACK, -lean * FLAT)
+		if not tile.basis.is_equal_approx(pose):
+			tile.basis = pose
 		if lean == 1.0 and _lean_of(i, _level.time - delta) < 1.0:
 			tile.get_node("Clack").play()
 
@@ -53,4 +57,4 @@ func _threaten(time: float) -> void:
 			continue
 		var tile: Node3D = _tiles[i]
 		for share: float in [0.3, 0.6, 0.9]:
-			_strike(tile.global_transform * Vector3(0.0, HEIGHT * share, 0.0), 1.4, global_basis.x * PUSH + Vector3.UP * LIFT, 3.0, Items.Event.STOMP, "", 0.5)
+			_strike(tile.global_transform * Vector3(0.0, HEIGHT * share, 0.0), 1.4, _homes[i].x * PUSH + Vector3.UP * LIFT, 3.0, Items.Event.STOMP, "", 0.5)

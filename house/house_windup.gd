@@ -5,8 +5,8 @@ extends HouseHazard
 const SPEED := 7.0
 const TURN_SECONDS := 0.6
 const REACH := 1.9
-const PUSH := 7.0
-const LIFT := 5.0
+const PUSH := 4.0
+const LIFT := 4.0
 const WADDLE := 0.09
 const KEY_SPEED := 5.0
 
@@ -39,4 +39,4 @@ func _pose(time: float) -> void:
 func _threaten(time: float) -> void:
 	var place := _place(time)
 	var way := global_basis.x * cos(place.y * PI) * PUSH + Vector3.UP * LIFT
-	_strike(global_transform * Vector3(place.x, 1.4, 0.0), REACH, way, 6.0, Items.Event.BONK, "", 0.2)
+	_strike(global_transform * Vector3(place.x, 1.4, 0.0), REACH, way, 3.0, Items.Event.BONK, "", 0.15, 0.2)

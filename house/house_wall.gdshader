@@ -54,7 +54,7 @@ void fragment() {
 		vec2 off = fract(vec2(x, y) / 11.0) - 0.5 - (vec2(dice(cell), dice(cell + 4.0)) - 0.5) * 0.5;
 		float angle = atan(off.x, off.y);
 		float star = length(off) * 11.0 - (0.65 + 0.35 * cos(angle * 5.0)) * (0.7 + 0.8 * dice(cell + 9.0));
-		color = mix(color, vec3(0.9, 0.78, 0.42), 1.0 - smoothstep(0.0, fwidth(star) + 0.05, star));
+		color = mix(color, vec3(0.9, 0.78, 0.42), 1.0 - smoothstep(0.0, fwidth(x) + fwidth(y) + 0.05, star));
 		color = mix(color, GLOSS, step(26.0, y) * step(y, 28.0));
 		color = mix(color, vec3(0.74, 0.7, 0.6), step(y, 26.0));
 	} else {

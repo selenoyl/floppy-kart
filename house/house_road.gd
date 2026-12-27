@@ -8,6 +8,7 @@ enum { BOOKS, BOXES, BLOCKS }
 
 const PILE_SPACING := 13.0
 const LEAST_HEIGHT := 1.0
+const ANOTHER_PART := 100.0
 ## Each kind of thing: how long, how high and how deep at least, and at most.
 const SIZES := [
 	[Vector3(17, 1.5, 9), Vector3(20.5, 3.2, 12)],
@@ -72,12 +73,22 @@ func _add_pillars() -> void:
 		_body.add_child(mesh)
 
 
+## Whether another part of the road goes through under this one.
+func _is_over_road(distance: float, point: Vector3) -> bool:
+	for i in floori(length / 4.0):
+		var other := curve.sample_baked(i * 4.0)
+		if absf(i * 4.0 - distance) > ANOTHER_PART and other.y < point.y - 3.0 and (other - point).slide(Vector3.UP).length() < edge * 2.0:
+			return true
+	return false
+
+
 func _add_pile(tool: SurfaceTool, distance: float, kind: int) -> void:
 	var frame := _frame(distance)
 	# Low enough to stay under a road that slopes.
-	var slope := absf(frame.basis.z.y)
-	var height: float = frame.origin.y - THICKNESS - slope * SIZES[kind][1].z * 0.55 - ground_height
-	if height < LEAST_HEIGHT or _is_road_below(frame.origin):
+	var reach: float = SIZES[kind][1].z * 0.65
+	var lowest := minf(frame.origin.y, minf(_middle_at(distance - reach).y, _middle_at(distance + reach).y))
+	var height := lowest - THICKNESS - ground_height
+	if height < LEAST_HEIGHT or _is_over_road(distance, frame.origin):
 		return
 	var middle := Transform3D(Basis(Vector3.UP, frame.basis.get_euler().y), Vector3(frame.origin.x, ground_height, frame.origin.z))
 	var top := 0.0
@@ -92,7 +103,8 @@ func _add_pile(tool: SurfaceTool, distance: float, kind: int) -> void:
 		top += size.y
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
-	shape.shape.size = Vector3(SIZES[kind][0].x, height, SIZES[kind][0].z)
+	# Without gaps, or karts that fell off would get lost under the road.
+	shape.shape.size = Vector3(half_width * 2.0 + 3.0, height, PILE_SPACING)
 	shape.transform = middle.translated_local(Vector3.UP * height / 2.0)
 	_body.add_child(shape)
 

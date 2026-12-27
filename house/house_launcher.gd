@@ -15,6 +15,8 @@ const DIP := 0.22
 @export var delay := 0.0
 @export var event := Items.Event.SPROING
 @export var feat := ""
+## Where to put them first, across the map, when there is a roof over this. 0 for where they are.
+@export var exit_z := 0.0
 ## What gives way, or pops up instead when it pops.
 @export var springs: Array[Node3D] = []
 @export var pops := 0.0
@@ -78,14 +80,19 @@ func _throw(who: Node3D) -> void:
 		_level.items.happen(event, who.global_position + Vector3.UP, get_tree().get_nodes_in_group("karts").find(who) if event == Items.Event.SPLASH else -1)
 		if driver and feat:
 			get_tree().call_group("feats", "credit", driver, feat)
-	var from := kart.global_position if kart else driver.torso.global_position
+	var aside := Vector3.ZERO
+	if exit_z:
+		aside = Vector3(0.0, 1.5, exit_z - who.global_position.z)
+		if driver and driver.kart == null:
+			driver.place_at(driver.global_position + aside, 0.0)
+	var from := kart.global_position + aside if kart else driver.torso.global_position
 	var push := speed_to(from, goal + Vector3(randf_range(-SPREAD, SPREAD), 0.0, randf_range(-SPREAD, SPREAD)))
 	if kart:
 		if not kart.is_puppet:
 			var heading := atan2(-push.x, -push.z)
 			var turn := Quaternion(Vector3.UP, wrapf(heading - kart.global_basis.get_euler().y, -PI, PI))
 			var upright := Quaternion((turn * kart.global_basis.y).normalized(), Vector3.UP)
-			kart.shift(Vector3.UP * 0.3, upright * turn, push - kart.linear_velocity)
+			kart.shift(aside + Vector3.UP * 0.3, upright * turn, push - kart.linear_velocity)
 			kart.angular_velocity = Vector3.ZERO
 			kart.wish_for_trick()
 	elif not driver.is_puppet and not driver.obeys_host:
