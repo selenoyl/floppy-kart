@@ -365,6 +365,8 @@ theme_override_font_sizes/font_size = 19
 text = "Face it, don't swing"
 
 [node name="Back" type="Button" parent="." groups=["back_button"]]
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Back"
 alignment = 0
