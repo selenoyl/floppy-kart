@@ -12,7 +12,8 @@ enum Job {
 	CREEP,
 }
 
-const SIDEWALK := 8.7
+## They walk this far from the road.
+const KERB_TO_PATH := 1.2
 const PACES: Array[float] = [0.36, 0.7, 0.13]
 const HURRY := 0.85
 const FURIOUS := 1.5
@@ -52,7 +53,7 @@ var orders: RefCounted
 
 ## Where on the road this one belongs.
 var home := 0.0
-var _side := SIDEWALK
+var _side := 0.0
 var _wait := 0.0
 var _pause_at := INF
 var _danger: Kart
@@ -88,13 +89,13 @@ func _ready() -> void:
 
 func settle_in() -> void:
 	home = road.distance_along(_dummy.global_position)
-	_side = SIDEWALK if _across() > 0.0 else -SIDEWALK
+	_side = _sidewalk() if _across() > 0.0 else -_sidewalk()
 	_wait = randf_range(0.0, 3.0)
 
 
 ## Back to its place, in case it ended up somewhere silly. Grudges are kept.
 func go_home() -> void:
-	_side = SIDEWALK if randf() < 0.5 else -SIDEWALK
+	_side = _sidewalk() if randf() < 0.5 else -_sidewalk()
 	var place := road.place_on(home, _side, 0.2)
 	_dummy.place_at(place.origin, place.basis.get_euler().y + signf(_side) * PI / 2.0)
 	_wait = randf_range(0.0, 3.0)
@@ -170,7 +171,7 @@ func _wander(delta: float) -> void:
 		_pause_at = INF
 		_wait = randf_range(1.0, 2.8)
 		return
-	var is_far := absf(across) > SIDEWALK + 2.0 or absf(_along()) > 6.0
+	var is_far := absf(across) > _sidewalk() + 2.0 or absf(_along()) > 6.0
 	if _walk_to(road.place_on(home, _side).origin, HURRY if is_far else PACES[job], delta):
 		_side = -_side
 		_wait = 0.5 if job == Job.CREEP else randf_range(1.0, 6.0) * (3.0 if job == Job.MEASURE else 1.0)
@@ -416,3 +417,8 @@ func _make_peace() -> void:
 	_dummy.grudge = null
 
 #endregion
+
+
+## Metres from the middle of the road to where they walk.
+func _sidewalk() -> float:
+	return road.half_width + KERB_TO_PATH

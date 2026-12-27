@@ -37,8 +37,8 @@ const WINNERS := 3
 const SECONDS_AFTER_THEIR_FINISH := 2.0
 const SHOTS_EACH := 3
 const BLOCKED_SECONDS := 0.5
-## Beside the road, just inside the wall.
-const TRACKSIDE := 9.0
+## Trackside shots are from beside the road, this far from the wall.
+const INSIDE_WALL := 1.0
 
 @export var road: TrackRoad
 @export var race: Race
@@ -230,7 +230,7 @@ func _choose_shot() -> void:
 		if shot != _shot or shots.size() == 1:
 			_start(shot)
 			if shot == Shot.TRACKSIDE:
-				var side := TRACKSIDE if randf() < 0.5 else -TRACKSIDE
+				var side := (road.edge - INSIDE_WALL) * (1.0 if randf() < 0.5 else -1.0)
 				global_position = on_road(Vector3(ahead, [0.8, 1.6, 4.5].pick_random(), side))
 			elif shot == Shot.ABOVE:
 				global_position = _above()

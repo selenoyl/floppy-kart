@@ -43,6 +43,7 @@ const ALL := [
 	["bed", "Bounce off the bed twice", "bed_bounces", 2, 50, Tracks.HOUSE, false],
 	["goals", "Score 2 goals in the Dummy Dome", "goals", 2, 50, Tracks.SOCCER, false],
 	["fling", "Get flung by the giant branch", "flings", 1, 50, Tracks.TREE, false],
+	["close", "Squeeze past traffic 5 times on Rush Hour", "close_calls", 5, 50, Tracks.HIGHWAY, false],
 ]
 enum { ID, WHAT, COUNTS, GOAL, PAYS, MAP, AT_ONCE }
 

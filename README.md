@@ -271,6 +271,20 @@ Finishing a race on mini golf opens it. Everything in it is in `west/`.
 - **The saloon** cuts the corner after Main Street. The doors swing.
 - A malfunction here is a chicken stampede.
 
+## Rush Hour
+
+A highway at dusk, driven the wrong way. Four of its five lanes come towards you.
+
+- `highway/highway_traffic.gd` runs the traffic. Where every car is follows from the race's clock, so
+  every PC works it out alone and nothing about it is sent. Only the host decides who gets hit.
+- Squeezing past something gives a small boost.
+- **Car carriers** drive along in the last lane with their ramps down.
+- **The gas station** and **the truck stop** cut two corners. They are on the inside.
+- **The toll plaza** has a gate in every lane, and nobody pays.
+- **The bridge** is out. Anyone who falls short lands on the road below and drives on from there.
+- A malfunction here puts every driver to sleep.
+- `tools/levels/gen_highway.py` makes the level, and `make_highway_things.py` its sounds and trailers.
+
 ## The lab track
 
 `levels/track_road.gd` builds the road from its curve. `jump_from` and `jump_to` are the ends of the gap in the big jump. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.

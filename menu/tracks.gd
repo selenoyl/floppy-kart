@@ -2,21 +2,21 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, SOCCER, STUNTS, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, HIGHWAY, SOCCER, STUNTS, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://soccer/soccer_arena.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://highway/highway_track.tscn", "res://soccer/soccer_arena.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "The Dummy Dome", "The Stunt Bowl", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Rush Hour", "The Dummy Dome", "The Stunt Bowl", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
-const TO_PICK := 10
+const TO_PICK := 11
 ## Why a track is still closed.
 const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown", MINE: "Finish a race at Camp Crumple",
-		SPACE: "Finish a race in Crumple Mine", HOUSE: "Finish a race at Nowhere Rock", TREE: "Finish a race in The Big House"}
+		SPACE: "Finish a race in Crumple Mine", HOUSE: "Finish a race at Nowhere Rock", TREE: "Finish a race in The Big House", HIGHWAY: "Finish a race in The Treehouse"}
 ## What counts the races finished on each. Those that weren't on any of these were
 ## on Crash Lab.
-const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races", MINE: "mine_races", SPACE: "space_races", HOUSE: "house_races", TREE: "tree_races"}
+const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races", MINE: "mine_races", SPACE: "space_races", HOUSE: "house_races", TREE: "tree_races", HIGHWAY: "highway_races"}
 
 
 ## Not on any list. It has its own button in the menu.

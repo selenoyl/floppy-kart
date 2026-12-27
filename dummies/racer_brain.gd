@@ -276,6 +276,11 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 			if ahead > 0.0 and ahead < 40.0 and absf(them.y - me.y) < 2.0 and absf(them.x - _lane) < 2.6:
 				_lane = them.x + (3.2 if them.x < 0.0 else -3.2)
 				_lane_time = 1.0
+	if road.traffic:
+		var clear: float = road.traffic.clear_lane(kart, distance, _lane)
+		if clear != _lane:
+			_lane = clear
+			_lane_time = maxf(_lane_time, 0.6)
 
 
 ## Waits a little after getting an item, then for a good moment, but not forever.

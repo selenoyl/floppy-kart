@@ -17,6 +17,7 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/strike.wav"), preload("res://sounds/splash.wav"), preload("res://sounds/plunk.wav"),
 	preload("res://sounds/thwop.wav"), preload("res://sounds/clang.wav"), preload("res://sounds/squawk.wav"),
 	preload("res://sounds/spur.wav"), preload("res://sounds/whistle.wav"), preload("res://sounds/boom.wav"), preload("res://sounds/burst.wav"),
+	preload("res://sounds/crash.wav"), preload("res://sounds/spur.wav"),
 ]
 const BONKS: Array[String] = ["BONK!", "BOING!", "THWACK!", "OOF!", "FWUMP!", "SPROING!", "SPLAT!", "DOINK!", "WHEEE!", "BA-DUMP!"]
 const JABS: Array[String] = ["BIFF!", "BAP!", "BOP!", "THWIP!", "SMACK!"]
@@ -48,6 +49,8 @@ const WORDS := {
 	Items.Event.HOLED: ["PLUNK!", "HOLE IN ONE!", "SUNK IT!"],
 	Items.Event.SPAT: ["PTOOEY!", "FOOMP!", "SPECIAL DELIVERY!"],
 	Items.Event.TRAIN: ["CHOO!", "ALL ABOARD!", "RIGHT ON TIME!", "MIND THE TRAIN!", "EXPRESS DELIVERY!"],
+	Items.Event.TRAFFIC: ["HONK!", "ROAD RAGE!", "MERGED!", "USE YOUR BLINKER!", "BEEP BEEP!", "FENDER BENDER!", "SPLAT!"],
+	Items.Event.CLOSE_CALL: ["CLOSE ONE!", "WHEW!", "NYOOM!", "TOO CLOSE!"],
 	Items.Event.TRAMPLED: ["TRAMPLED!", "BUKAWK!", "BIG BIRD!", "FOWL!"],
 	Items.Event.OVERBOARD: ["OVERBOARD!", "AND STAY OUT!", "TAKING OUT THE TRASH!", "BON VOYAGE!"],
 	Items.Event.WRECKED: ["TANKS FOR NOTHING!", "NO TANKS!", "TANKED!", "ABANDON SHIP!"],
@@ -80,11 +83,11 @@ func show_event(what: Items.Event, which := -1) -> void:
 		tween.tween_callback($Flash.hide)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.global_position.distance_to(global_position) < SEEN_FROM:
-		$Stars.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG, Items.Event.SWATTED, Items.Event.TRAIN, Items.Event.GOLD]
-		$Puffs.emitting = what in [Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE, Items.Event.SPAT, Items.Event.TRAIN, Items.Event.TRAMPLED, Items.Event.KABOOM, Items.Event.WRECKED] or what == Items.Event.SHOT and Items.shot_kind(which) == Weapon.Shot.NUTS or what == Items.Event.IGNITE
+		$Stars.emitting = what in [Items.Event.TRAFFIC, Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.UNMOVED, Items.Event.BURST, Items.Event.BOWLED, Items.Event.GLOVE, Items.Event.STOMP, Items.Event.FORE, Items.Event.CLANG, Items.Event.SWATTED, Items.Event.TRAIN, Items.Event.GOLD]
+		$Puffs.emitting = what in [Items.Event.TRAFFIC, Items.Event.BONK, Items.Event.JAB, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.PECK, Items.Event.AIRBAG, Items.Event.STOMP, Items.Event.SPROING, Items.Event.FORE, Items.Event.SPAT, Items.Event.TRAIN, Items.Event.TRAMPLED, Items.Event.KABOOM, Items.Event.WRECKED] or what == Items.Event.SHOT and Items.shot_kind(which) == Weapon.Shot.NUTS or what == Items.Event.IGNITE
 		$Springs.emitting = what in [Items.Event.BONK, Items.Event.HAYMAKER, Items.Event.BURST, Items.Event.BANG, Items.Event.WHEEL, Items.Event.SPROING, Items.Event.FIXED]
 		$Cream.emitting = what in [Items.Event.SPLAT, Items.Event.SPLASH]
-		$Bolts.emitting = what in [Items.Event.KABOOM, Items.Event.WRECKED, Items.Event.WHEEL, Items.Event.FIXED, Items.Event.TRAIN]
+		$Bolts.emitting = what in [Items.Event.TRAFFIC, Items.Event.KABOOM, Items.Event.WRECKED, Items.Event.WHEEL, Items.Event.FIXED, Items.Event.TRAIN]
 		$Feathers.emitting = what == Items.Event.TRAMPLED
 	if what == Items.Event.AIRBAG:
 		_puff_up()

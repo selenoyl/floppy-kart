@@ -43,7 +43,7 @@ func _test_draw(tracks: GDScript, rules: GDScript, settings: GDScript) -> int:
 			all_fit = all_fit and offers[which] in rules.for_map(which) and offers[which] != 3 and offers[which] not in seen
 			seen.append(offers[which])
 	var goes_with := true
-	for which: int in range(8):
+	for which: int in range(Tracks.SOCCER):
 		var wanted := 0
 		for step in 30:
 			wanted = rules.next_choice(which, wanted, 1)

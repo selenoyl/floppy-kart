@@ -26,7 +26,7 @@ func _run() -> void:
 		var seen := {}
 		for which: int in drawn.maps:
 			seen[which] = true
-		good = good and seen.size() == 4 and 9 not in seen and drawn.rules.count(0) >= 1
+		good = good and seen.size() == 4 and Tracks.STUNTS not in seen and drawn.rules.count(0) >= 1
 		var again: Object = cups.unpack(drawn.pack())
 		good = good and again.maps == drawn.maps and again.rules == drawn.rules
 	_check("four different races, one plain at least, and they survive the trip", good)

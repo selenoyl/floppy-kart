@@ -75,6 +75,8 @@ const STICKY := "sticky"
 ## Things on the road that robots would rather drive around, each as metres
 ## along, metres to the right of the middle, and half its width.
 var nuisances: Array[Vector3] = []
+## Whoever else drives here, if there is any traffic. See HighwayTraffic.
+var traffic: Node
 ## Whether something lies across the gap of the jump for now.
 var is_bridged := false
 var length := 0.0
