@@ -13,6 +13,8 @@ const CHARGE_AFTER := 0.25
 const FULL_AFTER := 1.2
 ## Putting takes a finer touch.
 const PUTT_FULL_AFTER := 2.8
+## At pool and golf, holding on after that lets it all trickle away again.
+const DRAIN_SECONDS := 4.0
 ## Charged at least this much, a punch knocks people out.
 const KNOCKS_OUT_FROM := 0.5
 ## The part of a swing that can hit.
@@ -68,6 +70,8 @@ func run(delta: float) -> void:
 	if mode == Mode.WINDING:
 		var full_after := PUTT_FULL_AFTER if _is_at_golf_ball() else FULL_AFTER
 		charge = clampf((time - CHARGE_AFTER) / (full_after - CHARGE_AFTER), 0.0, 1.0)
+		if _dummy.pool_ball.is_finite() and time > full_after:
+			charge = maxf(1.0 - (time - full_after) / DRAIN_SECONDS, 0.0)
 		if not _dummy.has_free_hands():
 			stop()
 		elif not _dummy.swing_held and time > 0.06:

@@ -121,6 +121,17 @@ func _test_putting() -> void:
 	me.aim = Vector3(0, -0.3, 1).normalized()
 	await _wait(0.3)
 	_check("standing by it", me.ball_belongs_to == _golf)
+	me.swing_held = true
+	me.fists.wind_up()
+	await _wait(2.8)
+	var full: float = me.fists.charge
+	await _wait(2.0)
+	var later: float = me.fists.charge
+	await _wait(2.6)
+	_check("the meter fills up, and trickles away when held", full > 0.95 and absf(later - 0.5) < 0.1 and me.fists.charge == 0.0, "%.2f, %.2f, %.2f" % [full, later, me.fists.charge])
+	me.fists.stop()
+	me.swing_held = false
+	await _wait(0.3)
 	await _swing(me, 0.52)
 	_check("the club hits the ball", ball.strokes == 1 and ball.place.y > 22.4, "%d strokes, at %.1f" % [ball.strokes, ball.place.y])
 	await _until(func() -> bool: return ball.is_still(), 15.0)

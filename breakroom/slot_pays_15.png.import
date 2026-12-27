@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://biwmmrgf5xgh7"
-path="res://.godot/imported/slot_pays.png-82b263b80bc04d045411a53a53395c85.ctex"
+uid="uid://cex04gbvm478u"
+path="res://.godot/imported/slot_pays_15.png-d8457d2c3a7e4b9c9d419ad5b794780d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://breakroom/slot_pays.png"
-dest_files=["res://.godot/imported/slot_pays.png-82b263b80bc04d045411a53a53395c85.ctex"]
+source_file="res://breakroom/slot_pays_15.png"
+dest_files=["res://.godot/imported/slot_pays_15.png-d8457d2c3a7e4b9c9d419ad5b794780d.ctex"]
 
 [params]
 

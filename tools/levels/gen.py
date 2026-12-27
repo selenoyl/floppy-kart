@@ -881,15 +881,16 @@ s.cyl('Pole',.2,.3,.9,(0,.45,.25),front,parent='Blackjack'); s.cyl('Foot',.5,.6,
 for i in range(5): a_=(i-2)*33*pi/180; s.n(f'Stool{i}','Node3D','Blackjack',transform=T(1.95*sin(a_),0,1.95*cos(a_),ry=(i-2)*33)); stool_look(s,f'Blackjack/Stool{i}')
 s.n('Dealer',None,inst=dm,transform=T(-7.6,.05,-2.5,ry=180),paint='Color(0.78, 0.72, 0.6, 1)'); s.nodes.append(f'[node name="Brain" type="Node" parent="Dealer"]\nscript = {s.e("Script","res://blackjack/dealer_brain.gd")}\n')
 # slot machines
-s.n('Slots','Node3D',script=s.e('Script','res://breakroom/slots.gd')); chrome=s.mat((.74,.76,.8),.75,.22); inside=s.mat((.03,.025,.03),0,.8); paysm=s.r('StandardMaterial3D',shading_mode=0,albedo_texture=s.e('Texture2D','res://breakroom/slot_pays.png'),texture_filter=5)
+s.n('Slots','Node3D',script=s.e('Script','res://breakroom/slots.gd')); chrome=s.mat((.74,.76,.8),.75,.22); inside=s.mat((.03,.025,.03),0,.8)
 for i,(x,z,ry,c) in enumerate(((-12.35,-10.62,0,(.72,.1,.14)),(-11.1,-10.62,0,(.12,.3,.62)),(-9.85,-10.62,0,(.5,.14,.5)),(-14.62,-9.0,90,(.1,.45,.3)),(-14.62,-7.75,90,(.85,.45,.08)),(-14.62,-6.5,90,(.12,.42,.52)))):
+    cost=(30,40,50,20,15,10)[i]; paysm=s.r('StandardMaterial3D',shading_mode=0,albedo_texture=s.e('Texture2D',f'res://breakroom/slot_pays_{cost}.png'),texture_filter=5)
     g=f'Slots/Machine{i}'; s.n(f'Machine{i}','Node3D','Slots',transform=T(x,0,z,ry=ry)); m=s.mat(c,.15,.3)
     s.n('Solid','StaticBody3D',g,transform=T(0,.92,0)); s.n('Shape','CollisionShape3D',g+'/Solid',shape=s.r('BoxShape3D',size=V(.86,1.84,.66)))
     look('Base',(.86,.92,.62),(0,.46,0),m,g); look('Plinth',(.9,.1,.68),(0,.05,0),inside,g); look('Back',(.86,.62,.06),(0,1.23,-.28),inside,g); look('Floor',(.7,.02,.5),(0,.93,0),inside,g)
     for q_ in(-1,1): look('Side'+'LR'[q_>0],(.1,.62,.62),(q_*.38,1.23,0),m,g); look('Trim'+'LR'[q_>0],(.03,.5,.03),(q_*.335,1.2,.31),chrome,g)
     look('Low',(.7,.12,.1),(0,.98,.26),m,g); look('High',(.7,.14,.1),(0,1.43,.26),m,g); look('TrimLow',(.7,.03,.03),(0,1.035,.31),chrome,g); look('TrimHigh',(.7,.03,.03),(0,1.365,.31),chrome,g)
     for q_ in(-1,1): look('Mark'+'LR'[q_>0],(.05,.03,.02),(q_*.325,1.2,.33),glowm((1,.2,.12)),g)
-    look('Top',(.92,.36,.66),(0,1.68,0),m,g); look('Screen',(.76,.24,.02),(0,1.68,.335),inside,g); words('Display',g,(0,1.68,.35),'10 COINS',44,(1.5,.95,.35),px=.0034,out='Color(0, 0, 0, 0)')
+    look('Top',(.92,.36,.66),(0,1.68,0),m,g); look('Screen',(.76,.24,.02),(0,1.68,.335),inside,g); words('Display',g,(0,1.68,.35),f'{cost} COINS',44,(1.5,.95,.35),px=.0034,out='Color(0, 0, 0, 0)')
     look('Tray',(.56,.05,.2),(0,.66,.38),chrome,g); look('TrayLip',(.56,.1,.03),(0,.7,.48),chrome,g); look('Mouth',(.4,.1,.02),(0,.77,.315),inside,g)
     s.n('Pays','MeshInstance3D',g,transform=T(0,.36,.316),mesh=s.r('QuadMesh',material=paysm,size='Vector2(0.5, 0.516)'),cast_shadow=0)
     s.n('Lamp','MeshInstance3D',g,transform=T(0,1.92,0),mesh=s.r('SphereMesh',material=glowm((1,.75,.25),1.5),radius=.1,height=.2,radial_segments=12,rings=6),cast_shadow=0)

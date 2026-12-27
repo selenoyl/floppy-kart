@@ -37,7 +37,6 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	box.add_child(row)
-	_pull.text = "Pull for %d coins" % Slots.PRICE
 	_pull.custom_minimum_size.x = 220.0
 	_pull.pressed.connect(func() -> void: _slots.pull(_which))
 	_pull.mouse_entered.connect(_pull.grab_focus)
@@ -55,4 +54,4 @@ func open() -> void:
 ## soon as they stop.
 func refresh() -> void:
 	if visible:
-		_pull.text = "Not enough coins" if Wallet.coins < Slots.PRICE else "Pull for %d coins" % Slots.PRICE
+		_pull.text = "Not enough coins" if Wallet.coins < Slots.PRICES[_which] else "Pull for %d coins" % Slots.PRICES[_which]

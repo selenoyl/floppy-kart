@@ -4,16 +4,17 @@ extends Node3D
 ## everyone sees the same reels turn. Punching one can shake a few coins out,
 ## but mostly it just sulks.
 
-const PRICE := 10
+## For each machine. Seen from the room they go up from left to right.
+const PRICES: Array[int] = [30, 40, 50, 20, 15, 10]
 enum Kind { NUT, CAN, TIRE, CHICKEN, HEAD }
 ## Down each reel, as on breakroom/reel.png.
 const FACES: Array[Kind] = [Kind.NUT, Kind.CAN, Kind.TIRE, Kind.NUT, Kind.CHICKEN, Kind.CAN, Kind.NUT, Kind.HEAD, Kind.TIRE, Kind.CHICKEN]
 ## How often each comes up, out of 20.
 const CHANCES: Array[int] = [6, 5, 4, 3, 2]
-## For three of them.
-const PAYS: Array[int] = [50, 100, 200, 400, 1000]
+## For three of them, as many times the price. Painted on by tools/make_slots.py.
+const PAYS: Array[int] = [5, 10, 20, 40, 100]
 ## For the first two alike, whatever they are.
-const PAIR_PAYS := 10
+const PAIR_PAYS := 1
 
 const DRUM := 0.24
 const DRUM_WIDE := 0.19
@@ -31,6 +32,7 @@ const SHOW_SECONDS := 4.0
 const SEEN_FROM := 9.0
 
 class Machine:
+	var price := 0
 	var node: Node3D
 	var page: SlotPage
 	var drums: Array[MeshInstance3D] = []
@@ -76,6 +78,7 @@ func _ready() -> void:
 	for node: Node3D in get_children():
 		var machine := Machine.new()
 		machine.node = node
+		machine.price = PRICES[machines.size()]
 		machine.lever = node.get_node("Lever")
 		machine.lamp = node.get_node("Lamp")
 		machine.display = node.get_node("Display")
@@ -105,11 +108,11 @@ func _ready() -> void:
 
 
 ## What three faces pay.
-static func pays(stops: Array[int]) -> int:
+static func pays(stops: Array[int], price: int) -> int:
 	var kinds := stops.map(func(stop: int) -> Kind: return FACES[stop])
 	if kinds[0] != kinds[1]:
 		return 0
-	return PAYS[kinds[0]] if kinds[1] == kinds[2] else PAIR_PAYS
+	return price * (PAYS[kinds[0]] if kinds[1] == kinds[2] else PAIR_PAYS)
 
 
 static func roll() -> Array[int]:
@@ -132,10 +135,10 @@ static func roll() -> Array[int]:
 ## My player pulls the lever.
 func pull(which: int) -> void:
 	var machine := machines[which]
-	if machine.is_busy() or machine.tilt > 0.0 or _paid > 0 or not Wallet.spend(PRICE):
+	if machine.is_busy() or machine.tilt > 0.0 or _paid > 0 or not Wallet.spend(machine.price):
 		return
-	_paid = PRICE
-	_level.coins.changed.emit(-PRICE)
+	_paid = machine.price
+	_level.coins.changed.emit(-machine.price)
 	if multiplayer.is_server():
 		_take_pull(which, multiplayer.get_unique_id())
 	else:
@@ -183,7 +186,7 @@ func _spin(which: int, who: int, stops: Array) -> void:
 	machine.stops = []
 	machine.stops.assign(stops)
 	machine.who = who
-	machine.prize = pays(machine.stops)
+	machine.prize = pays(machine.stops, machine.price)
 	machine.age = 0.0
 	machine.stopped = 0
 	machine.shown = 0.0
@@ -202,11 +205,11 @@ func _finish(machine: Machine) -> void:
 		machine.display.text = "+%d" % machine.prize
 		machine.coins.amount = clampi(machine.prize >> 2, 4, 90)
 		machine.coins.restart()
-		var is_big := machine.prize >= PAYS[Kind.TIRE]
+		var is_big := machine.prize >= PAYS[Kind.TIRE] * machine.price
 		_play(machine, preload("res://sounds/finish.wav") if is_big else preload("res://sounds/coin.wav"), 1.0)
 	if is_mine and _due > 0:
 		_level.coins.win(_due)
-		if _due == PAYS[Kind.HEAD]:
+		if _due == PAYS[Kind.HEAD] * machine.price:
 			Feats.add("jackpots")
 		_due = 0
 	machine.page.refresh()
@@ -292,7 +295,7 @@ func _process(delta: float) -> void:
 func _rest(machine: Machine) -> void:
 	machine.lamp.visible = true
 	if not machine.is_busy():
-		machine.display.text = "%d COINS" % PRICE
+		machine.display.text = "%d COINS" % machine.price
 	machine.page.refresh()
 
 

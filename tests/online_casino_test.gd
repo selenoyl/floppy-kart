@@ -57,7 +57,7 @@ func _host_plays(_me: Node, _guest: Node) -> void:
 		return
 	var notes: Dictionary = str_to_var(file.get_as_text())
 	_check("both see the same reels", notes.reels == _notes.reels, str(notes.reels))
-	_check("the guest pays for it and gets the prize", notes.after_slots == 490 + notes.prize, "%d with a prize of %d" % [notes.after_slots, notes.prize])
+	_check("the guest pays for it and gets the prize", notes.after_slots == 450 + notes.prize, "%d with a prize of %d" % [notes.after_slots, notes.prize])
 	_check("both see the same hands", notes.hands.slice(0, 3) == _notes.hands, "%d" % notes.hands.size())
 	_check("the guest never sees the dealer's hidden card", not notes.leaked)
 	_check("the guest sees itself sitting", notes.sat)

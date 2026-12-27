@@ -92,20 +92,22 @@ except OSError:
     f.flavor = None
     f.save("/tmp/lilita.ttf")
     font = ImageFont.truetype("/tmp/lilita.ttf", 74)
-PAYS = [(4, 1000), (3, 400), (2, 200), (1, 100), (0, 50)]
-table = Image.new("RGB", (640, 660), (30, 18, 26))
-d = ImageDraw.Draw(table)
-d.rounded_rectangle((8, 8, 632, 652), 24, outline=(240, 186, 60), width=8)
-for i, (kind, coins) in enumerate(PAYS):
-    y = 28 + i * 102
-    s = symbol(kind).resize((92, 92), Image.LANCZOS)
-    for j in range(3):
+# As many times the price, as in breakroom/slots.gd.
+PAYS = [(4, 100), (3, 40), (2, 20), (1, 10), (0, 5)]
+for price in (10, 15, 20, 30, 40, 50):
+    table = Image.new("RGB", (640, 660), (30, 18, 26))
+    d = ImageDraw.Draw(table)
+    d.rounded_rectangle((8, 8, 632, 652), 24, outline=(240, 186, 60), width=8)
+    for i, (kind, times) in enumerate(PAYS):
+        y = 28 + i * 102
+        s = symbol(kind).resize((92, 92), Image.LANCZOS)
+        for j in range(3):
+            d.rounded_rectangle((36 + j * 108, y, 134 + j * 108, y + 94), 12, fill=(238, 232, 216))
+            table.paste(s, (39 + j * 108, y + 1), s)
+        d.text((600, y + 47), str(times * price), font=font, fill=(255, 206, 84), anchor="rm")
+    y = 28 + 5 * 102
+    for j in range(2):
         d.rounded_rectangle((36 + j * 108, y, 134 + j * 108, y + 94), 12, fill=(238, 232, 216))
-        table.paste(s, (39 + j * 108, y + 1), s)
-    d.text((600, y + 47), str(coins), font=font, fill=(255, 206, 84), anchor="rm")
-y = 28 + 5 * 102
-for j in range(2):
-    d.rounded_rectangle((36 + j * 108, y, 134 + j * 108, y + 94), 12, fill=(238, 232, 216))
-    d.text((85 + j * 108, y + 47), "?", font=font, fill=INK, anchor="mm")
-d.text((600, y + 47), "10", font=font, fill=(255, 206, 84), anchor="rm")
-table.resize((320, 330), Image.LANCZOS).save("breakroom/slot_pays.png")
+        d.text((85 + j * 108, y + 47), "?", font=font, fill=INK, anchor="mm")
+    d.text((600, y + 47), str(price), font=font, fill=(255, 206, 84), anchor="rm")
+    table.resize((320, 330), Image.LANCZOS).save(f"breakroom/slot_pays_{price}.png")

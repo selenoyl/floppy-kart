@@ -308,6 +308,8 @@ func press(dummy: Dummy, presses: int) -> void:
 ## Stops the player's buttons from working while a menu is open.
 func set_listening(on: bool) -> void:
 	_input.is_listening = on
+	# Or a click beside a menu's buttons would take the mouse away from it.
+	$FollowCamera.set_process_unhandled_input(on)
 
 
 func _add_karts_for_everyone() -> void:
