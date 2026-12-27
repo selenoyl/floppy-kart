@@ -59,8 +59,6 @@ func _swat(at: Vector3, speed: Vector3) -> void:
 		_hit_lately[kart] = SECONDS_BETWEEN
 		_level.items.happen(Items.Event.BONK, kart.global_position + Vector3.UP)
 		kart.dent(0.35)
-		if kart.driver:
-			get_tree().call_group("feats", "credit", kart.driver, "swings")
 		_level.items.shove(kart, speed * SHOVE + Vector3.UP * LIFT - kart.linear_velocity * 0.45)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		if dummy.kart or dummy in _hit_lately or dummy.torso.global_position.distance_to(at) > PERSON_REACH:

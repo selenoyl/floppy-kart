@@ -250,6 +250,9 @@ func _gather() -> void:
 	if level is WestTrack:
 		for look: Node3D in level.get_node("Bridge").hidden_looks():
 			_things.add_child(look)
+	if level is TreehouseTrack:
+		for look in (level as TreehouseTrack).hidden_looks():
+			_things.add_child(look)
 	if level is ArmyTrack:
 		for kind: int in Weapon.Shot.values():
 			_things.add_child(ShotLooks.new_shot(kind))

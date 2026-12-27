@@ -18,7 +18,7 @@ const SHAKES := 8.0
 const BEND: Array[Vector3] = [Vector3(12.6, -5.5, 7.0), Vector3(12.6, -2.0, -2.0), Vector3(12.2, 3.5, -9.0), Vector3(11.0, 9.0, -12.8), Vector3(9.4, 13.5, -12.6)]
 const BEND_RADII: PackedFloat32Array = [1.6, 1.4, 1.15, 0.8, 0.4]
 ## Things slow down a little in the air.
-const DRAG := 1.045
+const DRAG := 1.18
 
 @export var road: TreeRoad
 @export var bark: Material
@@ -122,8 +122,9 @@ func _fling(who: Node3D) -> void:
 			who.wish_for_trick()
 	elif not who.is_puppet and not who.obeys_host:
 		(who as Dummy).go_limp(speed)
-	if multiplayer.is_server():
-		get_tree().call_group("feats", "credit", who if who is Dummy else who.driver, "flings")
+	var dummy: Dummy = who if who is Dummy else who.driver
+	if dummy and multiplayer.is_server():
+		get_tree().call_group("feats", "credit", dummy, "flings")
 
 
 func _process(delta: float) -> void:

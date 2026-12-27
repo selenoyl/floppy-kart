@@ -12,6 +12,10 @@ const FLIGHTS := [
 ## but an accident, and gets undone.
 const FURTHEST_CUT := 380.0
 const STEPS_BETWEEN_LOOKS := 6
+## Lying this far below the road for so long, on some limb, nobody gets back up.
+const TOO_LOW := 1.5
+const SECONDS_ON_A_LIMB := 3.0
+const LYING_STILL := 2.0
 ## Nothing gets this far between two looks by itself.
 const TELEPORT := 14.0
 ## The treetops below.
@@ -30,6 +34,7 @@ var sway := 1.0
 ## at the last look.
 var _last_on := {}
 var _seen_at := {}
+var _low_for := {}
 var _step := 0
 ## How high everything that can fall was a step ago.
 var _heights := {}
@@ -103,6 +108,7 @@ func _park_spares() -> void:
 func _start_race() -> void:
 	_last_on.clear()
 	_seen_at.clear()
+	_low_for.clear()
 	super()
 
 
@@ -130,6 +136,11 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 	var at := who.global_position
 	var was_put_here: bool = who not in _seen_at or at.distance_to(_seen_at[who] as Vector3) > TELEPORT
 	_seen_at[who] = at
+	if _road.has_on_it(at):
+		_low_for.erase(who)
+	elif _is_on_a_limb(who):
+		_send_back(who)
+		return
 	if not is_down or not _road.has_on_it(at):
 		return
 	var distance := _road.distance_along(at)
@@ -138,16 +149,30 @@ func _keep_track(who: Node3D, is_down: bool) -> void:
 		var gap := absf(wrapf(distance - before, -_road.length / 2.0, _road.length / 2.0))
 		if gap > FURTHEST_CUT:
 			items.happen(Items.Event.SPAT, at + Vector3.UP)
-			if who is Kart:
-				_rescue_kart(who)
-			else:
-				_rescue_dummy(who)
+			_send_back(who)
 			return
 	_last_on[who] = distance
 	if who is Kart and who.driver:
 		# Thrown out from here, perhaps.
 		_last_on[who.driver] = distance
 		_seen_at[who.driver] = at
+
+
+func _is_on_a_limb(who: Node3D) -> bool:
+	var speed: Vector3 = who.linear_velocity if who is Kart else (who as Dummy).torso.linear_velocity if (who as Dummy).state == Dummy.State.LIMP else Vector3.ZERO
+	if who not in _last_on or speed.length() > LYING_STILL or who.global_position.y > _road.place_on(_last_on[who]).origin.y - TOO_LOW:
+		_low_for.erase(who)
+		return false
+	_low_for[who] = _low_for.get(who, 0.0) + float(STEPS_BETWEEN_LOOKS) / Engine.physics_ticks_per_second
+	return _low_for[who] > SECONDS_ON_A_LIMB
+
+
+func _send_back(who: Node3D) -> void:
+	_low_for.erase(who)
+	if who is Kart:
+		_rescue_kart(who)
+	else:
+		_rescue_dummy(who)
 
 
 func _way_back(who: Node3D, otherwise: float) -> float:
@@ -181,8 +206,9 @@ func _watch_height(who: Node3D, at: Vector3) -> void:
 	poof.global_position = Vector3(at.x, TREETOPS + 1.0, at.z)
 	poof.restart()
 	poof.get_node("Rustle").play()
-	if multiplayer.is_server():
-		get_tree().call_group("feats", "credit", who if who is Dummy else who.driver, "tree_falls")
+	var dummy: Dummy = who if who is Dummy else who.driver
+	if dummy and multiplayer.is_server():
+		get_tree().call_group("feats", "credit", dummy, "tree_falls")
 
 
 func _process(delta: float) -> void:

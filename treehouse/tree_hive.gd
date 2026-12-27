@@ -3,7 +3,9 @@ extends Node3D
 ## Bump the beehive, and the bees come along for a while. They are no help with
 ## the steering. Everyone's PC shows its own bees, and only the host's sting.
 
-const REACH := 3.4
+## How far below its knot the middle of the hive is.
+const HANGS := 3.2
+const REACH := 3.2
 const PERSON_REACH := 2.6
 const ANGRY_SECONDS := 6.0
 const CALM_SECONDS := 1.5
@@ -47,10 +49,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
-		if kart.driver and kart not in _victims and kart.global_position.distance_to(_comb.global_position + Vector3.DOWN * 2.0) < REACH:
+		if kart.driver and kart not in _victims and kart.global_position.distance_to(_comb.global_position + Vector3.DOWN * HANGS) < REACH:
 			_upset(kart)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy.kart == null and dummy.state == Dummy.State.ON_FOOT and dummy not in _victims and dummy.global_position.distance_to(_comb.global_position + Vector3.DOWN * 2.0) < PERSON_REACH:
+		if dummy.kart == null and dummy.state == Dummy.State.ON_FOOT and dummy not in _victims and dummy.global_position.distance_to(_comb.global_position + Vector3.DOWN * HANGS) < PERSON_REACH:
 			_upset(dummy)
 	for who: Variant in _victims.keys():
 		if not is_instance_valid(who):
@@ -73,7 +75,7 @@ func _upset(who: Node3D) -> void:
 	_wobble = WOBBLE_SECONDS
 	if multiplayer.is_server():
 		get_tree().call_group("feats", "credit", who if who is Dummy else who.driver, "hives")
-		_level.items.happen(Items.Event.BONK, _comb.global_position + Vector3.DOWN * 2.0)
+		_level.items.happen(Items.Event.BONK, _comb.global_position + Vector3.DOWN * HANGS)
 		if who is Kart:
 			var out: Vector3 = (who.global_position - _comb.global_position).slide(Vector3.UP).normalized()
 			_level.items.shove(who, out * 2.5 - who.linear_velocity * 0.2)
@@ -113,7 +115,7 @@ func _process(delta: float) -> void:
 		if camera and camera.global_position.distance_to(at) < nearest:
 			nearest = camera.global_position.distance_to(at)
 			loudest = at
-	_fly(swarm, _comb.global_position + Vector3.DOWN * 1.5, 1.9)
+	_fly(swarm, _comb.global_position + Vector3.DOWN * HANGS * 0.8, 1.9)
 	for i in range((swarm + 1) * BEES, SWARMS * BEES):
 		_bees.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3.DOWN * 900.0))
 	_buzz.global_position = loudest
