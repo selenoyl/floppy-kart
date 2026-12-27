@@ -21,6 +21,8 @@ var is_show := false
 var has_endless_ammo := false
 ## What crates hold here now and then, besides the usual.
 var crate_extras: Array[Item.Kind] = []
+## Set by a house rule: the only thing crates hold.
+var only_item: Item.Kind = Item.Kind.NONE
 ## How far people can zoom in here.
 var zoom := 1.0
 var sync: WorldSync

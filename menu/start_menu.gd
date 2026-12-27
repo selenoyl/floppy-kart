@@ -14,6 +14,10 @@ signal start
 signal lobby_edited(level_step: int, robots_step: int, laps_step: int)
 signal map_picked(level: int)
 signal leave_lobby
+## Settings.house_rules has just changed.
+signal rules_switched
+## A Grand Prix instead of a single race.
+signal cup_picked
 ## Puts the lobby page away and goes back to brawling.
 signal back_to_room
 
@@ -25,6 +29,10 @@ var _join_code := ""
 var _is_for_lobby := false
 var _last_picked := Tracks.LAB
 var _lobby_level := Tracks.LAB
+var _lobby_rules := CheckButton.new()
+var _lobby_cup := Button.new()
+var _cup := Button.new()
+var _dares := DaresCard.new()
 
 @onready var _main: Control = %Main
 @onready var _where: LevelSelect = %Where
@@ -74,6 +82,29 @@ func _ready() -> void:
 	%LobbyPicture.material.shader = preload("res://menu/map_picture.gdshader")
 	%LobbyPicture.material.set_shader_parameter("size", Vector2(520.0, 302.0))
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
+	_lobby_rules.text = "House rules"
+	_lobby_rules.toggled.connect(func(on: bool) -> void:
+		Settings.house_rules = on
+		Settings.save()
+		rules_switched.emit())
+	%LobbyLapsRow.add_child(_lobby_rules)
+	var maps_row := HBoxContainer.new()
+	maps_row.add_theme_constant_override("separation", 12)
+	%PickMap.add_sibling(maps_row)
+	%PickMap.reparent(maps_row)
+	maps_row.add_child(_lobby_cup)
+	%PlayHere.add_sibling(_cup)
+	for button: Button in [%PickMap, _lobby_cup]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for button: Button in [_lobby_cup, _cup]:
+		button.text = "Grand Prix"
+		button.pressed.connect(cup_picked.emit)
+	_cup.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	$Screen.add_child(_dares)
+	_dares.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_dares.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_dares.offset_right = -24.0
+	_dares.offset_top = 24.0
 	_settings.closed.connect(open)
 	_settings.username_changed.connect(username_changed.emit)
 	_controls.closed.connect(open)
@@ -87,6 +118,9 @@ func open(message := "") -> void:
 	var is_new: bool = Feats.counts.get("trained", 0.0) == 0.0 and Feats.counts.get("races", 0.0) == 0.0
 	_main.move_child(%Training, 0 if is_new else %JoinPage.get_index() + int(%Training.get_index() > %JoinPage.get_index()))
 	%StartHere.visible = is_new
+	_dares.visible = not is_new
+	Dares.refresh()
+	_dares.refresh()
 	(%Training if is_new else %PlayAlone).grab_focus()
 
 
@@ -137,9 +171,11 @@ func show_lobby(online: Online) -> void:
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(online.laps)
 	%LobbyLapsRow.visible = Tracks.has_race(online.level)
-	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace]:
+	for button: Button in [%LastLevel, %NextLevel, %LobbyFewer, %LobbyMore, %LobbyFewerLaps, %LobbyMoreLaps, %PickMap, %StartRace, _lobby_cup]:
 		button.visible = is_host
 	%WaitingForHost.visible = not is_host
+	_lobby_rules.visible = is_host
+	_lobby_rules.set_pressed_no_signal(Settings.house_rules)
 	var ids := online.members.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return online.members[a] < online.members[b])
 	while %Members.get_child_count() < Online.MOST_PLAYERS:
@@ -182,6 +218,7 @@ func _open_carousel(maps: Array[int], which: int, button: String) -> void:
 	_show_page(_where, "")
 	_change_robots(0)
 	_change_laps(0)
+	_cup.visible = not _is_for_lobby
 	_where.open(maps, which, button)
 
 
@@ -258,6 +295,7 @@ func _show_page(page: Control, message: String) -> void:
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page not in [_lobby, _where]
 	%LobbyPicture.visible = page == _lobby
+	_dares.visible = false
 	# That one has its own way of coming in.
 	$Screen/Shade.visible = page != _where
 	_message.text = message

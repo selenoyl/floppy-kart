@@ -25,6 +25,8 @@ const SIP_SECONDS := 2.6
 const KART_ASIDE := 0.95
 const KART_SCALE := 0.52
 const WHEEL_ASIDE := 0.8
+## On the wall under the safety sign.
+const SHELF := Vector3(-14.99, 1.5, -0.6)
 ## A tuxedo, a pencil mustache and slicked back hair.
 const DEALER_LOOK := 8 << 20 | 1 << 16 | 9 << 4
 ## A walrus mustache and a monocle, shades and a grin, and a wizard's beard.
@@ -82,6 +84,10 @@ func _ready() -> void:
 	$Dealer.look = DEALER_LOOK
 	super()
 	_shop.place = $Wardrobe
+	var shelf := TrophyShelf.new()
+	shelf.position = SHELF
+	shelf.rotation.y = PI / 2.0
+	add_child(shelf)
 	_show_locks()
 	_pages = [_shop, $Jukebox.page, $Poker.page, $Blackjack.page]
 	for machine: Slots.Machine in $Slots.machines:

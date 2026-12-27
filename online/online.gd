@@ -13,6 +13,8 @@ signal started(level: int)
 signal back_in_lobby
 ## Everyone may say where to go next, or something about that changed.
 signal vote_changed
+## The standings of the Grand Prix are up, or something about them changed.
+signal standings_changed
 ## Someone else has finished loading, or everyone has.
 signal loading_changed
 ## Could not join, or got cut off. Says why.
@@ -55,6 +57,13 @@ var open_tracks := 0
 ## How many AI racers the host has chosen.
 var robots := 0
 var laps := Settings.USUAL_LAPS
+## The twist of the race that is on, and those of the maps to vote for, by map.
+var rule: HouseRule.Kind = HouseRule.Kind.NONE
+var offers := {}
+## The Grand Prix that is on, if any, and the one that has just ended. Only the
+## host's keeps the score.
+var cup: Cup
+var finished_cup: Cup
 ## Places on the starting grid of the race that is on.
 var grid := SMALLEST_GRID
 ## Whether the level is on, rather than everyone being in the lobby.
@@ -111,6 +120,10 @@ func _process(delta: float) -> void:
 			_let_in()
 	if is_voting:
 		_run_vote(delta)
+	if cup and cup.is_between():
+		cup.left = maxf(cup.left - delta, 0.0)
+		if cup.left == 0.0 and _is_host:
+			start_round()
 	if _joining_for < 0.0:
 		return
 	_joining_for += delta
@@ -145,11 +158,13 @@ func update_lobby() -> void:
 	lobby_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones())
+			_tell_cup.rpc_id(id, cup.pack() if cup else PackedInt64Array())
+			_tell_lobby.rpc_id(id, level, robots, laps, grid, is_playing, game_number, members, points, Tracks.open_ones(), rule)
 
 
 ## Host only.
-func start_game() -> void:
+func start_game(with := HouseRule.Kind.NONE) -> void:
+	rule = with
 	grid = clampi(maxi(members.size() + robots, members.values().max() + 1), SMALLEST_GRID, BIGGEST_GRID)
 	is_playing = true
 	is_voting = false
@@ -163,7 +178,9 @@ func start_game() -> void:
 func return_to_lobby() -> void:
 	is_playing = false
 	is_voting = false
+	finished_cup = cup if cup and cup.is_over() else null
 	update_lobby()
+	cup = null
 	back_in_lobby.emit()
 
 
@@ -204,6 +221,8 @@ func leave() -> void:
 	members = {}
 	names = {}
 	points = {}
+	cup = null
+	finished_cup = null
 	if is_online():
 		_say_goodbye()
 		multiplayer.multiplayer_peer.close()
@@ -262,7 +281,7 @@ func _refuse(reason: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int) -> void:
+func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, playing: bool, number: int, new_members: Dictionary, new_points: Dictionary, new_open: int, new_rule: HouseRule.Kind) -> void:
 	var has_just_joined := _joining_for >= 0.0
 	var was_playing := is_playing
 	var is_another := number != game_number
@@ -276,6 +295,9 @@ func _tell_lobby(new_level: int, new_robots: int, new_laps: int, new_grid: int, 
 	members = new_members
 	points = new_points
 	open_tracks = new_open
+	rule = new_rule
+	if not playing:
+		cup = null
 	if is_another or not playing:
 		is_voting = false
 		_forget_loaded()
@@ -398,15 +420,72 @@ func still_loading() -> Array[String]:
 
 #endregion
 
+#region Grand Prix
+
+## Host only, from the lobby.
+func start_cup() -> void:
+	cup = Cup.draw(Tracks.after_a_race().filter(can_go_to))
+	robots = clampi(maxi(robots, Cup.LEAST_RACERS - members.size()), 0, Settings.MOST_ROBOTS)
+	Settings.robots = robots
+	start_round()
+
+
+func start_round() -> void:
+	cup.left = -1.0
+	level = cup.maps[cup.done]
+	start_game(cup.rules[cup.done])
+
+
+func _end_round() -> void:
+	if cup.is_over():
+		return_to_lobby()
+	else:
+		cup.left = Cup.SECONDS_BETWEEN
+		_share_cup()
+
+
+func _share_cup() -> void:
+	standings_changed.emit()
+	for id: int in members:
+		if id != 1:
+			_tell_cup.rpc_id(id, cup.pack())
+
+
+@rpc("authority", "reliable")
+func _tell_cup(packed: PackedInt64Array) -> void:
+	cup = Cup.unpack(packed)
+	if cup and cup.is_over():
+		finished_cup = cup
+	if cup and cup.is_between():
+		standings_changed.emit()
+
+#endregion
+
 #region Voting for the next map
 
 ## Host only: the race is over, so everyone picks where to go next.
 func open_vote() -> void:
+	if cup:
+		_end_round()
+		return
 	is_voting = true
+	draw_rules()
 	votes = {}
 	vote_winner = -1
 	vote_left = VOTE_SECONDS
 	_share_votes()
+
+
+## Host only: new twists for some of the maps, or none if those are switched off.
+func draw_rules() -> void:
+	offers = HouseRule.draw(Tracks.after_a_race().filter(can_go_to), rule)
+
+
+## Host only: they have just been switched on or off.
+func switch_rules() -> void:
+	if is_voting and vote_winner < 0:
+		draw_rules()
+		_share_votes()
 
 
 func can_go_to(which: int) -> bool:
@@ -440,11 +519,12 @@ func _share_votes() -> void:
 	vote_changed.emit()
 	for id: int in members:
 		if id != 1:
-			_tell_votes.rpc_id(id, votes, vote_left, vote_winner)
+			_tell_votes.rpc_id(id, votes, vote_left, vote_winner, offers)
 
 
 @rpc("authority", "reliable")
-func _tell_votes(new_votes: Dictionary, left: float, winner: int) -> void:
+func _tell_votes(new_votes: Dictionary, left: float, winner: int, new_offers: Dictionary) -> void:
+	offers = new_offers
 	is_voting = true
 	votes = new_votes
 	vote_left = left
@@ -464,7 +544,7 @@ func _run_vote(delta: float) -> void:
 		return_to_lobby()
 	else:
 		level = vote_winner
-		start_game()
+		start_game(offers.get(vote_winner, HouseRule.Kind.NONE))
 
 
 ## The maps with the most votes. Without any, it's back to the Break Room.
@@ -500,7 +580,11 @@ func _on_peer_disconnected(id: int) -> void:
 	if multiplayer.is_server() and id in members:
 		members.erase(id)
 		points.erase(id)
+		if cup:
+			cup.forget(id)
 		update_lobby()
+		if cup and cup.is_between():
+			standings_changed.emit()
 		if votes.erase(id):
 			_share_votes()
 		loaded.erase(id)

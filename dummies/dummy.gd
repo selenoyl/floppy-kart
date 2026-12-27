@@ -800,6 +800,11 @@ func stand_at_ball(where: Node3D, ball: Vector3) -> void:
 		shot_spot = Vector3.INF
 
 
+## Where the head hangs on, as the head sees it.
+func neck() -> Vector3:
+	return _rest["Head"].affine_inverse() * (_pivots["Head"] as Vector3)
+
+
 ## Whether this one is up on its barstool.
 func is_sitting() -> bool:
 	return stool.is_finite() and state == State.ON_FOOT and not has_item_in_hand() and fists.mode == Fists.Mode.IDLE and velocity.length() < 0.6 and (global_position - stool).slide(Vector3.UP).length() < 0.25

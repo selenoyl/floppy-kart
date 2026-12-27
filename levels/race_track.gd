@@ -5,6 +5,7 @@ extends Level
 
 signal race_over
 
+const HUMVEE := preload("res://karts/stats/humvee.tres")
 const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
 ## Races start by themselves once everyone from the lobby has loaded, or after
@@ -35,6 +36,11 @@ const COIN_HEIGHT := 0.9
 @export var has_robots := true
 @export var starts_by_itself := true
 
+## The twist of this race, if it has one. Set before adding the level.
+var rule: HouseRule.Kind = HouseRule.Kind.NONE
+## The Grand Prix this race is part of, if any. Guests have no say in it.
+var cup: Cup
+
 ## Runs everything that moves by itself here, the same for everyone.
 var time := 0.0
 ## How far from the middle of the road spare karts wait, beyond the wall.
@@ -50,6 +56,8 @@ var _taken_over: Race.Racer
 var _taken_kart: Kart
 var _prop_starts := {}
 var _has_won_prize := false
+var _recorder: ReplayRecorder
+var _has_shown_replay := false
 
 ## Whether everyone has moved on from the results.
 var _has_gone_on := false
@@ -60,10 +68,13 @@ var _has_gone_on := false
 
 
 func _enter_tree() -> void:
+	if online:
+		rule = online.rule
+		cup = online.cup
 	for i in _grid_size():
 		var kart: Kart = KART.instantiate()
 		kart.name = "Kart%d" % i
-		kart.stats = garage[i % garage.size()]
+		kart.stats = HUMVEE if rule == HouseRule.Kind.HUMVEES else garage[i % garage.size()]
 		$Karts.add_child(kart)
 		_karts.append(kart)
 
@@ -82,12 +93,27 @@ func _ready() -> void:
 	items.road = _road
 	if online:
 		_race.points_so_far = online.points
+	if cup:
+		_race.points_so_far = cup.points
 	_race.laps = online.laps if online else Settings.laps
 	_race.changed.connect(_give_prize)
 	var ghosts := GhostStart.new()
 	ghosts.name = "GhostStart"
 	ghosts.race = _race
 	add_child(ghosts)
+	if ReplayRecorder.is_wanted and not is_show:
+		_recorder = ReplayRecorder.new()
+		_recorder.track = self
+		_recorder.race = _race
+		add_child(_recorder)
+		_race.changed.connect(_show_replay)
+	if rule != HouseRule.Kind.NONE:
+		var keeper := RuleKeeper.new()
+		keeper.name = "RuleKeeper"
+		keeper.rule = rule
+		keeper.track = self
+		keeper.race = _race
+		add_child(keeper)
 	if multiplayer.is_server() and player.kart == null:
 		player.get_in(first_kart())
 	if multiplayer.is_server():
@@ -156,6 +182,21 @@ func _give_prize() -> void:
 			coins.win(PRIZES[racer.place - 1] if racer.place <= PRIZES.size() else LAST_PRIZE)
 
 
+## The hardest hit once more, before the results.
+func _show_replay() -> void:
+	if _race.phase != Race.Phase.RESULTS:
+		_has_shown_replay = false
+	elif not _has_shown_replay:
+		_has_shown_replay = true
+		var clip := _recorder.finish()
+		if clip and _input.is_listening:
+			var replay := Replay.new()
+			replay.name = "Replay"
+			replay.track = self
+			replay.clip = clip
+			add_child(replay)
+
+
 func make_room(slot: int) -> void:
 	_taken_over = null
 	_taken_kart = null
@@ -188,7 +229,7 @@ func place_share(dummy: Dummy) -> float:
 
 ## A kart left behind by someone else goes back to being homemade.
 func give_own_kart(dummy: Dummy) -> void:
-	if dummy.kart == null or not multiplayer.is_server() or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
+	if dummy.kart == null or not multiplayer.is_server() or rule == HouseRule.Kind.HUMVEES or _race.phase not in [Race.Phase.WAITING, Race.Phase.COUNTDOWN]:
 		return
 	var bought := Showroom.ridden(dummy.look)
 	if bought != Showroom.HOMEMADE:
@@ -320,6 +361,8 @@ func _go_on() -> void:
 		return
 	_has_gone_on = true
 	_race.starts_in = -1.0
+	if cup:
+		cup.count(_race)
 	if online:
 		online.open_vote()
 	else:
@@ -328,7 +371,7 @@ func _go_on() -> void:
 
 func _on_race_changed() -> void:
 	if _race.phase == Race.Phase.RESULTS and _race.starts_in < 0.0 and not _has_gone_on:
-		_race.start_in(SECONDS_BETWEEN_RACES)
+		_race.start_in(SECONDS_BETWEEN_RACES + (Replay.seconds(_recorder.best) if _recorder else 0.0))
 
 
 ## Adds the chosen number of robots, or as many as fit.
@@ -349,6 +392,8 @@ func _add_robot(slot: int) -> void:
 	dummy.paint = WorldSync.PAINTS[slot]
 	dummy.takes_items = true
 	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.random())
+	if cup and cup.look_of_robot(slot) >= 0:
+		dummy.look = cup.look_of_robot(slot)
 	dummy.position = spot(slot)
 	_add_brain(dummy)
 	add_child(dummy, true)
