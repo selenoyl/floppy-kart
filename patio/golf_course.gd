@@ -135,15 +135,38 @@ static func _lay_felt(hole: GolfHole, felt: Welder.Pile, solid: StaticBody3D) ->
 		if hole.humps or cuts:
 			cells = Vector2i((rect.size / hole.fine).ceil())
 		var first := felt.spots.size()
+		# Working out how steep it is takes long, so that comes from the squares
+		# next to it where it can.
+		var grid := PackedFloat32Array()
+		var step := rect.size / Vector2(cells)
+		if hole.humps:
+			for row in cells.y + 1:
+				for column in cells.x + 1:
+					grid.append(hole.height(rect.position + step * Vector2(column, row)))
+		var wide := cells.x + 1
 		for row in cells.y + 1:
 			for column in cells.x + 1:
 				var at := rect.position + rect.size * Vector2(column, row) / Vector2(cells)
+				var is_cut := false
 				for cut in cuts:
 					var out := (at - cut.origin).dot(cut.x)
 					if out > 0.0:
 						at -= cut.x * out
-				var up := hole.slope(at) if hole.humps else Vector2.ZERO
-				felt.spots.append(Vector3(at.x, hole.height(at) + FELT, at.y))
+						is_cut = true
+				var up := Vector2.ZERO
+				var high := 0.0
+				if hole.humps and is_cut:
+					up = hole.slope(at)
+					high = hole.height(at)
+				elif hole.humps:
+					var here := row * wide + column
+					high = grid[here]
+					var left := maxi(column - 1, 0)
+					var right := mini(column + 1, cells.x)
+					var before := maxi(row - 1, 0)
+					var after := mini(row + 1, cells.y)
+					up = Vector2((grid[here - column + right] - grid[here - column + left]) / (step.x * (right - left)), (grid[after * wide + column] - grid[before * wide + column]) / (step.y * (after - before)))
+				felt.spots.append(Vector3(at.x, high + FELT, at.y))
 				felt.normals.append(Vector3(-up.x, 1.0, -up.y).normalized())
 				felt.colors.append(hole.color)
 				felt.gloss.append(Vector2.ZERO)

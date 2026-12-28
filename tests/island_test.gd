@@ -625,12 +625,13 @@ func _rides(player: Node, game: Node) -> void:
 	var fewest := 5
 	for i in 60 * 13:
 		await physics_frame
-		# Bombs could blow it up, which is another test.
-		flak.dents = 0.0
+		# A bomb could blow it up, which is another test.
+		flak.can_blow_up = false
 		if raid._left > 0.0:
 			fewest = mini(fewest, _battle.flying_against(1).size())
 	_check("a sharp gunner gets one or more", fewest < 5, "%d left" % fewest)
-	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01)
+	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01, "%.2f m, %d dents, driver %s" % [flak.global_position.distance_to(at), flak.dents, flak.driver])
+	flak.can_blow_up = true
 	await _seconds(16.0)
 	_check("then goes back to the fight", gunner.kart != flak)
 

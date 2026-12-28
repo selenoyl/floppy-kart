@@ -138,7 +138,7 @@ const ALL := [
 	# Up the hill and down the stairs.
 	{
 		par = 3, color = Color(0.05, 0.2, 0.42), tee = Vector2(21.6, 43.4), cup = Vector2(21.6, 54.3), away = Vector2(0, 1),
-		rects = [[20.8, 42.4, 1.6, 13.0]], fine = 0.08,
+		rects = [[20.8, 42.4, 1.6, 13.0]], fine = 0.12,
 		walls = [[[20.8, 42.4], [22.4, 42.4], [22.4, 55.4], [20.8, 55.4], [20.8, 42.4]]],
 		blocks = [[[20.8, 50.0], [21.45, 50.0], [21.45, 50.3], [20.8, 50.3]]],
 		humps = [[Hump.RAMP, Vector2(21.6, 44.4), Vector2(0, 1), 2.1, 0.66], [Hump.RAMP, Vector2(21.6, 47.6), Vector2(0, 1), 0.4, -0.22], [Hump.RAMP, Vector2(21.6, 49.2), Vector2(0, 1), 0.4, -0.22], [Hump.RAMP, Vector2(21.6, 51.0), Vector2(0, 1), 0.4, -0.22]],

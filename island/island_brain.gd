@@ -453,13 +453,20 @@ func _man_gun(me: FlagMatch.Player, delta: float) -> bool:
 		var way := plane[0] - kart.barrel.global_position
 		if way.length() < best:
 			best = way.length()
-			gap = way + plane[1] * (way.length() / Weapon.SPEED[Weapon.Shot.FLAK]) * lerpf(0.6, 1.0, skill)
+			var seconds := way.length() / Weapon.SPEED[Weapon.Shot.FLAK]
+			# Where it will be, by the time the shot has got to where it will be.
+			var ahead: Vector3 = way + plane[1] * seconds
+			seconds = lerpf(seconds, ahead.length() / Weapon.SPEED[Weapon.Shot.FLAK], skill)
+			gap = way + plane[1] * seconds * lerpf(0.6, 1.0, skill)
 	if gap == Vector3.ZERO:
+		_seen_for = 0.0
 		_idle += delta
 		if _idle > LEAVES_GUN_AFTER and _foe == null:
 			_get_out()
 		return false
 	_idle = 0.0
+	# They get better at it as the raid goes on.
+	_seen_for += delta
 	_until_burst -= delta
 	if _until_burst < -1.6:
 		_pause()
