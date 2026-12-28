@@ -10,7 +10,7 @@ const GRID_ROW := 5.5
 const PARKING_GAP := 3.2
 ## Races start by themselves once everyone from the lobby has loaded, or after
 ## this long at the very most.
-const SECONDS_ALONE := 1.5
+const SECONDS_ALONE := 0.3
 const SECONDS_FOR_STRAGGLERS := 90.0
 ## Then everyone picks the next map.
 const SECONDS_BETWEEN_RACES := 15.0
@@ -267,7 +267,7 @@ func drive_itself(kart: Kart) -> Vector2:
 
 
 func press(dummy: Dummy, presses: int) -> void:
-	if _race.phase == Race.Phase.COUNTDOWN:
+	if _race.phase == Race.Phase.COUNTDOWN or _race.phase == Race.Phase.WAITING and starts_by_itself:
 		presses &= PlayerInput.NEXT_KART
 	elif _race.phase == Race.Phase.RACING:
 		presses &= ~PlayerInput.NEXT_KART

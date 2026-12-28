@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 43
+const VERSION := 44
 ## Of a meter, for places.
 const NEAR_STEPS := 75.0
 ## Anything longer gets cut in two on the way, and arrives late.
@@ -95,6 +95,7 @@ class DummyState:
 	## Which item is running, one bit each.
 	var item_flags: int
 	var is_jetting: bool
+	var is_crouching: bool
 	var is_loading: bool
 	var is_aiming: bool
 	var lost: int
@@ -333,8 +334,8 @@ func _take_steps(newest: int, moves: PackedVector2Array, drives: PackedVector2Ar
 			continue
 		step.move = moves[i].limit_length()
 		step.drive = drives[i].clampf(-1.0, 1.0)
-		step.held = buttons[i] & 15
-		step.presses = buttons[i] >> 4 & 0xfff
+		step.held = buttons[i] & 15 | buttons[i] >> 24 & 16
+		step.presses = buttons[i] >> 4 & 0xfff | (buttons[i] >> 24 & 15) << 12
 		step.pull = (buttons[i] >> 16 & 0xff) / 255.0
 		player.waiting.append(step)
 		player.newest_step = step.number
@@ -356,6 +357,7 @@ func _play_step(player: Player) -> void:
 	dummy.limp_held = step.held & PlayerInput.HOLD_LIMP
 	dummy.grab_held = step.held & PlayerInput.HOLD_GRAB
 	dummy.swing_held = step.held & PlayerInput.HOLD_SWING
+	dummy.crouch_held = step.held & PlayerInput.HOLD_CROUCH
 	dummy.pull = step.pull
 	if dummy.state == Dummy.State.DRIVING and dummy.spot == 0:
 		dummy.kart.steer = step.drive.x
@@ -389,6 +391,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u8(dummy.state | int(dummy.has_footing()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
 		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else _karts.find(dummy.aboard) if dummy.aboard else NONE)
+		out.put_u8(int(dummy.crouch_held))
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
 		out.put_u8(dummy.item | int(dummy.is_jetting) << 5 | int(dummy.is_loading) << 6 | int(dummy.is_aiming()) << 7)
@@ -407,7 +410,7 @@ func _pack_update() -> PackedByteArray:
 		_put_turn(out, kart.quaternion)
 		_put_small(out, kart.linear_velocity)
 		_put_small(out, kart.angular_velocity)
-		out.put_u8(level.stats_number(kart.stats) | kart.wheels_off << 4)
+		out.put_u8(level.stats_number(kart.stats) | kart.wheels_to_share() << 4)
 		out.put_8(roundi(kart.steer * 100.0))
 		out.put_8(roundi(kart.throttle * 100.0))
 		out.put_u8(kart.drift_side + 1 | kart.boost_level() << 2 | kart.boost_stack() << 4 | int(kart.trick > 0) << 7)
@@ -541,7 +544,7 @@ func _send_step() -> void:
 	for sent in _sent:
 		moves.append(sent.move)
 		drives.append(sent.drive)
-		buttons.append(sent.held | sent.presses << 4 | roundi(sent.pull * 255.0) << 16)
+		buttons.append(sent.held & 15 | (sent.held & 16) << 24 | (sent.presses & 0xfff) << 4 | (sent.presses >> 12 & 15) << 24 | roundi(sent.pull * 255.0) << 16)
 	_take_steps.rpc_id(1, _step, moves, drives, buttons, me.aim)
 
 
@@ -565,8 +568,7 @@ func _take_update(message: PackedByteArray) -> void:
 		var stats: KartStats = level.stats_from(update.karts[i].stats)
 		if _karts[i].stats != stats:
 			_karts[i].stats = stats
-		if _karts[i].wheels_off != update.karts[i].wheels_off:
-			_karts[i].wheels_off = update.karts[i].wheels_off
+		_karts[i].show_wheels(update.karts[i].wheels_off)
 	var mine: DummyState = update.dummies.get(multiplayer.get_unique_id())
 	if mine:
 		_compare_me(mine)
@@ -610,6 +612,7 @@ func _unpack_update(message: PackedByteArray) -> Update:
 		state.is_in_pieces = flags & 128
 		state.fists = from.get_u8()
 		state.kart = from.get_u8()
+		state.is_crouching = from.get_u8() & 1
 		state.hanging_on = from.get_u8()
 		var progress := from.get_u8()
 		state.pull_progress = (progress & 127) / 100.0
@@ -858,6 +861,7 @@ func _was_moved(from: Vector3, speed: Vector3, to: Vector3, seconds: float) -> b
 
 func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, gap: float) -> void:
 	_show_items_of(dummy, from)
+	dummy.crouch_held = from.is_crouching
 	dummy.is_holding = from.is_holding
 	dummy.is_carried = from.is_carried
 	dummy.fists.show_byte(from.fists)

@@ -7,6 +7,17 @@ extends Node
 const SECONDS_BETWEEN_PLANS := 0.7
 const SECONDS_BETWEEN_LOOKS := 0.25
 const SIGHT := 75.0
+## They only see what is in front of them, this far to each side in radians.
+const LOOKS_ASIDE := 1.15
+## Closer than this they hear people anywhere, and shots from this far.
+const HEARS_STEPS := 7.0
+const HEARS_SHOTS := 55.0
+## Seconds in plain sight until someone is noticed: close by, and at the end of
+## what they can see. Being down low makes it longer, and shooting shorter.
+const SPOTS_IN := Vector2(0.25, 1.8)
+const CROUCHED_IS_HARDER := 2.4
+## Out of sight, they are kept in mind for this long.
+const FORGETS_AFTER := 3.5
 ## Bushes hide people from robots that are further away than this.
 const SEES_THROUGH_LEAVES := 9.0
 const SHOOTS_FROM := Vector2(38.0, 60.0)
@@ -26,7 +37,11 @@ const SHOOTS_PLANES_AT := 130.0
 const TOO_CLOSE := 26.0
 ## Better out than in, with this much wrong with it.
 const JUMPS_AT := 0.7
-const LEAVES_GUN_AFTER := 5.0
+const LEAVES_GUN_AFTER := 14.0
+## An anti-air gun is of use against planes this close, and whoever leaves one
+## finds something else to do for so long.
+const GUN_SEES := 230.0
+const ENOUGH_OF_GUNS := 40.0
 ## Boats wait this long for whoever is on the way.
 const WAITS_FOR := 7.0
 const WAITS_FOR_PEOPLE := 14.0
@@ -40,6 +55,7 @@ const SKILLS: Array[float] = [0.0, 0.2, 0.3, 0.3, 0.5, 0.5, 0.7, 0.85, 1.0]
 const ERROR := [Vector2(0.12, 0.06), Vector2(0.05, 0.012)]
 const SETTLES_IN := [2.2, 0.8]
 const NOTICES_IN := [Vector2(0.5, 1.1), Vector2(0.1, 0.25)]
+const LOOKS_ABOUT := 0.9
 const BURST := Vector2(0.45, 1.0)
 const REST := Vector2(0.7, 1.7)
 const FAR_ENOUGH := 1.3
@@ -69,11 +85,18 @@ var _post := -1
 var _is_raiding := false
 ## How long it has been at a flag with nothing going on.
 var _guarded_for := 0.0
+## Seconds sat in something that is on fire.
+var _fire_for := 0.0
 var _until_rethink := 0.0
 var _until_plan := 0.0
 var _until_look := 0.0
 var _foe: Dummy
 var _seen_for := 0.0
+## How sure it is that each of the others is there. From 1 on, it is.
+var _spotted := {}
+## Where it last saw the one it was after, and how long ago.
+var _last_seen := Vector3.INF
+var _unseen_for := INF
 var _miss := Vector2.ZERO
 var _until_burst := 0.0
 var _until_special := randf_range(4.0, 9.0)
@@ -88,10 +111,14 @@ var _reverse := 0.0
 var _jams := 0
 var _road := PackedVector2Array()
 var _idle := 0.0
+var _no_guns_until := 0
 var _leg := Vector3.INF
 var _leg_left := 0.0
 var _is_bombing := false
 var _hunts := false
+## How bad its plane looked, and how much longer it rolls to shake someone off.
+var _dents := 0.0
+var _roll_left := 0.0
 var _wobbles := randf() * TAU
 var _clock := 0.0
 
@@ -135,6 +162,13 @@ func _physics_process(delta: float) -> void:
 			_walk(me, delta)
 			_shoot(delta)
 		Dummy.State.DRIVING:
+			if _dummy.kart.is_burning():
+				_fire_for += delta
+				if _fire_for > lerpf(3.0, 0.4, skill):
+					_get_out()
+					return
+			else:
+				_fire_for = 0.0
 			if _dummy.kart.stats.flies:
 				_pilot(me, delta)
 				return
@@ -153,6 +187,8 @@ func _set_out(me: FlagMatch.Player) -> void:
 	_goal = Vector3.INF
 	_way.clear()
 	_foe = null
+	_spotted.clear()
+	_last_seen = Vector3.INF
 	_ride = null
 	_jams = 0
 	_road.clear()
@@ -270,7 +306,10 @@ func _headed_for(kart: Kart) -> int:
 ## An anti-air gun close by with nobody at it, when there is something to shoot
 ## at. The hopeless ones never think of that.
 func _gun_to_man(me: FlagMatch.Player) -> Kart:
-	if me == null or skill < 0.25 or battle.flying_against(me.team).is_empty():
+	if me == null or skill < 0.25 or Time.get_ticks_msec() < _no_guns_until:
+		return null
+	var here := _dummy.global_position
+	if not battle.flying_against(me.team).any(func(plane: PackedVector3Array) -> bool: return plane[0].distance_to(here) < GUN_SEES * 0.85):
 		return null
 	var best := MANS_FROM
 	var found: Kart = null
@@ -304,12 +343,23 @@ func _pilot(me: FlagMatch.Player, delta: float) -> void:
 	plane.drift_held = false
 	if not plane.is_aloft:
 		_leg = Vector3.INF
+		_dents = plane.dents
 		_dummy.aim = (ahead.slide(Vector3.UP).normalized() + Vector3.UP * 0.2).normalized()
 		_slow = _slow + delta if plane.linear_velocity.length() < 2.0 else 0.0
 		if _slow > 4.0:
 			_slow = 0.0
 			_get_out()
 		return
+	if not plane.wheels_up and here.y > 9.0:
+		plane.toggle_wheels()
+	if plane.dents > _dents + 0.02:
+		_dents = plane.dents
+		if skill > 0.3 and here.y > 20.0:
+			_roll_left = randf_range(0.7, 1.6)
+			_side = -_side
+	_roll_left -= delta
+	if _roll_left > 0.0 and not _is_bombing:
+		plane.steer = _side
 	if plane.dents > JUMPS_AT and skill > 0.4 and here.y > 12.0:
 		_get_out()
 		return
@@ -397,7 +447,7 @@ func _chase(me: FlagMatch.Player, plane: Kart, delta: float) -> Vector3:
 func _man_gun(me: FlagMatch.Player, delta: float) -> bool:
 	_ride = null
 	var kart := _dummy.kart
-	var best := 230.0
+	var best := GUN_SEES
 	var gap := Vector3.ZERO
 	for plane in battle.flying_against(me.team):
 		var way := plane[0] - kart.barrel.global_position
@@ -596,6 +646,9 @@ func _get_out() -> void:
 	_jams = 0
 	_goal = Vector3.INF
 	_way.clear()
+	_idle = 0.0
+	if _dummy.kart and _dummy.kart.stats.is_fixed:
+		_no_guns_until = Time.get_ticks_msec() + int(ENOUGH_OF_GUNS * 1000.0)
 	_dummy.climb_out()
 
 #endregion
@@ -609,18 +662,62 @@ func _look_for_foes(me: FlagMatch.Player) -> void:
 		if there.team == me.team or there.back_in >= 0.0 or there.dummy == null or there.dummy.state == Dummy.State.LIMP:
 			continue
 		var gap := there.dummy.torso.global_position.distance_to(eye)
+		if not _spots(me, there, eye, gap):
+			continue
 		if there.health < 0.5:
 			gap *= lerpf(1.0, 0.7, skill)
 		if there.dummy == _foe:
 			gap *= 0.75
-		if gap < closest and _can_see(eye, there.dummy):
+		if gap < closest:
 			closest = gap
 			best = there.dummy
+	if best:
+		_last_seen = best.global_position
+		_unseen_for = 0.0
+	else:
+		_unseen_for += SECONDS_BETWEEN_LOOKS
 	if best != _foe:
 		_foe = best
 		_seen_for = 0.0
 		var notices: Vector2 = NOTICES_IN[0].lerp(NOTICES_IN[1], skill)
 		_until_burst = randf_range(notices.x, notices.y)
+
+
+## Takes a good look at one of the others. Returns whether it can see them and
+## knows it. That takes a moment, and longer the further away and the lower down
+## they are.
+func _spots(me: FlagMatch.Player, there: FlagMatch.Player, eye: Vector3, gap: float) -> bool:
+	var them := there.dummy
+	var knows: float = _spotted.get(them, 0.0)
+	var has_fired := Engine.get_physics_frames() - them.fired_in < 40
+	var is_low := them.is_crouching()
+	var sight := SIGHT * (0.65 if is_low and not has_fired else 1.0)
+	var way := them.torso.global_position - eye
+	var is_ahead := absf(angle_difference(atan2(-way.x, -way.z), _looks_at())) < LOOKS_ASIDE
+	var is_heard := gap < HEARS_STEPS and not is_low or has_fired and gap < HEARS_SHOTS
+	if me.hit_by == there and me.since_hurt < 1.0:
+		# Now it knows where they are.
+		is_heard = true
+		knows = maxf(knows, 0.7)
+	if gap > sight or not (is_ahead or is_heard or knows >= 1.0) or not _can_see(eye, them):
+		_spotted[them] = maxf(knows - SECONDS_BETWEEN_LOOKS / FORGETS_AFTER, 0.0)
+		return false
+	var seconds := lerpf(SPOTS_IN.x, SPOTS_IN.y, clampf(gap / SIGHT, 0.0, 1.0)) * lerpf(1.4, 0.6, skill)
+	if has_fired:
+		seconds *= 0.35
+	elif is_low:
+		seconds *= CROUCHED_IS_HARDER
+	elif them.velocity.length() < 1.0 and them.kart == null:
+		seconds *= 1.4
+	_spotted[them] = minf(knows + SECONDS_BETWEEN_LOOKS / seconds, 1.5)
+	return _spotted[them] >= 1.0
+
+
+## Which way its eyes point.
+func _looks_at() -> float:
+	if _dummy.follows_aim and _dummy.aim.length() > 0.1:
+		return atan2(-_dummy.aim.x, -_dummy.aim.z)
+	return _dummy.kart.global_rotation.y if _dummy.kart else _dummy.global_rotation.y
 
 
 func _can_see(eye: Vector3, them: Dummy) -> bool:
@@ -633,9 +730,7 @@ func _shoot(delta: float) -> void:
 	if (_foe == null or not is_instance_valid(_foe)) and not is_gunner:
 		battle.items.top_up(_dummy)
 	if _foe == null or not is_instance_valid(_foe) or not is_gunner and not Weapon.is_gun(_dummy.item):
-		if _dummy.state == Dummy.State.DRIVING:
-			_dummy.follows_aim = true
-			_dummy.aim = -_dummy.kart.global_basis.z
+		_look_about(delta)
 		return
 	_seen_for += delta
 	_until_burst -= delta
@@ -661,6 +756,32 @@ func _shoot(delta: float) -> void:
 	elif _until_burst < 0.0 and (_dummy.item != Item.Kind.BLUNDERBUSS or gap.length() < 8.0):
 		_pause()
 		battle.items.use(_dummy)
+
+
+## With nobody to shoot at. First at where the last one went, and then around,
+## especially when standing guard.
+func _look_about(delta: float) -> void:
+	_clock += delta
+	var is_driving := _dummy.state == Dummy.State.DRIVING
+	var is_idle := _dummy.move_input.length() < 0.1
+	if not is_driving and not is_idle and _unseen_for > FORGETS_AFTER:
+		return
+	_dummy.follows_aim = true
+	if _unseen_for < FORGETS_AFTER and _last_seen.is_finite() and not (is_driving and _dummy.spot == 0):
+		var way := (_last_seen - _dummy.global_position).slide(Vector3.UP)
+		if way.length() > 1.0:
+			_dummy.aim = way.normalized()
+			return
+	var body: Node3D = _dummy.kart if is_driving else _dummy
+	var ahead := -body.global_basis.z.slide(Vector3.UP).normalized()
+	if is_driving and _dummy.spot == 0:
+		_dummy.aim = ahead
+		return
+	if is_driving:
+		_dummy.aim = ahead.rotated(Vector3.UP, sin(_clock * 0.8 + _wobbles) * 1.4)
+	else:
+		# The body comes along, so this goes all the way round.
+		_dummy.aim = ahead.rotated(Vector3.UP, LOOKS_ABOUT * (1.0 if sin(_clock * 0.35 + _wobbles) > 0.0 else -1.0))
 
 
 ## A grenade, a rocket or dynamite now and then, when the distance is right.

@@ -39,6 +39,15 @@ func _initialize() -> void:
 		_lying("Tube" + name, 0.05, 1.5, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0, -1.1)), STEEL, barrel)
 		_lying("Tip" + name, 0.085, 0.24, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0, -1.9)), DARK, barrel)
 		_box("Drum" + name, Vector3(0.16, 0.3, 0.3), Transform3D(Basis.IDENTITY, Vector3(x, 0.25, -0.2)), GREEN, barrel)
+	# The two cranks that turn it.
+	for side: float in [-1.0, 1.0]:
+		var name := "L" if side < 0.0 else "R"
+		_box("Bracket" + name, Vector3(0.05, 0.07, 0.42), Transform3D(Basis.IDENTITY, Vector3(side * 0.43, 0.56, 0.3)), GREEN, turret)
+		_lying("Crank" + name, 0.03, 0.26, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(side * 0.31, 0.56, 0.5)), DARK, turret)
+		var grip := Marker3D.new()
+		grip.name = "Grip" + name
+		grip.position = Vector3(side * 0.24, 0.56, 0.5)
+		turret.add_child(grip)
 	var muzzle := Marker3D.new()
 	muzzle.name = "Muzzle"
 	muzzle.position = Vector3(0, 0, -2.05)

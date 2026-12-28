@@ -204,7 +204,6 @@ func hit(from: Vector3, to: Vector3, kind: Weapon.Shot, by: Dummy) -> Vector3:
 			battle.items.tell_hit(by)
 			if _strength[i] <= 0.0:
 				get_tree().call_group("feats", "credit", by, "planes_downed")
-				battle.game.tell(FlagMatch.News.PLANE_DOWN, there, null)
 				_shoot_down(i, _age)
 				if battle.sync:
 					for id: int in battle.sync.people():

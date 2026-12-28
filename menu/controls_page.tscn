@@ -162,7 +162,7 @@ text = "Crash Island: first person, or over the shoulder"
 [node name="CellEyes1" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-text = "C"
+text = "B"
 
 [node name="CellEyes2" type="Label" parent="List"]
 layout_mode = 2
@@ -177,12 +177,42 @@ text = "Crash Island: swap guns"
 [node name="CellSwap1" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-text = "Mouse wheel or X"
+text = "1, 2, 3, mouse wheel or X"
 
 [node name="CellSwap2" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "D-pad left"
+
+[node name="CellCrouch0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crouch"
+
+[node name="CellCrouch1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Hold C"
+
+[node name="CellCrouch2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Hold left stick click"
+
+[node name="CellSeat0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crash Island: swap seats"
+
+[node name="CellSeat1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "F"
+
+[node name="CellSeat2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "D-pad up"
 
 [node name="CellFly0" type="Label" parent="List"]
 layout_mode = 2
@@ -198,6 +228,36 @@ text = "Mouse, W / S"
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "Right stick, RT / LT"
+
+[node name="CellRoll0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crash Island: roll a plane"
+
+[node name="CellRoll1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "A / D"
+
+[node name="CellRoll2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Left stick"
+
+[node name="CellWheels0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crash Island: plane wheels up or down"
+
+[node name="CellWheels1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "G"
+
+[node name="CellWheels2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Left stick click"
 
 [node name="CellBomb0" type="Label" parent="List"]
 layout_mode = 2

@@ -101,10 +101,16 @@ func _initialize() -> void:
 	var turret: Node3D = jeep.get_node("Turret").duplicate()
 	jeep.free()
 	turret.position = GUN
+	# Nobody stands in the middle of this one, but behind it.
+	turret.get_node("Arm").free()
+	for part: Node3D in turret.get_children():
+		if part.name != "Ring":
+			part.position.z += 0.65
 	_add(turret)
+	var wheel := Transform3D(Basis(Vector3.RIGHT, 1.0), Vector3(0, LOW + 1.42, 0.5))
 	var steering := Node3D.new()
 	steering.name = "Steering"
-	steering.transform = Transform3D(Basis(Vector3.RIGHT, -0.7), Vector3(0, 0.36, 0.36))
+	steering.transform = wheel
 	_add(steering)
 	var rim := TorusMesh.new()
 	rim.inner_radius = 0.15
@@ -116,7 +122,7 @@ func _initialize() -> void:
 		var spoke := BoxMesh.new()
 		spoke.size = Vector3(0.34, 0.03, 0.04)
 		_mesh("Spoke%d" % i, spoke, Transform3D(Basis(Vector3.UP, i * PI / 2.0), Vector3(0, -0.004 * i, 0)), steel, steering)
-	_tube("Column", 0.035, 0.36, Transform3D(Basis(Vector3.RIGHT, -0.7), Vector3(0, 0.36, 0.36) - Basis(Vector3.RIGHT, -0.7).y * 0.17), steel)
+	_tube("Column", 0.035, 0.36, wheel.translated_local(Vector3.DOWN * 0.17), steel)
 	for child: Node3D in _boat.get_children():
 		child.position.y += UP
 	for child in _boat.find_children("*", "", true, false):

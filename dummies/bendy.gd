@@ -18,6 +18,9 @@ const FIRM_DAMPING := 0.75
 const CROUCH_STIFFNESS := 170.0
 const CROUCH_DAMPING := 4.5
 const MOST_CROUCH := 1.0
+## Staying down on purpose.
+const LOW := 1.12
+const DOWN_SECONDS := 0.16
 ## From the hip to the floor, for how far a crouch lowers the body.
 const LEG := 0.6
 
@@ -27,6 +30,8 @@ var crouch := 0.0
 var _angles := {}
 var _speeds := {}
 var _crouch_speed := 0.0
+## From 0 to 1, how far down it is on purpose.
+var _low := 0.0
 
 
 ## Jumps straight to a pose, without swinging.
@@ -75,7 +80,8 @@ func land(speed: float) -> void:
 	_crouch_speed += speed
 
 
-func run_crouch(delta: float) -> void:
+func run_crouch(delta: float, stays_low := false) -> void:
+	_low = move_toward(_low, 1.0 if stays_low else 0.0, delta / DOWN_SECONDS)
 	_crouch_speed += (-crouch * CROUCH_STIFFNESS - _crouch_speed * CROUCH_DAMPING * 2.0) * delta
 	crouch += _crouch_speed * delta
 	if crouch < 0.0 or crouch > MOST_CROUCH:
@@ -85,7 +91,8 @@ func run_crouch(delta: float) -> void:
 
 ## Folds the legs under the body. Returns how far that lowers it.
 func bend_knees(angles: Dictionary) -> float:
+	var bent := maxf(crouch, LOW * smoothstep(0.0, 1.0, _low))
 	for side: String in ["L", "R"]:
-		angles["Thigh" + side].x += crouch
-		angles["Shin" + side].x -= crouch * 2.0
-	return LEG * (1.0 - cos(crouch))
+		angles["Thigh" + side].x += bent
+		angles["Shin" + side].x -= bent * 2.0
+	return LEG * (1.0 - cos(bent))

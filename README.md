@@ -41,10 +41,14 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Talk to people nearby, online | Hold V | Hold LB |
 | Soccer: jump, when not steering. Again in the air to dodge | Space | A |
 | Soccer: watch the ball, or the road | C | Right stick click |
-| Crash Island: first person, or over the shoulder | C | Right stick click |
-| Crash Island: swap guns | Mouse wheel or X | D-pad left |
+| Crash Island: first person, or over the shoulder | B | Right stick click |
+| Crouch | Hold C | Hold left stick click |
+| Crash Island: swap guns | 1, 2, 3, mouse wheel or X | D-pad left |
+| Crash Island: swap seats | F | D-pad up |
 | Crash Island: use the radio in the bunker | E | Y |
 | Crash Island: fly a plane, faster or slower | Mouse, W / S | Right stick, RT / LT |
+| Crash Island: roll a plane | A / D | Left stick |
+| Crash Island: plane wheels up or down | G | Left stick click |
 | Crash Island: drop a bomb from a plane | Space | A |
 | Crash Island: jump out with a parachute | E | Y |
 

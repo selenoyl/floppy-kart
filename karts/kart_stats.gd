@@ -21,6 +21,8 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 ## Where passengers stand, from the middle of the kart. Where there is a gun on
 ## top, the first one mans it.
 @export var riders: Array[Vector3] = []
+## Stands this much higher than a kart, before it is made bigger.
+@export var legs := 0.0
 
 @export_group("Speed")
 ## Metres per second.

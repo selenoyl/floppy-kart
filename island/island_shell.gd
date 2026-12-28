@@ -39,6 +39,11 @@ const BOAT := preload("res://karts/stats/landing_boat.tres")
 
 ## What can't be walked through: the middle, half the size, and the turn.
 var blocked: Array = []
+## For tests: every piece as it was before they were welded together.
+static var keeps_records := false
+static var records: Array = []
+## See Dummy.ladders.
+var ladders: Array = []
 ## Rooms with one door: the middle, half the size, the turn, and a point on
 ## either side of the door.
 var rooms: Array = []
@@ -139,6 +144,8 @@ func _wood(color := WOOD, board := 8.0) -> ShaderMaterial:
 
 
 func _show(mesh: Mesh, place: Transform3D, paint: Material) -> MeshInstance3D:
+	if keeps_records:
+		records.append([mesh, place])
 	var shown := MeshInstance3D.new()
 	shown.mesh = mesh
 	shown.transform = place
@@ -174,6 +181,12 @@ func _tube(radius: float, length: float, place: Transform3D, paint: Material, to
 	mesh.radial_segments = sides
 	mesh.rings = 1
 	_show(mesh, place, paint)
+	if maxf(radius, top) >= 0.07 and maxf(radius, top) < 0.8 and length > 0.5:
+		# Poles and pipes. The big ones have shapes of their own.
+		var shape := CylinderShape3D.new()
+		shape.radius = maxf(radius, top)
+		shape.height = length
+		_solid(shape, place)
 
 
 func _block(at: Vector3, half: Vector2, yaw := 0.0) -> void:
@@ -313,7 +326,7 @@ func _build_bunker(at: Vector3, yaw: float) -> void:
 
 func _build_radio(here: Transform3D) -> void:
 	_box(Vector3(1.0, 0.8, 1.3), here.translated_local(Vector3.UP * 0.4), _wood())
-	_box(Vector3(0.5, 0.6, 0.9), here.translated_local(Vector3(0.05, 1.1, 0)), _paint(OLIVE), false)
+	_box(Vector3(0.5, 0.6, 0.9), here.translated_local(Vector3(0.05, 1.1, 0)), _paint(OLIVE))
 	_box(Vector3(0.04, 0.3, 0.42), here.translated_local(Vector3(-0.21, 1.14, -0.16)), _paint(Color(0.1, 0.11, 0.1)), false)
 	for i in 3:
 		_tube(0.045, 0.05, here * Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(-0.22, 1.0 + i * 0.14, 0.26)), _paint(BAG), -1.0, 8)
@@ -339,18 +352,23 @@ func _build_dock(here: Transform3D) -> void:
 		_tube(3.02, 0.7, _place(at + Vector3.UP * 3.6), red, -1.0, 20)
 		_tube(3.0, 0.7, _place(at + Vector3.UP * 5.15), white, 0.5, 20)
 		var shape := CylinderShape3D.new()
-		shape.radius = 3.1
-		shape.height = 5.4
-		_solid(shape, _place(at + Vector3.UP * 2.6))
+		shape.radius = 3.02
+		shape.height = 5.3
+		_solid(shape, _place(at + Vector3.UP * 2.15))
+		# The top is a flat cone, to walk on.
+		var points := PackedVector3Array()
+		for corner in 20:
+			var way := Vector3.BACK.rotated(Vector3.UP, TAU * corner / 20.0)
+			points.append(way * 3.0 + Vector3.UP * 4.8)
+			points.append(way * 0.5 + Vector3.UP * 5.5)
+		var roof := ConvexPolygonShape3D.new()
+		roof.points = points
+		_solid(roof, _place(at))
 		_block(at, Vector2.ONE * 3.2)
 		# A ladder on the side of the flag.
-		var side := _place(at, _yaw(here) - PI / 2.0)
-		for rail: float in [-0.28, 0.28]:
-			_box(Vector3(0.07, 4.9, 0.07), side.translated_local(Vector3(rail, 2.6, -3.14)), _paint(STEEL), false)
-		for step in 11:
-			_box(Vector3(0.6, 0.05, 0.05), side.translated_local(Vector3(0, 0.5 + step * 0.42, -3.14)), _paint(STEEL), false)
+		_build_ladder(_place(at, _yaw(here) + PI / 2.0).translated_local(Vector3(0, 0, 3.14)), 4.85, _paint(STEEL))
 	# The pipe from one to the next, and on to the pier.
-	_box(Vector3(0.22, 0.22, 17.0), _place(_near(here, -14.4, 0.0, 0.5), _yaw(here)), _paint(STEEL), false)
+	_box(Vector3(0.22, 0.22, 17.0), _place(_near(here, -14.4, 0.0, 0.5), _yaw(here)), _paint(STEEL))
 	_hut(_near(here, 12.0, 4.0), _yaw(here, PI / 2.0))
 	_build_pier(here, 5.0, -14.0)
 	_bags(_near(here, 7.5, -8.0), _yaw(here, 0.4), 4.2)
@@ -421,7 +439,7 @@ func _build_airstrip(here: Transform3D) -> void:
 	# At both ends of the runway, and past each other on the way.
 	for side: float in [-1.0, 1.0]:
 		var middle := IslandGround.spot(IslandGround.RUNWAY.x, IslandGround.RUNWAY.y)
-		parking.append([_place(IslandGround.on(middle.x + side * 47.0, middle.y + side * 3.2, 1.3), side * PI / 2.0), Level.MOTOR_POOL[4]])
+		parking.append([_place(IslandGround.on(middle.x + side * 47.0, middle.y + side * 3.2, 1.6), side * PI / 2.0), Level.MOTOR_POOL[4]])
 	_park(here, 23.0, 7.0, 0.0, Level.MOTOR_POOL[1], 1.2)
 	_park(here, -23.0, 7.0, 0.0, Level.MOTOR_POOL[0])
 	_flak(here, 0.0, 17.0)
@@ -449,6 +467,15 @@ func _hangar(at: Vector3, yaw: float) -> void:
 	_block(here * Vector3(0, 0, long / 2.0 - 0.3), Vector2(radius, 0.4), yaw)
 
 
+## Away from the wall is towards +z. See Dummy.ladders.
+func _build_ladder(here: Transform3D, high: float, paint: Material) -> void:
+	for rail: float in [-0.28, 0.28]:
+		_box(Vector3(0.07, high, 0.07), here.translated_local(Vector3(rail, high / 2.0, 0)), paint, false)
+	for step in floori((high - 0.3) / 0.42):
+		_box(Vector3(0.6, 0.05, 0.05), here.translated_local(Vector3(0, 0.4 + step * 0.42, 0)), paint, false)
+	ladders.append([here.origin, here.basis.z.normalized(), high + 0.12])
+
+
 ## Someone has to tell the planes when.
 func _build_tower(at: Vector3, yaw: float) -> void:
 	var here := _place(at, yaw)
@@ -466,7 +493,13 @@ func _build_tower(at: Vector3, yaw: float) -> void:
 	_box(Vector3(4.2, 0.24, 4.2), here.translated_local(Vector3(0, 6.2, 0)), _wood())
 	for turn in 4:
 		var edge := here * Transform3D(Basis(Vector3.UP, turn * PI / 2.0), Vector3.ZERO)
-		_box(Vector3(4.2 if turn % 2 else 3.9, 1.0, 0.14), edge.translated_local(Vector3(0, 6.8, 2.0)), _wood(BAMBOO))
+		if turn == 1:
+			# Where the ladder comes up.
+			for side: float in [-1.0, 1.0]:
+				_box(Vector3(1.5, 1.0, 0.14), edge.translated_local(Vector3(side * 1.35, 6.8, 2.0)), _wood(BAMBOO))
+			_build_ladder(edge.translated_local(Vector3(0, 0, 2.2)), 6.4, _wood(DARK_WOOD))
+		else:
+			_box(Vector3(4.2 if turn % 2 else 3.9, 1.0, 0.14), edge.translated_local(Vector3(0, 6.8, 2.0)), _wood(BAMBOO))
 		_box(Vector3(0.16, 2.0, 0.16), edge.translated_local(Vector3(1.95, 7.3, 1.95)), _wood(DARK_WOOD), false)
 	var roof := CylinderMesh.new()
 	roof.top_radius = 0.1
@@ -497,6 +530,7 @@ func _build_village(here: Transform3D) -> void:
 	var roof := PrismMesh.new()
 	roof.size = Vector3(1.9, 0.7, 2.7)
 	_show(roof, Transform3D(Basis(Vector3.UP, PI / 2.0), middle + Vector3.UP * 2.5), _paint(STRAW))
+	_solid(roof.create_convex_shape(), Transform3D(Basis(Vector3.UP, PI / 2.0), middle + Vector3.UP * 2.5))
 	_block(middle, Vector2.ONE * 1.4)
 	_weapon(Item.Kind.JETPACK, _near(here, -13.0, 7.0, 0.5), 45.0)
 	_crate(_near(here, -7.0, -5.5), _yaw(here, 0.3))
@@ -507,7 +541,7 @@ func _build_village(here: Transform3D) -> void:
 	_barrel(_near(here, -8.6, 1.6, 0.02))
 	_park(here, 0.0, -20.5, PI / 2.0, Level.MOTOR_POOL[0])
 	_park(here, 21.5, 1.0, 0.0, Level.MOTOR_POOL[1], 1.2)
-	_flak(here, -16.5, -8.0)
+	_flak(here, 18.0, 18.0)
 
 
 ## Came in a bit low.
@@ -521,8 +555,8 @@ func _build_crash(near: Transform3D) -> void:
 	_tube(1.25, 1.7, here * Transform3D(along, Vector3(0, 0, 4.35)), dark, 0.8, 16)
 	# Broken off behind the wings.
 	_tube(1.05, 4.4, here * Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, 0.12) * along, Vector3(-1.4, -0.1, -6.6)), skin, 0.55, 16)
-	_box(Vector3(0.18, 2.0, 1.5), here * Transform3D(Basis(Vector3.UP, 0.35), Vector3(-2.1, 1.1, -8.2)), dark, false)
-	_box(Vector3(4.2, 0.16, 1.2), here * Transform3D(Basis(Vector3.UP, 0.35), Vector3(-2.1, 0.25, -8.2)), dark, false)
+	_box(Vector3(0.18, 2.0, 1.5), here * Transform3D(Basis(Vector3.UP, 0.35), Vector3(-2.1, 1.1, -8.2)), dark)
+	_box(Vector3(4.2, 0.16, 1.2), here * Transform3D(Basis(Vector3.UP, 0.35), Vector3(-2.1, 0.25, -8.2)), dark)
 	_box(Vector3(6.4, 0.26, 2.2), here * Transform3D(Basis(Vector3.BACK, -0.08), Vector3(4.0, -0.2, 0.9)), skin)
 	_box(Vector3(3.0, 0.26, 2.2), here * Transform3D(Basis(Vector3.BACK, 0.1), Vector3(-2.4, -0.3, 0.9)), skin)
 	var lost := _near(near, -8.0, 7.5, 0.35)
@@ -537,7 +571,7 @@ func _build_crash(near: Transform3D) -> void:
 	_tube(0.3, 0.5, here * Transform3D(along, Vector3(0, 0, 5.3)), _paint(Color(0.9, 0.7, 0.15)), 0.1, 12)
 	for i in 3:
 		var turn := Basis(Vector3.BACK, i * TAU / 3.0 + 0.4)
-		_box(Vector3(0.24, 1.7, 0.08), here * Transform3D(turn, Vector3(0, 0, 5.3) + turn * Vector3(0, 0.9, 0)), _paint(Color(0.15, 0.15, 0.16)), false)
+		_box(Vector3(0.24, 1.7, 0.08), here * Transform3D(turn, Vector3(0, 0, 5.3) + turn * Vector3(0, 0.9, 0)), _paint(Color(0.15, 0.15, 0.16)))
 	for wing: float in [-1.0, 1.0]:
 		var star := _show(CylinderMesh.new(), here * Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(wing * 0.02, 0.1, -1.8)), _paint(Color(0.95, 0.94, 0.88)))
 		star.mesh.top_radius = 0.6

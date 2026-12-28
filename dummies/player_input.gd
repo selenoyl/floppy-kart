@@ -12,17 +12,22 @@ const NEXT_KART := 32
 const DROP := 64
 const SWAP := 128
 const SWAP_SEAT := 256
+## Only does something in a plane.
+const WHEELS := 512
+const PICKS: Array[int] = [1024, 2048, 4096]
 const ACTIONS := {
 	"jump": JUMP, "go_limp": FLOP, "interact": INTERACT, "use_item": USE,
-	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP, "swap_item": SWAP, "swap_seat": SWAP_SEAT,
+	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP, "swap_item": SWAP, "swap_seat": SWAP_SEAT, "plane_wheels": WHEELS,
+	"pick_1": PICKS[0], "pick_2": PICKS[1], "pick_3": PICKS[2],
 }
 ## Buttons that do something while held.
 const HOLD_LIMP := 1
 const HOLD_GRAB := 2
 const HOLD_DRIFT := 4
 const HOLD_SWING := 8
+const HOLD_CROUCH := 16
 
-const HELD := {"go_limp": HOLD_LIMP, "grab": HOLD_GRAB, "drift": HOLD_DRIFT, "use_item": HOLD_SWING}
+const HELD := {"go_limp": HOLD_LIMP, "grab": HOLD_GRAB, "drift": HOLD_DRIFT, "use_item": HOLD_SWING, "crouch": HOLD_CROUCH}
 ## A sudden change of speed of this much, in m/s, can be felt in the controller.
 const BUMP := 5.0
 
@@ -68,6 +73,7 @@ func _physics_process(delta: float) -> void:
 	_dummy.grab_held = held & HOLD_GRAB
 	_dummy.limp_held = held & HOLD_LIMP
 	_dummy.swing_held = held & HOLD_SWING
+	_dummy.crouch_held = held & HOLD_CROUCH
 	_dummy.pull = camera.pull
 	if _dummy.state == Dummy.State.DRIVING and _dummy.spot == 0:
 		_dummy.kart.steer = drive.x

@@ -10,7 +10,7 @@ const GO_SECONDS := 0.9
 const TOLD_SECONDS := 2.6
 const EDGE := 58.0
 ## Down there are the gun and its ammo.
-const CORNER := Vector2(196.0, 196.0)
+const CORNER := Vector2(196.0, 222.0)
 const BAR := Vector2(300.0, 20.0)
 
 var battle: IslandBattle
@@ -135,7 +135,7 @@ class TakingBar extends Control:
 			draw_string(SoccerText.LILITA, spot + Vector2(0, 46), "Contested", HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 20, Color(1.0, 0.8, 0.2))
 
 
-## Above the gun in the corner, and red edges when there isn't much left.
+## Below the gun in the corner, where it stays when no gun shows, and red edges when there isn't much left.
 class HealthBar extends Control:
 	var battle: IslandBattle
 	var _shown := 1.0
@@ -161,7 +161,7 @@ class HealthBar extends Control:
 			for i in 12:
 				var edge := 7.0 * i
 				draw_rect(Rect2(Vector2.ONE * edge, size - Vector2.ONE * edge * 2.0), Color(0.85, 0.08, 0.05, red * pow(1.0 - i / 12.0, 2.0)), false, 7.0)
-		var spot := Vector2(24.0, size.y - 24.0 - 140.0 - 24.0)
+		var spot := Vector2(24.0, size.y - 24.0 - 14.0)
 		draw_rect(Rect2(spot - Vector2.ONE * 3.0, Vector2(146.0, 18.0)), Color(0.07, 0.08, 0.11, 0.85))
 		draw_rect(Rect2(spot, Vector2(140.0 * clampf(_shown, 0.0, 1.0), 12.0)), Color(0.95, 0.2, 0.15).lerp(Color(0.45, 0.9, 0.35), smoothstep(0.25, 0.7, _shown)))
 
@@ -340,8 +340,6 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 			_add_news([[_name_of(by), by.team], ["wrecked", -1], [_name_of(victim), victim.team]], by == mine or victim == mine)
 		FlagMatch.News.FELL_APART:
 			_add_news([[_name_of(victim), victim.team], ["fell apart", -1]], victim == mine)
-		FlagMatch.News.LOST_AT_SEA:
-			_add_news([[_name_of(victim), victim.team], ["was lost at sea", -1]], victim == mine)
 		FlagMatch.News.TAKEN:
 			_tell("The %s took the %s" % [_team(battle.game.news_team), FlagMatch.POST_NAMES[battle.game.news_post]], battle.game.news_team)
 			if mine and battle.game.news_team == mine.team:
@@ -352,8 +350,6 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:
 			_tell("%s called in an air raid" % _name_of(by), by.team)
-		FlagMatch.News.PLANE_DOWN:
-			_tell("%s shot down a plane" % _name_of(by), by.team)
 
 
 func _team(which: int) -> String:
@@ -425,13 +421,13 @@ func _list_players() -> void:
 		grid.add_theme_constant_override("v_separation", 2)
 		box.add_child(grid)
 		var there := battle.game.players.filter(func(who: FlagMatch.Player) -> bool: return who.team == team)
-		there.sort_custom(func(a: FlagMatch.Player, b: FlagMatch.Player) -> bool: return [a.captures, a.hits, -a.losses] > [b.captures, b.hits, -b.losses])
+		there.sort_custom(func(a: FlagMatch.Player, b: FlagMatch.Player) -> bool: return [a.hits, a.captures, -a.losses] > [b.hits, b.captures, -b.losses])
 		var size := 23 if there.size() <= 6 else 18
-		for heading: String in [SoccerMatch.TEAMS[team], "Flags", "Hits", "Losses"]:
+		for heading: String in [SoccerMatch.TEAMS[team], "Kills", "Deaths", "Flags"]:
 			_cell(grid, heading, size, SoccerMatch.COLORS[team].lightened(0.35))
 		for who: FlagMatch.Player in there:
 			var color := Color(1.0, 0.82, 0.2) if who.dummy == battle.player else Color.WHITE
-			for text: String in [_name_of(who), str(who.captures), str(who.hits), str(who.losses)]:
+			for text: String in [_name_of(who), str(who.hits), str(who.losses), str(who.captures)]:
 				_cell(grid, text, size, color)
 
 

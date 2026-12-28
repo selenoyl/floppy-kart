@@ -28,6 +28,11 @@ const GRAY := Color(0.5, 0.55, 0.6)
 const PLANKS := Color(0.68, 0.55, 0.38)
 
 
+## Whose ship is closest.
+static func team_at(at: Vector3) -> int:
+	return 0 if at.distance_to(PLACES[0]) < at.distance_to(PLACES[1]) else 1
+
+
 static func place(team: int) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI / 2.0 if team else -PI / 2.0), PLACES[team])
 
@@ -105,7 +110,7 @@ static func build(shell: IslandShell, team: int) -> void:
 	for side: float in [-1.0, 1.0]:
 		for i in 7:
 			shell._box(Vector3(2.6, 0.03, 0.22), here.translated_local(Vector3(33.0 + i * 4.0, DECK + 0.015, side * PLANES_APART)), light, false)
-		shell.parking.append([here * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(27.0, DECK + 1.3, side * PLANES_APART)), Level.MOTOR_POOL[4]])
+		shell.parking.append([here * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(27.0, DECK + 1.6, side * PLANES_APART)), Level.MOTOR_POOL[4]])
 	# Anti-air guns at both ends of the bridge, behind steel.
 	for x: float in [18.6, -20.0]:
 		var at := here.translated_local(Vector3(x, DECK, 8.2))

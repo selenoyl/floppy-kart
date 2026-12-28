@@ -71,6 +71,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("levels")
+	Dummy.ladders = []
 	items = Items.new()
 	items.name = "Items"
 	add_child(items)
@@ -182,8 +183,11 @@ func _show_item() -> void:
 	elif player.is_wrapped and kind == Item.Kind.NONE:
 		kind = Item.Kind.WRAP
 	# At the gun of a humvee or a tank, that is the one that counts.
-	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player) and not Items.has_turret(player)
+	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player) and not player.has_gun_away()
 	_item_slot.modulate.a = 1.0 if kind == player.item else 0.55
+	if has_health:
+		# The bar goes under it.
+		_item_slot.position.y = _item_slot.get_parent_area_size().y - _item_slot.size.y - 48.0
 	_item_icon.texture = Item.ICONS[kind]
 	if kind != _last_shown:
 		_last_shown = kind
@@ -389,8 +393,13 @@ func press(dummy: Dummy, presses: int) -> void:
 		items.drop(dummy)
 	if presses & PlayerInput.SWAP:
 		items.swap(dummy)
+	for i in PlayerInput.PICKS.size():
+		if presses & PlayerInput.PICKS[i]:
+			items.pick(dummy, i)
 	if presses & PlayerInput.SWAP_SEAT:
 		dummy.swap_seat()
+	if presses & PlayerInput.WHEELS and dummy.state == Dummy.State.DRIVING and dummy.spot == 0:
+		dummy.kart.toggle_wheels()
 	if presses & PlayerInput.RESET and not (dummy.kart == null and items.reload(dummy)):
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats not in MOTOR_POOL:

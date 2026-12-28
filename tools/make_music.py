@@ -727,6 +727,92 @@ def one_small_stomp():
 TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp]
 
 
+def beach_dent():
+    """For Crash Island: a war march, dark first and then proud."""
+    dark = ["Dm", "Dm", "Bb", "C", "Dm", "Gm", "A7", "Dm"]
+    proud = ["F", "C", "Dm", "Bb", "F", "Gm", "C7", "F"]
+    storm = ["Gm", "Gm", "Dm", "Dm", "Bb", "C", "A7", "A7"]
+    chords = dark[:4] + dark + dark + proud + proud + storm + dark
+    tune = Tune(116, len(chords), 0.0, seed=1943)
+
+    def timpani(note, seconds):
+        t = _t(0.9)
+        f = hertz(note) * (1 + 0.05 * np.exp(-t * 30))
+        return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 5) + 0.35 * _hiss(0.9, 60, 500) * np.exp(-t * 26)
+
+    def strings(note, seconds):
+        t = _t(seconds + 0.1)
+        return sum(_harmonics(hertz(note) * (1 + d), t, [1 / n for n in range(1, 11)]) for d in (-0.004, 0.0, 0.005)) / 3 * _held(t, seconds, 0.03, 0.1)
+
+    for bar, name in enumerate(chords):
+        at = bar * 4
+        root, _ = chord(name)
+        low = near(root, 38)
+        part = 0 if bar < 4 else 1 if bar < 12 else 2 if bar < 20 else 3 if bar < 28 else 4 if bar < 36 else 5 if bar < 44 else 6
+        # The march itself: drum, da-da-dum.
+        for beat, long, loud in ((0, 0.7, 0.42), (1.5, 0.25, 0.22), (2, 0.7, 0.38), (3, 0.3, 0.24), (3.5, 0.3, 0.26)):
+            tune.play(brass, at + beat, low, long, loud, 0.15, 0.2)
+            tune.play(bass, at + beat, low, long, loud, 0.0, 0.05)
+        tune.play(timpani, at, low, 1, 0.5, -0.15, 0.3)
+        tune.play(timpani, at + 2, low + (7 if low < 36 else -5), 1, 0.38, -0.15, 0.3)
+        if bar % 4 == 3:
+            for i in range(4):
+                tune.play(timpani, at + 3 + i / 4, low, 0.25, 0.2 + 0.07 * i, -0.15, 0.3)
+        for i, loud in enumerate((0.3, 0, 0.12, 0.12, 0.32, 0, 0.16, 0, 0.28, 0.12, 0.12, 0.12, 0.34, 0, 0.2, 0.2)):
+            if loud:
+                tune.add(at + i / 4, snare(), loud * (0.7 if part == 0 else 1.0), 0.18)
+        if bar % 8 == 3 or bar % 4 == 3 and part > 2:
+            for i in range(12):
+                tune.add(at + 2 + i / 6, snare(), 0.07 + 0.02 * i, 0.18)
+        if part and (bar - 4) % 8 == 0:
+            tune.add(at, crash(), 0.26, 0.3)
+        # Strings saw away under it.
+        if part in (1, 2, 5, 6):
+            notes = voicing(name, 55)
+            for i in range(8):
+                tune.play(strings, at + i / 2, notes[(0, 2, 1, 2)[i % 4] % len(notes)], 0.4, 0.13, -0.35, 0.3)
+        else:
+            for note in voicing(name, 58):
+                tune.play(strings, at, note, 3.9, 0.12, -0.35, 0.4)
+        if part > 2:
+            for note in voicing(name, 62):
+                for beat in (1, 3):
+                    tune.play(brass, at + beat, note, 0.35, 0.1, -0.3, 0.3)
+
+    # (bar, beat, note, beats)
+    theme = [
+        (0, 0, 62, 1.5), (0, 1.5, 62, 0.5), (0, 2, 69, 2), (1, 0, 67, 0.75), (1, 0.75, 65, 0.25), (1, 1, 64, 1), (1, 2, 65, 1), (1, 3, 62, 1),
+        (2, 0, 70, 1.5), (2, 1.5, 69, 0.5), (2, 2, 67, 1), (2, 3, 65, 1), (3, 0, 67, 3), (3, 3, 64, 0.5), (3, 3.5, 67, 0.5),
+        (4, 0, 69, 1.5), (4, 1.5, 69, 0.5), (4, 2, 74, 2), (5, 0, 72, 0.75), (5, 0.75, 70, 0.25), (5, 1, 69, 1), (5, 2, 70, 1), (5, 3, 67, 1),
+        (6, 0, 69, 1), (6, 1, 73, 1), (6, 2, 76, 1.5), (6, 3.5, 73, 0.5), (7, 0, 74, 3),
+    ]
+    anthem = [
+        (0, 0, 72, 1.5), (0, 1.5, 69, 0.5), (0, 2, 65, 1), (0, 3, 69, 1), (1, 0, 67, 1.5), (1, 1.5, 69, 0.5), (1, 2, 67, 2),
+        (2, 0, 69, 1.5), (2, 1.5, 70, 0.5), (2, 2, 74, 2), (3, 0, 72, 1), (3, 1, 70, 1), (3, 2, 69, 1), (3, 3, 67, 1),
+        (4, 0, 72, 1.5), (4, 1.5, 72, 0.5), (4, 2, 77, 2), (5, 0, 76, 0.75), (5, 0.75, 74, 0.25), (5, 1, 72, 1), (5, 2, 70, 1), (5, 3, 74, 1),
+        (6, 0, 72, 1), (6, 1, 70, 1), (6, 2, 69, 1), (6, 3, 67, 1), (7, 0, 65, 3),
+    ]
+    alarm = [(bar, beat, (67, 67, 65, 65, 70, 72, 73, 76)[bar] + up, long) for bar in range(8) for beat, up, long in ((0, 0, 0.5), (0.5, 0, 0.25), (0.75, 0, 0.25), (1, 5 if bar < 6 else 4, 2.5))]
+
+    def lead(instrument, line, start, loud, side=0.0, echo=0.35, up=0):
+        for bar, beat, note, length in line:
+            tune.play(instrument, (start + bar) * 4 + beat, note + up, length, loud, side, echo)
+
+    lead(brass, theme, 4, 0.34, 0.1, up=-12)
+    lead(brass, theme, 12, 0.36, 0.1)
+    lead(brass, theme, 12, 0.2, 0.3, up=-12)
+    lead(brass, anthem, 20, 0.36, 0.1)
+    lead(strings, anthem, 20, 0.16, -0.2)
+    lead(brass, anthem, 28, 0.36, 0.1)
+    lead(flute, anthem, 28, 0.3, -0.2, up=12)
+    lead(brass, anthem, 28, 0.2, 0.3, up=-12)
+    lead(brass, alarm, 36, 0.32, 0.15)
+    lead(brass, theme, 44, 0.38, 0.1)
+    lead(flute, theme, 44, 0.26, -0.2, up=12)
+    lead(brass, theme, 44, 0.24, 0.3, up=-12)
+    tune.save("beach_dent", 1.9)
+
+
 def _make(name):
     globals()[name]()
 

@@ -79,10 +79,23 @@ const SECONDS: Array[float] = [0.7, 2.5, 1.6, 4.0, 1.1, 3.0, 2.3, 90.0, 1.5, 9.0
 const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
 const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998, 2.0, 2.0, 0.998, 2.0]
 ## Where people have health: what one hit takes off, of 1. A blunderbuss and
-## bangs take more from up close.
-const HURTS: Array[float] = [0.0, 0.08, 0.27, 0.0, 0.6, 0.0, 0.0, 0.0, 0.3, 0.0]
+## bangs take more from up close. The bullet is a rifle's.
+const HURTS: Array[float] = [0.0, 0.08, 0.14, 0.0, 0.6, 0.0, 0.0, 0.0, 0.45, 0.0]
+## Bullets of other guns: carried by the Heavy, and bolted onto something.
+const SPRAY_HURTS := 0.105
+const BIG_GUN_HURTS := 0.3
+## In the head: from a gun someone carries, and from a big one.
+const IN_THE_HEAD := 0.6
+const BIG_IN_THE_HEAD := 1.0
+## Small bullets lose some of it on the way, between these many metres.
+const FADES := Vector2(35.0, 110.0)
+const FADED := 0.65
 ## The same for a plane.
 const HURTS_PLANES: Array[float] = [0.0, 0.0, 0.035, 1.0, 0.22, 1.0, 0.0, 0.0, 0.12, 0.0]
+## The same for what drives, if it can blow up. Armor keeps most of it out.
+const HURTS_RIDES: Array[float] = [0.0, 0.0, 0.03, 0.0, 0.16, 0.0, 0.0, 0.0, 0.1, 0.0]
+const BIG_GUN_ON_RIDES := 0.06
+const BANG_ON_RIDES := 1.4
 ## Many little ones, that only sting.
 const SMALL: Array[Shot] = [Shot.BULLET, Shot.FLAK]
 

@@ -18,12 +18,10 @@ const HEALS := 0.28
 ## above the last.
 const LOSES_AT := Vector2(0.55, 0.28)
 const WHOLE_AT := 0.75
-## Something in the sea gets hungry after a while.
-const FIN_AFTER := 14.0
-const LOST_AFTER := 26.0
 const KART_DEPTH := -0.8
 const PLANE_BLAST := 1.3
 const PLANE_BACK_SECONDS := 15.0
+const RIDE_BACK_SECONDS := 20.0
 ## Out of sight, until then.
 const HANGAR := Vector3(0, -40.0, 0)
 const FLAK_REACH := 3.6
@@ -62,10 +60,8 @@ var _was_out := false
 var _planes: Array[Kart] = []
 var _gone := {}
 var _team_paints := {}
-## Host only: seconds until each can be hurt again, and spent swimming.
+## Host only: seconds until each can be hurt again.
 var _safe := {}
-var _swum := {}
-var _fins: SharkFins
 var _next_start := 0
 var _lamp_on := StandardMaterial3D.new()
 
@@ -90,12 +86,16 @@ func _enter_tree() -> void:
 		_karts.append(kart)
 		_homes.append(shell.parking[i][0])
 		_lonely.append(0.0)
+		# The driver has enough to do.
+		kart.keeps_hands_on_wheel = true
+		kart.can_blow_up = true
+		kart.wrecked.connect(_lose_ride.bind(i))
+		kart.needs_gunner = stats == Level.MOTOR_POOL[0]
 		if kart.stats.floats:
 			kart.davit = _homes[i].origin
 			kart.deck_spot = _homes[i] * Vector3(IslandShip.BOAT_OUT - IslandShip.HALF.y + 1.4, IslandShip.BOAT_DOWN, 0)
 		if kart.stats.flies:
 			_planes.append(kart)
-			kart.wrecked.connect(_lose_plane.bind(i))
 	game = FlagMatch.new(shell.posts)
 	game.name = "Match"
 	game.battle = self
@@ -110,14 +110,11 @@ func _ready() -> void:
 	for i in _karts.size():
 		_park(i)
 	super()
+	Dummy.ladders = shell.ladders
 	for post in game.posts:
 		add_child(TeamFlag.new(post))
 	var boats := _karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)
 	add_child(Davits.new(boats, Array(boats.map(func(boat: Kart) -> Transform3D: return _homes[_karts.find(boat)]), TYPE_TRANSFORM3D, "", null)))
-	_fins = SharkFins.new()
-	_fins.name = "Fins"
-	_fins.battle = self
-	add_child(_fins)
 	_get_used_to_water(player)
 	_lamp_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	shell.radio_lamp.material_override = _lamp_on
@@ -172,31 +169,38 @@ func flying_against(team: int) -> Array[PackedVector3Array]:
 	return found
 
 
-## Shot down, or into something. There will be another where it came from.
-func _lose_plane(which: int) -> void:
-	var plane := _karts[which]
-	var by := items.who_downed(plane)
-	if by and plane.driver:
+## Shot down, burnt out or driven into something. There will be another where it
+## came from.
+func _lose_ride(which: int) -> void:
+	var ride := _karts[which]
+	var by := items.who_downed(ride)
+	if by and ride.stats.flies and ride.driver:
 		get_tree().call_group("feats", "credit", by, "planes_downed")
-		game.tell(FlagMatch.News.PLANE_DOWN, game.player_of(by), null)
-	var aboard := plane.everyone()
-	items.explode(plane.global_position, by, PLANE_BLAST, Items.Event.KABOOM)
-	for pilot in aboard:
+	var aboard := ride.everyone()
+	_gone[which] = PLANE_BACK_SECONDS if ride.stats.flies else RIDE_BACK_SECONDS
+	items.explode(ride.global_position, by, PLANE_BLAST, Items.Event.KABOOM)
+	for passenger in aboard:
 		# Nobody walks away from that.
-		items._harm(by, pilot, 1.0)
-	_gone[which] = PLANE_BACK_SECONDS
+		items._harm(by, passenger, 1.0)
 
 
-## In the colors of whoever flies them.
+## In the colors of whoever flies them, or of the ship they stand on.
 func _paint_planes() -> void:
 	for plane in _planes:
 		var pilot := game.player_of(plane.driver) if plane.driver else null
+		var home := _homes[_karts.find(plane)].origin
 		if pilot:
-			if pilot.team not in _team_paints:
-				_team_paints[pilot.team] = StandardMaterial3D.new()
-				_team_paints[pilot.team].albedo_color = SoccerMatch.COLORS[pilot.team]
-				_team_paints[pilot.team].roughness = 0.6
-			plane.team_paint = _team_paints[pilot.team]
+			plane.team_paint = _paint_of(pilot.team)
+		elif plane.global_position.distance_to(home) < 4.0:
+			plane.team_paint = _paint_of(IslandShip.team_at(home)) if IslandShip.is_aboard(home) else null
+
+
+func _paint_of(team: int) -> StandardMaterial3D:
+	if team not in _team_paints:
+		_team_paints[team] = StandardMaterial3D.new()
+		_team_paints[team].albedo_color = SoccerMatch.COLORS[team]
+		_team_paints[team].roughness = 0.6
+	return _team_paints[team]
 
 
 func weld_cell() -> float:
@@ -323,25 +327,9 @@ func _run_losses(delta: float) -> void:
 			# Only boats float.
 			dummy.go_limp(Vector3.UP * 5.0)
 			items.happen(Items.Event.POP, Vector3(dummy.global_position.x, 0.2, dummy.global_position.z))
-		var is_eaten := _swim(dummy, delta)
-		if is_eaten:
-			items.happen(Items.Event.POP, Vector3(dummy.torso.global_position.x, 0.2, dummy.torso.global_position.z))
-			dummy.go_limp(Vector3.UP * 6.0)
-			dummy.come_apart()
 		if dummy.is_in_pieces:
-			there.back_in = BACK_SECONDS if game.note_loss(dummy, is_eaten) else FlagMatch.GONE
+			there.back_in = BACK_SECONDS if game.note_loss(dummy) else FlagMatch.GONE
 			there.is_ready = false
-
-
-## Returns whether that was enough of it.
-func _swim(dummy: Dummy, delta: float) -> bool:
-	var is_in := dummy.kart == null and (dummy.torso.global_position.y < 0.5 and dummy.state == Dummy.State.LIMP or dummy.is_afloat()) and IslandGround.height(dummy.torso.global_position.x, dummy.torso.global_position.z) < -1.2
-	_swum[dummy] = _swum.get(dummy, 0.0) + delta if is_in else maxf(_swum.get(dummy, 0.0) - delta * 4.0, 0.0)
-	return _swum[dummy] > LOST_AFTER
-
-
-func swum(dummy: Dummy) -> float:
-	return _swum.get(dummy, 0.0)
 
 
 func is_robot(there: FlagMatch.Player) -> bool:
@@ -371,7 +359,6 @@ func _bring_back(there: FlagMatch.Player) -> void:
 	there.dummy.place_at(at, _facing(there.team, there.wants, at))
 	items.stock(there.dummy, FlagMatch.ROLES[there.role])
 	_safe[there.dummy] = SAFE_SECONDS
-	_swum[there.dummy] = 0.0
 	game.tell_soon()
 
 

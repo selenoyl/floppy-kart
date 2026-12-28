@@ -157,7 +157,7 @@ func way_of_aim() -> Vector3:
 ## Whether shots go to the middle of the screen.
 func is_armed() -> bool:
 	if target.kart:
-		return target.state == Dummy.State.DRIVING and _can_look_about()
+		return target.state == Dummy.State.DRIVING and _can_look_about() and (target.kart.gunner() == target or not target.has_gun_away())
 	return target.state == Dummy.State.ON_FOOT and Weapon.is_gun(target.item)
 
 
@@ -183,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("watch_ball") and watched:
 		keeps_watching = not keeps_watching
-	elif event.is_action_pressed("watch_ball") and _has_eyes():
+	elif event.is_action_pressed("change_view") and _has_eyes():
 		uses_eyes = not uses_eyes
 
 
@@ -334,12 +334,10 @@ func _follow(delta: float) -> void:
 
 
 ## The mouse turns the view and the plane follows, so the view is not tied to it.
-## Steering turns the view as well, and on the ground it stays behind.
+## On the ground it stays behind.
 func _look_after_plane(delta: float) -> void:
 	var plane := target.kart
-	if plane.is_aloft:
-		yaw = wrapf(yaw + plane.steer * Kart.FLY_TURN * delta, -PI, PI)
-	else:
+	if not plane.is_aloft:
 		var ahead := -plane.get_global_transform_interpolated().basis.z
 		yaw = lerp_angle(yaw, atan2(-ahead.x, -ahead.z), 1.0 - exp(-4.0 * delta))
 		_pitch = lerpf(_pitch, TAKES_OFF_LOOKING_UP, 1.0 - exp(-3.0 * delta))

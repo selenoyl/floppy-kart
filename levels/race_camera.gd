@@ -68,9 +68,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if WarmUp.is_looking:
+		return
 	var wanted := _wanted_mode()
 	if wanted != mode:
 		_change_to(wanted)
+	elif mode == Mode.TOUR and not current:
+		make_current()
 	_shot_time += delta
 	match mode:
 		Mode.OFF:
@@ -93,7 +97,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _wanted_mode() -> Mode:
 	if owner.is_show:
 		return Mode.WINNERS if race.phase == Race.Phase.RESULTS else Mode.SPECTATE
-	if race.is_touring():
+	# Already before the flight sets off, so that it is the first thing anyone sees.
+	if race.is_touring() or race.phase == Race.Phase.WAITING and owner.starts_by_itself and race.tour_seconds > 0.0:
 		return Mode.TOUR
 	var mine := race.racer_for(player)
 	if mine and race.phase == Race.Phase.RACING and mine.finished_at >= 0.0:
@@ -136,7 +141,7 @@ func _go_back_to_player(delta: float) -> void:
 #region Before the race
 
 func _fly() -> void:
-	var share := race.tour_share()
+	var share := race.tour_share() if race.phase == Race.Phase.COUNTDOWN else 0.0
 	var flying := share / (1.0 - GRID_SHARE) * flights.size()
 	if flying < flights.size():
 		var flight: Dictionary = flights[int(flying)]

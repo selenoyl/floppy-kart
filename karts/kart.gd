@@ -30,11 +30,18 @@ const STEEPEST := 1.1
 const MOST_BANK := 1.05
 ## Planes turn back out here, and don't get any higher.
 const SKY_ENDS := 385.0
-const CEILING := 85.0
+const CEILING := 190.0
+## A plane rolls over in 2 PI of these.
+const ROLL_SPEED := 5.2
+## Of its speed, with its wheels in the wind.
+const WHEELS_DOWN := 0.85
 ## How far the guns in the wings can point off to the side.
 const WING_GUNS_TURN := 0.13
-## Losing this much speed at once up there is the end of it.
-const PLANE_CRASH := 8.0
+## Losing this much speed at once is the end of a plane. A gentle landing on its
+## wheels is not, and one on its belly has to be gentler still.
+const PLANE_CRASH := 9.0
+const BELLY_CRASH := 5.0
+const TIPPED_CRASH := 2.5
 const GEAR_SECONDS := 0.8
 const GEAR_LIFT := 0.6
 ## Between the ground and the body of a kart, more or less.
@@ -44,6 +51,10 @@ const STILL := 0.06
 const RESTS_AFTER := 1.0
 const MAX_WHEEL_ANGLE := 0.5
 const MAX_STEERING_ANGLE := 1.3
+## Hands go along with this much of that, from a bit above the middle.
+const HANDS_TURN := 0.55
+const HANDS_UP := 0.25
+const HANDLE_ENDS := 0.04
 const SIDE_GRIP_RESPONSE := 12.0
 const MIN_DRIFT_SPEED := 7.0
 const DRIFT_ANGLE_RESPONSE := 4.0
@@ -201,6 +212,15 @@ var wheels := Wheels.ORDINARY
 var wheel_radius := Wheels.ORDINARY_RADIUS
 ## 0 is good as new. At 1 a wheel comes off. Below 0 is tougher than new.
 var dents := 0.0
+## In a war it doesn't lose wheels, but smokes, then burns, and then blows up.
+var can_blow_up := false
+## Seconds until the bang, or -1 while there's no fire.
+var _burning := -1.0
+var _flames: CPUParticles3D
+const BURN_SECONDS := 4.0
+## Bumping into things does less than being shot at.
+const CRASH_SHARE := 0.22
+const BURNING := 4
 ## Which road this races on, if any.
 var road: TrackRoad
 ## 0 when not drifting, 1 when drifting left, -1 when drifting right.
@@ -237,9 +257,14 @@ var can_leap := false
 var sturdiness := 1.0
 ## Up in the air, on its wings.
 var is_aloft := false
+## The driver leaves the gun on top alone, as there is a place for someone else.
+var needs_gunner := false
+## Whoever is at the wheel puts their own gun away.
+var keeps_hands_on_wheel := false
 var _is_wrecking := false
 var _propeller: Node3D
-## Goes up into the wings once it flies.
+## A plane's, which go up into the wings.
+var wheels_up := false
 var _gear: Node3D
 var _smoke: CPUParticles3D
 ## How bad things are for a plane, from 0 to 3.
@@ -269,6 +294,10 @@ var _body: Node3D
 ## What the driver holds on to, which turns with the front wheels.
 var _steering: Node3D
 var _steering_at_rest := Basis.IDENTITY
+## Where hands go, left and right: on the wheel or the stick, or on the gun.
+var _rim := 0.0
+var _grips: Array[Node3D] = []
+var _handles := AABB()
 var _steered := 0.0
 var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
@@ -321,6 +350,7 @@ func place_at(point: Vector3, yaw: float) -> void:
 	stop_boosting()
 	_time_tipped = 0.0
 	is_aloft = false
+	wheels_up = false
 	_last_velocity = Vector3.ZERO
 	up = Vector3.UP
 	_sticky_left = 0.0
@@ -359,6 +389,13 @@ func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 ## Knocks some of the kart's health off. Only the host's opinion counts.
 func dent(amount: float) -> void:
 	if obeys_host or is_puppet:
+		return
+	if can_blow_up:
+		if _burning >= 0.0 or _is_wrecking:
+			return
+		dents = minf(dents + amount, 1.0)
+		if dents == 1.0:
+			_burning = BURN_SECONDS
 		return
 	dents += amount * frailty * (1.0 - Upgrades.TOUGHNESS * _upgrade(Upgrades.Kind.BUMPER))
 	if dents >= 1.0:
@@ -410,15 +447,56 @@ func wreck() -> void:
 	if obeys_host or is_puppet or _is_wrecking:
 		return
 	_is_wrecking = true
+	_burning = -1.0
 	wrecked.emit()
 	for aboard in everyone():
 		aboard.go_limp(linear_velocity * 0.4 + Vector3.UP * 9.0)
 	_is_wrecking = false
 
 
+## Up into the wings, or back out for landing. Not while it stands on them.
+func toggle_wheels() -> void:
+	if stats.flies and (wheels_up or wheels_on_ground == 0):
+		wheels_up = not wheels_up
+
+
+## What the other PCs should know about its wheels, in 4 bits.
+func wheels_to_share() -> int:
+	return int(wheels_up) if stats.flies else damage() if can_blow_up else wheels_off
+
+
+func show_wheels(bits: int) -> void:
+	if stats.flies:
+		wheels_up = bits & 1
+	elif can_blow_up:
+		damage_shown = bits
+	elif wheels_off != bits:
+		wheels_off = bits
+
+
 func fix() -> void:
 	dents = 0.0
+	_burning = -1.0
 	wheels_off = 0
+
+
+## 0 is as new, 2 and 3 smoke, and from 4 on it is time to get out.
+func damage() -> int:
+	if obeys_host or is_puppet:
+		return damage_shown
+	return BURNING if _burning >= 0.0 else clampi(int(dents * 4.0), 0, 3)
+
+
+func is_burning() -> bool:
+	return can_blow_up and damage() == BURNING
+
+
+func _burn(delta: float) -> void:
+	_show_damage(damage())
+	if _burning >= 0.0 and not (obeys_host or is_puppet):
+		_burning -= delta
+		if _burning < 0.0:
+			wreck()
 
 
 func wheels_lost() -> int:
@@ -466,7 +544,45 @@ func place_for(who: Dummy) -> int:
 
 ## Whoever has the gun on top: the first passenger, or else the driver.
 func gunner() -> Dummy:
-	return null if barrel == null else riders[0] if riders and riders[0] or stats.gun_needs_gunner else driver
+	return null if barrel == null else riders[0] if riders and riders[0] or stats.gun_needs_gunner or needs_gunner else driver
+
+
+## How big the wheel is, and where the gun on top is held.
+func _measure_grips() -> void:
+	_rim = 0.0
+	_handles = AABB()
+	_grips.assign(_body.find_children("Grip?", "Marker3D"))
+	var rim: MeshInstance3D = _body.get_node_or_null("Steering/Rim")
+	if rim:
+		var half := rim.get_aabb().size / 2.0
+		_rim = maxf(half.x, half.z) - half[half.min_axis_index()]
+	var handles: MeshInstance3D = _body.get_node_or_null("Turret/Barrel/Handles")
+	if handles:
+		_handles = handles.transform * handles.get_aabb()
+
+
+## The places for the hands of whoever sits there, left and right. None for
+## passengers.
+func hands_of(who: Dummy) -> Array[Vector3]:
+	if who == gunner() and _grips.size() == 2:
+		return [_grips[0].global_position, _grips[1].global_position]
+	if who == gunner() and who != driver:
+		if not _handles.has_volume():
+			return []
+		var middle := _handles.get_center()
+		var wide := _handles.size.x / 2.0 - HANDLE_ENDS
+		return [barrel.global_transform * Vector3(-wide, middle.y, middle.z), barrel.global_transform * Vector3(wide, middle.y, middle.z)]
+	if who != driver:
+		return []
+	if _rim == 0.0:
+		# A stick, with one hand above the other.
+		if not _steering.visible:
+			return []
+		return [_steering.global_transform * Vector3(-0.03, -0.02, 0.02), _steering.global_transform * Vector3(0.03, 0.05, 0.02)]
+	# The hands slide along the rim, or they'd end up crossed.
+	var column := _steering.get_parent_node_3d().global_transform * Transform3D(_steering_at_rest, _steering.position)
+	var turned := _steered * MAX_STEERING_ANGLE * HANDS_TURN
+	return [column * (Vector3(-_rim, 0, 0).rotated(Vector3.UP, turned - HANDS_UP)), column * (Vector3(_rim, 0, 0).rotated(Vector3.UP, turned + HANDS_UP))]
 
 
 ## Whether anyone sits or stands in it.
@@ -526,7 +642,7 @@ func wish_for_trick() -> void:
 func boost_level() -> int:
 	if stats.flies:
 		# Nothing to charge up there, so this tells how bad things are.
-		return damage_shown if obeys_host or is_puppet else clampi(int(dents * 4.0), 0, 3)
+		return damage()
 	var level := 0
 	for seconds in BOOST_CHARGE_TIMES:
 		if _drift_time >= seconds:
@@ -548,6 +664,7 @@ func _apply_stats() -> void:
 		for shape in _body_shapes:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
+	_measure_grips()
 	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear", "Ramp"])
 	add_child(_body)
 	_paint_team()
@@ -576,7 +693,7 @@ func _apply_stats() -> void:
 
 func _paint_team() -> void:
 	var parts: Node = _body.get_node_or_null("Team") if _body else null
-	if parts and team_paint:
+	if parts:
 		for part: MeshInstance3D in parts.find_children("*", "MeshInstance3D", true, false):
 			part.material_override = team_paint
 
@@ -584,7 +701,7 @@ func _paint_team() -> void:
 ## Moves the wheels apart and makes them bigger. The shapes are shared by all
 ## karts, so bigger ones get their own.
 func _grow(new_size: float) -> void:
-	if is_equal_approx(new_size, size) and wheels == Wheels.ORDINARY and _shapes.is_empty():
+	if is_equal_approx(new_size, size) and wheels == Wheels.ORDINARY and _shapes.is_empty() and stats.legs == 0.0:
 		return
 	size = new_size
 	if _chassis.is_empty():
@@ -610,7 +727,7 @@ func _grow(new_size: float) -> void:
 			_shapes[thing] = thing.position
 		thing.position = _shapes[thing] * size
 		if thing is RayCast3D:
-			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + wheel_radius) * size
+			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + wheel_radius + stats.legs) * size
 			thing.get_node("Visual").scale = Vector3.ONE * size
 		elif thing.name.begins_with("Wheel"):
 			var tire := CylinderShape3D.new()
@@ -663,13 +780,15 @@ func _physics_process(delta: float) -> void:
 	_scrape_left -= delta
 	_show_scraping()
 	_turn_turret(delta)
+	if can_blow_up:
+		_burn(delta)
 	if stats.is_fixed:
 		return
 	var wanted := Wheels.on(driver.look) if driver and stats.size == 1.0 and not stats.has_treads else wheels
 	if wanted != wheels:
 		_change_wheels(wanted)
 	if _gear:
-		_gear_up = move_toward(_gear_up, 1.0 if is_aloft else 0.0, delta / GEAR_SECONDS)
+		_gear_up = move_toward(_gear_up, 1.0 if wheels_up else 0.0, delta / GEAR_SECONDS)
 		_gear.position.y = GEAR_LIFT * _gear_up
 		_gear.visible = _gear_up < 1.0
 	if _propeller and driver:
@@ -744,10 +863,16 @@ func _fly(delta: float) -> void:
 	if wheels_on_ground > 0:
 		if driver and throttle > 0.0 and lift > 0.9:
 			apply_central_force(Vector3.UP * mass * 7.0)
+		elif throttle <= 0.0:
+			# Down for good, and not back up at the first bump.
+			apply_central_force(get_gravity() * mass * lift * 0.7)
 		return
+	var is_on_belly := wheels_up and throttle <= 0.0 and _wheels.any(func(wheel: RayCast3D) -> bool: return wheel.is_colliding())
+	if is_on_belly:
+		apply_central_force(-linear_velocity.slide(Vector3.UP) * 0.9 * mass)
 	if not is_aloft:
 		return
-	var wanted := stats.top_speed * (1.0 if throttle > 0.05 else LEAST_POWER if throttle < -0.05 else LEVEL_POWER) if driver else 0.0
+	var wanted := stats.top_speed * (1.0 if throttle > 0.05 else LEAST_POWER if throttle < -0.05 else LEVEL_POWER) * (1.0 if wheels_up else WHEELS_DOWN) if driver and not is_on_belly else 0.0
 	wanted -= ahead.y * CLIMB_COST
 	apply_central_force(ahead * (move_toward(speed, wanted, (THRUST if wanted > speed else THRUST * 0.5) * delta) - speed) / delta * mass)
 	apply_central_force(-(linear_velocity - ahead * speed) * 3.6 * lift * mass)
@@ -760,8 +885,11 @@ func _fly(delta: float) -> void:
 	var turned := global_basis.orthonormalized().get_euler()
 	var aside := angle_difference(turned.y, atan2(-aim.x, -aim.z))
 	var climb := clampf((clampf(asin(clampf(aim.y, -1.0, 1.0)), -STEEPEST, STEEPEST) - turned.x) * 2.8, -FLY_PITCH, FLY_PITCH) - (1.0 - lift) * 0.9
-	var bank := clampf((clampf(aside * 1.7, -MOST_BANK, MOST_BANK) - turned.z) * 4.0, -3.2, 3.2)
-	var spin := Vector3.UP * clampf(aside * 2.6, -FLY_TURN, FLY_TURN) + global_basis.x.slide(Vector3.UP).normalized() * climb + global_basis.z * bank
+	var bank := clampf(angle_difference(turned.z, clampf(aside * 1.7, -MOST_BANK, MOST_BANK)) * 4.0, -3.2, 3.2)
+	if driver and absf(steer) > 0.2:
+		# Round and round, for as long as the button is held.
+		bank = steer * ROLL_SPEED
+	var spin := Vector3.UP * clampf(aside * 2.6, -FLY_TURN, FLY_TURN) + ahead.cross(Vector3.UP).normalized() * climb + global_basis.z * bank
 	angular_velocity = angular_velocity.lerp(spin, 1.0 - exp(-6.0 * delta))
 
 
@@ -816,10 +944,12 @@ func _check_for_crash(delta: float) -> void:
 		if _until_wheel <= 0.0:
 			fix()
 	var lost := _last_velocity - linear_velocity
-	if stats.flies and is_aloft and lost.length() > PLANE_CRASH:
-		_last_velocity = linear_velocity
-		wreck()
-		return
+	if stats.flies and (driver or is_aloft or _last_velocity.length() > LIFT_SPEED * 0.5):
+		var most := TIPPED_CRASH if global_basis.y.y < 0.3 else BELLY_CRASH if wheels_up else PLANE_CRASH
+		if lost.length() > most:
+			_last_velocity = linear_velocity
+			wreck()
+			return
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := lost.slide(up).length()
 	# So is brushing anything while hanging upside down.
@@ -832,7 +962,7 @@ func _check_for_crash(delta: float) -> void:
 			aboard.kart_crashed(_last_velocity)
 	if driver and hit > DENT_SPEED_LOST and _until_dent <= 0.0:
 		_until_dent = SECONDS_BETWEEN_DENTS
-		dent(clampf(hit / FULL_DENT_SPEED, 0.15, 0.55))
+		dent(clampf(hit / FULL_DENT_SPEED, 0.15, 0.55) * (CRASH_SHARE if can_blow_up else 1.0))
 	_last_velocity = linear_velocity
 
 
@@ -846,13 +976,13 @@ func _push_springs() -> Vector3:
 	for i in _wheels.size():
 		var wheel := _wheels[i]
 		wheel.force_raycast_update()
-		if not wheel.is_colliding():
+		if wheels_up or not wheel.is_colliding():
 			continue
 		wheels_on_ground += 1
 		var normal := wheel.get_collision_normal()
 		normal_sum += normal
 		var length := wheel.global_position.distance_to(wheel.get_collision_point())
-		var squash := (SPRING_LENGTH + wheel_radius - (SAG if wheels_off >> i & 1 else 0.0)) * size - length
+		var squash := (SPRING_LENGTH + wheel_radius + stats.legs - (SAG if wheels_off >> i & 1 else 0.0)) * size - length
 		var offset := wheel.global_position - global_position
 		var point_velocity := linear_velocity + angular_velocity.cross(offset)
 		var push := squash * stiffness - point_velocity.dot(normal) * damping
@@ -988,6 +1118,8 @@ func show_effects(drifting: bool, stack: int, level: int) -> void:
 func _show_damage(level: int) -> void:
 	damage_shown = level
 	if _smoke == null:
+		if level < 2:
+			return
 		_smoke = CPUParticles3D.new()
 		_smoke.amount = 30
 		_smoke.lifetime = 1.1
@@ -999,9 +1131,48 @@ func _show_damage(level: int) -> void:
 		_smoke.position = Vector3(0, 0.5, -1.9)
 		_smoke.emitting = false
 		add_child(_smoke)
-	_smoke.emitting = level > 1 and is_aloft
+	_smoke.emitting = level > 1 and (is_aloft or can_blow_up)
+	if can_blow_up and not stats.flies:
+		_smoke.position = Vector3(0, 0.75, -half_size().y * 0.55)
+		if level == BURNING:
+			_smoke.position += Vector3(0, 0.9, 0.3)
+		_smoke.gravity = Vector3.UP * 3.5
+		_smoke.color = Color(0.75, 0.75, 0.75) if level < 3 else Color(0.24, 0.23, 0.22)
+	if level == BURNING and _flames == null:
+		_flames = _smoke.duplicate()
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.vertex_color_use_as_albedo = true
+		_flames.material_override = glow
+		_flames.emitting = true
+		_flames.amount = 36
+		_flames.lifetime = 0.5
+		_flames.color = Color.WHITE
+		_flames.color_ramp = _flame_colors()
+		_flames.position = Vector3(0, 0.55, -half_size().y * 0.4)
+		_flames.gravity = Vector3.UP * 6.0
+		_flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		_flames.emission_box_extents = Vector3(half_size().x * 0.6, 0.1, half_size().y * 0.5)
+		_flames.scale_amount_min = 0.3
+		_flames.scale_amount_max = 0.75
+		add_child(_flames)
+		var hiss := AudioStreamPlayer3D.new()
+		hiss.stream = preload("res://sounds/fuse.wav")
+		hiss.unit_size = 14.0
+		_flames.add_child(hiss)
+		hiss.play()
+	if _flames and level != BURNING:
+		_flames.queue_free()
+		_flames = null
 	_smoke.scale_amount_min = 0.25 if level < 3 else 0.45
 	_smoke.scale_amount_max = 0.6 if level < 3 else 1.1
+
+
+static func _flame_colors() -> Gradient:
+	var colors := Gradient.new()
+	colors.offsets = [0.0, 0.45, 1.0]
+	colors.colors = [Color(1.0, 0.85, 0.3), Color(1.0, 0.42, 0.08), Color(0.3, 0.1, 0.05)]
+	return colors
 
 
 ## Other players' tricks are only copied, so which one it is may differ.

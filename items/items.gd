@@ -207,6 +207,9 @@ class Shot:
 	var aside := Vector3.ZERO
 	## Dynamite that is about to go off, rather than being forgotten.
 	var is_lit := false
+	## Out of a gun that is bolted onto something, or out of a Heavy's.
+	var is_big := false
+	var is_spray := false
 	## Whoever shot it, and what they sit in.
 	var skips: Array[RID] = []
 
@@ -268,6 +271,7 @@ func clear() -> void:
 	_leaps.clear()
 	_golden.clear()
 	_pockets.clear()
+	_came_with.clear()
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		if not kart.obeys_host and not kart.is_puppet:
 			kart.fix()
@@ -503,11 +507,14 @@ func drop(dummy: Dummy) -> void:
 ## What people carry besides what is in their hands, as [kind, shots left, shots
 ## in the magazine], where the level has pockets. Host only.
 var _pockets := {}
+## What they each started out with.
+var _came_with := {}
 var _until_one_more := {}
 
 
 ## Nothing but these, all full, and the first one in hand.
 func stock(dummy: Dummy, kinds: Array) -> void:
+	_came_with[dummy] = kinds
 	_pockets[dummy] = kinds.slice(1).map(func(kind: Item.Kind) -> Array: return [kind, full(kind), Weapon.MAGAZINE[kind]])
 	dummy.item = kinds[0]
 	fill(dummy)
@@ -521,6 +528,27 @@ func swap(dummy: Dummy) -> void:
 	if dummy.item != Item.Kind.NONE:
 		_pockets[dummy].append(_put_away(dummy))
 	_take_out(dummy, next)
+
+
+## Takes out the first, second or third thing it carries. What it came with
+## goes first, so that a number always means the same.
+func pick(dummy: Dummy, number: int) -> void:
+	if not is_host or not _pockets.has(dummy) or dummy.is_jetting or dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING]:
+		return
+	var carried: Array = _pockets[dummy].map(func(entry: Array) -> int: return entry[0])
+	if dummy.item != Item.Kind.NONE:
+		carried.append(dummy.item)
+	var own: Array = _came_with.get(dummy, [])
+	var all: Array = own.filter(func(kind: int) -> bool: return kind in carried) + carried.filter(func(kind: int) -> bool: return kind not in own)
+	if number >= all.size() or all[number] == dummy.item:
+		return
+	for i in _pockets[dummy].size():
+		if _pockets[dummy][i][0] == all[number]:
+			var next: Array = _pockets[dummy].pop_at(i)
+			if dummy.item != Item.Kind.NONE:
+				_pockets[dummy].append(_put_away(dummy))
+			_take_out(dummy, next)
+			return
 
 
 ## Whether a robot has this one on it, and gets it out if so.
@@ -1040,7 +1068,11 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 				if _level.has_health:
 					_bang_hurts(by, driver, at, power * (1.0 - kart.stats.armor))
 			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push * kart.push_share())
-			kart.bang(0.5 * power)
+			if kart.can_blow_up:
+				var gap := maxf(kart.global_position.distance_to(at) - kart.half_size().x, 0.0)
+				hurt_ride(kart, Weapon.BANG_ON_RIDES * power * clampf(1.2 - 1.2 * gap / BANG_RANGE, 0.0, 1.0), true, by)
+			else:
+				kart.bang(0.5 * power)
 			for driver in aboard:
 				if by and driver != by and driver.kart == null and not _level.has_health:
 					_blame(by, driver)
@@ -1548,7 +1580,7 @@ func _run_magazine(dummy: Dummy, delta: float) -> void:
 
 
 func _shoot(dummy: Dummy) -> void:
-	if has_turret(dummy):
+	if dummy.has_gun_away():
 		return
 	var has_charge := dummy.item == Item.Kind.DYNAMITE and _has_charge_out(dummy)
 	if _level.has_magazines and not has_charge:
@@ -1574,7 +1606,7 @@ func _shoot(dummy: Dummy) -> void:
 	var way := _way_to_shoot(dummy, from, kind)
 	from += way * (0.75 if dummy.kart else 0.4)
 	if kind == Weapon.Shot.BULLET:
-		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6) * Weapon.SPRAYS.get(dummy.item, 1.0))
+		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6) * (0.6 if dummy.is_crouching() else 1.0) * Weapon.SPRAYS.get(dummy.item, 1.0))
 	if not _level.has_endless_ammo:
 		_ammo[dummy] = _shots_left(dummy) - (0 if _pockets.has(dummy) and dummy.item in Weapon.ENDLESS else 1)
 		if _level.has_magazines:
@@ -1627,8 +1659,11 @@ func _hear_ammo(gun: Item.Kind, left: int, loaded: int) -> void:
 
 func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void:
 	happen(Event.SHOT, from, _pack_shot(way, kind, dummy.kart))
+	dummy.fired_in = Engine.get_physics_frames()
 	if kind != Weapon.Shot.NUTS:
 		_shots.back().by = dummy
+		_shots.back().is_big = has_turret(dummy)
+		_shots.back().is_spray = dummy.item == Item.Kind.MACHINE_GUN
 		_shots.back().skips.append_array(Aiming.bodies(dummy))
 
 
@@ -1650,9 +1685,16 @@ var _next_end := 0
 var my_heat := 0.0
 var is_my_gun_over := false
 var _until_heat_told := 0.0
+var _my_gun: Kart
 
 
 func _cool_guns(delta: float) -> void:
+	var mine := _level.player.kart if is_instance_valid(_level.player) else null
+	if mine != _my_gun or mine and mine.gunner() != _level.player:
+		# Another gun, or none. What the last one was like doesn't matter.
+		_my_gun = mine
+		my_heat = 0.0
+		is_my_gun_over = false
 	_until_heat_told -= delta
 	var tells := _until_heat_told <= 0.0
 	if tells:
@@ -1682,6 +1724,30 @@ func _hear_heat(share: float, is_over: bool) -> void:
 		_level.player.item_view.sizzle()
 	my_heat = share
 	is_my_gun_over = is_over
+
+
+## Where a shot out of the gun on top would come down if it went off now. The
+## camera is above the barrel, so only this is where it looks like it lands.
+func turret_lands_at(kart: Kart) -> Vector3:
+	var kind := Weapon.Shot.SHELL if kart.stats.gun == KartStats.Gun.CANNON else Weapon.Shot.FLAK if kart.stats.gun == KartStats.Gun.FLAK else Weapon.Shot.BULLET
+	var at := kart.muzzle()
+	var speed := kart.way_of_gun() * Weapon.SPEED[kind]
+	var ray := PhysicsRayQueryParameters3D.new()
+	ray.collision_mask = Dummy.WORLD | Dummy.PEOPLE | Dummy.PROPS | Dummy.KARTS | Dummy.KART_SHELLS
+	ray.exclude = [kart.get_rid(), kart.shell.get_rid()]
+	var step := LOOK_AHEAD / LOOK_STEPS / Weapon.SPEED[kind]
+	var time := 0.0
+	for i in LOOK_STEPS:
+		time += step
+		if time > Weapon.FALLS_AFTER.get(kind, 0.0):
+			speed.y -= Weapon.FALL[kind] * step
+		ray.from = at
+		ray.to = at + speed * step
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit:
+			return hit.position
+		at = ray.to
+	return at
 
 
 ## The gun on top of a humvee, or a tank's.
@@ -1726,6 +1792,9 @@ class Bay:
 ## Host only: the bombs under each plane.
 var _bays := {}
 var my_bombs := 0
+## How far to follow a shot that hasn't been fired, in metres and steps.
+const LOOK_AHEAD := 150.0
+const LOOK_STEPS := 30
 
 
 ## The button for drifting lets one go.
@@ -1769,6 +1838,17 @@ func hit_plane(plane: Kart, kind: Weapon.Shot, by: Dummy) -> void:
 		tell_hit(by)
 		_plane_hits[plane] = [by, Time.get_ticks_msec()]
 	plane.dent(Weapon.HURTS_PLANES[kind] * (NIMBLE if kind in Weapon.SMALL else 1.0))
+
+
+## The same for something on wheels. A bang is told apart from bullets, which
+## thick armor hardly feels.
+func hurt_ride(ride: Kart, amount: float, is_bang: bool, by: Dummy) -> void:
+	if not ride.can_blow_up:
+		return
+	if by:
+		tell_hit(by)
+		_plane_hits[ride] = [by, Time.get_ticks_msec()]
+	ride.dent(amount * (1.0 - ride.stats.armor * (0.75 if is_bang else 1.0)))
 
 
 func who_downed(plane: Kart) -> Dummy:
@@ -2096,7 +2176,9 @@ func _land_shot(shot: Shot, what: Node) -> void:
 	if _is_spared(by, what):
 		return
 	var ride: Kart = what if what is Kart else what.kart if what is Dummy else null
-	if ride and ride.is_aloft:
+	if ride and shot.kind in Weapon.SMALL + [Weapon.Shot.SLUG] and not ride.stats.flies:
+		hurt_ride(ride, Weapon.BIG_GUN_ON_RIDES if shot.is_big and shot.kind == Weapon.Shot.BULLET else Weapon.HURTS_RIDES[shot.kind], false, by)
+	if ride and (ride.is_aloft or ride.stats.flies and ride.can_blow_up):
 		hit_plane(ride, shot.kind, by)
 		return
 	if what is Dummy and what.kart:
@@ -2105,7 +2187,7 @@ func _land_shot(shot: Shot, what: Node) -> void:
 			return
 		if shot.kind in Weapon.SMALL:
 			var kart: Kart = what.kart
-			_pepper(what, way, by, 1.0 if shot.kind == Weapon.Shot.BULLET else FLAK_IS_WORSE)
+			_pepper(what, way, by, 1.0 if shot.kind == Weapon.Shot.BULLET else FLAK_IS_WORSE, _worth(shot, what))
 			_rattle(kart, way, shot)
 			return
 		what = what.kart
@@ -2118,11 +2200,11 @@ func _land_shot(shot: Shot, what: Node) -> void:
 			happen(Event.CLANG, shot.node.global_position)
 			shove(what, way * 3.0)
 			what.bang(0.5)
-			if by and driver:
+			if by:
 				tell_hit(by)
 			return
 		if shot.kind in Weapon.SMALL and what.driver:
-			_pepper(what.driver, way, by, 0.5)
+			_pepper(what.driver, way, by, 0.5, _worth(shot, null) * 0.5)
 		_rattle(what, way, shot)
 		return
 	var person := (what if what is Dummy else what.owner) as Dummy
@@ -2138,7 +2220,7 @@ func _land_shot(shot: Shot, what: Node) -> void:
 		_snipe(shot, person, way)
 	elif by and _level.has_health and not person.is_unmovable:
 		person.pelt(by, way)
-		_harm(by, person, Weapon.HURTS[shot.kind])
+		_harm(by, person, _worth(shot, person))
 	elif by:
 		var was_up := person.state != Dummy.State.LIMP
 		person.pelt(by, way, 0.8 if shot.kind == Weapon.Shot.BULLET else 1.0)
@@ -2156,10 +2238,26 @@ func _is_spared(by: Dummy, what: Node) -> bool:
 	return victim != null and _level.spares(by, victim)
 
 
+func _is_in_head(shot: Shot, victim: Dummy) -> bool:
+	return shot.node.global_position.y > victim.torso.global_position.y + 0.36
+
+
+## What a shot takes off somebody's health. Small ones do less from further away.
+func _worth(shot: Shot, victim: Dummy) -> float:
+	if shot.kind != Weapon.Shot.BULLET:
+		return Weapon.HURTS[shot.kind]
+	if victim and _is_in_head(shot, victim):
+		return Weapon.BIG_IN_THE_HEAD if shot.is_big else Weapon.IN_THE_HEAD
+	if shot.is_big:
+		return Weapon.BIG_GUN_HURTS
+	var worth := Weapon.SPRAY_HURTS if shot.is_spray else Weapon.HURTS[Weapon.Shot.BULLET]
+	return worth * lerpf(1.0, Weapon.FADED, clampf(inverse_lerp(Weapon.FADES.x, Weapon.FADES.y, shot.flown), 0.0, 1.0))
+
+
 ## Bullets only sting, but they add up.
-func _pepper(driver: Dummy, way: Vector3, by: Dummy, how_much := 1.0) -> void:
+func _pepper(driver: Dummy, way: Vector3, by: Dummy, how_much: float, worth: float) -> void:
 	if _level.has_health:
-		_harm(by, driver, Weapon.HURTS[Weapon.Shot.BULLET] * how_much * (1.0 - driver.kart.stats.armor))
+		_harm(by, driver, worth * (1.0 - driver.kart.stats.armor))
 		return
 	_peppered[driver] = _peppered.get(driver, 0.0) + how_much * (1.0 - 0.5 * driver.kart.stats.armor)
 	if _peppered[driver] < PEPPERED_AT:
@@ -2183,7 +2281,7 @@ func _snipe(shot: Shot, victim: Dummy, way: Vector3) -> void:
 	if is_instance_valid(shot.by):
 		if _level.has_health:
 			# One in the head is enough.
-			var is_head := shot.node.global_position.y > victim.torso.global_position.y + 0.36
+			var is_head := _is_in_head(shot, victim)
 			if not _harm(shot.by, victim, 1.0 if is_head else Weapon.HURTS[Weapon.Shot.SLUG]):
 				return
 		else:
@@ -2195,9 +2293,9 @@ func _snipe(shot: Shot, victim: Dummy, way: Vector3) -> void:
 
 ## One ball is nothing, but a driver can only take so many.
 func _rattle(kart: Kart, way: Vector3, shot: Shot) -> void:
-	var is_bullet := shot.kind == Weapon.Shot.BULLET
+	var is_bullet := shot.kind in Weapon.SMALL
 	if is_bullet:
-		if is_instance_valid(shot.by) and kart.driver:
+		if is_instance_valid(shot.by):
 			tell_hit(shot.by)
 	else:
 		happen(Event.DONK, shot.node.global_position)

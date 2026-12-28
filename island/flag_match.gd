@@ -12,7 +12,7 @@ signal changed
 signal heard(news: News, by: Player, victim: Player)
 
 enum Phase { WAITING, READY, PLAYING, RESULTS }
-enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND, PLANE_DOWN }
+enum News { WRECKED, FELL_APART, TAKEN, LOST, RAID, LAST_STAND }
 
 const DENTS := 0
 const DINGS := 1
@@ -90,6 +90,10 @@ class Post:
 	func is_contested() -> bool:
 		return there[0] > 0 and there[1] > 0
 
+	## Whether anyone is there to take it from those who have it.
+	func is_under_attack() -> bool:
+		return holder != NOBODY and there[1 - holder] > 0
+
 var battle: IslandBattle
 var phase := Phase.WAITING
 ## Counts down to GO, or to whatever comes after the results.
@@ -145,9 +149,10 @@ func held_by(team: int) -> int:
 	return posts.filter(func(post: Post) -> bool: return post.holder == team).size()
 
 
-## Whether someone of this team can come back there.
+## Whether someone of this team can come back there. Not in the middle of a fight
+## for it.
 func can_start(team: int, where: int) -> bool:
-	return where == SHIP or where >= 0 and posts[where].holder == team
+	return where == SHIP or where >= 0 and posts[where].holder == team and not posts[where].is_under_attack()
 
 
 ## Where a team can come back, the ship included.
@@ -217,7 +222,7 @@ func note_hit(by: Dummy, victim: Dummy) -> void:
 
 
 ## Costs the team a ticket. Returns whether there was one, to come back with.
-func note_loss(dummy: Dummy, at_sea := false) -> bool:
+func note_loss(dummy: Dummy) -> bool:
 	var player := player_of(dummy)
 	if player == null or phase != Phase.PLAYING:
 		return true
@@ -235,7 +240,7 @@ func note_loss(dummy: Dummy, at_sea := false) -> bool:
 		var post := post_near(dummy.global_position)
 		if post and post.holder == by.team:
 			get_tree().call_group("feats", "credit", by.dummy, "flag_defenses")
-	tell(News.WRECKED if by else News.LOST_AT_SEA if at_sea else News.FELL_APART, by, player)
+	tell(News.WRECKED if by else News.FELL_APART, by, player)
 	_tell_everyone()
 	return comes_back
 

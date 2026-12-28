@@ -101,6 +101,8 @@ func _ready() -> void:
 	%LobbyPicture.material.shader = preload("res://menu/map_picture.gdshader")
 	%LobbyPicture.material.set_shader_parameter("size", Vector2(520.0, 302.0))
 	%LeaveLobby.pressed.connect(leave_lobby.emit)
+	$Screen/Column.resized.connect(_place_picture)
+	$Screen.resized.connect(_place_picture)
 	# Both on one row, or the page gets too tall.
 	var numbers_row := HBoxContainer.new()
 	numbers_row.add_theme_constant_override("separation", 24)
@@ -179,6 +181,16 @@ func close() -> void:
 	_lobby.hide()
 
 
+## Beside whatever is written on the left, however wide that is.
+func _place_picture() -> void:
+	var picture: TextureRect = %LobbyPicture
+	var column: Control = $Screen/Column
+	var left := maxf(column.position.x + column.size.x + 34.0, $Screen.size.x - 620.0)
+	var wide := minf($Screen.size.x - 60.0 - left, 520.0)
+	picture.size = Vector2(wide, wide * 302.0 / 520.0)
+	picture.position = Vector2(left, $Screen.size.y / 2.0 - 190.0)
+
+
 func is_in_lobby() -> bool:
 	return _lobby.visible
 
@@ -210,7 +222,15 @@ func show_lobby(online: Online) -> void:
 	%LobbyPicture.texture = LevelSelect.PICTURES[online.level]
 	%LobbyRobots.text = str(online.robots)
 	%LobbyLaps.text = str(Tracks.length_of(online.level, online.laps))
-	%LobbyLapsRow.get_node("Label").text = Tracks.length_name(online.level)
+	var unit: Label = %LobbyLapsRow.get_node("Label")
+	var unit_text := Tracks.length_name(online.level)
+	# On two lines, or the page gets too wide.
+	unit.text = unit_text.replace(" (", "\n(")
+	unit.add_theme_constant_override("line_spacing", -4)
+	if unit.text == unit_text:
+		unit.remove_theme_font_size_override("font_size")
+	else:
+		unit.add_theme_font_size_override("font_size", 17)
 	# The page would change size without these rows.
 	for row: Control in [%LobbyLapsRow, _lobby_rule_row]:
 		row.modulate.a = 1.0 if Tracks.has_race(online.level) or Tracks.has_match(online.level) else 0.35
@@ -388,6 +408,7 @@ func _show_page(page: Control, message: String) -> void:
 	# The coins are in that corner of the lobby.
 	%Credit.visible = page not in [_lobby, _where]
 	%LobbyPicture.visible = page == _lobby
+	_place_picture()
 	_dares.visible = false
 	_dim.visible = page in [_settings, _controls, _credits, _feats]
 	# That one has its own way of coming in.

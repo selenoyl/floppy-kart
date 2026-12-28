@@ -181,7 +181,7 @@ func _click(pitch: float) -> void:
 
 ## Lifts the gun until its sights are in front of the eye, and lets shots push it.
 func _aim_and_kick(kind: Item.Kind, delta: float) -> void:
-	$Hold.visible = not is_scoped and not Items.has_turret(_dummy)
+	$Hold.visible = not is_scoped and not _dummy.has_gun_away()
 	if _dummy.looks_out and _loading > 0.0:
 		# Up where it can be seen.
 		var up := smoothstep(0.0, 0.14, _loading) * (1.0 - smoothstep(0.82, 1.0, _loading))

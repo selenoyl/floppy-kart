@@ -1,7 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
-## One part at a time, with ONLY=rules, doors, sea, guns, rides or planes: "guns" ends the battle.
+## One part at a time, with ONLY=rules, doors, sea, guns, rides, spots, ladders, wrecks, gunners, landings or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -15,6 +15,7 @@ func _initialize() -> void:
 func _run() -> void:
 	load("res://menu/settings.gd").robots = 9
 	load("res://menu/settings.gd").keeps_changes = false
+	load("res://island/island_shell.gd").keeps_records = true
 	_battle = load("res://island/island_battle.tscn").instantiate()
 	root.add_child(_battle)
 	var player: Node = _battle.player
@@ -76,6 +77,18 @@ func _run() -> void:
 		await _guns_and_tickets(player, game)
 	if only in ["", "rides"]:
 		await _rides(player, game)
+	if only in ["", "wrecks"]:
+		await _wrecks(player, game)
+	if only in ["", "gunners"]:
+		await _gunners(player, game)
+	if only in ["", "ladders"]:
+		_walk_throughs()
+		await _ladders(player)
+	if only in ["", "spots"]:
+		await _parked()
+		await _spotting(player, game)
+	if only in ["", "landings"]:
+		await _landings(player, game)
 	if only in ["", "planes"]:
 		await _planes(player, game)
 	if only == "watch":
@@ -296,8 +309,11 @@ func _over_the_door(player: Node, boat: Node) -> void:
 		await physics_frame
 		highest = maxf(highest, player.global_position.y - IslandGround.height(player.global_position.x, player.global_position.z))
 	_check("and people run out over it", player.aboard == null and player.state == 0 and player.global_position.distance_to(boat.global_position) > 4.5 and player.has_footing(), "%.1f m, up to %.2f m above the sand" % [player.global_position.distance_to(boat.global_position), highest])
-	player.move_input = -way
-	await _seconds(2.6)
+	# Up the middle of the door.
+	for i in 156:
+		var at: Vector3 = boat.global_transform.affine_inverse() * player.global_position
+		player.move_input = boat.global_basis * Vector3(clampf(-at.x, -1.0, 1.0), 0, 0.6)
+		await physics_frame
 	player.move_input = Vector3.ZERO
 	_check("or back in", player.aboard == boat, "%.1f m" % player.global_position.distance_to(boat.global_position))
 
@@ -383,7 +399,11 @@ func _sea(player: Node, game: Node) -> void:
 	_check("another boat hangs in its place", boat.is_hanging() and IslandShip.is_aboard(boat.global_position), str(boat.global_position))
 	var tickets: int = game.tickets[me.team]
 	await _seconds(18.0)
-	_check("something in the sea takes a ticket", game.tickets[me.team] == tickets - 1 and me.back_in >= 0.0, "swum %.1f" % _battle.swum(player))
+	_check("nobody comes to harm by swimming", me.back_in < 0.0 and me.health == 1.0)
+	player.go_limp(Vector3.UP * 3.0)
+	player.come_apart()
+	await _seconds(0.3)
+	_check("falling apart takes a ticket", game.tickets[me.team] == tickets - 1 and me.back_in >= 0.0)
 	await _seconds(5.0)
 	game.ask(0, 5, true)
 	await _seconds(0.5)
@@ -496,6 +516,8 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	await _seconds(0.3)
 	player.interact()
 	await _seconds(2.0)
+	player.swap_seat()
+	_check("the next seat of a jeep is the one with the gun", player.spot == 1 and Items.has_turret(player))
 	player.swing_held = true
 	await _seconds(3.0)
 	_check("the humvee's gun gets hot", player.kart == humvee and items.my_heat > 0.4 and not items.is_my_gun_over, str(items.my_heat))
@@ -549,7 +571,7 @@ func _rides(player: Node, game: Node) -> void:
 	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN and not kart.stats.flies and not kart.stats.floats)[1]
 	mate.get_in(jeep)
 	await _seconds(0.2)
-	_check("a driver without passengers has the gun", Items.has_turret(mate))
+	_check("a driver leaves the gun alone", not Items.has_turret(mate) and jeep.gunner() == null)
 	player.place_at(jeep.global_position + jeep.global_basis.x * 2.4, 0.0)
 	await _press_get_in(player)
 	_check("the same button gets on next to a mate", player.kart == jeep and player.spot == 1 and jeep.driver == mate, str(player.spot))
@@ -603,11 +625,13 @@ func _rides(player: Node, game: Node) -> void:
 	var fewest := 5
 	for i in 60 * 13:
 		await physics_frame
+		# Bombs could blow it up, which is another test.
+		flak.dents = 0.0
 		if raid._left > 0.0:
 			fewest = mini(fewest, _battle.flying_against(1).size())
 	_check("a sharp gunner gets one or more", fewest < 5, "%d left" % fewest)
 	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01)
-	await _seconds(8.0)
+	await _seconds(16.0)
 	_check("then goes back to the fight", gunner.kart != flak)
 
 
@@ -638,7 +662,23 @@ func _planes(player: Node, game: Node) -> void:
 	var height := plane.global_position.y
 	await _seconds(2.0)
 	_check("without sinking", absf(plane.global_position.y - height) < 3.0, "%.1f" % (plane.global_position.y - height))
-	_check("with its wheels up", not plane._gear.visible)
+	_check("with its wheels still down", plane._gear.visible and not plane.wheels_up)
+	_battle.press(player, PlayerInput.WHEELS)
+	await _seconds(1.0)
+	_check("until its pilot pulls them up", plane.wheels_up and not plane._gear.visible)
+	plane.steer = 1.0
+	var least := 1.0
+	for i in 60:
+		await physics_frame
+		least = minf(least, plane.global_basis.y.y)
+	plane.steer = 0.0
+	_check("it rolls right over", least < -0.9, "%.2f" % least)
+	await _seconds(1.5)
+	_check("and comes out level", plane.global_basis.y.y > 0.95 and plane.is_aloft, "%.2f" % plane.global_basis.y.y)
+	player.aim = Vector3(0, 0.8, -1)
+	await _seconds(6.0)
+	_check("it goes higher than before", plane.global_position.y > 90.0, "%.0f m" % plane.global_position.y)
+	player.aim = Vector3(0, 0, -1)
 	# Over someone who should have moved.
 	foe.dummy.place_at(IslandGround.on_round(-0.5, 0.0, 0.1), 0.0)
 	_battle._safe[foe.dummy] = 0.0
@@ -679,8 +719,290 @@ func _planes(player: Node, game: Node) -> void:
 		_battle.items.hit_plane(plane, Weapon.Shot.SLUG, by.dummy)
 		if _battle._gone.has(_battle._karts.find(plane)):
 			break
-	await _seconds(0.3)
+	_check("a plane that has had enough burns", plane.is_burning() and player.kart == plane)
+	await _seconds(Kart.BURN_SECONDS + 0.3)
 	_check("enough of it brings a plane and its pilot down", _battle._gone.has(_battle._karts.find(plane)) and player.kart == null and me.back_in >= 0.0, "%s %s" % [_battle._gone, me.health])
+
+
+## Whatever is big enough to bump into has to be solid.
+func _walk_throughs() -> void:
+	var space: PhysicsDirectSpaceState3D = _battle.get_world_3d().direct_space_state
+	var ball := SphereShape3D.new()
+	ball.radius = 0.08
+	var found := {}
+	for piece: Array in IslandShell.records:
+		var place: Transform3D = piece[1]
+		var box: AABB = piece[0].get_aabb()
+		var size := box.size * place.basis.get_scale()
+		var sizes := [size.x, size.y, size.z]
+		sizes.sort()
+		# Trees are only solid at the trunk, and bushes are to hide in.
+		if piece[0] is ArrayMesh or piece[0] is SphereMesh or sizes[0] < 0.06 or sizes[1] < 0.14:
+			continue
+		var whole := place * box
+		var middle := place * box.get_center()
+		var floor_at: float = _battle.ground_below(middle + Vector3.UP * 0.2).y
+		if whole.end.y - floor_at < 0.3 or whole.position.y - floor_at > 1.7:
+			continue
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = ball
+		query.transform.origin = middle
+		query.collision_mask = 1 | 128
+		if space.intersect_shape(query, 1).is_empty():
+			var key := "%s %.1f x %.1f x %.1f" % [piece[0].get_class(), size.x, size.y, size.z]
+			found.get_or_add(key, []).append(middle.round())
+	_check("nothing big can be walked through", found.is_empty(), "%d pieces, %s" % [IslandShell.records.size(), str(found).left(1500)])
+
+
+## Up every ladder, over the edge at the top, and down again.
+func _ladders(player: Node) -> void:
+	_check("there are ladders", Dummy.ladders.size() >= 4, str(Dummy.ladders.size()))
+	for ladder: Array in Dummy.ladders:
+		var foot: Vector3 = ladder[0]
+		var out: Vector3 = ladder[1]
+		player.place_at(_battle.ground_below(foot + out * 1.6 + Vector3.UP * 1.5), 0.0)
+		player.follows_aim = false
+		await _seconds(0.3)
+		player.move_input = -out
+		var was_climbing := false
+		var seconds := 0.0
+		while seconds < 5.0 and not (player.is_on_floor() and was_climbing):
+			await physics_frame
+			seconds += 1.0 / 60.0
+			was_climbing = was_climbing or player.is_climbing
+		var top: float = player.global_position.y - foot.y
+		_check("up a ladder", was_climbing and player.is_on_floor() and top > ladder[2] - 0.5, "%.1f m in %.1f s, at %s" % [top, seconds, foot.round()])
+		player.move_input = -out
+		await _seconds(0.12)
+		player.move_input = Vector3.ZERO
+		await _seconds(0.4)
+		_check("and stands up there", player.is_on_floor() and player.global_position.y - foot.y > ladder[2] - 0.5)
+		player.move_input = out
+		seconds = 0.0
+		var fastest := 0.0
+		while seconds < 5.0 and player.global_position.y > foot.y + 0.35:
+			await physics_frame
+			seconds += 1.0 / 60.0
+			fastest = minf(fastest, player.velocity.y)
+		player.move_input = Vector3.ZERO
+		_check("and down again without falling", seconds < 4.0 and fastest > -4.5 and player.state == 0, "%.1f s, %.1f m/s, state %d" % [seconds, fastest, player.state])
+
+
+## On its wheels on the airstrip, and then not so gently.
+func _landings(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	await _until_back(me)
+	var plane: Kart = _battle._planes.filter(func(there: Kart) -> bool: return not IslandShip.is_aboard(_battle._homes[_battle._karts.find(there)].origin))[0]
+	var home: Transform3D = _battle._homes[_battle._karts.find(plane)]
+	for is_hard: bool in [false, true]:
+		await _until_back(me)
+		player.place_at(IslandGround.on_round(0.45, 0.0, 0.1), 0.0)
+		await _seconds(0.3)
+		player.get_in(plane)
+		var ahead := -home.basis.z
+		var from := home.origin - ahead * 22.0 + Vector3.UP * (22.0 if is_hard else 3.5)
+		plane.global_transform = Transform3D(home.basis, from)
+		plane.linear_velocity = ahead * 19.0
+		plane._last_velocity = plane.linear_velocity
+		player.aim = (ahead + Vector3.DOWN * (1.5 if is_hard else 0.13)).normalized()
+		var way := ""
+		for i in 60 * 7:
+			plane.throttle = 1.0 if is_hard else -1.0 if plane.linear_velocity.length() > 2.0 else 0.0
+			await physics_frame
+			if plane.is_on_ground() and way == "":
+				way = "%s at %.1f m/s" % [plane.global_position, plane.linear_velocity.length()]
+		var is_gone: bool = _battle._gone.has(_battle._karts.find(plane))
+		if is_hard:
+			_check("a dive into the ground is the end of a plane", is_gone and me.back_in >= 0.0, str(plane.global_position))
+		else:
+			_check("a gentle landing on the island is not", not is_gone and plane.linear_velocity.length() < 4.0 and player.kart == plane and plane.dents < 0.1, "touched down %s, %.1f m/s now" % [way, plane.linear_velocity.length()])
+			player.climb_out()
+			await _seconds(1.0)
+			_battle._park(_battle._karts.find(plane))
+
+
+func _until_back(me: Object) -> void:
+	for i in 60 * 14:
+		if me.back_in < 0.0:
+			return
+		me.is_ready = true
+		me.wants = FlagMatch.SHIP
+		await physics_frame
+
+
+## Everything on wheels, on the water or bolted down can be shot to bits.
+func _wrecks(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	await _until_back(me)
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	var hits := {}
+	var seen := []
+	for kart: Kart in _battle._karts:
+		if kart.stats in seen or kart.stats.flies:
+			continue
+		seen.append(kart.stats)
+		var which: int = _battle._karts.find(kart)
+		var name := kart.stats.display_name
+		await _until_back(me)
+		player.place_at(kart.global_position + Vector3(0, 1, 6), 0.0)
+		player.get_in(kart)
+		await _seconds(0.3)
+		_battle._safe[player] = 0.0
+		var rockets := 0
+		while not kart.is_burning() and rockets < 9:
+			rockets += 1
+			_battle.items.hurt_ride(kart, Weapon.BANG_ON_RIDES * 0.95, true, foe.dummy)
+		var bullets: float = 1.0 / (Weapon.HURTS_RIDES[Weapon.Shot.BULLET] * (1.0 - kart.stats.armor))
+		hits[name] = "%d rockets or %d bullets" % [rockets, bullets]
+		await _seconds(0.5)
+		var has_fire := kart._flames != null and kart._smoke.emitting
+		await _seconds(Kart.BURN_SECONDS)
+		var is_gone: bool = _battle._gone.has(which) and me.back_in >= 0.0
+		_battle._gone[which] = 0.05
+		await _seconds(1.0)
+		_check("%s burns, blows up and comes back" % name, has_fire and is_gone and not kart.is_burning() and kart._flames == null and kart.dents == 0.0 and kart.global_position.distance_to(_battle._homes[which].origin) < 2.0, "fire %s, gone %s, %.1f m from home" % [has_fire, is_gone, kart.global_position.distance_to(_battle._homes[which].origin)])
+	print("  ", hits)
+
+
+## Whether robots stay at an anti-air gun, or go and do something else.
+func _gunners(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	await _until_back(me)
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	var brain: Node = foe.dummy.get_node("Brain")
+	# Not good enough to go flying instead.
+	brain.skill = 0.4
+	var gun: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.is_fixed and IslandShip.is_aboard(kart.global_position) and IslandShip.team_at(kart.global_position) == foe.team)[0]
+	foe.dummy.get_in(gun)
+	brain.process_mode = Node.PROCESS_MODE_INHERIT
+	brain.set_physics_process(true)
+	# A plane that comes and goes.
+	var plane: Kart = _battle._planes.filter(func(there: Kart) -> bool: return not IslandShip.is_aboard(there.global_position))[0]
+	player.get_in(plane)
+	var changes := 0
+	var was_in := true
+	var seconds := 0.0
+	for i in 60 * 60:
+		var turn := i / 60.0 * 0.12
+		plane.global_transform = Transform3D(Basis.looking_at(Vector3(-sin(turn), 0, cos(turn))), Vector3(0, 70, 0) + Vector3(cos(turn), 0, sin(turn)) * 190.0)
+		plane.linear_velocity = Vector3(-sin(turn), 0, cos(turn)) * 23.0
+		plane._last_velocity = plane.linear_velocity
+		plane.dents = 0.0
+		plane._burning = -1.0
+		me.health = 1.0
+		await physics_frame
+		if player.kart != plane:
+			break
+		var is_in: bool = foe.dummy.kart != null and foe.dummy.kart.stats.is_fixed
+		changes += int(is_in != was_in)
+		was_in = is_in
+		seconds += 1.0 / 60.0 if is_in else 0.0
+	_check("a robot at an anti-air gun makes up its mind", changes <= 3 and seconds > 5.0, "%d times in or out, %.0f s on it" % [changes, seconds])
+
+
+## Who sees whom, crouching, and picking guns by number.
+func _spotting(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	await _until_back(me)
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	_clear(game, [me, foe])
+	var brain: Node = foe.dummy.get_node("Brain")
+	brain.skill = 0.5
+	# On the airstrip, where nothing is in between.
+	var strip: Array = _battle._planes.filter(func(plane: Kart) -> bool: return not IslandShip.is_aboard(plane.global_position)).map(func(plane: Kart) -> Vector3: return plane.global_position)
+	var at: Vector3 = _battle.ground_below(strip[0].lerp(strip[1], 0.5))
+	var ahead: Vector3 = (strip[1] - strip[0]).normalized()
+	var seconds := []
+	var gaps := []
+	for case: Array in [[ahead * 30.0, false], [ahead * 30.0, true], [ahead * -30.0, false]]:
+		foe.dummy.place_at(at, 0.0)
+		player.place_at(_battle.ground_below(at + case[0] + Vector3.UP * 20.0), 0.0)
+		player.crouch_held = case[1]
+		await _seconds(0.4)
+		brain._spotted.clear()
+		brain._foe = null
+		foe.dummy.aim = ahead
+		foe.dummy.follows_aim = true
+		foe.hit_by = null
+		foe.dummy.fired_in = -10000
+		player.fired_in = -10000
+		var after := 0.0
+		gaps.append(foe.dummy.global_position.distance_to(player.global_position))
+		while brain._foe == null and after < 8.0:
+			brain._look_for_foes(foe)
+			after += 0.25
+		seconds.append(after)
+	_check("robots take a moment to notice someone", seconds[0] > 0.3 and seconds[0] < 3.0, str(seconds))
+	_check("longer for someone down low", seconds[1] > seconds[0] * 1.5, str(seconds))
+	_check("and don't see behind them", seconds[2] >= 8.0, "%s %s" % [seconds, gaps])
+	player.crouch_held = false
+	await _seconds(0.5)
+	var head: float = player.find_child("Head", true, false).global_position.y
+	player.crouch_held = true
+	await _seconds(0.5)
+	var low: float = player.find_child("Head", true, false).global_position.y
+	_check("crouching is a lot lower", head - low > 0.25 and head - low < 0.5, "%.2f" % (head - low))
+	player.move_input = ahead
+	await _seconds(0.8)
+	_check("and slower", player.velocity.length() < 3.6 and player.velocity.length() > 2.5, "%.1f" % player.velocity.length())
+	player.move_input = Vector3.ZERO
+	player.crouch_held = false
+	var items: Items = _battle.items
+	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
+	items.pick(player, 1)
+	_check("2 takes out the second", player.item == Item.Kind.GRENADE)
+	items.pick(player, 1)
+	items.pick(player, 2)
+	_check("and stays there", player.item == Item.Kind.GRENADE)
+	items.pick(player, 0)
+	_check("1 goes back to the first, still full", player.item == Item.Kind.RIFLE and items.my_ammo == items.full(Item.Kind.RIFLE), str(items.my_ammo))
+	var post: Object = game.posts[1]
+	post.holder = me.team
+	post.there[1 - me.team] = 0
+	var could: bool = game.can_start(me.team, 1)
+	post.there[1 - me.team] = 1
+	_check("nobody starts at a flag that is being taken", could and not game.can_start(me.team, 1))
+	post.there[1 - me.team] = 0
+
+
+## Nothing taller than a sandbag may be in the way of a gun that turns, nor
+## anything at all inside a parked car.
+func _parked() -> void:
+	var space: PhysicsDirectSpaceState3D = _battle.get_world_3d().direct_space_state
+	var bad := []
+	for kart: Kart in _battle._karts:
+		var box := AABB()
+		for part: MeshInstance3D in kart._body.find_children("*", "MeshInstance3D", true, false):
+			var piece: AABB = kart.global_transform.affine_inverse() * (part.global_transform * part.get_aabb())
+			box = piece if box.size == Vector3.ZERO else box.merge(piece)
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.collision_mask = 1
+		query.exclude = [kart.get_rid(), kart.shell.get_rid()]
+		if kart.stats.is_fixed:
+			var round_it := CylinderShape3D.new()
+			round_it.radius = Vector2(box.size.x, box.size.z).length() / 2.0 + 0.3
+			round_it.height = 1.2
+			query.shape = round_it
+			query.transform = kart.global_transform.translated_local(Vector3.UP * 1.1)
+		else:
+			var body := BoxShape3D.new()
+			body.size = Vector3(box.size.x, maxf(box.size.y - 0.8, 0.3), box.size.z)
+			query.shape = body
+			query.transform = kart.global_transform.translated_local(box.get_center() + Vector3.UP * 0.4)
+		for hit in space.intersect_shape(query, 8):
+			var owner: Node = hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape))
+			var shape: Shape3D = owner.shape if owner is CollisionShape3D else null
+			if shape is BoxShape3D and shape.size.y > 1.25 or shape is CylinderShape3D or shape is ConvexPolygonShape3D:
+				bad.append("%s at %s: %s" % [kart.stats.display_name, kart.global_position.round(), shape.get_class()])
+	_check("nothing is parked inside a hut or a tree", bad.is_empty(), str(bad))
+	var wrong: Array = _battle._planes.filter(func(plane: Kart) -> bool:
+		return IslandShip.is_aboard(plane.global_position) and (plane.team_paint == null or plane.team_paint.albedo_color != SoccerMatch.COLORS[IslandShip.team_at(plane.global_position)]))
+	_check("planes have the color of their ship", wrong.is_empty(), str(wrong))
+	for plane: Kart in _battle._planes:
+		var tire: Vector3 = plane._body.find_child("TireL", true, false).global_position
+		var bottom := tire.y - 0.27 * plane.stats.size
+		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(tire, tire + Vector3.DOWN * 3.0, 1))
+		_check("a plane stands on its wheels", hit and absf(bottom - hit.position.y) < 0.05, "%.2f m above" % (bottom - hit.position.y if hit else 9.0))
 
 
 func _watch(game: Node) -> void:

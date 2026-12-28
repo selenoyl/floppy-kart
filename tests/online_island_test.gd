@@ -74,12 +74,24 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _wait(0.6)
 	_check("and they come back where they chose", guest.global_position.distance_to(post.at) < 18.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 2.0, str(_link.notes.get("place")))
 	battle._safe[me] = 0.0
+	var ladder: Array = Dummy.ladders[0]
+	guest.place_at(ladder[0] + ladder[1] * 1.2 + Vector3.UP * 0.6, 0.0)
+	await _until(func() -> bool: return guest.global_position.y - ladder[0].y > ladder[2] - 0.4 and guest.is_on_floor(), 6.0)
+	await _wait(0.5)
+	_check("the guest climbs a ladder", guest.global_position.y - ladder[0].y > ladder[2] - 0.5 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 1.0, "%.1f m up, at %s and %s" % [guest.global_position.y - ladder[0].y, guest.global_position, _link.notes.get("place")])
+	var jeep: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.display_name == "Humvee")[0]
+	battle.items.hurt_ride(jeep, 9.0, true, me)
+	await _wait(1.0)
+	_check("the guest sees a jeep burn", jeep.is_burning() and _link.notes.get("jeep", 0) == 4, str(_link.notes.get("jeep")))
+	await _wait(4.0)
+	_check("and it is gone for both", battle._gone.has(battle._karts.find(jeep)) and _link.notes.get("jeep_at", Vector3.ZERO).distance_to(jeep.global_position) < 3.0, "%s %s" % [jeep.global_position, _link.notes.get("jeep_at")])
 	var boat: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
 	guest.get_in(boat)
 	await _wait(0.8)
 	_check("the guest sees themselves in a boat", _link.notes.get("boat", false), "")
 	guest.interact()
 	await _wait(1.2)
+	_check("and standing up in it", guest.aboard == boat and _link.notes.get("stands", false), str(_link.notes.get("place")))
 	var mate: Dummy = game.players.filter(func(player: FlagMatch.Player) -> bool: return player.team == them.team and player != them)[0].dummy
 	mate.get_in(boat)
 	guest.get_in(boat, 2)
@@ -140,8 +152,19 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 			var starts := game.starts_of(mine.team)
 			if not starts.is_empty():
 				game.ask(2, 1 if 1 in starts else starts[0], true)
+		var is_climbing := false
+		for ladder: Array in Dummy.ladders:
+			var gap: Vector3 = me.global_position - ladder[0]
+			if me.state == Dummy.State.ON_FOOT and gap.slide(Vector3.UP).length() < 1.8 and gap.y < ladder[2]:
+				battle.get_node("FollowCamera").yaw = atan2(ladder[1].x, ladder[1].z)
+				is_climbing = true
+		if is_climbing:
+			Input.action_press("move_forward")
+		else:
+			Input.action_release("move_forward")
+		var jeep: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.display_name == "Humvee")[0]
 		if mine:
 			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
-					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
+					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, stands = me.aboard != null, jeep = jeep.damage_shown, jeep_at = jeep.global_position, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})
 		await _wait(0.1)

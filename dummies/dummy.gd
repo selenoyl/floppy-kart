@@ -17,6 +17,10 @@ const RUN_SPEED := 6.5
 const GROUND_ACCELERATION := 26.0
 const AIR_ACCELERATION := 9.0
 const JUMP_SPEED := 7.5
+## Up and down ladders, how far out from the rungs, and to either side.
+const LADDER_SPEED := 3.2
+const OFF_LADDER := 0.33
+const LADDER_REACH := Vector2(0.5, 0.75)
 const TURN_RESPONSE := 12.0
 ## How far the head turns, in radians, and where the body starts to follow.
 const MOST_LOOK := 1.25
@@ -112,6 +116,7 @@ const SHOT_WALK_SPEED := 4.0
 const HOP_SPEED := 0.68
 const HOP_HEIGHT := 0.24
 const AIMING_SLOWDOWN := 0.6
+const CROUCHING_SLOWDOWN := 0.5
 const MOST_PELTED := 6.0
 const HEALS_PER_SECOND := 0.35
 const SECONDS_IN_PIECES := 2.3
@@ -173,7 +178,10 @@ var looks_out := false
 ## How far the arms have the gun up at the eyes, and how they are turned for that.
 var _raised := 0.0
 var _reaches := {}
+## The same for hands on a wheel or on a gun that is bolted down.
+var _holding := 0.0
 const RAISE_SECONDS := 0.15
+const HOLD_SECONDS := 0.25
 const UPPER_ARM := 0.27
 const LOWER_ARM := 0.3
 
@@ -239,6 +247,9 @@ var grab_held := false
 var limp_held := false
 ## Winding up a punch for as long as this is on.
 var swing_held := false
+var crouch_held := false
+## The physics frame it last fired a gun in, which gives it away.
+var fired_in := -10000
 var fists := Fists.new(self)
 ## Somebody is lifting this dummy, who can hardly walk like that.
 var is_gripped := false
@@ -554,6 +565,12 @@ func shift(offset: Vector3) -> void:
 
 
 func jump() -> void:
+	if is_climbing and state == State.ON_FOOT:
+		# Off to the back.
+		_ladder_wait = 0.5
+		velocity = _ladder[1] * 3.0 + Vector3.UP * 3.0
+		is_climbing = false
+		return
 	if state == State.ON_FOOT and has_footing():
 		velocity.y = JUMP_SPEED + (_boat_speed.y if aboard else 0.0)
 
@@ -741,6 +758,62 @@ func fling(launch: Vector3) -> void:
 		part.angular_velocity = tumble + _random_vector(4.0)
 
 
+## Every ladder of the level that is being played: the foot, which way is away
+## from the wall, and how high it goes.
+static var ladders: Array = []
+var is_climbing := false
+var _ladder := []
+var _ladder_wait := 0.0
+
+
+## Whoever walks into a ladder climbs it, and whoever steps off the edge above
+## one holds on to it.
+func _find_ladder(wanted: Vector3) -> Array:
+	if _ladder_wait > 0.0 or is_afloat() or is_under_chute or held or is_holding or aboard:
+		return []
+	for ladder: Array in ladders:
+		var gap := global_position - (ladder[0] as Vector3)
+		if gap.y < -0.4 or gap.y > ladder[2]:
+			continue
+		var out: Vector3 = ladder[1]
+		var off := gap.dot(out)
+		if off < 0.0 or off > LADDER_REACH.y or absf(gap.dot(out.cross(Vector3.UP))) > LADDER_REACH.x:
+			continue
+		var push := -wanted.dot(out) / RUN_SPEED
+		if push > 0.12 or not is_on_floor() and (is_climbing or gap.y > ladder[2] - 1.2):
+			return ladder
+	return []
+
+
+## Pushes someone up, down, or neither, right in front of the rungs.
+func _climb_ladder(wanted: Vector3) -> Vector3:
+	var out: Vector3 = _ladder[1]
+	var gap := global_position - (_ladder[0] as Vector3)
+	var push := -wanted.dot(out) / RUN_SPEED
+	var beside := out.cross(Vector3.UP)
+	var speed := beside * -gap.dot(beside) * 7.0 + out * (OFF_LADDER - gap.dot(out)) * 7.0
+	if push > 0.12 and gap.y > _ladder[2] - 0.3:
+		# Over the edge at the top.
+		speed -= out * 2.5
+	return speed.limit_length(3.0) + Vector3.UP * (LADDER_SPEED * signf(push) if absf(push) > 0.12 else 0.0)
+
+
+## Hand over hand, and one foot after the other.
+func _climbing_angles() -> Dictionary:
+	var angles := _falling_angles()
+	var swing := sin(global_position.y * 5.5)
+	angles["Torso"] = Vector3(0.06, 0, 0)
+	for side: float in [-1.0, 1.0]:
+		var name := "L" if side < 0.0 else "R"
+		var up := swing * side
+		# Lower for someone looking through its eyes, or there is only arm.
+		angles["Arm" + name] = Vector3((1.25 if looks_out else 2.25) + 0.45 * up, 0, -0.1 * side)
+		angles["Forearm" + name] = Vector3(0.5 - 0.35 * up, 0, 0)
+		angles["Thigh" + name] = Vector3(0.75 - 0.45 * up, 0, 0)
+		angles["Shin" + name] = Vector3(-0.95 + 0.45 * up, 0, 0)
+	return angles
+
+
 func _walk(delta: float) -> void:
 	var wanted := move_input.limit_length() * RUN_SPEED * pace * _slowdown()
 	if shot_spot.is_finite() and PoolTable.is_shooting(self):
@@ -756,7 +829,13 @@ func _walk(delta: float) -> void:
 	if is_afloat():
 		fall_speed = move_toward(velocity.y, clampf((AFLOAT - global_position.y) * 5.0, -2.0, 3.0), 45.0 * delta)
 	velocity = Vector3(flat.x, fall_speed, flat.z)
-	var was_down := is_on_floor()
+	_ladder_wait = maxf(_ladder_wait - delta, 0.0)
+	_ladder = _find_ladder(wanted) if ladders else []
+	is_climbing = not _ladder.is_empty()
+	if is_climbing:
+		velocity = _climb_ladder(wanted)
+		fall_speed = velocity.y
+	var was_down := is_on_floor() and not is_climbing
 	move_and_slide()
 	if was_down and is_on_wall() and wanted.length() > 0.1:
 		_step_up(wanted.normalized())
@@ -944,6 +1023,8 @@ func _slowdown() -> float:
 		return HOP_SPEED
 	if PoolTable.is_shooting(self):
 		return 0.0
+	if is_crouching():
+		return CROUCHING_SLOWDOWN
 	if is_aiming():
 		return AIMING_SLOWDOWN
 	return WINDING_SLOWDOWN if fists.mode == Fists.Mode.WINDING else 1.0
@@ -980,16 +1061,21 @@ func _turn_head(delta: float) -> void:
 func _pose_on_foot(on_floor: bool, delta: float) -> void:
 	_wobble(velocity, delta)
 	_turn_head(delta)
-	_raised = 0.0 if is_sitting() else move_toward(_raised, 1.0 if is_aiming() else 0.0, delta / RAISE_SECONDS)
+	_raised = 0.0 if is_sitting() else move_toward(_raised, 1.0 if is_aiming() and not is_climbing else 0.0, delta / RAISE_SECONDS)
 	if is_sitting():
 		_pose(_bendy.follow(_sitting_angles(), delta, false), global_transform.translated(Vector3.UP * STOOL_LIFT), false)
 		return
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_stride += speed * delta * 2.1
-	var angles := _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
+	if is_puppet:
+		_ladder = _find_ladder(Vector3.ZERO) if ladders and not on_floor else []
+		is_climbing = not _ladder.is_empty()
+	var angles := _climbing_angles() if is_climbing else _running_angles(speed / RUN_SPEED) if on_floor else _falling_angles()
 	angles["Head"] += Vector3(_look.x, _look.y, 0.0)
 	if held or is_holding:
 		_raise_arms(angles, 3.0)
+	elif is_climbing:
+		pass
 	elif Weapon.is_gun(item) and fists.mode == Fists.Mode.IDLE:
 		# Follows the eyes up and down, with both hands on the long ones.
 		var up := gun_pitch()
@@ -1049,12 +1135,17 @@ func _squash(on_floor: bool, delta: float) -> void:
 		_bendy.kick("Head", Vector3(-_fall_speed * 0.8, 0, 0))
 	_was_on_floor = on_floor
 	_fall_speed = -velocity.y if not on_floor else 0.0
-	_bendy.run_crouch(delta)
+	_bendy.run_crouch(delta, is_crouching() and on_floor)
 
 
 ## How far up a gun in its hands points, like its eyes.
 func gun_pitch() -> float:
 	return _look.x - CAMERA_TILT if follows_aim or is_puppet else 0.0
+
+
+## Down low: slower, harder to spot, and a steadier shot.
+func is_crouching() -> bool:
+	return crouch_held and state == State.ON_FOOT and not is_afloat() and not is_hopping() and not is_sitting()
 
 
 ## Looking down the barrel instead of grabbing things.
@@ -1119,6 +1210,18 @@ func has_item_in_hand() -> bool:
 ## The lower right arm, as drawn. It points down along its own y.
 func forearm_drawn_at() -> Transform3D:
 	return _parts["ForearmR"].get_global_transform_interpolated()
+
+
+func hand_at(side: String) -> Vector3:
+	return _parts["Forearm" + side].global_transform * Vector3(0, -0.16, 0)
+
+
+## At the wheel of something that takes both hands, or at a gun that is bolted
+## down. The one of their own is out of sight, and can't be fired.
+func has_gun_away() -> bool:
+	if state == State.ON_FOOT:
+		return is_climbing
+	return state == State.DRIVING and (kart.gunner() == self or spot == 0 and kart.keeps_hands_on_wheel)
 
 
 ## The middle of the right hand, as drawn.
@@ -1576,6 +1679,7 @@ func _ride(delta: float) -> void:
 	_wobble(velocity, delta)
 	_rest_against_seat()
 	global_transform = _seat()
+	_holding = 0.0 if kart.trick else move_toward(_holding, 1.0, delta / HOLD_SECONDS)
 	_bendy.follow(_stunt_angles() if kart.trick else _driving_angles(), delta)
 	# The springs can't go through the back of the seat either.
 	_bendy.stop_at("Torso", 0, -INF, 0.1 + kart.stats.most_lean_back)
@@ -2025,7 +2129,7 @@ func _driving_angles() -> Dictionary:
 		"ThighL": Vector3(1.5, 0.15, 0), "ShinL": Vector3(-kart.stats.knee_bend, 0, 0),
 		"ThighR": Vector3(1.5, -0.15, 0), "ShinR": Vector3(-kart.stats.knee_bend, 0, 0),
 	}
-	if Weapon.is_gun(item) and kart.gunner() != self:
+	if Weapon.is_gun(item) and not has_gun_away():
 		angles["ArmR"] = Vector3(1.5 - _lean.x, 0, 0.25)
 		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	elif is_blowing:
@@ -2060,6 +2164,9 @@ func _pose(angles: Dictionary, base: Transform3D, snaps := true) -> void:
 	angles["Hips"] = lean * HIPS_SHARE
 	angles["Torso"] = lean * (1.0 - HIPS_SHARE)
 	var turned := {"": Transform3D.IDENTITY}
+	var holds: Array[Vector3] = []
+	if state == State.DRIVING and _holding > 0.0:
+		holds = kart.hands_of(self)
 	for part: String in PARENTS:
 		var pivot: Vector3 = _pivots[part]
 		var way := Basis.from_euler(angles[part])
@@ -2068,6 +2175,11 @@ func _pose(angles: Dictionary, base: Transform3D, snaps := true) -> void:
 				_reach_for_gun(part.right(1), base * turned["Torso"], pivot)
 			if part in _reaches:
 				way = way.slerp(_reaches[part], smoothstep(0.0, 1.0, _raised))
+		elif holds:
+			if part == "ArmL" or part == "ArmR":
+				_hold_on(part.right(1), holds[0 if part == "ArmL" else 1], base * turned["Torso"], pivot)
+			if part in _reaches:
+				way = way.slerp(_reaches[part], smoothstep(0.0, 1.0, _holding))
 		var turn := Transform3D(way, pivot).translated_local(-pivot)
 		turned[part] = turned[PARENTS[part]] * turn
 		_parts[part].global_transform = base * turned[part] * _rest[part]
@@ -2085,7 +2197,20 @@ func _reach_for_gun(side: String, body: Transform3D, shoulder: Vector3) -> void:
 	if not looks_out and Weapon.SIGHTS[item].x == 0.0:
 		gun = gun.translated_local(Weapon.SHOULDERED)
 	var hand: Vector3 = Weapon.HANDLES[item] if side == "R" else Weapon.GRIPS[item]
-	var gap := body.affine_inverse() * (gun * hand) - shoulder
+	_bend_arm(side, body.affine_inverse() * (gun * hand) - shoulder)
+
+
+## The same for a hand on the wheel, unless it is busy.
+func _hold_on(side: String, at: Vector3, body: Transform3D, shoulder: Vector3) -> void:
+	_reaches.erase("Arm" + side)
+	_reaches.erase("Forearm" + side)
+	var is_busy := is_blowing or has_item_in_hand() and not has_gun_away()
+	if side == "R" and is_busy or lost & (ARM_L if side == "L" else ARM_R):
+		return
+	_bend_arm(side, body.affine_inverse() * at - shoulder)
+
+
+func _bend_arm(side: String, gap: Vector3) -> void:
 	var reach := clampf(gap.length(), 0.12, UPPER_ARM + LOWER_ARM - 0.005)
 	var bend := acos(clampf((reach * reach - UPPER_ARM * UPPER_ARM - LOWER_ARM * LOWER_ARM) / (2.0 * UPPER_ARM * LOWER_ARM), -1.0, 1.0))
 	# Turns the bent arm to where the hand has to be, with the elbow hanging down.

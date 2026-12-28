@@ -25,3 +25,4 @@ turret_speed = 5.0
 armor = 0.3
 has_treads = true
 flies = true
+legs = 0.23

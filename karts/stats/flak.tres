@@ -7,7 +7,7 @@
 script = ExtResource("1")
 display_name = "Anti-air gun"
 body_scene = ExtResource("2")
-seat = Vector3(0, 0.3, 0.95)
+seat = Vector3(0, 0.2, 0.95)
 knee_bend = 1.1
 gun = 3
 turret_speed = 3.2

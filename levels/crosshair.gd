@@ -3,7 +3,7 @@ extends Control
 ## The aim of whoever holds a gun, the sniper's scope, and a mark when a shot
 ## hits someone.
 
-const MARK_SECONDS := 0.22
+const MARK_SECONDS := 0.28
 const GAP := 7.0
 const ARM := 9.0
 const INK := Color(0.05, 0.05, 0.07, 0.75)
@@ -11,21 +11,32 @@ const LIGHT := Color(1.0, 0.98, 0.9, 0.95)
 const HIT := Color(1.0, 0.3, 0.15)
 ## Of the height of the screen.
 const SCOPE := 0.44
+## How far down the heat of a gun and the bombs are: out of the way, and below
+## a plane.
+const LOW := 0.8
 
 var level: Level
 
 var _marked := 0.0
+## Where the gun on top would hit.
+var _lands_at := Vector3.ZERO
 var _camera: FollowCamera
+var _tick := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	_tick.stream = preload("res://sounds/tick.wav")
+	_tick.volume_db = -6.0
+	add_child(_tick)
 	_camera = level.player.get_node("PlayerInput").camera
 
 
 func mark() -> void:
 	_marked = MARK_SECONDS
+	_tick.pitch_scale = randf_range(1.5, 1.7)
+	_tick.play()
 
 
 func _process(delta: float) -> void:
@@ -33,6 +44,11 @@ func _process(delta: float) -> void:
 	visible = _camera.is_armed() and _camera.current and not level.is_done(level.player)
 	if visible:
 		queue_redraw()
+
+
+func _physics_process(_delta: float) -> void:
+	if visible and Items.has_turret(level.player):
+		_lands_at = level.items.turret_lands_at(level.player.kart)
 
 
 func _draw() -> void:
@@ -52,24 +68,26 @@ func _draw() -> void:
 	var kart := level.player.kart
 	var is_gunner := Items.has_turret(level.player)
 	if is_gunner:
-		# Where the barrel has got to, as big ones take a while to turn.
-		var point := kart.muzzle() + kart.way_of_gun() * 60.0
+		# Where a shot would land right now, as big ones take a while to turn.
+		var point := _lands_at
 		if not _camera.is_position_behind(point):
 			var at := _camera.unproject_position(point)
 			draw_arc(at, 15.0, 0.0, TAU, 32, INK, 5.0, true)
 			draw_arc(at, 15.0, 0.0, TAU, 32, LIGHT, 2.5, true)
 	if is_gunner and kart.stats.gun != KartStats.Gun.CANNON and level.items.my_heat > 0.01:
-		_draw_heat(middle + Vector2(0, 52), level.items.my_heat, level.items.is_my_gun_over)
+		_draw_heat(Vector2(middle.x, size.y * LOW), level.items.my_heat, level.items.is_my_gun_over)
 	if kart and kart.stats.flies and level.player.spot == 0:
 		for i in Items.BOMBS:
-			var at := middle + Vector2(84.0 + i * 22.0, 0.0)
+			var at := Vector2(middle.x + (i - (Items.BOMBS - 1) / 2.0) * 26.0, size.y * LOW + 26.0)
 			draw_circle(at, 8.0, INK)
 			if i < level.items.my_bombs:
 				draw_circle(at, 5.0, Color(1.0, 0.82, 0.2))
 	if _marked > 0.0:
+		# Out of the ring that shows where a big gun points.
+		var from := 15.0 if is_gunner else 10.0
 		for way: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-			draw_line(middle + way * 9.0, middle + way * 20.0, INK, 7.0)
-			draw_line(middle + way * 10.0, middle + way * 19.0, HIT, 3.5)
+			draw_line(middle + way * (from - 1.0), middle + way * (from + 11.0), INK, 8.0)
+			draw_line(middle + way * from, middle + way * (from + 10.0), HIT, 4.0)
 
 
 ## Yellow, then red, and blinking while the gun is too hot to shoot.
