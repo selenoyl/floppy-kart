@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	_dummy.limp_held = held & HOLD_LIMP
 	_dummy.swing_held = held & HOLD_SWING
 	_dummy.pull = camera.pull
-	if _dummy.state == Dummy.State.DRIVING:
+	if _dummy.state == Dummy.State.DRIVING and _dummy.spot == 0:
 		_dummy.kart.steer = drive.x
 		_dummy.kart.throttle = drive.y
 		_dummy.kart.drift_held = held & HOLD_DRIFT

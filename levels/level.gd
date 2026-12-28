@@ -12,7 +12,9 @@ const KART := preload("res://karts/kart.tscn")
 @export var garage: Array[KartStats]
 const EVERYWHERE := 900.0
 ## Things to drive that nobody starts a race in. They stand about in the level.
-const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres")]
+const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres"), preload("res://karts/stats/flak.tres")]
+## How many of those are at home anywhere there is ground.
+const ON_LAND := 2
 
 ## Set before adding the level to play with others.
 var online: Online
@@ -214,6 +216,12 @@ func _physics_process(_delta: float) -> void:
 ## flight around it.
 func look_spots() -> Array[Vector3]:
 	return [player.global_position + Vector3.UP * 2.0]
+
+
+## Whether a shot meets something flying on its way, and where. Vector3.INF is
+## nowhere.
+func hit_sky(_from: Vector3, _to: Vector3, _kind: Weapon.Shot, _by: Dummy) -> Vector3:
+	return Vector3.INF
 
 
 ## The kart the player starts in when alone.

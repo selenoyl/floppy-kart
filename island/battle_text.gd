@@ -352,6 +352,8 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:
 			_tell("%s called in an air raid" % _name_of(by), by.team)
+		FlagMatch.News.PLANE_DOWN:
+			_tell("%s shot down a plane" % _name_of(by), by.team)
 
 
 func _team(which: int) -> String:

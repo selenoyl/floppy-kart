@@ -228,11 +228,14 @@ A team that is out of tickets, with nobody left standing, has lost.
   the ship.
 - `island/island_brain.gd` thinks for the robots, some a lot better than others (`SKILLS`). They find their way on
   foot, by road and by boat with `island/island_map.gd`.
+- `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
+  bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
+  passengers, and the first of them has the gun.
 - `island/deploy_screen.gd` is where people choose. Make its picture again with `tools/make_island_map.gd` after
   changing the island.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns or watch for a part
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides or watch for a part
     godot --headless --path . -s tests/online_island_test.gd
 
 ## No freezes

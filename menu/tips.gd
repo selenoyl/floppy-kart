@@ -68,6 +68,8 @@ const ALL: Array[String] = [
 	"The Dummy Dome has karts of its own. Switch between them like any other.",
 	"In the Dummy Dome, hop without steering to jump. Hop again in the air to dodge.",
 	"On Crash Island, the radio in the bunker calls in planes when its light is green.",
+	"On Crash Island, jeeps and boats have room for friends. The first one in the back of a jeep gets the gun.",
+	"On Crash Island, sit down at an anti-air gun when you hear the siren. Aim a little ahead of the planes.",
 	"On Crash Island, stand by a flag to take it. More friends make it quicker.",
 	"On Crash Island, press C to see through your dummy's eyes or over its shoulder.",
 	"On Crash Island guns have magazines. Reload with R before you turn the corner. The mouse wheel swaps guns.",

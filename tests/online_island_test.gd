@@ -79,6 +79,25 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _wait(0.8)
 	_check("the guest sees themselves in a boat", _link.notes.get("boat", false), "")
 	guest.interact()
+	await _wait(1.2)
+	var mate: Dummy = game.players.filter(func(player: FlagMatch.Player) -> bool: return player.team == them.team and player != them)[0].dummy
+	mate.get_in(boat)
+	guest.get_in(boat, 2)
+	await _wait(0.8)
+	_check("or along for the ride", _link.notes.get("spot", 0) == 2 and boat.driver == mate, str(_link.notes.get("spot")))
+	var from := boat.global_position
+	for i in 90:
+		boat.throttle = 1.0
+		await physics_frame
+	await _wait(0.4)
+	_check("which goes for both", boat.global_position.distance_to(from) > 4.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 3.0, "%s %s" % [guest.global_position, _link.notes.get("place")])
+	battle.raid.reload = 0.0
+	battle.raid.call_in(mate)
+	await _wait(1.0)
+	battle.raid._shoot_down(1, battle.raid._age)
+	battle.raid._shoot_down.rpc(1, battle.raid._age)
+	await _wait(0.6)
+	_check("the guest sees the raid, and a plane go down", _link.notes.get("planes", 0) == 4, str(_link.notes.get("planes")))
 	game.time_left = 0.1
 	await _until(func() -> bool: return game.phase == FlagMatch.Phase.RESULTS, 5.0)
 	await _wait(0.6)
@@ -101,6 +120,6 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 				game.ask(2, 1 if 1 in starts else starts[0], true)
 		if mine:
 			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
-					holder = game.posts[1].holder, health = mine.health, role = mine.role, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
+					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), spot = me.spot, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})
 		await _wait(0.1)

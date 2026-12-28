@@ -90,6 +90,17 @@ func _park(here: Transform3D, x: float, z: float, more: float, stats: KartStats,
 	parking.append([_place(_near(here, x, z, above), _yaw(here, more)), stats])
 
 
+## An anti-air gun with bags around its back.
+func _flak(here: Transform3D, x: float, z: float) -> void:
+	_park(here, x, z, 0.0, Level.MOTOR_POOL[3], 1.0)
+	var at := _near(here, x, z)
+	for i in 3:
+		var turn := (i - 1) * 1.15
+		var side := _yaw(here) + turn
+		_bags(IslandGround.on(at.x + sin(side) * 3.2, at.z + cos(side) * 3.2), side, 2.8, 2)
+	_block(at, Vector2.ONE * 1.7, _yaw(here))
+
+
 ## See Welder.
 func loose_parts() -> Array[Node3D]:
 	return [radio_lamp]
@@ -338,6 +349,7 @@ func _build_dock(here: Transform3D) -> void:
 	_crate(_near(here, 4.5, -6.2), _yaw(here, 0.3))
 	_crate(_near(here, 13.6, -4.4), _yaw(here, 0.8), 1.0)
 	_park(here, 4.0, 9.5, PI / 2.0, Level.MOTOR_POOL[0])
+	_flak(here, -6.0, 15.0)
 
 
 ## Planks on poles, out over the sea. Starts this far out from the flag.
@@ -366,6 +378,7 @@ func _build_hill(here: Transform3D) -> void:
 	_crate(_near(here, -6.4, -5.0), _yaw(here, 0.2))
 	_barrel(_near(here, -9.0, -8.0, 0.02))
 	_park(here, -14.0, 3.0, PI / 2.0, Level.MOTOR_POOL[0])
+	_flak(here, 15.0, -8.0)
 	_park(here, 15.0, 3.5, -PI / 2.0, null, 0.6)
 
 
@@ -384,6 +397,7 @@ func _build_airstrip(here: Transform3D) -> void:
 	_crate(_near(here, 7.0, -4.0), _yaw(here, 0.1))
 	_park(here, 23.0, 7.0, 0.0, Level.MOTOR_POOL[1], 1.2)
 	_park(here, -23.0, 7.0, 0.0, Level.MOTOR_POOL[0])
+	_flak(here, 0.0, 17.0)
 
 
 ## Half a barrel of corrugated iron, open at the front, which is its own -z.
@@ -466,6 +480,7 @@ func _build_village(here: Transform3D) -> void:
 	_barrel(_near(here, -8.6, 1.6, 0.02))
 	_park(here, 0.0, -20.5, PI / 2.0, Level.MOTOR_POOL[0])
 	_park(here, 21.5, 1.0, 0.0, Level.MOTOR_POOL[1], 1.2)
+	_flak(here, -16.5, -8.0)
 
 
 ## Came in a bit low.
@@ -521,6 +536,7 @@ func _build_crash(near: Transform3D) -> void:
 	_barrel(_near(near, 10.2, 3.6, 0.02))
 	_park(near, 1.0, 9.5, -PI / 2.0, Level.MOTOR_POOL[0])
 	_park(near, 18.0, 4.0, 0.0, null, 0.6)
+	_flak(near, 12.0, 12.0)
 
 
 ## Something to hide behind on the way from one flag to the next.

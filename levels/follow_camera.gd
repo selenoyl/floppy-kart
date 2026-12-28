@@ -167,7 +167,7 @@ func is_scoped() -> bool:
 
 
 func _is_turret_aimed() -> bool:
-	return target.kart != null and target.kart.barrel != null and target.grab_held and target.state == Dummy.State.DRIVING
+	return Items.has_turret(target) and target.grab_held
 
 
 ## Looking down the sights of the gun itself, so nothing else has to mark the middle.
@@ -246,7 +246,7 @@ func _follow(delta: float) -> void:
 		_rush = lerpf(_rush, RUSHES[_boosts], 1.0 - exp(-(9.0 if is_boosting else 2.5) * delta))
 		_since_look += delta
 		_look_with_stick(delta)
-		if not _can_look_about() or _since_look > (TURRET_LOOK_BACK_SECONDS if target.kart.barrel else LOOK_BACK_SECONDS) and not target.swing_held:
+		if not _can_look_about() or not target.kart.stats.is_fixed and target.spot == 0 and _since_look > (TURRET_LOOK_BACK_SECONDS if target.kart.barrel else LOOK_BACK_SECONDS) and not target.swing_held:
 			_aside = _aside.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * delta))
 		heading *= Basis.from_euler(Vector3(_aside.y, _aside.x, 0.0))
 		# Big ones fill the view without going twice as far back.
@@ -298,6 +298,13 @@ func _follow(delta: float) -> void:
 		return
 	_base_fov = lerpf(_base_fov, lerpf(normal_fov, fast_fov, wide), weight)
 	fov = minf(_base_fov + boost_fov * _rush, WIDEST_FOV)
+	if in_kart and target.kart.stats.is_fixed:
+		# Right over the gun.
+		target.shows_head = _blend < 0.7
+		fov *= lerpf(1.0, TURRET_ZOOM, smoothstep(0.0, 1.0, _zoom))
+		global_transform = Transform3D(Basis.from_euler(Vector3(_aside.y, yaw + _aside.x, 0.0)), target.kart.turret.get_global_transform_interpolated() * Aiming.GUNNER)
+		_go_there(delta)
+		return
 	if in_kart:
 		fov *= lerpf(1.0, TURRET_ZOOM, smoothstep(0.0, 1.0, _zoom))
 	# The view may lean over the table, but what it must not be cut off from is the head.
@@ -311,6 +318,11 @@ func _follow(delta: float) -> void:
 		place = place.lerp(behind, smoothstep(0.0, 1.0, _on_wall))
 	global_position = place
 	look_at(_focus + look_ahead, _up)
+	_go_there(delta)
+
+
+## Glides over from what it showed before.
+func _go_there(delta: float) -> void:
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
@@ -386,7 +398,7 @@ func _roll_with(kart: Kart, heading: Basis, delta: float) -> Basis:
 
 ## With a gun, drivers can look where they shoot.
 func _can_look_about() -> bool:
-	return target.kart != null and (Weapon.is_gun(target.item) or target.kart.barrel != null)
+	return target.kart != null and (Weapon.is_gun(target.item) or target.kart.gunner() == target or target.spot > 0)
 
 
 func _look(turn: Vector2) -> void:
@@ -398,7 +410,7 @@ func _look(turn: Vector2) -> void:
 		turn.y = -turn.y
 	if _can_look_about() and turn != Vector2.ZERO:
 		_since_look = 0.0
-		_aside = Vector2(wrapf(_aside.x + turn.x, -PI, PI), clampf(_aside.y + turn.y, -0.5, 0.65))
+		_aside = Vector2(wrapf(_aside.x + turn.x, -PI, PI), clampf(_aside.y + turn.y, -0.5, maxf(target.kart.stats.barrel_up - 0.1, 0.65)))
 	if target.kart == null:
 		yaw = wrapf(yaw + turn.x, -PI, PI)
 		_pitch = clampf(_pitch + turn.y, -1.4 if is_first_person() else -1.2, 1.1 if is_armed() or is_first_person() else 0.6)

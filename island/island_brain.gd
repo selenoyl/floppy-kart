@@ -10,6 +10,13 @@ const SIGHT := 75.0
 const SHOOTS_FROM := Vector2(38.0, 60.0)
 const HOLDS_AT := Vector2(8.0, 19.0)
 const HOLDS_FOR := 3.0
+const MANS_FROM := 45.0
+const CALLS_RAIDS := 0.4
+const RADIO_IN_REACH := 12.0
+const LEAVES_GUN_AFTER := 5.0
+## Boats wait this long for whoever is on the way.
+const WAITS_FOR := 7.0
+const WAITS_FOR_PEOPLE := 14.0
 const GUARDS_FOR := 25.0
 ## How many go round the back rather than to where everybody is.
 const RAID_CHANCE := 0.3
@@ -67,6 +74,7 @@ var _was_out := true
 var _reverse := 0.0
 var _jams := 0
 var _road := PackedVector2Array()
+var _idle := 0.0
 
 @onready var _dummy: Dummy = get_parent()
 
@@ -108,7 +116,13 @@ func _physics_process(delta: float) -> void:
 			_walk(me, delta)
 			_shoot(delta)
 		Dummy.State.DRIVING:
-			_drive(me, delta)
+			if _dummy.kart.stats.is_fixed:
+				if _man_gun(me, delta):
+					return
+			elif _dummy.spot:
+				_ride_along(me, delta)
+			else:
+				_drive(me, delta)
 			_shoot(delta)
 
 
@@ -203,25 +217,109 @@ func _find_ride() -> void:
 	if _dummy.kart or not is_at_sea and (randf() > DRIVE_CHANCE or battle.game.posts[_post].at.distance_to(_dummy.global_position) < WORTH_A_DRIVE):
 		return
 	var best := 90.0 if is_at_sea else DRIVES_FROM
+	_ride = _gun_to_man(battle.game.player_of(_dummy))
+	if _ride:
+		return
 	for kart: Kart in battle._karts:
 		var gap := kart.global_position.distance_to(_dummy.global_position)
-		if kart.driver == null and gap < best and kart.stats.floats == is_at_sea and not kart.is_tipped() and IslandShip.is_aboard(kart.global_position) == is_at_sea and not _is_wanted(kart):
+		if kart.place_for(_dummy) >= 0 and not kart.stats.is_fixed and gap < best and kart.stats.floats == is_at_sea and not kart.is_tipped() and IslandShip.is_aboard(kart.global_position) == is_at_sea and not _is_wanted(kart):
 			best = gap
 			_ride = kart
 
 
+## Whether all of its places are spoken for.
 func _is_wanted(kart: Kart) -> bool:
-	return battle.game.players.any(func(there: FlagMatch.Player) -> bool:
-		if not is_instance_valid(there.dummy):
-			return false
-		var brain: IslandBrain = there.dummy.get_node_or_null("Brain")
-		return brain != null and brain != self and brain._ride == kart)
+	var places := 1 + (kart.riders.size() if kart.stats.floats or kart.driver else 0)
+	return kart.everyone().size() + _headed_for(kart) >= places
+
+
+## How many others are on their way to it.
+func _headed_for(kart: Kart) -> int:
+	var count := 0
+	for there in battle.game.players:
+		var brain: IslandBrain = there.dummy.get_node_or_null("Brain") if is_instance_valid(there.dummy) else null
+		if brain and brain != self and brain._ride == kart and there.back_in < 0.0:
+			count += 1
+	return count
+
+
+## An anti-air gun close by with nobody at it, when there is something to shoot
+## at. The hopeless ones never think of that.
+func _gun_to_man(me: FlagMatch.Player) -> Kart:
+	if me == null or skill < 0.25 or battle.flying_against(me.team).is_empty():
+		return null
+	var best := MANS_FROM
+	var found: Kart = null
+	for kart: Kart in battle._karts:
+		var gap := kart.global_position.distance_to(_dummy.global_position)
+		if kart.stats.is_fixed and kart.driver == null and gap < best and not _is_wanted(kart):
+			best = gap
+			found = kart
+	return found
+
+
+## Follows the closest plane, a little ahead of it. Returns whether there is one.
+func _man_gun(me: FlagMatch.Player, delta: float) -> bool:
+	_ride = null
+	var kart := _dummy.kart
+	var best := 230.0
+	var gap := Vector3.ZERO
+	for plane in battle.flying_against(me.team):
+		var way := plane[0] - kart.barrel.global_position
+		if way.length() < best:
+			best = way.length()
+			gap = way + plane[1] * (way.length() / Weapon.SPEED[Weapon.Shot.FLAK]) * lerpf(0.6, 1.0, skill)
+	if gap == Vector3.ZERO:
+		_idle += delta
+		if _idle > LEAVES_GUN_AFTER and _foe == null:
+			_get_out()
+		return false
+	_idle = 0.0
+	_until_burst -= delta
+	if _until_burst < -1.6:
+		_pause()
+	var straight := gap.normalized()
+	var side := straight.cross(Vector3.UP).normalized()
+	_dummy.follows_aim = true
+	_dummy.aim = (straight + side * _miss.x + side.cross(straight) * _miss.y).normalized()
+	_dummy.swing_held = _until_burst < 0.4 and kart.way_of_gun().dot(straight) > 0.97
+	return true
+
+
+## Gets off where it is time to fight, and takes the wheel if nobody has it.
+func _ride_along(_me: FlagMatch.Player, delta: float) -> void:
+	_ride = null
+	var kart := _dummy.kart
+	if kart.driver == null:
+		_idle += delta
+		if _idle > 0.6:
+			_idle = 0.0
+			if kart.stats.floats and not kart.is_in_sand:
+				_dummy.interact()
+			else:
+				_jump_off()
+		return
+	_idle = 0.0
+	var is_there := kart.is_in_sand if kart.stats.floats else battle.game.posts[_post].at.distance_to(kart.global_position) < GETS_OUT_AT
+	if is_there and kart.linear_velocity.length() < 5.0:
+		_jump_off()
+
+
+## Not to the wheel, which is what getting out does when nobody has it.
+func _jump_off() -> void:
+	_goal = Vector3.INF
+	_way.clear()
+	_dummy.climb_out()
 
 
 func _plan(me: FlagMatch.Player) -> void:
 	var here := _dummy.global_position
+	if _ride == null:
+		_ride = _gun_to_man(me)
+	if skill >= CALLS_RAIDS and battle.raid.is_ready() and here.distance_to(battle.shell.radio_at) < RADIO_IN_REACH and battle.game.posts.any(func(any: FlagMatch.Post) -> bool: return any.holder == 1 - me.team):
+		battle.raid.call_in(_dummy)
 	if _ride:
-		if _ride.driver or _ride.global_position.distance_to(here) > 95.0:
+		if _ride.place_for(_dummy) < 0 or _ride.global_position.distance_to(here) > 95.0:
 			_ride = null
 		elif _dummy.nearest_kart() == _ride:
 			_dummy.interact()
@@ -309,6 +407,9 @@ func _drive(_me: FlagMatch.Player, delta: float) -> void:
 	if _road.is_empty():
 		_road = IslandMap.sea_way(kart.global_position, _post) if is_boat else IslandMap.road(kart.global_position, _post)
 		_next = 0
+	if is_boat and _dummy._state_time < WAITS_FOR and IslandShip.is_aboard(kart.global_position) and _is_waited_for(kart, _me):
+		kart.release_controls()
+		return
 	var here := Vector2(kart.global_position.x, kart.global_position.z)
 	while _next < _road.size() - 1 and _road[_next].distance_to(here) < (11.0 if is_boat else 7.0):
 		_next += 1
@@ -340,6 +441,16 @@ func _drive(_me: FlagMatch.Player, delta: float) -> void:
 			_get_out()
 	elif kart.is_tipped() or _jams > 3:
 		_get_out()
+
+
+## Robots on their way, or people close by on deck.
+func _is_waited_for(kart: Kart, me: FlagMatch.Player) -> bool:
+	if null not in kart.riders:
+		return false
+	if _headed_for(kart) > 0:
+		return true
+	return battle.game.players.any(func(there: FlagMatch.Player) -> bool:
+		return there.team == me.team and there.back_in < 0.0 and is_instance_valid(there.dummy) and there.dummy.kart == null and not there.dummy.has_node("Brain") and there.dummy.global_position.distance_to(kart.global_position) < WAITS_FOR_PEOPLE)
 
 
 func _get_out() -> void:
@@ -394,7 +505,7 @@ func _shoot(delta: float) -> void:
 	var gap := Aiming.middle_of(_foe) - Aiming.eye(_dummy)
 	if not is_gunner and _use_special(gap.length(), delta):
 		return
-	var kind: Weapon.Shot = Weapon.Shot.BULLET if is_gunner else Weapon.SHOT_OF[_dummy.item]
+	var kind: Weapon.Shot = (Weapon.Shot.FLAK if _dummy.kart.stats.is_fixed else Weapon.Shot.BULLET) if is_gunner else Weapon.SHOT_OF[_dummy.item]
 	var seconds := gap.length() / Weapon.SPEED[kind]
 	gap += (_foe.kart.linear_velocity if _foe.kart else _foe.velocity) * seconds * lerpf(0.4, 1.0, skill)
 	var straight := gap.normalized()

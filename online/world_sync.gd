@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 36
+const VERSION := 37
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -352,7 +352,7 @@ func _play_step(player: Player) -> void:
 	dummy.grab_held = step.held & PlayerInput.HOLD_GRAB
 	dummy.swing_held = step.held & PlayerInput.HOLD_SWING
 	dummy.pull = step.pull
-	if dummy.state == Dummy.State.DRIVING:
+	if dummy.state == Dummy.State.DRIVING and dummy.spot == 0:
 		dummy.kart.steer = step.drive.x
 		dummy.kart.throttle = step.drive.y
 		dummy.kart.drift_held = step.held & PlayerInput.HOLD_DRIFT
@@ -383,7 +383,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_u32(player.played_step)
 		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
-		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
 		out.put_u8(dummy.item | int(dummy.is_jetting) << 5 | int(dummy.is_loading) << 6 | int(dummy.is_aiming()) << 7)
@@ -414,7 +414,7 @@ func _karts_to_send(most: int) -> Array:
 	var all := range(_karts.size())
 	if all.size() <= most:
 		return all
-	var chosen := all.filter(func(i: int) -> bool: return _karts[i].driver != null)
+	var chosen := all.filter(func(i: int) -> bool: return _karts[i].driver != null and not _karts[i].stats.is_fixed)
 	chosen.append_array(all.filter(func(i: int) -> bool: return _karts[i].driver == null and _karts[i].linear_velocity.length() > MOVING_SPEED))
 	chosen = chosen.slice(0, most)
 	for tries in all.size():
@@ -450,7 +450,7 @@ func _put_crowd(out: StreamPeerBuffer) -> void:
 		out.put_u8(level.crowd.people.find(dummy))
 		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
-		out.put_u8(_karts.find(dummy.kart) if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		var place := dummy.place_to_share()
 		_put_near_place(out, place.origin)
@@ -565,7 +565,7 @@ func _take_update(message: PackedByteArray) -> void:
 	var mine: DummyState = update.dummies.get(multiplayer.get_unique_id())
 	if mine:
 		_compare_me(mine)
-		if mine.kart != NONE and mine.state == Dummy.State.DRIVING:
+		if mine.kart != NONE and mine.kart < 64 and mine.state == Dummy.State.DRIVING:
 			_compare_my_kart(mine.played_step, update.karts[mine.kart])
 
 
@@ -696,7 +696,13 @@ func _get_turn(from: StreamPeerBuffer) -> Quaternion:
 
 
 func _kart(index: int) -> Kart:
+	index &= 63
 	return _karts[index] if index < _karts.size() else null
+
+
+## Which place in it they have.
+func _spot(index: int) -> int:
+	return 0 if index == NONE else index >> 6
 
 
 func _remember_step() -> void:
@@ -725,7 +731,7 @@ func _compare_me(host: DummyState) -> void:
 	if in_kart or me.kart:
 		_correction = Vector3.ZERO
 		_history.clear()
-		me.obey(host.state, _kart(host.kart), host.place, host.yaw, host.speed)
+		me.obey(host.state, _kart(host.kart), _spot(host.kart), host.place, host.yaw, host.speed)
 		return
 	me.hang_on_to(_kart(host.hanging_on))
 	if host.played_step not in _history or host.state == Dummy.State.GETTING_OUT:
@@ -736,7 +742,7 @@ func _compare_me(host: DummyState) -> void:
 		_correction = host.place - _history[host.played_step][0]
 	elif limp and me.state != Dummy.State.LIMP or not limp and me.state == Dummy.State.LIMP and host.played_step >= _limp_since:
 		_correction = Vector3.ZERO
-		me.obey(host.state, null, host.place, host.yaw, host.speed)
+		me.obey(host.state, null, 0, host.place, host.yaw, host.speed)
 	if host.is_in_pieces and limp:
 		me.come_apart()
 
@@ -808,7 +814,7 @@ func _show_everything() -> void:
 	var gap := (to.step - from.step) / float(Engine.physics_ticks_per_second)
 	var overdue := clampf(_showing - to.step, 0.0, MOST_STEPS_TO_GUESS) / Engine.physics_ticks_per_second
 	for i in _karts.size():
-		_karts[i].is_puppet = me.state != Dummy.State.DRIVING or me.kart != _karts[i]
+		_karts[i].is_puppet = me.state != Dummy.State.DRIVING or me.kart != _karts[i] or me.spot > 0
 		if _karts[i].is_puppet:
 			_show_kart(_karts[i], from.karts[i], to.karts[i], share, gap, overdue)
 	for id: int in from.dummies:
@@ -839,7 +845,7 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 	dummy.fists.show_byte(from.fists)
 	dummy.is_angry = from.is_angry
 	dummy.look_wanted = from.look.lerp(to.look, share)
-	dummy.obey(from.state, _kart(from.kart), from.place, from.yaw, from.speed)
+	dummy.obey(from.state, _kart(from.kart), _spot(from.kart), from.place, from.yaw, from.speed)
 	if from.is_in_pieces:
 		dummy.come_apart()
 	dummy.hang_on_to(_kart(from.hanging_on))

@@ -5,10 +5,10 @@ class_name ShotLooks
 const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/blast.wav"), preload("res://sounds/thwop.wav"), preload("res://sounds/rifle.wav"),
 	preload("res://sounds/rocket.wav"), preload("res://sounds/crack.wav"), preload("res://sounds/cannon.wav"),
-	preload("res://sounds/throw.wav"), preload("res://sounds/throw.wav"),
+	preload("res://sounds/throw.wav"), preload("res://sounds/throw.wav"), preload("res://sounds/pop.wav"),
 ]
-const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0]
-const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0]
+const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0, 1.0]
+const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8]
 ## Its middle is this far past the muzzle, for each meter it is big.
 const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
@@ -67,6 +67,26 @@ static func puff(at: Vector3, normal: Vector3) -> Node3D:
 	return node
 
 
+static func cloud() -> Mesh:
+	return _mesh("cloud")
+
+
+## A dark little cloud, where flak goes off.
+static func sky_puff(at: Vector3) -> Node3D:
+	var node := MeshInstance3D.new()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.mesh = _mesh("cloud")
+	node.position = at
+	node.scale = Vector3.ONE * randf_range(0.5, 0.8)
+	node.rotation = Vector3(randf(), randf(), randf()) * TAU
+	node.ready.connect(func() -> void:
+		var grows := node.create_tween()
+		grows.tween_property(node, "scale", Vector3.ONE * randf_range(1.5, 2.1), 0.12)
+		grows.tween_property(node, "scale", Vector3.ONE * 0.05, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		grows.tween_callback(node.queue_free))
+	return node
+
+
 static func _trail() -> CPUParticles3D:
 	var node := CPUParticles3D.new()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -95,6 +115,13 @@ static func _mesh(what: Variant) -> Mesh:
 static func _make(what: Variant) -> Mesh:
 	if what is String and what == "flash":
 		return _burst()
+	if what is String and what == "cloud":
+		var lump := SphereMesh.new()
+		lump.radial_segments = 8
+		lump.rings = 4
+		lump.material = StandardMaterial3D.new()
+		lump.material.albedo_color = Color(0.16, 0.16, 0.18)
+		return lump
 	if what is String:
 		var glow := StandardMaterial3D.new()
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -122,7 +149,9 @@ static func _make(what: Variant) -> Mesh:
 			return _lying(_rod(0.03, 0.13, 0.5, 10, paint))
 	# Bullets are too quick to see, so they are streaks.
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.95, 0.7)
+	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.3, 0.15) if what == Weapon.Shot.FLAK else Color(1.0, 0.95, 0.7)
+	if what == Weapon.Shot.FLAK:
+		return _lying(_rod(0.07, 0.07, 2.4, 6, paint))
 	return _lying(_rod(0.028, 0.028, 1.1 if what == Weapon.Shot.BULLET else 5.0, 5, paint))
 
 

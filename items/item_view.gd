@@ -96,6 +96,8 @@ func _process(delta: float) -> void:
 		$Jet.playing = _dummy.is_jetting
 	if _dummy.is_blowing != $Blower.playing:
 		$Blower.playing = _dummy.is_blowing
+	if not Weapon.is_gun(kind):
+		$Hold.visible = true
 	if kind != Item.Kind.NONE:
 		var facing: Basis
 		if _dummy.kart:
@@ -179,7 +181,7 @@ func _click(pitch: float) -> void:
 
 ## Lifts the gun until its sights are in front of the eye, and lets shots push it.
 func _aim_and_kick(kind: Item.Kind, delta: float) -> void:
-	$Hold.visible = not is_scoped
+	$Hold.visible = not is_scoped and not Items.has_turret(_dummy)
 	if _dummy.looks_out and _loading > 0.0:
 		# Up where it can be seen.
 		var up := smoothstep(0.0, 0.14, _loading) * (1.0 - smoothstep(0.82, 1.0, _loading))

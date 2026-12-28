@@ -12,7 +12,7 @@ signal changed
 signal heard(news: News, by: Player, victim: Player)
 
 enum Phase { WAITING, READY, PLAYING, RESULTS }
-enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND }
+enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND, PLANE_DOWN }
 
 ## Those from the ship, and those who hold the island at the start.
 const ATTACKERS := 0

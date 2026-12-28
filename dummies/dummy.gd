@@ -219,6 +219,8 @@ var aim := Vector3.FORWARD
 var follows_aim := false
 ## How far the head should be turned up and to the left, and how far it is.
 var look_wanted := Vector2.ZERO
+## Which way a passenger stands, compared to the kart.
+var _facing := 0.0
 var _look := Vector2.ZERO
 ## Reaching out to grab, or hanging on to a kart. Things picked up stay in hand
 ## after letting go of the button; pressing it again drops them.
@@ -242,6 +244,8 @@ var hanging_on: Kart
 var pull_progress := 0.0
 var state := State.ON_FOOT
 var kart: Kart
+## Which place in it: 0 is behind the wheel, and from 1 are for passengers.
+var spot := 0
 ## Online: the host decides when this dummy is knocked down and gets back up.
 var obeys_host := false
 ## Online: someone else's dummy, only copying what the host says.
@@ -414,17 +418,17 @@ func place_at(point: Vector3, yaw: float) -> void:
 
 
 ## Online: changes to the state the host says this dummy is in.
-func obey(new_state: State, new_kart: Kart, point: Vector3, yaw: float, speed: Vector3) -> void:
+func obey(new_state: State, new_kart: Kart, new_spot: int, point: Vector3, yaw: float, speed: Vector3) -> void:
 	if new_state in [State.GETTING_IN, State.DRIVING]:
-		if kart == new_kart:
+		if kart == new_kart and spot == new_spot:
 			return
 		if state == State.LIMP:
 			_swing_in(new_kart)
 		elif new_state == State.DRIVING:
-			get_in(new_kart)
+			get_in(new_kart, new_spot)
 		else:
 			_leave_kart()
-			_start_climbing_in(new_kart)
+			_start_climbing_in(new_kart, new_spot)
 	elif new_state == State.LIMP:
 		go_limp(speed)
 	elif kart:
@@ -538,7 +542,11 @@ func let_go() -> void:
 ## Gets into a nearby kart, heaves a tipped one upright, or gets out.
 func interact() -> void:
 	if state == State.DRIVING:
-		_get_out()
+		if spot and kart.driver == null and not is_puppet:
+			# Somebody has to steer.
+			get_in(kart)
+		else:
+			climb_out()
 	elif hanging_on and hanging_on.driver == null:
 		_swing_in(hanging_on)
 	elif state == State.ON_FOOT:
@@ -548,27 +556,26 @@ func interact() -> void:
 		if near.is_tipped():
 			near.flip_upright()
 		else:
-			_start_climbing_in(near)
+			_start_climbing_in(near, near.place_for(self))
 
 
-## The closest empty kart within reach, or null.
+## The closest kart within reach with a place for it, or null.
 func nearest_kart(reach := REACH) -> Kart:
 	var best: Kart = null
 	for other: Kart in get_tree().get_nodes_in_group("karts"):
 		# Bigger ones can be reached from further off.
-		var distance := global_position.distance_to(other.global_position) - (other.size - 1.0) * 1.3
-		if other.driver == null and distance < reach:
+		var distance := global_position.distance_to(other.global_position) - (other.size - 1.0) * 1.3 - (1.0 if other.stats.is_fixed else 0.0)
+		if distance < reach and other.place_for(self) >= 0:
 			best = other
 			reach = distance
 	return best
 
 
 ## Sits in a kart at once, without the climbing animation.
-func get_in(new_kart: Kart) -> void:
+func get_in(new_kart: Kart, new_spot := 0) -> void:
 	_leave_kart()
 	_stand_up()
-	kart = new_kart
-	kart.driver = self
+	_take_place(new_kart, new_spot)
 	state = State.DRIVING
 	_state_time = 0.0
 	_capsule.disabled = true
@@ -1322,7 +1329,11 @@ func _touching(radius: float, mask: int) -> Array[Dictionary]:
 
 func _ride(delta: float) -> void:
 	velocity = kart.linear_velocity
-	if kart.barrel and not is_puppet:
+	if spot and kart.gunner() != self:
+		if not is_puppet:
+			var way := kart.global_basis.inverse() * aim
+			look_wanted = Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), -1.2, 1.2), atan2(-way.x, -way.z) * Kart.TURRET_LOOK) if aim.length() > 0.1 else Vector2.ZERO
+	elif kart.barrel and not is_puppet:
 		look_wanted = kart.look_for(Aiming.target(self) if follows_aim else kart.barrel.global_position + aim * 50.0) if aim.length() > 0.1 else Vector2(-0.05, 0.0)
 	_wobble(velocity, delta)
 	_rest_against_seat()
@@ -1348,6 +1359,11 @@ func _rest_against_seat() -> void:
 
 ## Where to put the dummy so its hips rest on the kart's seat.
 func _seat() -> Transform3D:
+	if spot:
+		_facing = lerp_angle(_facing, look_wanted.y / Kart.TURRET_LOOK, 0.2)
+		return kart.global_transform.translated_local(kart.stats.riders[spot - 1]) * Transform3D(Basis(Vector3.UP, _facing), Vector3.ZERO)
+	if kart.stats.is_fixed:
+		return kart.turret.global_transform.translated_local(kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
 	var seat := kart.global_transform.translated_local(
 			kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
 	return seat * _stunt() if kart.trick and state == State.DRIVING else seat
@@ -1400,14 +1416,22 @@ func _stunt_height() -> float:
 	return minf(sin(PI * minf(kart.trick_time / Kart.TRICK_SECONDS, 1.0)) * 1.3, 1.0)
 
 
-func _start_climbing_in(new_kart: Kart) -> void:
+func _take_place(new_kart: Kart, new_spot: int) -> void:
+	kart = new_kart
+	spot = new_spot
+	if spot:
+		kart.riders[spot - 1] = self
+	else:
+		kart.driver = self
+
+
+func _start_climbing_in(new_kart: Kart, new_spot := 0) -> void:
 	let_go()
 	# Kept relative to the kart, which may be moving.
 	_climb_start = new_kart.global_transform.affine_inverse() * global_transform
 	_swing_pose = {}
 	velocity = Vector3.ZERO
-	kart = new_kart
-	kart.driver = self
+	_take_place(new_kart, new_spot)
 	state = State.GETTING_IN
 	_state_time = 0.0
 	_capsule.disabled = true
@@ -1457,7 +1481,7 @@ func _climb(from: Transform3D, to: Transform3D, share: float, first: Dictionary,
 	_pose(angles, at)
 
 
-func _get_out() -> void:
+func climb_out() -> void:
 	var old_kart := kart
 	if old_kart.linear_velocity.length() > BAIL_OUT_SPEED:
 		_bail_out()
@@ -1509,7 +1533,10 @@ func _leave_kart() -> void:
 	if kart.driver == self:
 		kart.release_controls()
 		kart.driver = null
+	if spot and spot <= kart.riders.size() and kart.riders[spot - 1] == self:
+		kart.riders[spot - 1] = null
 	kart = null
+	spot = 0
 	kart_changed.emit(null)
 
 
@@ -1727,6 +1754,8 @@ func _falling_angles() -> Dictionary:
 
 
 func _driving_angles() -> Dictionary:
+	if spot:
+		return _riding_angles()
 	var turn := kart.steer * 0.35
 	var angles := {
 		"Torso": Vector3(0.1 + _lean.x, 0, _lean.y), "Head": Vector3(_lean.x, turn, _lean.y),
@@ -1735,16 +1764,29 @@ func _driving_angles() -> Dictionary:
 		"ThighL": Vector3(1.5, 0.15, 0), "ShinL": Vector3(-kart.stats.knee_bend, 0, 0),
 		"ThighR": Vector3(1.5, -0.15, 0), "ShinR": Vector3(-kart.stats.knee_bend, 0, 0),
 	}
-	if Weapon.is_gun(item) and kart.barrel == null:
+	if Weapon.is_gun(item) and kart.gunner() != self:
 		angles["ArmR"] = Vector3(1.5 - _lean.x, 0, 0.25)
 		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	elif is_blowing:
 		angles["ArmR"] = Vector3(1.6 - _lean.x, 0, 0.3)
 		angles["ForearmR"] = Vector3(0.1, 0, 0)
-	elif has_item_in_hand():
+	elif has_item_in_hand() and not Weapon.is_gun(item):
 		# Up over the head, for everyone to see.
 		angles["ArmR"] = Vector3(2.7 - _lean.x, 0, 0.3)
 		angles["ForearmR"] = Vector3(0.25, 0, 0)
+	return angles
+
+
+## Standing up, with a gun ready, or both hands on the one on top.
+func _riding_angles() -> Dictionary:
+	var angles := _standing_angles()
+	angles["Head"] = Vector3(look_wanted.x * 0.6, 0, 0)
+	if kart.gunner() == self:
+		angles["ArmL"] = Vector3(1.5 + look_wanted.x * 0.5, 0, 0.2)
+		angles["ArmR"] = Vector3(1.5 + look_wanted.x * 0.5, 0, -0.2)
+	elif Weapon.is_gun(item):
+		angles["ArmR"] = Vector3(1.5 + look_wanted.x, 0, 0.15)
+		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	return angles
 
 

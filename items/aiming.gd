@@ -7,6 +7,8 @@ const FAR := 260.0
 const SHOULDER := Vector3(0.62, 0.72, 0.0)
 ## Above the driver's head.
 const DRIVER := Vector3(0.0, 1.5, 0.0)
+## The eyes of whoever sits at a gun that is bolted down, from its turret.
+const GUNNER := Vector3(0.0, 1.22, 0.78)
 const KART_FOCUS := 0.4
 ## Drivers have nothing of their own for a ray to hit. How far from the middle of
 ## one still counts, and how far above the hips that middle is.
@@ -21,6 +23,8 @@ static func flat(dummy: Dummy) -> Basis:
 
 ## A point the line of sight goes through, close to the dummy.
 static func eye(dummy: Dummy) -> Vector3:
+	if dummy.kart and dummy.kart.stats.is_fixed:
+		return dummy.kart.turret.global_transform * GUNNER
 	if dummy.kart:
 		var size := dummy.kart.size
 		return dummy.kart.global_position + Vector3.UP * KART_FOCUS * size + flat(dummy) * DRIVER * size
@@ -48,13 +52,14 @@ static func driver_between(tree: SceneTree, by: Dummy, from: Vector3, to: Vector
 	var best: Dummy = null
 	var closest := INF
 	for kart: Kart in tree.get_nodes_in_group("karts"):
-		if kart.driver == null or kart.driver == by or kart.get_rid() in skips:
+		if kart.get_rid() in skips or by and by.kart == kart:
 			continue
-		var middle := middle_of(kart.driver)
-		var near := Geometry3D.get_closest_point_to_segment(middle, from, to)
-		if near.distance_to(middle) < DRIVER_SIZE and from.distance_to(near) < closest:
-			closest = from.distance_to(near)
-			best = kart.driver
+		for aboard in kart.everyone():
+			var middle := middle_of(aboard)
+			var near := Geometry3D.get_closest_point_to_segment(middle, from, to)
+			if near.distance_to(middle) < DRIVER_SIZE and from.distance_to(near) < closest:
+				closest = from.distance_to(near)
+				best = aboard
 	return best
 
 
@@ -66,4 +71,9 @@ static func bodies(dummy: Dummy) -> Array[RID]:
 	if dummy.kart:
 		found.append(dummy.kart.get_rid())
 		found.append(dummy.kart.shell.get_rid())
+		for mate in dummy.kart.everyone():
+			if mate != dummy:
+				found.append(mate.get_rid())
+				for part: RigidBody3D in mate.get_node("Parts").get_children():
+					found.append(part.get_rid())
 	return found

@@ -32,3 +32,4 @@ size = 1.6
 armor = 0.45
 has_treads = true
 floats = true
+riders = Array[Vector3]([Vector3(-0.55, -0.62, -0.75), Vector3(0.55, -0.62, -0.75), Vector3(0, -0.62, -1.75)])

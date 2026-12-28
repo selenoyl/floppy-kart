@@ -39,6 +39,8 @@ func _run() -> void:
 		await _sea(player, game)
 	if only in ["", "guns"]:
 		await _guns_and_tickets(player, game)
+	if only in ["", "rides"]:
+		await _rides(player, game)
 	if only == "watch":
 		await _watch(game)
 	print("%d failure(s)" % _failures)
@@ -274,6 +276,85 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 
 
 ## Robots only, for a few minutes.
+func _press_get_in(who: Node) -> void:
+	who.interact()
+	await _seconds(0.9)
+
+
+## Passengers, the gun on a jeep, and the anti-air guns against a raid.
+func _rides(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var mate: Node = game.players.filter(func(there: Object) -> bool: return there.team == me.team and there != me)[0].dummy
+	var foe: Node = game.players.filter(func(there: Object) -> bool: return there.team != me.team)[0].dummy
+	for there: Object in game.players:
+		there.dummy.leave_world()
+	_clear(game, [me])
+	await _seconds(0.3)
+	var karts: Array = _battle._karts
+	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN)[1]
+	mate.get_in(jeep)
+	await _seconds(0.2)
+	_check("a driver without passengers has the gun", Items.has_turret(mate))
+	player.place_at(jeep.global_position + jeep.global_basis.x * 2.4, 0.0)
+	await _press_get_in(player)
+	_check("the same button gets on next to a mate", player.kart == jeep and player.spot == 1 and jeep.driver == mate, str(player.spot))
+	_check("and gives the passenger the gun", Items.has_turret(player) and not Items.has_turret(mate))
+	foe.place_at(jeep.global_position - jeep.global_basis.x * 2.4, 0.0)
+	await _press_get_in(foe)
+	_check("foes don't get a lift", foe.kart == null)
+	_clear(game, [me, game.player_of(mate)])
+	var from := jeep.global_position
+	for i in 90:
+		jeep.throttle = 1.0
+		await physics_frame
+	_check("passengers go where the driver goes", jeep.global_position.distance_to(from) > 8.0 and player.global_position.distance_to(jeep.global_position) < 3.0, "%.1f" % player.global_position.distance_to(jeep.global_position))
+	mate.leave_world()
+	mate.place_at(jeep.global_position + Vector3(8, 0.5, 0), 0.0)
+	await _seconds(1.5)
+	player.interact()
+	await _seconds(0.2)
+	_check("with the driver gone, it takes the wheel", jeep.driver == player and player.spot == 0 and jeep.riders[0] == null)
+	player.interact()
+	await _seconds(1.2)
+	_check("and then gets out", player.kart == null and jeep.everyone().is_empty())
+	var boat: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
+	var crew: Array = game.players.filter(func(there: Object) -> bool: return there.team == me.team).slice(0, 4)
+	for i in crew.size():
+		crew[i].dummy.get_in(boat, i)
+	await _seconds(0.4)
+	_check("a boat takes four", boat.everyone().size() == 4 and boat.place_for(player) == -1)
+	await _seconds(3.0)
+	_battle.items.explode(boat.global_position + Vector3.UP, foe, 1.0)
+	await _seconds(0.3)
+	_check("and a rocket throws all of them out", boat.everyone().is_empty())
+	await _seconds(6.0)
+	var flak: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.is_fixed)[2]
+	var by: Object = game.players.filter(func(there: Object) -> bool: return there.team == 1 and there.back_in < 0.0)[0]
+	_clear(game, [by])
+	var gunner: Node = by.dummy
+	gunner.place_at(flak.global_position + Vector3(0, 0.2, 2.6), 0.0)
+	await _press_get_in(gunner)
+	_check("someone can sit at an anti-air gun", gunner.kart == flak and Items.has_turret(gunner), "%.1f m away" % gunner.global_position.distance_to(flak.global_position))
+	var at := flak.global_position
+	var raid: Node = _battle.raid
+	var caller: Object = game.players.filter(func(there: Object) -> bool: return there.team == 0 and there.back_in < 0.0)[0]
+	raid.reload = 0.0
+	raid.call_in(caller.dummy)
+	_check("a raid comes for the other team", raid.against == 1 and _battle.flying_against(1).size() == 5 and _battle.flying_against(0).is_empty())
+	var brain: Node = gunner.get_node("Brain")
+	brain.skill = 1.0
+	brain.process_mode = Node.PROCESS_MODE_INHERIT
+	var fewest := 5
+	for i in 60 * 13:
+		await physics_frame
+		if raid._left > 0.0:
+			fewest = mini(fewest, _battle.flying_against(1).size())
+	_check("a sharp gunner gets one or more", fewest < 5, "%d left" % fewest)
+	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01)
+	await _seconds(8.0)
+	_check("then goes back to the fight", gunner.kart != flak)
+
+
 func _watch(game: Node) -> void:
 	var player: Node = _battle.player
 	_battle._add_brain(player)

@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	var share := clampf(speed / _kart.stats.top_speed, 0.0, 1.5)
 	var effort := absf(_kart.throttle)
 	_engine.pitch_scale = _kart.stats.engine_pitch * (0.55 + 0.95 * share + 0.12 * effort)
-	_play(_engine, _kart.driver != null, -14.0 + 7.0 * maxf(share, effort * 0.6), delta)
+	_play(_engine, _kart.driver != null and not _kart.stats.is_fixed, -14.0 + 7.0 * maxf(share, effort * 0.6), delta)
 	_skid.pitch_scale = 0.8 + 0.35 * share
 	_play(_skid, _kart.is_sliding, -13.0, delta)
 	_scrape.pitch_scale = 0.75 + 0.4 * share

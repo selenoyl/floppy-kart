@@ -26,3 +26,4 @@ size = 1.5
 gun = 1
 turret_speed = 7.0
 armor = 0.35
+riders = Array[Vector3]([Vector3(-0.28, 0.4, 1.15), Vector3(0.42, 0.4, 1.3)])

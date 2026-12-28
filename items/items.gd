@@ -91,7 +91,7 @@ const BLAST_SPEED := 9.0
 const BLAST_RECOIL := 8.0
 const NUTS := 10
 ## From the driver's seat, shots look for someone this far away.
-const DRIVE_BY_RANGE: Array[float] = [0.0, 38.0, 60.0, 55.0, 130.0, 70.0, 0.0, 0.0]
+const DRIVE_BY_RANGE: Array[float] = [0.0, 38.0, 60.0, 55.0, 130.0, 70.0, 0.0, 0.0, 90.0]
 ## A shot this close to a driver hits them, even if it misses the kart.
 const BULLET_SHOVE := 0.35
 const BULLET_RATTLE := 0.45
@@ -108,6 +108,13 @@ const CANNON_RELOAD := 1.7
 ## The gun of a humvee never runs out, but gets this much hotter with each shot.
 ## At 1 it stops until it has cooled down all the way.
 const HEAT_A_SHOT := 0.021
+const FLAK_RELOAD := 0.13
+const FLAK_HEAT := 0.022
+const FLAK_APART := 0.26
+## Close enough to something in the air to go off.
+const FLAK_NEAR := 3.2
+const FROM_TURRET := 1.2
+const FLAK_IS_WORSE := 1.4
 const COOLS := 0.4
 const COOLS_AFTER := 0.3
 const CANNON_RECOIL := 3.5
@@ -1011,17 +1018,19 @@ func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) ->
 	var drivers := []
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var push := _bang_push(at, kart.global_position) * power
-		if push != Vector3.ZERO and not (kart.driver and _level.spares(by, kart.driver)):
-			var driver := kart.driver
-			if driver and kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor) / kart.sturdiness:
-				drivers.append(driver)
-				driver.knock_out(kart.linear_velocity * 0.6 + push + Vector3.UP * 4.0)
-			if driver and _level.has_health:
-				_bang_hurts(by, driver, at, power * (1.0 - kart.stats.armor))
+		var aboard := kart.everyone()
+		if push != Vector3.ZERO and not (aboard and _level.spares(by, aboard[0])):
+			for driver in aboard:
+				if kart.global_position.distance_to(at) < BANG_THROWS_OUT * (1.0 - kart.stats.armor) / kart.sturdiness:
+					drivers.append(driver)
+					driver.knock_out(kart.linear_velocity * 0.6 + push + Vector3.UP * 4.0)
+				if _level.has_health:
+					_bang_hurts(by, driver, at, power * (1.0 - kart.stats.armor))
 			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, push * kart.push_share())
 			kart.bang(0.5 * power)
-			if by and driver and driver != by and driver.kart == null and not _level.has_health:
-				_blame(by, driver)
+			for driver in aboard:
+				if by and driver != by and driver.kart == null and not _level.has_health:
+					_blame(by, driver)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var push := _bang_push(at, dummy.torso.global_position)
 		if dummy.kart == null and dummy not in drivers and push != Vector3.ZERO and not _level.spares(by, dummy):
@@ -1610,7 +1619,7 @@ func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void
 
 ## Sitting at something with a gun on top. That goes before the one in hand.
 static func has_turret(dummy: Dummy) -> bool:
-	return dummy.state == Dummy.State.DRIVING and dummy.kart.barrel != null
+	return dummy.state == Dummy.State.DRIVING and dummy.kart.gunner() == dummy
 
 
 class Heat:
@@ -1621,6 +1630,7 @@ class Heat:
 
 ## Host only: how hot the gun on each kart is.
 var _heats := {}
+var _flak_side := 1.0
 ## The same for the one whoever plays on this PC sits at.
 var my_heat := 0.0
 var is_my_gun_over := false
@@ -1665,16 +1675,21 @@ func _fire_turret(dummy: Dummy) -> void:
 		return
 	var kart := dummy.kart
 	var is_cannon := kart.stats.gun == KartStats.Gun.CANNON
+	var is_flak := kart.stats.gun == KartStats.Gun.FLAK
 	if not is_cannon:
 		var heat: Heat = _heats.get_or_add(kart, Heat.new())
 		if heat.is_over:
 			return
 		heat.since_shot = 0.0
-		heat.share = minf(heat.share + HEAT_A_SHOT, 1.0)
+		heat.share = minf(heat.share + (FLAK_HEAT if is_flak else HEAT_A_SHOT), 1.0)
 		heat.is_over = heat.share == 1.0
-	_reloads[dummy] = CANNON_RELOAD if is_cannon else GUN_RELOAD
-	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.BULLET
+	_reloads[dummy] = CANNON_RELOAD if is_cannon else FLAK_RELOAD if is_flak else GUN_RELOAD
+	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.FLAK if is_flak else Weapon.Shot.BULLET
 	var from := kart.muzzle()
+	if is_flak:
+		# The two barrels take turns.
+		_flak_side = -_flak_side
+		from += kart.barrel.global_basis.x * FLAK_APART * _flak_side
 	var way := _bend(dummy, from, kart.way_of_gun(), kind, Weapon.HELP_DRIVING[kind])
 	if is_cannon:
 		kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -way.slide(kart.up) * CANNON_RECOIL)
@@ -1786,16 +1801,21 @@ func _show_shot(from: Vector3, packed: int) -> void:
 	var speed := kart.linear_velocity if kart else Vector3.ZERO
 	var kind := shot_kind(packed)
 	var fast := Weapon.SPEED[kind]
-	if kart and kart.barrel:
+	if _is_from_turret(kart, from):
 		kart.kick_gun(1.0 if kind == Weapon.Shot.SHELL else 0.25)
 	if kind != Weapon.Shot.NUTS:
 		_add_shot(kind, from, -turn.z * fast + speed)
-		if kart and kart.driver:
-			_shots.back().skips.append_array(Aiming.bodies(kart.driver))
+		if kart and kart.everyone():
+			_shots.back().skips.append_array(Aiming.bodies(kart.everyone()[0]))
 		return
 	for i in NUTS:
 		var spread := Vector3(randf_range(-0.22, 0.22), randf_range(-0.16, 0.16), -1.0).normalized()
 		_add_shot(kind, from, turn * spread * fast * randf_range(0.7, 1.0) + speed)
+
+
+## Passengers shoot past the gun on top.
+func _is_from_turret(kart: Kart, from: Vector3) -> bool:
+	return kart != null and kart.barrel != null and from.distance_to(kart.muzzle()) < FROM_TURRET * kart.size
 
 
 func _sound_shot(from: Vector3, kind: Weapon.Shot) -> void:
@@ -1820,8 +1840,9 @@ func _show_gunfire(from: Vector3, kind: Weapon.Shot, seat: int) -> void:
 	_sound_shot(from, kind)
 	var flash := ShotLooks.flash(from, kind)
 	var kart: Kart = get_tree().get_nodes_in_group("karts")[seat] if seat >= 0 else null
-	if kart and kart.barrel:
-		flash.position = Vector3.FORWARD * ShotLooks.FLASH_AHEAD * flash.scale.x
+	if _is_from_turret(kart, from):
+		var aside: Vector3 = kart.barrel.get_node("Muzzle").to_local(from) * Vector3(1, 1, 0)
+		flash.position = aside + Vector3.FORWARD * ShotLooks.FLASH_AHEAD * flash.scale.x
 		kart.barrel.get_node("Muzzle").add_child(flash)
 		return
 	var gun := _gun_near(from)
@@ -1863,6 +1884,8 @@ func _fly(shot: Shot, delta: float) -> void:
 		_tumble(shot, delta)
 		return
 	if shot.left <= 0.0:
+		if shot.kind == Weapon.Shot.FLAK:
+			add_child(ShotLooks.sky_puff(shot.node.global_position))
 		_end_shot(shot)
 		return
 	shot.speed.y -= Weapon.FALL[shot.kind] * delta
@@ -1882,6 +1905,15 @@ func _fly(shot: Shot, delta: float) -> void:
 		var driver := Aiming.driver_between(get_tree(), shot.by if is_instance_valid(shot.by) else null, from, end, shot.skips)
 		if driver:
 			hit = {position = Geometry3D.get_closest_point_to_segment(driver.torso.global_position, from, end), normal = -step.normalized(), collider = driver}
+	if is_military and not hit:
+		# Something in the air is always the island's business.
+		var in_sky := _level.hit_sky(from, ray.to, shot.kind, shot.by if is_instance_valid(shot.by) else null)
+		if in_sky != Vector3.INF:
+			add_child(ShotLooks.sky_puff(in_sky) if shot.kind == Weapon.Shot.FLAK else ShotLooks.puff(in_sky, Vector3.UP))
+			if shot.kind in [Weapon.Shot.ROCKET, Weapon.Shot.SHELL] and is_host:
+				explode(in_sky, shot.by if is_instance_valid(shot.by) else null, 1.0, Event.KABOOM)
+			_end_shot(shot)
+			return
 	if not hit:
 		shot.node.global_position = from + step
 		ShotLooks.point(shot.node, shot.kind, shot.speed)
@@ -1890,7 +1922,7 @@ func _fly(shot: Shot, delta: float) -> void:
 	if is_host and is_new:
 		_land_shot(shot, hit.collider)
 	if is_military:
-		if shot.kind in [Weapon.Shot.BULLET, Weapon.Shot.SLUG]:
+		if shot.kind in [Weapon.Shot.BULLET, Weapon.Shot.SLUG, Weapon.Shot.FLAK]:
 			add_child(ShotLooks.puff(hit.position, hit.normal))
 		_end_shot(shot)
 		return
@@ -1943,9 +1975,9 @@ func _land_shot(shot: Shot, what: Node) -> void:
 		if shot.kind == Weapon.Shot.SLUG:
 			_snipe(shot, what, way)
 			return
-		if shot.kind == Weapon.Shot.BULLET:
+		if shot.kind in Weapon.SMALL:
 			var kart: Kart = what.kart
-			_pepper(what, way, by)
+			_pepper(what, way, by, 1.0 if shot.kind == Weapon.Shot.BULLET else FLAK_IS_WORSE)
 			_rattle(kart, way, shot)
 			return
 		what = what.kart
@@ -1961,7 +1993,7 @@ func _land_shot(shot: Shot, what: Node) -> void:
 			if by and driver:
 				tell_hit(by)
 			return
-		if shot.kind == Weapon.Shot.BULLET and what.driver:
+		if shot.kind in Weapon.SMALL and what.driver:
 			_pepper(what.driver, way, by, 0.5)
 		_rattle(what, way, shot)
 		return
@@ -1991,7 +2023,8 @@ func _land_shot(shot: Shot, what: Node) -> void:
 
 ## Friends are bulletproof, and so is what they drive.
 func _is_spared(by: Dummy, what: Node) -> bool:
-	var victim: Dummy = what.driver if what is Kart else what if what is Dummy else what.owner if what.owner is Dummy else null
+	var aboard: Array = what.everyone() if what is Kart else []
+	var victim: Dummy = (aboard[0] if aboard else null) if what is Kart else what if what is Dummy else what.owner if what.owner is Dummy else null
 	return victim != null and _level.spares(by, victim)
 
 

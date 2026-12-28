@@ -6,7 +6,7 @@ const START := Vector3(0, 1, 40)
 
 func _enter_tree() -> void:
 	super()
-	for i in MOTOR_POOL.size():
+	for i in ON_LAND:
 		var kart: Kart = KART.instantiate()
 		kart.name = "Vehicle%d" % i
 		kart.stats = MOTOR_POOL[i]

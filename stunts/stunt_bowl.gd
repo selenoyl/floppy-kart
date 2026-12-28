@@ -40,7 +40,7 @@ func _enter_tree() -> void:
 		kart.stats = garage[i % garage.size()]
 		$Karts.add_child(kart)
 		_karts.append(kart)
-	for i in MOTOR_POOL.size():
+	for i in ON_LAND:
 		var kart: Kart = KART.instantiate()
 		kart.name = "Vehicle%d" % i
 		kart.stats = MOTOR_POOL[i]

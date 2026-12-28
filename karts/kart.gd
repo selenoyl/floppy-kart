@@ -97,7 +97,6 @@ const SAND_SPEED := 0.42
 const SAND_BRAKING := 16.0
 ## Turrets tell where they point in the driver's look, which only goes so far.
 const TURRET_LOOK := 1.25 / PI
-const MOST_BARREL_UP := 0.75
 const MOST_BARREL_DOWN := -0.34
 const BARREL_KICK := 0.3
 ## Armor also makes crashes easier to sit through.
@@ -139,6 +138,8 @@ var steer := 0.0
 ## True while the drift button is held.
 var drift_held := false
 var driver: Dummy
+## Passengers, or null, for each place in the stats.
+var riders: Array[Dummy] = []
 ## Whoever is hanging on to the kart from outside.
 var grabbed_by: Dummy
 ## Online: the host decides about crashes and rescues.
@@ -308,6 +309,8 @@ func follow(point: Vector3, turn: Quaternion, speed: Vector3, spin: Vector3) -> 
 
 ## Online: nudges the kart without disturbing how it drives.
 func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
+	if stats.is_fixed:
+		return
 	global_transform = Transform3D(Basis(turn * quaternion).orthonormalized(), global_position + offset)
 	linear_velocity += push
 	_last_velocity += push
@@ -347,7 +350,8 @@ func pop_wheel() -> void:
 	if stats.has_treads:
 		if driver:
 			wrecked.emit()
-			driver.go_limp(linear_velocity * 0.5 + Vector3.UP * 11.0)
+		for aboard in everyone():
+			aboard.go_limp(linear_velocity * 0.5 + Vector3.UP * 11.0)
 		return
 	if wheels_lost() >= MOST_WHEELS_OFF:
 		return
@@ -384,6 +388,31 @@ func is_on_ground() -> bool:
 
 func is_tipped() -> bool:
 	return global_basis.y.dot(up) < 0.4
+
+
+## The driver, and whoever rides along.
+func everyone() -> Array[Dummy]:
+	var aboard: Array[Dummy] = []
+	if driver:
+		aboard.append(driver)
+	for rider in riders:
+		if rider:
+			aboard.append(rider)
+	return aboard
+
+
+## Where someone could sit: 0 behind the wheel, from 1 for passengers, or -1.
+## Nobody rides along with the other side.
+func place_for(who: Dummy) -> int:
+	if driver == null:
+		return 0
+	var level: Level = get_tree().get_first_node_in_group("levels") if riders else null
+	return riders.find(null) + 1 if level and level.spares(who, driver) and null in riders else -1
+
+
+## Whoever has the gun on top: the first passenger, or else the driver.
+func gunner() -> Dummy:
+	return null if barrel == null else riders[0] if riders and riders[0] else driver
 
 
 ## Lets go of everything, for when the driver leaves.
@@ -440,6 +469,9 @@ func boost_level() -> int:
 
 func _apply_stats() -> void:
 	mass = stats.mass
+	riders.resize(stats.riders.size())
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = stats.is_fixed
 	_grow(stats.size)
 	collision_mask = Dummy.WORLD | Dummy.KARTS | (Dummy.WATER if stats.floats else 0)
 	for wheel in _wheels:
@@ -519,7 +551,7 @@ func _grow(new_size: float) -> void:
 ## Where a driver who looks at a point would hold their head, for the turret.
 func look_for(point: Vector3) -> Vector2:
 	var way := global_basis.inverse() * (point - barrel.global_position)
-	return Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), MOST_BARREL_DOWN, MOST_BARREL_UP), atan2(-way.x, -way.z) * TURRET_LOOK)
+	return Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), MOST_BARREL_DOWN, stats.barrel_up), atan2(-way.x, -way.z) * TURRET_LOOK)
 
 
 func muzzle() -> Vector3:
@@ -538,7 +570,8 @@ func _turn_turret(delta: float) -> void:
 	_kick = move_toward(_kick, 0.0, delta * 2.2)
 	if barrel == null:
 		return
-	var look := driver.look_wanted if driver and driver.state == Dummy.State.DRIVING else Vector2(-0.05, turret.rotation.y * TURRET_LOOK)
+	var by := gunner()
+	var look := by.look_wanted if by and by.state == Dummy.State.DRIVING else Vector2(-0.05, turret.rotation.y * TURRET_LOOK)
 	turret.rotation.y = rotate_toward(turret.rotation.y, look.y / TURRET_LOOK, stats.turret_speed * delta)
 	barrel.rotation.x = move_toward(barrel.rotation.x, look.x, stats.turret_speed * 0.6 * delta)
 	barrel.position = _barrel_at + barrel.basis.z * BARREL_KICK * _kick
@@ -548,6 +581,8 @@ func _physics_process(delta: float) -> void:
 	_scrape_left -= delta
 	_show_scraping()
 	_turn_turret(delta)
+	if stats.is_fixed:
+		return
 	var wanted := Wheels.on(driver.look) if driver and stats.size == 1.0 and not stats.has_treads else wheels
 	if wanted != wheels:
 		_change_wheels(wanted)
@@ -636,7 +671,8 @@ func _check_for_crash(delta: float) -> void:
 	limit *= 1.0 + ARMOR_IN_CRASHES * stats.armor
 	if driver and not obeys_host and hit > limit:
 		crashed.emit()
-		driver.kart_crashed(_last_velocity)
+		for aboard in everyone():
+			aboard.kart_crashed(_last_velocity)
 	if driver and hit > DENT_SPEED_LOST and _until_dent <= 0.0:
 		_until_dent = SECONDS_BETWEEN_DENTS
 		dent(clampf(hit / FULL_DENT_SPEED, 0.15, 0.55))
@@ -1025,8 +1061,9 @@ func _steady_in_air() -> void:
 func _right_itself(delta: float) -> void:
 	if is_tipped() and not obeys_host and linear_velocity.length() < 3.0:
 		_time_tipped += delta
-		if driver and _time_tipped > SECONDS_BEFORE_DRIVER_FALLS_OUT:
-			driver.go_limp(linear_velocity)
+		if _time_tipped > SECONDS_BEFORE_DRIVER_FALLS_OUT:
+			for aboard in everyone():
+				aboard.go_limp(linear_velocity)
 		if _time_tipped > SECONDS_BEFORE_SELF_RIGHTING:
 			flip_upright()
 	else:

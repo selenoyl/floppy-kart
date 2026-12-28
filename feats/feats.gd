@@ -113,6 +113,7 @@ const ALL := [
 	["flag_25", "Flag Collector", "Take 25 flags", "flag_captures", 25, 250],
 	["flag_guard_10", "Not On My Watch", "Take out 10 enemies at a flag you hold", "flag_defenses", 10, 100],
 	["island_hits_100", "Recall Notice", "Take out 100 enemies on Crash Island", "island_hits", 100, 200],
+	["planes_5", "Clear Skies", "Shoot down 5 planes on Crash Island", "planes_downed", 5, 100],
 	["raid_5", "Friends in High Places", "Call in 5 air raids", "air_raids", 5, 100],
 	["loop_1", "Lunch Optional", "Drive through a loop in the Stunt Bowl", "loops", 1, 25],
 	["loop_50", "Fruit Loops", "Go upside down 50 times in the Stunt Bowl", "loops", 50, 150],

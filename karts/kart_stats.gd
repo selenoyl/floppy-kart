@@ -3,7 +3,7 @@ extends Resource
 ## Everything that makes one kart handle differently from another.
 ## Make a new kart by duplicating a file in karts/stats and changing the numbers.
 
-enum Gun { NONE, MACHINE_GUN, CANNON }
+enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 
 @export var display_name := "Kart"
 @export var body_scene: PackedScene
@@ -17,6 +17,10 @@ enum Gun { NONE, MACHINE_GUN, CANNON }
 ## How far the driver can tip before the seat or sides stop them, in radians.
 @export_range(0.0, 0.8) var most_lean_back := 0.13
 @export_range(0.0, 0.8) var most_lean_sideways := 0.6
+
+## Where passengers stand, from the middle of the kart. Where there is a gun on
+## top, the first one mans it.
+@export var riders: Array[Vector3] = []
 
 @export_group("Speed")
 ## Metres per second.
@@ -60,6 +64,10 @@ enum Gun { NONE, MACHINE_GUN, CANNON }
 @export var gun := Gun.NONE
 ## Radians per second.
 @export var turret_speed := 6.0
+## How far up the gun goes, in radians.
+@export var barrel_up := 0.75
+## Bolted to the ground. Only its gun turns, and whoever sits there with it.
+@export var is_fixed := false
 ## The share of a bang or a shove that it shrugs off.
 @export_range(0.0, 1.0) var armor := 0.0
 ## Treads can't be knocked off. Enough dents throw the driver out instead.

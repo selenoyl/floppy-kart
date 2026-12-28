@@ -126,6 +126,15 @@ func first_kart() -> Kart:
 	return null
 
 
+func hit_sky(from: Vector3, to: Vector3, kind: Weapon.Shot, by: Dummy) -> Vector3:
+	return raid.hit(from, to, kind, by)
+
+
+## Where everything is that flies for the others, and how fast it goes.
+func flying_against(team: int) -> Array[PackedVector3Array]:
+	return raid.flying() if raid.against == team else []
+
+
 func weld_cell() -> float:
 	return 92.0
 
