@@ -1,6 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
+## One part at a time, with ONLY=rules, sea, guns, rides or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -42,6 +43,21 @@ func _run() -> void:
 			var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
 			if hit and hit.collider.name == "LandBody":
 				muddy.append(at.round())
+	var stuck := []
+	for stand: Array in _battle.shell.parking:
+		if IslandShip.is_aboard(stand[0].origin) or stand[1] and (stand[1].is_fixed or stand[1].floats):
+			continue
+		var ball := PhysicsShapeQueryParameters3D.new()
+		ball.shape = SphereShape3D.new()
+		ball.shape.radius = 1.1
+		ball.collision_mask = Dummy.WORLD
+		for i in 10:
+			var ahead: Vector3 = stand[0] * Vector3(0, 0, -3.0 - i)
+			ball.transform.origin = IslandGround.on(ahead.x, ahead.z, 1.7)
+			for hit in root.get_world_3d().direct_space_state.intersect_shape(ball):
+				if hit.collider.name != "LandBody":
+					stuck.append([ahead.round(), hit.collider.name])
+	_check("vehicles can drive off", stuck.is_empty(), str(stuck.slice(0, 5)))
 	_check("no ground comes through a floor", muddy.is_empty() and not _battle.shell.rooms.is_empty(), "%d rooms %s" % [_battle.shell.rooms.size(), muddy.slice(0, 4)])
 	_check("on their ship, with a rifle and grenades", IslandShip.ship_at(player.global_position) == game.player_of(player).team and player.item == Item.Kind.RIFLE and _battle.items.has(player, Item.Kind.GRENADE), str(player.global_position))
 	_check("everybody starts on the ship of their own team", _first.size() == 10 and _first.all(func(there: Array) -> bool: return there[0] == there[1]), str(_first))

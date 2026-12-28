@@ -9,6 +9,8 @@ const DOOR := 1.7
 const WALL := 0.22
 const STAND_HEIGHT := 0.3
 const BUNKER := Vector3(9.0, 2.5, 6.5)
+## How far nothing grows in front of a parked vehicle.
+const WAY_OUT := 13.0
 const BUNKER_WALL := 0.5
 const RAMP_LENGTH := 7.5
 const PALMS := 190
@@ -125,13 +127,15 @@ func _paint(color: Color, roughness := 0.9) -> StandardMaterial3D:
 	return _paints[key]
 
 
-func _wood(color := WOOD) -> ShaderMaterial:
-	if color not in _paints:
+func _wood(color := WOOD, board := 8.0) -> ShaderMaterial:
+	var key := [color, board]
+	if key not in _paints:
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://golf/timber.gdshader")
 		paint.set_shader_parameter("wood", color)
-		_paints[color] = paint
-	return _paints[color]
+		paint.set_shader_parameter("plank_length", board)
+		_paints[key] = paint
+	return _paints[key]
 
 
 func _show(mesh: Mesh, place: Transform3D, paint: Material) -> MeshInstance3D:
@@ -201,7 +205,7 @@ func _hut(at: Vector3, yaw: float) -> void:
 	var here := _place(at, yaw)
 	var wall := _wood(BAMBOO)
 	var frame := _wood(DARK_WOOD)
-	_box(Vector3(HUT.x + 0.5, 0.5, HUT.z + 0.5), here.translated_local(Vector3(0, -0.13, 0)), frame)
+	_box(Vector3(HUT.x + 0.5, 0.5, HUT.z + 0.5), here.translated_local(Vector3(0, -0.13, 0)), _wood(DARK_WOOD, 1.1))
 	var floor_at := 0.12
 	var middle := floor_at + HUT.y / 2.0
 	for side: float in [-1.0, 1.0]:
@@ -587,6 +591,13 @@ func _is_free(place: Vector2, room: float) -> bool:
 	# Nor in the way of what parks there.
 	for stand: Array in parking:
 		if place.distance_to(Vector2(stand[0].origin.x, stand[0].origin.z)) < 3.5 + room:
+			return false
+		# Or in front of it, where it has to drive off.
+		var off: Vector3 = stand[0].affine_inverse() * Vector3(place.x, stand[0].origin.y, place.y)
+		if absf(off.x) < 2.0 + room and off.z < 0.0 and off.z > -WAY_OUT - room:
+			return false
+	for door in rooms:
+		if place.distance_to(door[4]) < 1.6 + room:
 			return false
 	for thing: Array in blocked:
 		var gap: Vector2 = (place - thing[0]).rotated(thing[2]).abs() - thing[1]
