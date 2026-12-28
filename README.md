@@ -384,7 +384,7 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
 | Golden wheel (rare) | For 10 seconds after the first click, every click is a boost. Clicking faster makes you faster | Corners |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at the rink the disco ball comes loose, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at the rink the disco ball comes loose, at the bay the volcano goes off, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.
