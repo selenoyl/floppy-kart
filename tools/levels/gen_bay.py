@@ -41,13 +41,13 @@ def on(d,side,up=0):
 def slope(d,l=4): return atan2(on(d+l/2,0)[0][1]-on(d-l/2,0)[0][1],l)*180/pi
 def bend(d): return (on(d+15,0)[1]-on(d-15,0)[1]+180)%360-180
 def where(a,b,z): return min((a+k*.25 for k in range(int((b-a)*4))),key=lambda d:abs(on(d,0)[0][2]-z))
-JF,JT=round(where(820,880,ts.RIVER_Z-15.5),1),round(where(820,900,ts.RIVER_Z+15.5),1); PA,PB=ts.PIER
+JF,JT=round(where(820,880,ts.RIVER_Z-10.8),1),round(where(820,900,ts.RIVER_Z+10.8),1); PA,PB=ts.PIER
 CUT_UP=1086.0; CUT_DOWN=1262.0
 LEFT_OPEN=[(0,205),(345,392),(425,484),(CUT_UP-4,CUT_UP+4),(CUT_DOWN-9,CUT_DOWN+9),(1448,1560),(LEN-66,LEN+1)]; RIGHT_OPEN=[(62,232),(322,352),(396,452)]
 print('length',LEN,'jump',JF,JT,'short cut',on(CUT_UP,0)[0],on(CUT_DOWN,0)[0])
 MAT=dict(peak=v2(*ts.PEAK)); land=shader('tropics/ground',**MAT)
 zones=dict(pier=v2(PA,PB),jungle_to=700.0,rock_to=960.0,dirt_to=1235.0)
-s.n('Road','Path3D',curve=cv,script=rs,pier=v2(PA,PB),road_material=shader('tropics/road',**zones),kerb_material=shader('tropics/road',is_kerb='true',**zones),sidewalk_material=wood,bank_material=land,wall_material=shader('tropics/fence',rock=v2(700,960)),underside_material=dark,led_material=lamp,jump_from=JF,jump_to=JT,ramp_height=2.2,
+s.n('Road','Path3D',curve=cv,script=rs,pier=v2(PA,PB),road_material=shader('tropics/road',**zones),kerb_material=shader('tropics/road',is_kerb='true',**zones),sidewalk_material=wood,bank_material=land,wall_material=shader('tropics/fence',rock=v2(700,960)),underside_material=dark,led_material=lamp,jump_from=JF,jump_to=JT,ramp_height=2.6,
     left_openings=spans(LEFT_OPEN),right_openings=spans(RIGHT_OPEN))
 # the ground
 xs,zs,GH=ts.grid()

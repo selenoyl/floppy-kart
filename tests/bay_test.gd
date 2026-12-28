@@ -26,6 +26,10 @@ func _run() -> void:
 	_box._race.start([_box._racer(1, 0, _player)] as Array[Race.Racer])
 	_box._race._go_to(RACING)
 	await _test_jump(22.0, true)
+	var usual: Resource = _kart.stats
+	_kart.stats = load("res://karts/stats/shopping_trolley.tres")
+	await _test_jump(18.0, true)
+	_kart.stats = usual
 	await _test_jump(8.0, false)
 	await _test_sea()
 	await _test_wave()
@@ -91,7 +95,8 @@ func _test_clear_road() -> void:
 
 
 func _test_jump(speed: float, makes_it: bool) -> void:
-	await _put(_road.jump_from - 45.0, 0.0, speed)
+	# The slow one starts beyond the boost pads.
+	await _put(_road.jump_from - (45.0 if makes_it else 22.0), 0.0, speed)
 	var lowest := INF
 	for i in 330:
 		_steer(0.0, 1.0 if makes_it else 0.25)
@@ -102,7 +107,7 @@ func _test_jump(speed: float, makes_it: bool) -> void:
 			break
 	var along: float = _road.distance_along(_kart.global_position)
 	if makes_it:
-		_check("at full speed the lava is cleared (lowest %.1f, at %d m)" % [lowest, along], along > _road.jump_to and lowest > 21.0)
+		_check("at full speed the lava is cleared in a kart that does %d (lowest %.1f, at %d m)" % [_kart.stats.top_speed, lowest, along], along > _road.jump_to and lowest > 21.0)
 		return
 	_check("too slow is too short (%.1f)" % lowest, lowest < 19.0)
 	await _wait(4.0)

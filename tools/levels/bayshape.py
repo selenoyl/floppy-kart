@@ -47,7 +47,7 @@ def wild(x,z):
     return h+cone*smooth(2,40,c)
 SP=np.array(S); OFF=ACC[:-1]
 # The lava that runs down the east side, under the big jump and into the sea.
-JUMP_X=121.0; RIVER_Z=-55.0; RIVER_HALF=11.0
+JUMP_X=121.0; RIVER_Z=-55.0; RIVER_HALF=7.5; RIVER_EDGE=3.0
 def river(x,z):
     """How far from the middle of the lava, which starts at the crater."""
     zz=RIVER_Z+5*np.sin((x-JUMP_X)*.05)*smooth(0,30,np.abs(x-JUMP_X))+(PEAK[1]-RIVER_Z)*smooth(100,55,x)
@@ -63,12 +63,12 @@ def ground(x,z,dry=False):
     pier=SP[(OFF>PIER[0]+16)&(OFF<PIER[1]-16)][::4]; mp=np.sqrt(((q[:,None,:]-pier[None,:,[0,2]])**2).sum(2)).min(1); h=np.minimum(h,np.where(mp<16,-1.6,99))
     # the bed of the lava is cut out last, through everything
     if dry: return h.reshape(shape)
-    r=river(q[:,0],q[:,1]); bed=np.interp(q[:,0],LAVA_X,LAVA_Y)-2.2; cut=1-smooth(RIVER_HALF,RIVER_HALF+4.5,r)*(q[:,0]>PEAK[0]+8); cut=np.where(r>90,0,cut); h=np.where(cut>0,np.minimum(h,h*(1-cut)+bed*cut),h)
+    r=river(q[:,0],q[:,1]); bed=np.interp(q[:,0],LAVA_X,LAVA_Y)-2.2; cut=1-smooth(RIVER_HALF,RIVER_HALF+RIVER_EDGE,r)*(q[:,0]>PEAK[0]+8); cut=np.where(r>90,0,cut); h=np.where(cut>0,np.minimum(h,h*(1-cut)+bed*cut),h)
     return h.reshape(shape)
 # How high the lava stands: a little below the lower of its banks, and never uphill.
 LAVA_X=np.arange(PEAK[0]+9,206,4.0)
 def river_z(x): return RIVER_Z+5*np.sin((x-JUMP_X)*.05)*smooth(0,30,np.abs(x-JUMP_X))+(PEAK[1]-RIVER_Z)*smooth(100,55,x)
-_banks=np.array([ground(LAVA_X,river_z(LAVA_X)+q,True) for q in(-15,-13,13,15)]); _under=np.abs(LAVA_X-JUMP_X)<EDGE+4
+_banks=np.array([ground(LAVA_X,river_z(LAVA_X)+q,True) for q in(-11,-9.5,9.5,11)]); _under=np.abs(LAVA_X-JUMP_X)<EDGE+4
 LAVA_Y=np.minimum.accumulate(np.minimum(_banks.min(0)-.9,np.where(LAVA_X>JUMP_X-14,16.5,99))); LAVA_Y=np.minimum(LAVA_Y,TOP-8.1)
 def grid():
     xs=np.arange(X0,X1+.1,STEP); zs=np.arange(Z0,Z1+.1,STEP); X,Z=np.meshgrid(xs,zs); return xs,zs,ground(X,Z)
