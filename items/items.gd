@@ -119,7 +119,6 @@ const CANNON_RELOAD := 1.7
 const HEAT_A_SHOT := 0.021
 const FLAK_RELOAD := 0.13
 const FLAK_HEAT := 0.022
-const FLAK_APART := 0.26
 ## Close enough to something in the air to go off.
 const FLAK_NEAR := 3.2
 const FROM_TURRET := 1.2
@@ -1572,7 +1571,7 @@ func _shoot(dummy: Dummy) -> void:
 	var way := _way_to_shoot(dummy, from, kind)
 	from += way * (0.75 if dummy.kart else 0.4)
 	if kind == Weapon.Shot.BULLET:
-		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6))
+		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6) * Weapon.SPRAYS.get(dummy.item, 1.0))
 	if not _level.has_endless_ammo:
 		_ammo[dummy] = _shots_left(dummy) - (0 if _pockets.has(dummy) and dummy.item in Weapon.ENDLESS else 1)
 		if _level.has_magazines:
@@ -1643,7 +1642,7 @@ class Heat:
 
 ## Host only: how hot the gun on each kart is.
 var _heats := {}
-var _flak_side := 1.0
+var _next_end := 0
 ## The same for the one whoever plays on this PC sits at.
 var my_heat := 0.0
 var is_my_gun_over := false
@@ -1699,10 +1698,11 @@ func _fire_turret(dummy: Dummy) -> void:
 	_reloads[dummy] = CANNON_RELOAD if is_cannon else FLAK_RELOAD if is_flak else GUN_RELOAD
 	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.FLAK if is_flak else Weapon.Shot.BULLET
 	var from := kart.muzzle()
-	if is_flak:
-		# The two barrels take turns.
-		_flak_side = -_flak_side
-		from += kart.barrel.global_basis.x * FLAK_APART * _flak_side
+	var ends := kart.muzzle_ends()
+	if ends.size() > 1:
+		# Two barrels take turns.
+		_next_end = (_next_end + 1) % ends.size()
+		from = ends[_next_end].global_position
 	var way := _bend(dummy, from, kart.way_of_gun(), kind, Weapon.HELP_DRIVING[kind])
 	if is_cannon:
 		kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -way.slide(kart.up) * CANNON_RECOIL)
@@ -1792,8 +1792,11 @@ func _way_to_shoot(dummy: Dummy, from: Vector3, kind: Weapon.Shot) -> Vector3:
 		return bent
 	# Up a little, for what falls.
 	var seconds := gap.length() / Weapon.SPEED[kind]
-	if Weapon.FALL[kind] > 0.0 and seconds < 1.5:
-		way = (gap + Vector3.UP * 0.5 * Weapon.FALL[kind] * seconds * seconds).normalized()
+	if kind in Weapon.SIGHTED_IN:
+		var near: float = minf(seconds, Weapon.SIGHTED_IN[kind])
+		way = (gap.normalized() * near * Weapon.SPEED[kind] + Vector3.UP * Weapon.fallen(kind, near)).normalized() if near > 0.0 else way
+	elif seconds < 1.5:
+		way = (gap + Vector3.UP * Weapon.fallen(kind, seconds)).normalized()
 	return way
 
 
@@ -1813,7 +1816,11 @@ func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: f
 		best = straight
 		var speed := (other.kart.linear_velocity if other.kart else other.velocity) - mine
 		var seconds := gap.length() / Weapon.SPEED[kind]
-		found = (gap + speed * seconds + Vector3.UP * 0.5 * Weapon.FALL[kind] * seconds * seconds).normalized()
+		found = (gap + speed * seconds + Vector3.UP * Weapon.fallen(kind, seconds)).normalized()
+		if dummy.kart == null and seconds > Weapon.SIGHTED_IN.get(kind, INF):
+			# Only sideways. How high to aim is for the shooter to judge.
+			var flat := found.slide(Vector3.UP).normalized()
+			found = flat * way.slide(Vector3.UP).length() + Vector3.UP * way.y
 	return found
 
 
@@ -1870,6 +1877,14 @@ static func shot_kind(packed: int) -> Weapon.Shot:
 	return (packed >> 32 & 15) as Weapon.Shot
 
 
+## Whether that came out of a machine gun someone carries.
+func _is_big_gun(from: Vector3) -> bool:
+	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
+		if dummy.item == Item.Kind.MACHINE_GUN and dummy.torso.global_position.distance_squared_to(from) < 3.0:
+			return true
+	return false
+
+
 func _show_shot(from: Vector3, packed: int) -> void:
 	var turn := Basis.from_euler(Vector3(deg_to_rad((packed >> 16 & 65535) / 100.0 - 90.0), deg_to_rad((packed & 65535) / 100.0), 0.0))
 	var seat := (packed >> 36 & 255) - 1
@@ -1891,7 +1906,7 @@ func _show_shot(from: Vector3, packed: int) -> void:
 
 ## Passengers shoot past the gun on top.
 func _is_from_turret(kart: Kart, from: Vector3) -> bool:
-	return kart != null and kart.barrel != null and from.distance_to(kart.muzzle()) < FROM_TURRET * kart.size
+	return kart != null and kart.barrel != null and kart.muzzle_ends().any(func(end: Node3D) -> bool: return from.distance_to(end.global_position) < FROM_TURRET * kart.size)
 
 
 func _sound_shot(from: Vector3, kind: Weapon.Shot) -> void:
@@ -1906,6 +1921,9 @@ func _sound_shot(from: Vector3, kind: Weapon.Shot) -> void:
 	sound.stream = ShotLooks.SOUNDS[kind]
 	sound.volume_db = ShotLooks.LOUDNESS[kind]
 	sound.pitch_scale = randf_range(0.93, 1.08)
+	if kind == Weapon.Shot.BULLET and _is_big_gun(from):
+		sound.pitch_scale *= 0.72
+		sound.volume_db += 2.0
 	sound.global_position = from
 	sound.play()
 
@@ -1914,13 +1932,18 @@ func _sound_shot(from: Vector3, kind: Weapon.Shot) -> void:
 ## flash.
 func _show_gunfire(from: Vector3, kind: Weapon.Shot, seat: int) -> void:
 	_sound_shot(from, kind)
-	var flash := ShotLooks.flash(from, kind)
 	var kart: Kart = get_tree().get_nodes_in_group("karts")[seat] if seat >= 0 else null
 	if _is_from_turret(kart, from):
-		var aside: Vector3 = kart.barrel.get_node("Muzzle").to_local(from) * Vector3(1, 1, 0)
-		flash.position = aside + Vector3.FORWARD * ShotLooks.FLASH_AHEAD * flash.scale.x
-		kart.barrel.get_node("Muzzle").add_child(flash)
+		var ends := kart.muzzle_ends()
+		for end in ends:
+			var fire := ShotLooks.flash(Vector3.ZERO, kind)
+			if ends.size() > 1 and kind == Weapon.Shot.FLAK:
+				# Side by side, so that it's two of them.
+				fire.scale *= 0.55
+			fire.position = Vector3.FORWARD * ShotLooks.FLASH_AHEAD * fire.scale.x
+			end.add_child(fire)
 		return
+	var flash := ShotLooks.flash(from, kind)
 	var gun := _gun_near(from)
 	if gun:
 		gun.light_up(flash)
@@ -1964,7 +1987,8 @@ func _fly(shot: Shot, delta: float) -> void:
 			add_child(ShotLooks.sky_puff(shot.node.global_position))
 		_end_shot(shot)
 		return
-	shot.speed.y -= Weapon.FALL[shot.kind] * delta
+	if Weapon.SECONDS[shot.kind] - shot.left > Weapon.FALLS_AFTER.get(shot.kind, 0.0):
+		shot.speed.y -= Weapon.FALL[shot.kind] * delta
 	var is_new := shot.bounces == 0 and shot.kind != Weapon.Shot.NUTS
 	var from := shot.node.global_position
 	var step := shot.speed * delta

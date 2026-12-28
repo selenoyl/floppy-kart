@@ -11,9 +11,14 @@ const STAND_HEIGHT := 0.3
 const BUNKER := Vector3(9.0, 2.5, 6.5)
 const BUNKER_WALL := 0.5
 const RAMP_LENGTH := 7.5
-const PALMS := 170
+const PALMS := 190
 const ROCKS := 30
 const BUSHES := 90
+## Taller than people, so that nobody sees all the way across the island.
+const THICKETS := 230
+const TREES := 105
+## Only what looks for people notices it: bullets and people go through.
+const LEAVES := 128
 const SEED := 1943
 
 const WOOD := Color(0.6, 0.4, 0.22)
@@ -46,6 +51,7 @@ var radio_lamp: MeshInstance3D
 
 var _paints := {}
 var _bodies: StaticBody3D
+var _leaves: StaticBody3D
 var _luck := RandomNumberGenerator.new()
 
 
@@ -354,18 +360,30 @@ func _build_dock(here: Transform3D) -> void:
 
 ## Planks on poles, out over the sea. Starts this far out from the flag.
 func _build_pier(here: Transform3D, x: float, from: float) -> void:
-	var top := 1.75
-	var length := 30.0
+	var top := 2.2
+	var end := from - 30.0
+	var ground := func(z: float) -> float:
+		var there := here * Vector3(x, 0, z)
+		return IslandGround.height(there.x, there.z)
+	# From where the beach goes down.
+	while ground.call(from) > top - 0.25:
+		from -= 0.25
+	var length := from - end
 	var middle := here * Vector3(x, 0, from - length / 2.0)
 	middle.y = top - 0.1
 	_box(Vector3(3.4, 0.2, length), _place(middle, _yaw(here)), _wood())
 	for side: float in [-1.55, 1.55]:
-		for i in 7:
-			var at := here * Vector3(x + side, 0, from - 1.5 - i * 4.5)
+		for i in int((length - 0.6) / 4.5) + 1:
+			var at := here * Vector3(x + side, 0, from - 0.6 - i * 4.5)
 			_tube(0.16, top + 4.4, _place(Vector3(at.x, (top + 0.7 - 3.7) / 2.0, at.z)), _wood(DARK_WOOD), -1.0, 8)
 	# A step up at the start.
-	var foot := here * Vector3(x, 0, from + 0.6)
-	_box(Vector3(3.2, 0.5, 2.0), Transform3D(Basis(Vector3.UP, _yaw(here)) * Basis(Vector3.RIGHT, 0.14), Vector3(foot.x, top - 0.42, foot.z)), _wood())
+	var low := here * Vector3(x, 0, from + 2.4)
+	low.y = ground.call(from + 2.4) - 0.04
+	var high := here * Vector3(x, 0, from - 0.05)
+	high.y = top - 0.01
+	var way := high - low
+	var turn := Basis.looking_at(way)
+	_box(Vector3(3.2, 0.3, way.length()), Transform3D(turn, (low + high) / 2.0 - turn.y * 0.15), _wood())
 
 
 func _build_hill(here: Transform3D) -> void:
@@ -608,6 +626,15 @@ func _grow_things() -> void:
 		_block(at, Vector2.ONE * 0.25)
 	_scatter(PALMS, 0.9, Vector2(0.1, 0.925), grow)
 	_scatter(BUSHES, 0.6, Vector2(0.1, 0.82), _grow_bush)
+	_leaves = StaticBody3D.new()
+	_leaves.name = "Leaves"
+	_leaves.collision_layer = LEAVES
+	_leaves.collision_mask = 0
+	add_child(_leaves)
+	var trees: Array[Mesh] = [_tree(1), _tree(2)]
+	_scatter(TREES, 1.0, Vector2(0.08, 0.8), func(at: Vector3) -> void: _grow_tree(at, trees[_luck.randi() % 2], paint))
+	var thickets: Array[Mesh] = [_thicket(3), _thicket(4)]
+	_scatter(THICKETS, 1.3, Vector2(0.08, 0.88), func(at: Vector3) -> void: _grow_thicket(at, thickets[_luck.randi() % 2], paint))
 
 
 func _grow_rock(at: Vector3) -> void:
@@ -639,6 +666,111 @@ func _grow_bush(at: Vector3) -> void:
 	for i in 3:
 		var place := at + Basis(Vector3.UP, i * 2.1 + _luck.randf()) * Vector3(0.42, 0.2, 0)
 		_show(mesh, Transform3D(Basis(Vector3.UP, _luck.randf() * TAU).scaled(Vector3.ONE * _luck.randf_range(0.8, 1.25)), place), _paint(LEAF.darkened(0.12 * i)))
+
+
+func _hide(radius: float, at: Vector3) -> void:
+	var holder := CollisionShape3D.new()
+	holder.shape = SphereShape3D.new()
+	holder.shape.radius = radius
+	holder.position = at
+	_leaves.add_child(holder)
+
+
+func _grow_tree(at: Vector3, mesh: Mesh, paint: Material) -> void:
+	var size := _luck.randf_range(0.85, 1.2)
+	_show(mesh, Transform3D(Basis(Vector3.UP, _luck.randf() * TAU).scaled(Vector3.ONE * size), at + Vector3.DOWN * 0.2), paint)
+	var trunk := CylinderShape3D.new()
+	trunk.radius = 0.3
+	trunk.height = 4.0
+	_solid(trunk, _place(at + Vector3.UP * 1.9))
+	_hide(1.9 * size, at + Vector3.UP * 4.6 * size)
+	_block(at, Vector2.ONE * 0.35)
+
+
+func _grow_thicket(at: Vector3, mesh: Mesh, paint: Material) -> void:
+	var size := _luck.randf_range(0.85, 1.25)
+	var turn := _luck.randf() * TAU
+	# Lies along the slope, so that no side of it hangs in the air.
+	var up := (IslandGround.on(at.x, at.z + 1.0) - IslandGround.on(at.x, at.z - 1.0)).cross(IslandGround.on(at.x + 1.0, at.z) - IslandGround.on(at.x - 1.0, at.z)).normalized()
+	var lean := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, turn)
+	_show(mesh, Transform3D(lean.scaled(Vector3.ONE * size), at), paint)
+	for x: float in [-0.95, 0.0, 0.95]:
+		_hide(0.85 * size, at + lean * Vector3(x, 0.75, 0) * size)
+
+
+## Adds a rough ball of leaves, darker below.
+func _tuft(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color, luck: RandomNumberGenerator) -> void:
+	var sides := 7
+	var rings := 4
+	var points: Array[Vector3] = []
+	for ring in rings + 1:
+		for side in sides:
+			var tilt := PI * ring / rings
+			var turn := (side + 0.5 * (ring % 2)) * TAU / sides
+			var rough := luck.randf_range(0.86, 1.14) if ring % rings else 1.0
+			points.append(Vector3(sin(tilt) * cos(turn), cos(tilt), sin(tilt) * sin(turn)) * rough)
+	for ring in rings:
+		for side in sides:
+			var next := (side + 1) % sides
+			var a := ring * sides + side
+			var b := ring * sides + next
+			var c := a + sides
+			var d := b + sides
+			for corners: Array in ([[a, b, c], [b, d, c]] if ring % 2 == 0 else [[a, d, c], [a, b, d]]):
+				if ring == 0 and corners[0] < sides and corners[1] < sides or ring == rings - 1 and corners[1] >= rings * sides and corners[2] >= rings * sides:
+					continue
+				for corner: int in corners:
+					var point := points[corner]
+					tool.set_color(color.darkened(0.3 * smoothstep(0.5, -0.8, point.y)).lightened(0.1 * smoothstep(0.3, 1.0, point.y)))
+					tool.set_normal(point.normalized())
+					tool.add_vertex(at + point * size)
+
+
+## A trunk with a crown in one mesh.
+func _tree(number: int) -> ArrayMesh:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = number
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 6
+	for part in 2:
+		for side in sides:
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var turn := (side + corner.x) * TAU / sides
+				var out := Vector3(cos(turn), 0, sin(turn))
+				var share := part + corner.y
+				tool.set_color(DARK_WOOD.lightened(0.08 * share))
+				tool.set_normal(out)
+				tool.add_vertex(out * [0.42, 0.26, 0.2][share] + Vector3(0.1 * share, [0.0, 0.8, 4.4][share], 0))
+	for tuft: Array in [[Vector3(0.2, 4.7, 0), Vector3(1.9, 1.35, 1.9)], [Vector3(1.4, 4.1, 0.8), Vector3(1.25, 0.9, 1.25)], [Vector3(-1.1, 4.2, 0.9), Vector3(1.3, 0.95, 1.2)], [Vector3(0, 4.2, -1.3), Vector3(1.35, 1.0, 1.2)]]:
+		_tuft(tool, tuft[0], tuft[1], LEAF.darkened(luck.randf_range(0.05, 0.25)), luck)
+	tool.index()
+	return tool.commit()
+
+
+## Three big bushes that have grown into one another, with long leaves.
+func _thicket(number: int) -> ArrayMesh:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = number
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tuft: Array in [[Vector3(0, 0.75, 0), Vector3(1.1, 1.15, 0.95)], [Vector3(-1.0, 0.55, 0.2), Vector3(0.9, 0.9, 0.85)], [Vector3(1.05, 0.5, -0.15), Vector3(0.95, 0.85, 0.85)]]:
+		_tuft(tool, tuft[0], tuft[1], LEAF.darkened(luck.randf_range(0.0, 0.22)), luck)
+	for leaf in 11:
+		var turn := Basis(Vector3.UP, leaf * TAU / 11 + luck.randf() * 0.4)
+		var from := Vector3(luck.randf_range(-0.8, 0.8), 0.9, luck.randf_range(-0.25, 0.25))
+		var reach := luck.randf_range(0.9, 1.35)
+		var bones: Array[Vector3] = [Vector3.ZERO, Vector3(0.45, 0.75, 0) * reach, Vector3(1.05, 0.85, 0) * reach]
+		for i in 2:
+			for half: float in [-0.2, 0.2]:
+				var tip: bool = i == 1
+				var corners: Array[Vector3] = [bones[i], bones[i + 1], bones[i] + Vector3(0, -0.05, half * (1.0 if tip else 0.35)), bones[i + 1] + Vector3(0, -0.05, 0.0 if tip else half)]
+				for corner: int in ([0, 1, 2] if tip else [0, 1, 2, 1, 3, 2]):
+					tool.set_color(LEAF.lightened(0.14 if half > 0.0 else 0.04))
+					tool.set_normal(turn * Vector3(-0.3, 0.95, 0))
+					tool.add_vertex(from + turn * corners[corner])
+	tool.index()
+	return tool.commit()
 
 
 ## Trunk, leaves and coconuts in one mesh.
@@ -682,8 +814,8 @@ func _palm(tall: float, bend: float) -> ArrayMesh:
 	var nut := SphereMesh.new()
 	nut.radius = 0.15
 	nut.height = 0.3
-	nut.radial_segments = 7
-	nut.rings = 4
+	nut.radial_segments = 5
+	nut.rings = 2
 	var nut_arrays := nut.surface_get_arrays(0)
 	for i in 3:
 		var at := top + Basis(Vector3.UP, i * TAU / 3.0) * Vector3(0.19, -0.16, 0)

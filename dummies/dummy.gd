@@ -180,7 +180,8 @@ var shows_head := true:
 	set(value):
 		if value != shows_head:
 			shows_head = value
-			_parts["Head"].visible = value
+			# Its shadow stays.
+			_parts["Head"].get_node(DummySkin.NODE).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if value else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 ## How much hitting this dummy slows a kart down.
 @export var hit_cost := 38.0
@@ -1513,6 +1514,9 @@ func climb_out() -> void:
 		_bail_out()
 		return
 	var yaw := old_kart.global_rotation.y
+	if old_kart.is_hanging():
+		_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), old_kart.deck_spot))
+		return
 	for side: Vector3 in [Vector3(-1.4, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, 1.8), Vector3(0, 0, -1.8)]:
 		var point := old_kart.global_position + Basis(Vector3.UP, yaw) * side * old_kart.size
 		if _has_room(point):

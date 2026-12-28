@@ -255,7 +255,7 @@ size = Vector3(0.8, 0.015, 0.015)
 
 [sub_resource type="BoxMesh" id="s47"]
 material = SubResource("s2")
-size = Vector3(0.86, 0.06, 1.1)
+size = Vector3(0.86, 0.05, 1.1)
 
 [sub_resource type="BoxMesh" id="s48"]
 material = SubResource("s3")
@@ -493,7 +493,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0.5)
 mesh = SubResource("s46")
 
 [node name="Floor" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0)
 mesh = SubResource("s47")
 
 [node name="Seat" type="MeshInstance3D" parent="."]

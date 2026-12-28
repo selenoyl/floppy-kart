@@ -155,7 +155,8 @@ static func _make(what: Variant) -> Mesh:
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.3, 0.15) if what == Weapon.Shot.FLAK else Color(1.0, 0.95, 0.7)
 	if what == Weapon.Shot.FLAK:
-		return _lying(_rod(0.07, 0.07, 2.4, 6, paint))
+		# All of it ahead of the barrel.
+		return _lying(_rod(0.07, 0.07, 2.4, 6, paint), 1.2)
 	return _lying(_rod(0.028, 0.028, 1.1 if what == Weapon.Shot.BULLET else 5.0, 5, paint))
 
 
@@ -213,9 +214,9 @@ static func _rod(top: float, bottom: float, height: float, sides: int, paint: Ma
 
 
 ## Cylinders stand up. These point forward.
-static func _lying(rod: Mesh) -> Mesh:
+static func _lying(rod: Mesh, ahead := 0.0) -> Mesh:
 	var tool := SurfaceTool.new()
-	tool.append_from(rod, 0, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO))
+	tool.append_from(rod, 0, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.FORWARD * ahead))
 	var mesh := tool.commit()
 	mesh.surface_set_material(0, rod.surface_get_material(0))
 	return mesh

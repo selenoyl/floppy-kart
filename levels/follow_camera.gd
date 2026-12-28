@@ -198,6 +198,8 @@ func _look_with_stick(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_follow(delta)
+	if not current:
+		target.shows_head = true
 	if _blur:
 		var size := get_viewport().get_visible_rect().size
 		_blur.follow(global_basis if current else Basis.IDENTITY, fov, size.x / size.y)

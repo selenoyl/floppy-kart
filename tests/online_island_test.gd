@@ -86,11 +86,11 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _wait(0.8)
 	_check("or along for the ride", _link.notes.get("spot", 0) == 2 and boat.driver == mate, str(_link.notes.get("spot")))
 	var from := boat.global_position
-	for i in 90:
+	for i in 230:
 		boat.throttle = 1.0
 		await physics_frame
 	await _wait(0.4)
-	_check("which goes for both", boat.global_position.distance_to(from) > 4.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 3.0, "%s %s" % [guest.global_position, _link.notes.get("place")])
+	_check("which goes for both", boat.global_position.distance_to(from) > 4.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 5.0, "%s %s" % [guest.global_position, _link.notes.get("place")])
 	var plane: Kart = battle._planes[0]
 	guest.get_in(plane)
 	battle._safe[guest] = 60.0

@@ -18,12 +18,12 @@ enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND, PLA
 const ATTACKERS := 0
 const DEFENDERS := 1
 const NOBODY := -1
-const POST_NAMES: Array[String] = ["Fuel Dock", "Bunker Hill", "Airstrip", "Village", "Crash Site"]
+const POST_NAMES: Array[String] = ["Fuel Dock", "Dent Hill", "Skid Strip", "Bumper Huts", "Crash Site"]
 ## Instead of the number of a flag.
 const SHIP := 5
 const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]
 const ROLES: Array = [
-	[Item.Kind.RIFLE, Item.Kind.GRENADE], [Item.Kind.BLUNDERBUSS, Item.Kind.BAZOOKA], [Item.Kind.SNIPER, Item.Kind.DYNAMITE],
+	[Item.Kind.RIFLE, Item.Kind.GRENADE], [Item.Kind.MACHINE_GUN, Item.Kind.BAZOOKA], [Item.Kind.SNIPER, Item.Kind.DYNAMITE],
 ]
 
 const READY_SECONDS := 20.0

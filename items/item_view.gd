@@ -21,7 +21,7 @@ const PUTTER_HEAD := Vector3(0, -0.06, -0.93)
 const TIPS := {
 	Item.Kind.RIFLE: Vector3(0, 0.02, -0.78), Item.Kind.SNIPER: Vector3(0, 0.045, -1.28),
 	Item.Kind.BAZOOKA: Vector3(0, 0.05, -0.9), Item.Kind.BLUNDERBUSS: Vector3(0, 0.05, -0.77),
-	Item.Kind.TENNIS: Vector3(0, 0.02, -0.57),
+	Item.Kind.TENNIS: Vector3(0, 0.02, -0.57), Item.Kind.MACHINE_GUN: Vector3(0, 0.035, -1.0),
 }
 ## From where a cue is held to its tip, and how far the tip can get from the hand.
 const CUE_LENGTH := 1.34

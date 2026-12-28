@@ -1,14 +1,25 @@
 class_name IslandShip
 ## The ship the attackers come from. It lies outside the lagoon with its side to
-## the island, and has a slipway for every two boats.
+## the island, and the landing boats hang along that side.
 
 const AT := Vector3(0.0, 0.0, 226.0)
 const DECK := 4.4
 const HALF := Vector2(66.0, 12.0)
-const RAMPS := 5
-const RAMP := Vector3(8.8, 0.4, 14.5)
-## From one slipway to the next.
+## How many boats hang there, how far apart, and where the middle of the row is.
+const BOATS := 8
 const APART := 11.2
+const ROW_AT := -4.0
+## The middle of a boat, from the middle of the ship and from the deck.
+const BOAT_OUT := HALF.y + 1.45
+const BOAT_DOWN := 0.7
+## In the rail, to step over into one.
+const GAP := 4.4
+## Above the deck.
+const ARM_TOP := 4.2
+## From the middle of the deck to each plane.
+const PLANES_APART := 4.8
+## There is no rail from here to the bow, for the planes.
+const RUNWAY_FROM := 43.0
 const GRAY := Color(0.5, 0.55, 0.6)
 const LINE := Color(0.62, 0.22, 0.18)
 const PLANKS := Color(0.68, 0.55, 0.38)
@@ -21,7 +32,7 @@ static func start(number: int) -> Vector3:
 
 
 static func is_aboard(at: Vector3) -> bool:
-	return absf(at.x - AT.x) < HALF.x + 1.0 and absf(at.z - AT.z) < HALF.y + 1.0 and at.y > DECK - 1.5
+	return absf(at.x - AT.x) < HALF.x + 1.0 and at.z - AT.z < HALF.y + 1.0 and AT.z - at.z < BOAT_OUT + 2.0 and at.y > DECK - 1.5
 
 
 static func build(shell: IslandShell) -> void:
@@ -31,8 +42,8 @@ static func build(shell: IslandShell) -> void:
 	var here := Transform3D(Basis.IDENTITY, AT)
 	_build_hull(shell, here, gray)
 	_build_rail(shell, here, dark)
-	for i in RAMPS:
-		_build_ramp(shell, here.translated_local(Vector3((i - (RAMPS - 1) / 2.0) * APART, DECK, -HALF.y)), dark, light)
+	for i in BOATS:
+		_build_davit(shell, here.translated_local(Vector3(boat_at(i), DECK, 0)), dark, light)
 	# The bridge, on the far side of the deck.
 	for part: Array in [
 		[Vector3(30.0, 3.2, 7.0), Vector3(0, 1.6, 7.6), gray], [Vector3(20.0, 2.8, 6.0), Vector3(-2.0, 4.6, 7.8), light],
@@ -56,7 +67,7 @@ static func build(shell: IslandShell) -> void:
 	shell._tube(0.16, 9.0, here.translated_local(Vector3(-5.0, DECK + 15.6, 8.6)), dark, 0.09, 8)
 	shell._box(Vector3(5.0, 0.12, 0.12), here.translated_local(Vector3(-5.0, DECK + 17.0, 8.6)), dark, false)
 	shell._box(Vector3(3.4, 0.12, 0.12), here.translated_local(Vector3(-5.0, DECK + 18.4, 8.6)), dark, false)
-	for x: float in [34.0, 46.0, -34.0, -46.0]:
+	for x: float in [-34.0, -46.0]:
 		_build_gun(shell, here.translated_local(Vector3(x, DECK, 0)), signf(x), 2.4 if absf(x) < 40.0 else 0.0, gray, dark)
 	# Its number, on both sides of the bow.
 	for side: float in [-1.0, 1.0]:
@@ -73,19 +84,25 @@ static func build(shell: IslandShell) -> void:
 		var tilt := atan2(HALF.y * 0.12, DECK + 2.0)
 		number.transform = here * Transform3D(Basis(Vector3.UP, PI if side < 0.0 else 0.0) * Basis(Vector3.RIGHT, tilt), Vector3(39.0, 2.7, side * (HALF.y * (1.0 - 0.12 * (DECK - 2.7) / (DECK + 2.0)) + 0.03)))
 		shell.add_child(number)
-	# Two planes at the back, up on something to get them over the rail.
+	# Two planes, with the whole bow to take off from.
 	for side: float in [-1.0, 1.0]:
-		var stand := here.translated_local(Vector3(-55.6, DECK + 0.55, side * 6.6))
-		shell._box(Vector3(13.8, 1.1, 2.9), stand, dark)
-		for edge: float in [-1.0, 1.0]:
-			shell._box(Vector3(13.8, 0.06, 0.2), stand.translated_local(Vector3(0, 0.57, edge * 1.25)), light, false)
-		shell._block(stand.origin, Vector2(6.9, 1.5))
-		shell.parking.append([Transform3D(Basis(Vector3.UP, PI / 2.0), here * Vector3(-52.6, DECK + 2.4, side * 6.6)), Level.MOTOR_POOL[4]])
-	for i in RAMPS * 2:
-		var at := here * Vector3((i - (RAMPS * 2 - 1) / 2.0) * APART / 2.0, DECK + 1.0, -6.4)
-		# Two to a slipway.
-		at.x += 0.55 * (1.0 if i % 2 == 0 else -1.0)
-		shell.parking.append([Transform3D(Basis.IDENTITY, at), IslandShell.BOAT])
+		for i in 7:
+			shell._box(Vector3(2.6, 0.03, 0.22), here.translated_local(Vector3(33.0 + i * 4.0, DECK + 0.015, side * PLANES_APART)), light, false)
+		shell.parking.append([Transform3D(Basis(Vector3.UP, -PI / 2.0), here * Vector3(27.0, DECK + 1.3, side * PLANES_APART)), Level.MOTOR_POOL[4]])
+	# Anti-air guns at both ends of the bridge, behind steel.
+	for x: float in [18.6, -20.0]:
+		var at := here.translated_local(Vector3(x, DECK, 8.2))
+		shell.parking.append([at.translated_local(Vector3.UP), Level.MOTOR_POOL[3]])
+		for i in 3:
+			var turn := Basis(Vector3.UP, (i - 1) * 1.15)
+			shell._box(Vector3(3.3, 1.0, 0.14), at * Transform3D(turn, turn * Vector3(0, 0.5, 2.6)), dark)
+	for i in BOATS:
+		shell.parking.append([Transform3D(Basis(Vector3.UP, -PI / 2.0), here * Vector3(boat_at(i), DECK - BOAT_DOWN, -BOAT_OUT)), IslandShell.BOAT])
+
+
+## Along the ship.
+static func boat_at(number: int) -> float:
+	return ROW_AT + (number - (BOATS - 1) / 2.0) * APART
 
 
 ## Seen from above: pointed at the front, round at the back.
@@ -149,14 +166,17 @@ static func _build_rail(shell: IslandShell, here: Transform3D, paint: Material) 
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
+		if minf(a.x, b.x) > RUNWAY_FROM - 0.1:
+			continue
 		var pieces := [[a, b]]
 		if a.y < 0.0 and b.y < 0.0 and absf(a.y - b.y) < 0.1:
-			# Open at the slipways.
-			var edge := (RAMPS - 1) / 2.0 * APART + RAMP.x / 2.0
-			pieces = [[Vector2(maxf(a.x, b.x), a.y), Vector2(edge, a.y)], [Vector2(-edge, a.y), Vector2(minf(a.x, b.x), a.y)]]
-			for gap in RAMPS - 1:
-				var middle := (gap - (RAMPS - 2) / 2.0) * APART
-				pieces.append([Vector2(middle - (APART - RAMP.x) / 2.0, a.y), Vector2(middle + (APART - RAMP.x) / 2.0, a.y)])
+			# Open by the boats.
+			pieces = []
+			var from := minf(a.x, b.x)
+			for boat in BOATS:
+				pieces.append([Vector2(from, a.y), Vector2(boat_at(boat) - GAP / 2.0, a.y)])
+				from = boat_at(boat) + GAP / 2.0
+			pieces.append([Vector2(from, a.y), Vector2(maxf(a.x, b.x), a.y)])
 		for piece: Array in pieces:
 			var from: Vector2 = piece[0] * 0.985
 			var to: Vector2 = piece[1] * 0.985
@@ -165,23 +185,17 @@ static func _build_rail(shell: IslandShell, here: Transform3D, paint: Material) 
 			shell._box(Vector3(way.length() + 0.1, 0.9, 0.16), place, paint)
 
 
-## From the edge of the deck down into the sea.
-static func _build_ramp(shell: IslandShell, here: Transform3D, paint: Material, light: Material) -> void:
-	var drop := DECK + 0.9
-	var slope := asin(drop / RAMP.z)
-	var run := RAMP.z * cos(slope)
-	var turn := Basis(Vector3.RIGHT, -slope)
-	var middle := Vector3(0, -drop / 2.0, -run / 2.0) - turn.y * RAMP.y / 2.0
-	shell._box(RAMP + Vector3(0, 0, 0.3), here * Transform3D(turn, middle), paint)
-	for side: float in [-1.0, 1.0]:
-		shell._box(Vector3(0.24, 0.5, RAMP.z), here * Transform3D(turn, middle + turn * Vector3(side * (RAMP.x / 2.0 - 0.08), 0.3, 0)), light)
-		for share: float in [0.35, 0.65]:
-			var top := Vector3(side * (RAMP.x / 2.0 - 0.5), -drop * share - 0.3, -run * share)
-			var low := -DECK + IslandGround.BOTTOM
-			shell._tube(0.18, top.y - low, here.translated_local(Vector3(top.x, (top.y + low) / 2.0, top.z)), light, -1.0, 8)
-	# Something to hold on to for whoever walks back up.
-	for i in 12:
-		shell._box(Vector3(RAMP.x - 0.6, 0.05, 0.1), here * Transform3D(turn, middle + turn * Vector3(0, RAMP.y / 2.0 + 0.012, (i - 5.5) * 1.15)), light, false)
+## Two arms that a boat hangs from. See Davits for the ropes.
+static func _build_davit(shell: IslandShell, here: Transform3D, paint: Material, light: Material) -> void:
+	for end in Davits.ENDS:
+		var foot := Vector3(end, 0, -HALF.y + 1.1)
+		var knee := foot + Vector3.UP * (ARM_TOP - 1.3)
+		var tip := Vector3(end, ARM_TOP + 0.1, -BOAT_OUT)
+		shell._box(Vector3(0.9, 0.24, 0.9), here.translated_local(foot + Vector3.UP * 0.12), light)
+		shell._box(Vector3(0.36, knee.y, 0.36), here.translated_local(foot + Vector3.UP * knee.y / 2.0), paint)
+		var way := tip - knee
+		shell._box(Vector3(0.3, 0.34, way.length() + 0.3), here * Transform3D(Basis.looking_at(way), (knee + tip) / 2.0), paint, false)
+		shell._box(Vector3(0.42, 0.46, 0.5), here.translated_local(tip), light, false)
 
 
 ## Two long barrels each. The inner ones stand higher, to shoot over the others.

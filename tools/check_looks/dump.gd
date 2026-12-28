@@ -5,7 +5,7 @@ func _initialize(): go.call_deferred()
 func go():
 	var S=load("res://menu/settings.gd"); S.keeps_changes=false; S.robots=0
 	for path in OS.get_cmdline_user_args():
-		var w=load(path).instantiate(); var loose=w.get_script() and w is Node3D
+		var w=load(path).instantiate()
 		# Before anything is welded together, so that things still have names.
 		load("res://looks/welder.gd").is_off=true
 		root.add_child(w); await physics_frame

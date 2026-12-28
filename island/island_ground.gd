@@ -33,6 +33,10 @@ static var HILLS: Array = [
 
 
 ## A place on the map by how far round and how far out from the road it is.
+## Where the bunker stands.
+const LEVEL_SPOT := Vector3(-151.6, 7.9, -166.1)
+
+
 static func spot(round_by: float, out_by: float) -> Vector2:
 	return CENTER + Vector2(sin(round_by), -cos(round_by)) * (RADIUS + out_by)
 
@@ -76,7 +80,8 @@ static func height(x: float, z: float) -> float:
 		var far := here.distance_to(hill[0])
 		if far < hill[3]:
 			found += is_wild * inland * hill[1] * (1.0 - smoothstep(hill[2], hill[3], far))
-	return found
+	# Level under the bunker, or the hill would come through its floor.
+	return lerpf(LEVEL_SPOT.y, found, smoothstep(6.8, 11.0, here.distance_to(Vector2(LEVEL_SPOT.x, LEVEL_SPOT.z))))
 
 
 static func on(x: float, z: float, above := 0.0) -> Vector3:
@@ -216,7 +221,8 @@ func _build_sea() -> void:
 	bottom.material_override.albedo_color = Color(0.1, 0.42, 0.5)
 	bottom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(bottom)
-	# Only boats notice it. Everyone else falls in.
+	# Only boats notice it. Everyone else falls in. Their hulls are half a meter
+	# above what holds them up, see tools/make_boat.gd.
 	var surface := StaticBody3D.new()
 	surface.name = "Surface"
 	surface.collision_layer = Dummy.WATER
@@ -224,6 +230,6 @@ func _build_sea() -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	shape.shape.size = Vector3(900, 4, 900)
-	shape.position.y = -2.0
+	shape.position.y = -2.5
 	surface.add_child(shape)
 	add_child(surface)

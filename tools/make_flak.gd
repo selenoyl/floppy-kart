@@ -43,6 +43,11 @@ func _initialize() -> void:
 	muzzle.name = "Muzzle"
 	muzzle.position = Vector3(0, 0, -2.05)
 	barrel.add_child(muzzle)
+	for side: float in [-1.0, 1.0]:
+		var end := Marker3D.new()
+		end.name = "MuzzleL" if side < 0.0 else "MuzzleR"
+		end.position = Vector3(side * 0.26, 0, -2.05)
+		barrel.add_child(end)
 	for child in _gun.find_children("*", "", true, false):
 		child.owner = _gun
 	var scene := PackedScene.new()

@@ -7,6 +7,8 @@ extends Node
 const SECONDS_BETWEEN_PLANS := 0.7
 const SECONDS_BETWEEN_LOOKS := 0.25
 const SIGHT := 75.0
+## Bushes hide people from robots that are further away than this.
+const SEES_THROUGH_LEAVES := 9.0
 const SHOOTS_FROM := Vector2(38.0, 60.0)
 const HOLDS_AT := Vector2(8.0, 19.0)
 const HOLDS_FOR := 3.0
@@ -622,7 +624,7 @@ func _look_for_foes(me: FlagMatch.Player) -> void:
 
 
 func _can_see(eye: Vector3, them: Dummy) -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(eye, them.torso.global_position + Vector3.UP * 0.3, Dummy.WORLD)
+	var ray := PhysicsRayQueryParameters3D.create(eye, them.torso.global_position + Vector3.UP * 0.3, Dummy.WORLD if eye.distance_to(them.torso.global_position) < SEES_THROUGH_LEAVES else Dummy.WORLD | IslandShell.LEAVES)
 	return battle.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
@@ -644,6 +646,8 @@ func _shoot(delta: float) -> void:
 	var kind: Weapon.Shot = (Weapon.Shot.FLAK if _dummy.kart.stats.is_fixed else Weapon.Shot.BULLET) if is_gunner else Weapon.SHOT_OF[_dummy.item]
 	var seconds := gap.length() / Weapon.SPEED[kind]
 	gap += (_foe.kart.linear_velocity if _foe.kart else _foe.velocity) * seconds * lerpf(0.4, 1.0, skill)
+	# The better ones know how far bullets drop.
+	gap.y += Weapon.fallen(kind, seconds) * lerpf(0.5, 1.0, skill)
 	var straight := gap.normalized()
 	var side := straight.cross(Vector3.UP).normalized()
 	_dummy.aim = (straight + side * _miss.x + Vector3.UP * _miss.y).normalized()

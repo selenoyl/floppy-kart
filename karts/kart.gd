@@ -16,6 +16,9 @@ const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
 ## Planes have all of their lift at this speed, and none at half of it.
 const LIFT_SPEED := 16.0
+const LET_DOWN_SPEED := 2.4
+## In the water, just about.
+const LET_GO_AT := 0.22
 const THRUST := 13.0
 ## How much slower it gets going straight up, and faster going down.
 const CLIMB_COST := 11.0
@@ -171,6 +174,10 @@ var is_puppet := false:
 		gravity_scale = 0.0 if value else 1.0
 ## True while waiting for a race to start: the engine does nothing.
 var is_held := false
+## Where it hangs beside the ship, for landing boats.
+var davit := Vector3.INF
+## Back on deck, for whoever changes their mind.
+var deck_spot := Vector3.INF
 ## House rules change these: how fast it is, how well it holds the road and how
 ## easily it falls apart, compared to usual.
 var pace := 1.0
@@ -608,6 +615,13 @@ func muzzle() -> Vector3:
 	return barrel.get_node("Muzzle").global_position
 
 
+## The end of each barrel. Most guns have one.
+func muzzle_ends() -> Array[Node3D]:
+	if barrel.has_node("MuzzleL"):
+		return [barrel.get_node("MuzzleL"), barrel.get_node("MuzzleR")]
+	return [barrel.get_node("Muzzle")]
+
+
 func way_of_gun() -> Vector3:
 	return -barrel.global_basis.z
 
@@ -658,6 +672,9 @@ func _physics_process(delta: float) -> void:
 	elif sleeping:
 		return
 	can_sleep = false
+	if is_hanging():
+		_hang()
+		return
 	_check_for_crash(delta)
 	_slip_left -= delta
 	var ground_normal := _push_springs()
@@ -730,6 +747,24 @@ func _fly(delta: float) -> void:
 	var bank := clampf((clampf(aside * 1.7, -MOST_BANK, MOST_BANK) - turned.z) * 4.0, -3.2, 3.2)
 	var spin := Vector3.UP * clampf(aside * 2.6, -FLY_TURN, FLY_TURN) + global_basis.x.slide(Vector3.UP).normalized() * climb + global_basis.z * bank
 	angular_velocity = angular_velocity.lerp(spin, 1.0 - exp(-6.0 * delta))
+
+
+## Whether it is still on the ropes beside the ship. Goes by nothing but where
+## it is, so that every PC agrees.
+func is_hanging() -> bool:
+	if not davit.is_finite() or global_position.y < LET_GO_AT:
+		return false
+	return Vector2(global_position.x - davit.x, global_position.z - davit.z).length() < 1.0
+
+
+## Goes down once somebody steps on it, and then all the way.
+func _hang() -> void:
+	var goes_down := global_position.y < davit.y - 0.05 or driver and throttle > 0.1 and not is_held
+	linear_velocity = (davit - global_position).slide(Vector3.UP) * 4.0 + Vector3.DOWN * (LET_DOWN_SPEED if goes_down else 0.0)
+	apply_central_force(-get_gravity() * mass)
+	angular_velocity = global_basis.y.cross(Vector3.UP) * 4.0
+	_last_velocity = linear_velocity
+	wheels_on_ground = 0
 
 
 ## Nobody in it and not going anywhere. There can be twenty of them about, and

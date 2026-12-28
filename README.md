@@ -228,9 +228,13 @@ A team that is out of tickets, with nobody left standing, has lost.
 - `island/island_battle.gd` is the level: who is hurt, who swims, and who comes back where.
 - `island/island_ground.gd` is the land itself, told by how far round the horseshoe something is. The sea shader has
   the same shape in it, so change both. `island/island_shell.gd` puts everything on it and `island/island_ship.gd` is
-  the ship.
+  the ship. The landing boats hang beside it (`Kart.is_hanging`) from the ropes in `island/davits.gd`, and there is no
+  way back up.
 - `island/island_brain.gd` thinks for the robots, some a lot better than others (`SKILLS`). They find their way on
   foot, by road and by boat with `island/island_map.gd`.
+- `tools/check_looks/run.sh` looks at every map and every vehicle before each version: things that flicker, float, have
+  holes or stick into the road, and ground that comes up through a floor. `known.txt` lists what is meant to be so.
+  `tests/island_test.gd` checks the rest: ropes that hold on, boats that stay dry inside, and heads that are on.
 - `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
   passengers, and the first of them has the gun.

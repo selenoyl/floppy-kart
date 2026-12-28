@@ -2243,7 +2243,7 @@ roughness = 1
 material = SubResource("s395")
 top_radius = 5.5
 bottom_radius = 5.5
-height = 0.05
+height = 0.28
 radial_segments = 24
 rings = 1
 
@@ -2251,7 +2251,7 @@ rings = 1
 material = SubResource("s396")
 top_radius = 3.96
 bottom_radius = 3.96
-height = 0.07
+height = 0.3
 radial_segments = 24
 rings = 1
 
@@ -2259,7 +2259,7 @@ rings = 1
 material = SubResource("s397")
 top_radius = 2.2
 bottom_radius = 2.2
-height = 0.09
+height = 0.32
 radial_segments = 20
 rings = 1
 

@@ -7,7 +7,7 @@ const ROOM := 0.75
 const DEEPEST := 0.96
 ## Radians, along the road.
 const ROAD_STEP := 0.045
-## Where every boat goes first, off the slipway and clear of the others.
+## Where every boat goes first, away from the ship and clear of the others.
 const OUT_AT := 186.0
 
 var _grid := AStarGrid2D.new()

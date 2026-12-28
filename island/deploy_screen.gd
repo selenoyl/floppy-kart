@@ -11,7 +11,7 @@ const DARK := Color(0.07, 0.08, 0.11, 0.92)
 const PICKED := Color(1.0, 0.8, 0.15)
 const PAPER := Color(1.0, 0.96, 0.86)
 const NAMES := {
-	Item.Kind.RIFLE: "Rifle", Item.Kind.GRENADE: "Grenades", Item.Kind.BLUNDERBUSS: "Blunderbuss",
+	Item.Kind.RIFLE: "Rifle", Item.Kind.GRENADE: "Grenades", Item.Kind.MACHINE_GUN: "Machine gun",
 	Item.Kind.BAZOOKA: "Bazooka", Item.Kind.SNIPER: "Sniper rifle", Item.Kind.DYNAMITE: "Dynamite",
 }
 

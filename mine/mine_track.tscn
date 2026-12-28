@@ -1973,10 +1973,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.12)
 mesh = SubResource("s64")
 
 [node name="Post1" type="Node3D" parent="Warnings"]
-transform = Transform3D(-0.98928, 0, -0.14604, 0, 1, 0, 0.14604, 0, -0.98928, 55.2714, 42.4825, 22.9545)
+transform = Transform3D(-0.98928, 0, -0.14604, 0, 1, 0, 0.14604, 0, -0.98928, 55.67, 42.4825, 22.9545)
 
 [node name="Pole" type="MeshInstance3D" parent="Warnings/Post1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 mesh = SubResource("s62")
 
 [node name="Board" type="MeshInstance3D" parent="Warnings/Post1"]

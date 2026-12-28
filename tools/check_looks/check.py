@@ -5,6 +5,7 @@ FLICKER   two different surfaces in exactly the same place, facing the same way
 FLOATING  a part that touches nothing
 HOLE      a thing with a missing side that isn't pressed against anything
 IN ROAD   something sticking into the road or the air right above it
+GROUND    land or water that comes up through a floor
 
 python3 check.py folder map [map ...]   known.txt lists what is meant to be so.
 """
@@ -265,12 +266,50 @@ def in_road(tri, part, roads, names):
     return [('IN ROAD', f'{names[p]} in {r}', '%.2f above it' % y, q) for (r, p), (y, q) in out.items()]
 
 
+def heights(tri, x, z):
+    """How high the topmost of these triangles is over each spot, or -inf."""
+    out = np.full(len(x), -np.inf); lo, hi = tri.min(1), tri.max(1)
+    near = ((lo[:, 0] <= x.max()) & (hi[:, 0] >= x.min()) & (lo[:, 2] <= z.max()) & (hi[:, 2] >= z.min()))
+    for a, b, c in tri[near]:
+        d = (b[2]-c[2])*(a[0]-c[0]) + (c[0]-b[0])*(a[2]-c[2])
+        if abs(d) < 1e-9: continue
+        u = ((b[2]-c[2])*(x-c[0]) + (c[0]-b[0])*(z-c[2])) / d; w = ((c[2]-a[2])*(x-c[0]) + (a[0]-c[0])*(z-c[2])) / d
+        ok = (u >= 0) & (w >= 0) & (u + w <= 1); out[ok] = np.maximum(out[ok], (u*a[1] + w*b[1] + (1-u-w)*c[1])[ok])
+    return out
+
+
+# What people take for the ground: this wide both ways, and mostly facing up.
+WIDE = 25.
+
+
+def ground(tri, part, names):
+    n = np.cross(tri[:, 2] - tri[:, 0], tri[:, 1] - tri[:, 0]); area = np.linalg.norm(n, axis=1) + 1e-12; up = n[:, 1] / area
+    count = len(names); lo = np.full((count, 3), np.inf); hi = -lo; np.minimum.at(lo, part, tri.min(1)); np.maximum.at(hi, part, tri.max(1)); size = hi - lo
+    flat = np.bincount(part, area * (abs(up) > .5), count) / np.maximum(np.bincount(part, area, count), 1e-9)
+    land = (np.minimum(size[:, 0], size[:, 2]) > WIDE) & ((flat > .8) | (np.bincount(part, minlength=count) > 200) & (flat > .5)); road = np.array([bool(re.match(r'(Road|Climbs|Beyond)\b', x)) for x in names]); land &= ~road; earth = land[part] & (up > .3); e = tri[earth]; ep = part[earth]; out = []
+    if not len(e): return out
+    for p in np.nonzero(~land & ~road & (np.minimum(size[:, 0], size[:, 2]) > 1.2) & (size[:, [0, 2]].prod(1) > 3))[0]:
+        t = tri[(part == p) & (up > .9995)]
+        if len(t) == 0: continue
+        # Each level by itself: a floor, not the roof above it.
+        level = t[:, 0, 1].round(2)
+        for y in np.unique(level):
+            f = t[level == y]
+            if np.linalg.norm(np.cross(f[:, 1] - f[:, 0], f[:, 2] - f[:, 0]), axis=1).sum() / 2 < 2.: continue
+            q, _ = sample(f, .35); q = np.unique(q.round(2), axis=0); g = heights(e, q[:, 0], q[:, 2]) - q[:, 1]
+            over = (g > .005) & (g < 1.); under = (g < -.005)
+            # All of it under the ground is a foundation, and a corner is dug in.
+            if over.mean() > .04 and under.mean() > .1:
+                k = np.argmax(np.where(over, g, -9)); out.append(('GROUND', names[p], 'up to %.2f m through %.0f%% of a floor' % (g[k], over.mean() * 100), q[k]))
+    return out
+
+
 bad = 0
 for name in sys.argv[2:]:
     info = json.load(open(f'{folder}/{name}.json')); tri = np.fromfile(f'{folder}/{name}.bin', np.float32).reshape(-1, 3, 3).astype(np.float64)
     part = np.repeat(np.arange(len(info['counts'])), info['counts']); names = [x[0] for x in info['names']]; color = np.unique([x[1] for x in info['names']], return_inverse=True)[1]; clear = np.array([bool(x[2]) for x in info['names']]); two = np.array([bool(x[3]) for x in info['names']])
     
-    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color, [x[1] for x in info['names']]) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + in_road(tri[see], part[see], info['roads'], names)
+    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color, [x[1] for x in info['names']]) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + in_road(tri[see], part[see], info['roads'], names) + ground(tri, part, names)
     shown = {}
     for kind, who, what, at in faults:
         key = f'{name} {kind} {tidy(who)}'

@@ -1270,7 +1270,7 @@ size = Vector3(1.4, 10.6, 1.8)
 
 [sub_resource type="BoxMesh" id="s235"]
 material = SubResource("s3")
-size = Vector3(1.4, 0.6, 1.7)
+size = Vector3(1.4, 1.4, 1.7)
 
 [sub_resource type="BoxMesh" id="s236"]
 material = SubResource("s19")
@@ -1294,7 +1294,7 @@ size = Vector3(1.4, 10.6, 1.8)
 
 [sub_resource type="BoxMesh" id="s241"]
 material = SubResource("s4")
-size = Vector3(1.4, 0.6, 1.7)
+size = Vector3(1.4, 1.4, 1.7)
 
 [sub_resource type="BoxMesh" id="s242"]
 material = SubResource("s4")
@@ -1332,7 +1332,7 @@ size = Vector3(26, 3, 21.6)
 
 [sub_resource type="BoxMesh" id="s251"]
 material = SubResource("s9")
-size = Vector3(104, 0.4, 0.8)
+size = Vector3(104.1, 0.4, 0.8)
 
 [sub_resource type="BoxMesh" id="s252"]
 material = SubResource("s3")

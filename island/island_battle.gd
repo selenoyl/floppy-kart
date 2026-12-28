@@ -90,6 +90,9 @@ func _enter_tree() -> void:
 		_karts.append(kart)
 		_homes.append(shell.parking[i][0])
 		_lonely.append(0.0)
+		if kart.stats.floats:
+			kart.davit = _homes[i].origin
+			kart.deck_spot = kart.davit + Vector3(0, IslandShip.BOAT_DOWN, IslandShip.BOAT_OUT - IslandShip.HALF.y + 1.4)
 		if kart.stats.flies:
 			_planes.append(kart)
 			kart.wrecked.connect(_lose_plane.bind(i))
@@ -109,6 +112,7 @@ func _ready() -> void:
 	super()
 	for post in game.posts:
 		add_child(TeamFlag.new(post))
+	add_child(Davits.new(_karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)))
 	_fins = SharkFins.new()
 	_fins.name = "Fins"
 	_fins.battle = self
@@ -666,7 +670,7 @@ func _physics_process(delta: float) -> void:
 	_paint_planes()
 	for kart in _karts:
 		if kart.stats.floats:
-			# Runs aground on a beach, but not on its own deck.
+			# Runs aground on a beach.
 			kart.is_in_sand = kart.is_on_ground() and kart.global_position.z < 180.0 and IslandGround.height(kart.global_position.x, kart.global_position.z) > -0.5
 	if not multiplayer.is_server():
 		return
@@ -714,7 +718,7 @@ func _run_karts(delta: float) -> void:
 			items.happen(Items.Event.POP, Vector3(kart.global_position.x, 0.2, kart.global_position.z))
 			kart.wreck()
 			continue
-		var is_away := kart.global_position.distance_to(_homes[i].origin) > 6.0 or kart.is_tipped()
+		var is_away := kart.global_position.distance_to(_homes[i].origin) > 6.0 or kart.is_tipped() or kart.stats.floats and not kart.is_hanging()
 		_lonely[i] = _lonely[i] + delta if kart.driver == null and is_away else 0.0
 		if _lonely[i] > (2.0 if kart.global_position.y < KART_DEPTH else BOAT_BACK_SECONDS if kart.stats.floats else LONELY_SECONDS):
 			_park(i)

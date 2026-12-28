@@ -7,6 +7,10 @@ const LONG := 5.2
 const LOW := -0.86
 const WALL := 0.13
 const TALL := 1.15
+## The whole hull is this much higher, so that it slides over a beach and not
+## through it. The surface that holds it up in the sea is lower in return, see
+## IslandGround.
+const UP := 0.5
 
 var _boat: Node3D
 var _paints := {}
@@ -21,7 +25,7 @@ func _initialize() -> void:
 	var wood := Color(0.56, 0.42, 0.26)
 	var steel := Color(0.3, 0.31, 0.33)
 	var low := LOW + 0.1
-	_box("Floor", Vector3(WIDE - 0.02, 0.2, LONG - 0.02), Vector3(0, low, 0), trim, true)
+	_box("Floor", Vector3(WIDE - 0.02, 0.18, LONG - 0.02), Vector3(0, low + 0.01, 0), trim, true)
 	for i in 6:
 		_box("Plank%d" % i, Vector3(WIDE - WALL * 2.0 - 0.02, 0.05, 0.42), Vector3(0, low + 0.115, -2.0 + i * 0.52), wood.darkened(0.08 * (i % 2)))
 	for side: float in [-1.0, 1.0]:
@@ -55,6 +59,17 @@ func _initialize() -> void:
 		_add(spray)
 	_box("Stern", Vector3(WIDE - WALL * 2.0, TALL, WALL), Vector3(0, LOW + TALL / 2.0, (LONG - WALL) / 2.0), hull, true)
 	_box("SternRim", Vector3(WIDE - 0.1, 0.09, WALL + 0.08), Vector3(0, LOW + TALL + 0.035, (LONG - WALL) / 2.0), trim)
+	# Keeps the sea out of sight on the inside.
+	var lid := MeshInstance3D.new()
+	lid.name = "Dry"
+	lid.mesh = PlaneMesh.new()
+	lid.mesh.size = Vector2(WIDE - WALL, LONG)
+	lid.mesh.material = ShaderMaterial.new()
+	lid.mesh.material.shader = load("res://karts/bodies/dry.gdshader")
+	lid.mesh.material.render_priority = -1
+	lid.position.y = LOW + TALL - 0.02
+	lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(lid)
 	# The door in front leans forward a little.
 	var lean := Basis(Vector3.RIGHT, 0.2)
 	_box("Door", Vector3(WIDE - 0.02, TALL + 0.16, WALL), Vector3(0, LOW + TALL / 2.0 + 0.06, -LONG / 2.0 - 0.06), hull.lightened(0.08), true, lean.inverse())
@@ -81,6 +96,8 @@ func _initialize() -> void:
 		spoke.size = Vector3(0.34, 0.03, 0.04)
 		_mesh("Spoke%d" % i, spoke, Transform3D(Basis(Vector3.UP, i * PI / 2.0), Vector3(0, -0.004 * i, 0)), steel, steering)
 	_tube("Column", 0.035, 0.36, Transform3D(Basis(Vector3.RIGHT, -0.7), Vector3(0, 0.36, 0.36) - Basis(Vector3.RIGHT, -0.7).y * 0.17), steel)
+	for child: Node3D in _boat.get_children():
+		child.position.y += UP
 	for child in _boat.find_children("*", "", true, false):
 		child.owner = _boat
 	var scene := PackedScene.new()

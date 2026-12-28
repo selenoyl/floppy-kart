@@ -36,3 +36,11 @@ space_track FLICKER Dock/
 space_track FLOATING Road/
 FLICKER Building/CeilCLamp
 FLICKER Patio/Club
+# They walk about
+lab_track .* Chickens/
+# Ships, rock and ramps that stand in one another, which is how they are built
+space_track GROUND
+mine_track GROUND Rock/
+stunt_bowl GROUND Shell/
+# The branch they sit on
+treehouse_track GROUND Village/Cabin

@@ -28,6 +28,17 @@ func _run() -> void:
 	game.ask(0, 5, true)
 	await _seconds(4.0)
 	_check("then the battle starts", game.is_on() and not _battle.get_node("DeployScreen").is_open())
+	var muddy := []
+	for room: Array in _battle.shell.rooms:
+		for spot in 81:
+			var part: Vector2 = Vector2(spot % 9 - 4, spot / 9 - 4) / 4.6 * room[1]
+			var at: Vector2 = room[0] + part.rotated(-room[2])
+			var ground := IslandGround.height(at.x, at.y)
+			var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, ground + 1.0, at.y), Vector3(at.x, ground - 1.0, at.y), Dummy.WORLD)
+			var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
+			if hit and hit.collider.name == "LandBody":
+				muddy.append(at.round())
+	_check("no ground comes through a floor", muddy.is_empty() and not _battle.shell.rooms.is_empty(), "%d rooms %s" % [_battle.shell.rooms.size(), muddy.slice(0, 4)])
 	_check("the attackers on their ship, with a rifle and grenades", IslandShip.is_aboard(player.global_position) and player.item == Item.Kind.RIFLE and _battle.items.has(player, Item.Kind.GRENADE), str(player.global_position))
 	_check("the defenders with all the flags", game.held_by(1) == 5)
 	var only := OS.get_environment("ONLY")
@@ -122,7 +133,7 @@ func _rules(player: Node, game: Node) -> void:
 	_check("the fallen wait for the player to choose", me.back_in == 0.0 and _battle.get_node("DeployScreen").is_open())
 	game.ask(1, 3, true)
 	await _seconds(0.3)
-	_check("and come back at the new flag, as another role", me.back_in < 0.0 and player.global_position.distance_to(post.at) < 16.0 and player.item == Item.Kind.BLUNDERBUSS)
+	_check("and come back at the new flag, as another role", me.back_in < 0.0 and player.global_position.distance_to(post.at) < 16.0 and player.item == Item.Kind.MACHINE_GUN)
 	# Holding more flags.
 	var tickets: Array = game.tickets.duplicate()
 	game._played = 100.0
@@ -143,20 +154,70 @@ func _rules(player: Node, game: Node) -> void:
 	await _seconds(8.0)
 
 
+## How far the ropes end from the boats at most.
+func _loosest_rope() -> float:
+	var worst := 0.0
+	for boat: Kart in _battle._karts.filter(func(kart: Kart) -> bool: return kart.is_hanging()):
+		var corners := PackedVector3Array()
+		for part: MeshInstance3D in boat.find_children("*", "MeshInstance3D", true, false):
+			if part.is_visible_in_tree() and part.mesh and part.name != "Dry":
+				corners.append_array(part.global_transform * part.mesh.get_faces())
+		for end: float in Davits.ENDS:
+			var at := boat.global_position + Vector3(end, Davits.RIM, 0)
+			var gap := INF
+			for i in range(0, corners.size(), 3):
+				for share in 11:
+					for side in 3:
+						gap = minf(gap, corners[i + side].lerp(corners[i + (side + 1) % 3], share / 10.0).distance_to(at))
+			worst = maxf(worst, gap)
+	return worst
+
+
+## The beach stays outside.
+func _run_ashore(boat: Node) -> void:
+	var worst := -INF
+	for by: float in [0.6, -1.1, 1.7]:
+		var from := IslandGround.on_round(by, -IslandGround.half_width(by) - 9.0)
+		var way := (IslandGround.on_round(by, 0.0) - from).slide(Vector3.UP).normalized()
+		boat.place_at(Vector3(from.x, 0.2, from.z), atan2(-way.x, -way.z))
+		for i in 150:
+			boat.throttle = 1.0
+			await physics_frame
+			for spot in 15:
+				var at: Vector3 = boat.global_transform * Vector3((spot % 3 - 1) * 0.9, -0.12, (spot / 3 - 2) * 1.2)
+				worst = maxf(worst, IslandGround.height(at.x, at.z) - at.y)
+	_check("no sand comes through its floor", boat.is_in_sand and worst < 0.0, "%.2f" % worst)
+
+
 ## Boats float, jeeps don't, and people only for a while.
 func _sea(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	await _seconds(1.5)
 	var boat: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.floats and kart.driver == null)[0]
-	player.place_at(boat.global_position + Vector3(1.9, -0.6, 1.2), 0.0)
+	_check("boats hang beside the ship", boat.is_hanging() and boat.global_position.distance_to(boat.davit) < 0.1, str(boat.global_position))
+	player.place_at(boat.deck_spot, 0.0)
 	await _seconds(0.3)
 	player.interact()
 	await _seconds(1.6)
+	_check("the ropes hold on to every boat", _loosest_rope() < 0.17, "%.2f m off" % _loosest_rope())
 	_check("getting into a boat", player.kart == boat)
-	for i in 480:
+	await _seconds(1.0)
+	_check("and wait for everyone", boat.global_position.distance_to(boat.davit) < 0.1)
+	player.interact()
+	await _seconds(1.2)
+	_check("with time to change your mind", player.kart == null and IslandShip.is_aboard(player.global_position) and player.is_on_floor(), str(player.global_position))
+	player.interact()
+	await _seconds(1.6)
+	for i in 600:
 		boat.throttle = 1.0
+		boat.steer = clampf((-boat.global_basis.z).signed_angle_to(Vector3.FORWARD, Vector3.UP) * 2.0, -1.0, 1.0) if not boat.is_hanging() else 0.0
 		await physics_frame
-	_check("down the ramp and out to sea", player.kart == boat and boat.global_position.z < 140.0 and absf(boat.global_position.y - 0.7) < 0.7 and boat.global_basis.y.y > 0.9, str(boat.global_position))
+	_check("let down and out to sea", player.kart == boat and boat.global_position.z < 140.0 and absf(boat.global_position.y - 0.1) < 0.4 and boat.global_basis.y.y > 0.9, str(boat.global_position))
+	var lid: Node3D = boat.find_child("Dry", true, false)
+	_check("and dry inside", lid.global_position.y > 0.1 and lid.global_position.y - boat.global_position.y < 0.9, "%.2f" % lid.global_position.y)
+	var out_at: Transform3D = boat.global_transform
+	await _run_ashore(boat)
+	boat.place_at(out_at.origin, out_at.basis.get_euler().y)
 	boat.throttle = 0.0
 	player.interact()
 	await _seconds(6.0)
@@ -169,7 +230,7 @@ func _sea(player: Node, game: Node) -> void:
 	player.go_limp(Vector3.UP * 3.0)
 	await _seconds(6.0)
 	_check("getting up in the water works too", player.state == 0 and absf(player.global_position.y + 0.95) < 0.3, "%s state %d" % [player.global_position, player.state])
-	_check("the boat goes back to the ship", IslandShip.is_aboard(boat.global_position), str(boat.global_position))
+	_check("another boat hangs in its place", boat.is_hanging() and IslandShip.is_aboard(boat.global_position), str(boat.global_position))
 	var tickets: int = game.tickets[me.team]
 	await _seconds(18.0)
 	_check("something in the sea takes a ticket", game.tickets[me.team] == tickets - 1 and me.back_in >= 0.0, "swum %.1f" % _battle.swum(player))
@@ -186,6 +247,46 @@ func _sea(player: Node, game: Node) -> void:
 
 
 ## Magazines, and what happens without tickets.
+func _shots_drop(player: Node, items: Node) -> void:
+	var from: Vector3 = player.global_position + Vector3.UP * 60.0
+	var drops := []
+	for try: Array in [[Weapon.Shot.BULLET, 25.0], [Weapon.Shot.BULLET, 80.0], [Weapon.Shot.SLUG, 80.0], [Weapon.Shot.SLUG, 200.0]]:
+		items._add_shot(try[0], from, Vector3.RIGHT * Weapon.SPEED[try[0]])
+		var shot: Object = items._shots.back()
+		while shot.node.global_position.x < from.x + try[1]:
+			items._fly(shot, 1.0 / 60.0)
+		drops.append(from.y - shot.node.global_position.y)
+		shot.left = 0.0
+	_check("bullets drop a little, a sniper's only far away", drops[0] < 0.2 and drops[1] > 0.8 and drops[1] < 2.0 and drops[2] < 0.05 and drops[3] > 0.8 and drops[3] < 3.0, str(drops))
+	var hidden := 0
+	var open := 0
+	var brain: Node = _battle.game.players.filter(func(there: Object) -> bool: return there.dummy.has_node("Brain"))[0].dummy.get_node("Brain")
+	for bush: Node3D in _battle.shell.get_node("Leaves").get_children().slice(-60):
+		player.place_at(bush.global_position, 0.0)
+		for turn in 8:
+			var way := Vector3.RIGHT.rotated(Vector3.UP, turn * TAU / 8.0)
+			var behind: Vector3 = bush.global_position - way * 2.5
+			player.torso.global_position = behind
+			if brain._can_see(behind + way * 20.0, player):
+				open += 1
+			elif brain._can_see(behind + way * 8.0, player):
+				hidden += 1
+	_check("bushes hide people from far away", hidden > open * 2, "%d hidden, %d seen" % [hidden, open])
+
+
+## Somebody else's picture of you has your head on.
+func _heads(player: Node) -> void:
+	var before := root.get_viewport().get_camera_3d()
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
+	for i in 3:
+		await process_frame
+	_check("your head is on for every other camera", player.shows_head)
+	camera.free()
+	before.make_current()
+
+
 func _guns_and_tickets(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	var items: Node = _battle.items
@@ -193,6 +294,8 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	if me.back_in >= 0.0:
 		game.ask(0, 5, true)
 		await _seconds(6.0)
+	_shots_drop(player, items)
+	await _heads(player)
 	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
 	_clear(game, [me])
 	player.place_at(IslandGround.on_round(0.5, 0.0, 0.1), 0.0)

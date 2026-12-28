@@ -339,7 +339,7 @@ func _use_item(delta: float) -> void:
 		Item.Kind.TENNIS:
 			_dummy.swing_held = gap < 30.0
 			return
-		Item.Kind.RIFLE:
+		Item.Kind.RIFLE, Item.Kind.MACHINE_GUN:
 			_dummy.swing_held = gap < 40.0
 			return
 		Item.Kind.BAZOOKA:

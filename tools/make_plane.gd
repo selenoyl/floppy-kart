@@ -70,6 +70,11 @@ func _initialize() -> void:
 	muzzle.name = "Muzzle"
 	muzzle.position = Vector3(0, 0, -0.95)
 	barrel.add_child(muzzle)
+	for side: float in [-1.0, 1.0]:
+		var end := Marker3D.new()
+		end.name = "MuzzleL" if side < 0.0 else "MuzzleR"
+		end.position = Vector3(side * 1.9, 0, -0.95)
+		barrel.add_child(end)
 	_solid("Body", Vector3(1.1, 1.1, 5.4), Vector3(0, 0.3, 0.1))
 	_solid("Wings", Vector3(8.2, 0.16, 1.4), Vector3(0, -0.02, -0.6))
 	for child in _gun.find_children("*", "", true, false):
