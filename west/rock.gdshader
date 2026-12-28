@@ -4,6 +4,7 @@ shader_type spatial;
 uniform sampler2D specks : filter_linear_mipmap, repeat_enable;
 uniform vec3 dark : source_color = vec3(0.45, 0.17, 0.09);
 uniform vec3 light : source_color = vec3(0.82, 0.45, 0.24);
+uniform vec3 on_top : source_color = vec3(0.905, 0.735, 0.566);
 varying vec3 world;
 varying vec3 world_normal;
 
@@ -21,7 +22,7 @@ void fragment() {
 	float fine = texture(specks, at * vec2(0.05, 0.09)).r;
 	vec3 rock = mix(dark, light, smoothstep(0.3, 0.7, layers * 0.6 + thin * 0.4));
 	rock *= 0.72 + 0.5 * fine;
-	vec3 sand = vec3(0.8, 0.5, 0.28) * (0.8 + 0.3 * texture(specks, world.xz * 0.06).r);
+	vec3 sand = on_top * (0.8 + 0.3 * texture(specks, world.xz * 0.06).r);
 	ALBEDO = mix(rock, sand, smoothstep(0.75, 0.9, world_normal.y));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.15;

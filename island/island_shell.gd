@@ -611,7 +611,7 @@ func _scatter(count: int, room: float, edges: Vector2, grow: Callable) -> void:
 func _grow_things() -> void:
 	var palms: Array[Mesh] = []
 	for i in 3:
-		palms.append(_palm(4.8 + i * 1.1, 0.7 + i * 0.5))
+		palms.append(palm_mesh(4.8 + i * 1.1, 0.7 + i * 0.5))
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -632,9 +632,9 @@ func _grow_things() -> void:
 	_leaves.collision_layer = LEAVES
 	_leaves.collision_mask = 0
 	add_child(_leaves)
-	var trees: Array[Mesh] = [_tree(1), _tree(2)]
+	var trees: Array[Mesh] = [tree_mesh(1), tree_mesh(2)]
 	_scatter(TREES, 1.0, Vector2(0.08, 0.8), func(at: Vector3) -> void: _grow_tree(at, trees[_luck.randi() % 2], paint))
-	var thickets: Array[Mesh] = [_thicket(3), _thicket(4)]
+	var thickets: Array[Mesh] = [thicket_mesh(3), thicket_mesh(4)]
 	_scatter(THICKETS, 1.3, Vector2(0.08, 0.88), func(at: Vector3) -> void: _grow_thicket(at, thickets[_luck.randi() % 2], paint))
 
 
@@ -700,7 +700,7 @@ func _grow_thicket(at: Vector3, mesh: Mesh, paint: Material) -> void:
 
 
 ## Adds a rough ball of leaves, darker below.
-func _tuft(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color, luck: RandomNumberGenerator) -> void:
+static func _tuft(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color, luck: RandomNumberGenerator) -> void:
 	var sides := 7
 	var rings := 4
 	var points: Array[Vector3] = []
@@ -728,7 +728,7 @@ func _tuft(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color, luck: Ra
 
 
 ## A trunk with a crown in one mesh.
-func _tree(number: int) -> ArrayMesh:
+static func tree_mesh(number: int) -> ArrayMesh:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = number
 	var tool := SurfaceTool.new()
@@ -750,7 +750,7 @@ func _tree(number: int) -> ArrayMesh:
 
 
 ## Three big bushes that have grown into one another, with long leaves.
-func _thicket(number: int) -> ArrayMesh:
+static func thicket_mesh(number: int) -> ArrayMesh:
 	var luck := RandomNumberGenerator.new()
 	luck.seed = number
 	var tool := SurfaceTool.new()
@@ -775,7 +775,7 @@ func _thicket(number: int) -> ArrayMesh:
 
 
 ## Trunk, leaves and coconuts in one mesh.
-func _palm(tall: float, bend: float) -> ArrayMesh:
+static func palm_mesh(tall: float, bend: float) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := 7

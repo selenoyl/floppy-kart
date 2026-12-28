@@ -38,10 +38,10 @@ var _acorns: MultiMeshInstance3D
 var _shadows: MultiMeshInstance3D
 var _hit := {}
 
-@onready var _arm: Node3D = get_node_or_null("Squirrel/Arm")
-@onready var _tail: Node3D = get_node_or_null("Squirrel/Tail")
-@onready var _head: Node3D = get_node_or_null("Squirrel/Head")
-@onready var _held: Node3D = get_node_or_null("Squirrel/Arm/Held")
+@onready var _arm: Node3D = get_node_or_null("Thrower/Arm")
+@onready var _tail: Node3D = get_node_or_null("Thrower/Tail")
+@onready var _head: Node3D = get_node_or_null("Thrower/Head")
+@onready var _held: Node3D = get_node_or_null("Thrower/Arm/Held")
 
 
 ## See Welder.
@@ -142,8 +142,7 @@ func _show(i: int, number: int, since: float) -> void:
 		var side := goal.y + signf(goal.y) * after * ROLL_SPEED
 		at = road.place_on(goal.x, side).origin + Vector3.UP * (RADIUS + absf(sin(hop * PI)) * HOP_HEIGHT * pow(0.55, floorf(hop)))
 		if absf(side) > road.edge:
-			var fallen := (absf(side) - road.edge) / ROLL_SPEED
-			at += Vector3.DOWN * 9.0 * fallen * fallen
+			at = _beside_road(at, (absf(side) - road.edge) / ROLL_SPEED)
 	var spin := Basis(Vector3(1.0, 0.0, 0.4).normalized(), since * 6.0 + number) if after < 0.0 or absf(goal.y) > 0.0 else Basis.IDENTITY
 	_acorns.multimesh.set_instance_transform(i, Transform3D(spin, at))
 	var is_coming := after < 0.0 and at != DEEP
@@ -151,6 +150,11 @@ func _show(i: int, number: int, since: float) -> void:
 	_shadows.multimesh.set_instance_transform(i, Transform3D(ground.basis.orthonormalized().scaled(Vector3.ONE * (0.35 + 0.65 * closing)), ground.origin + ground.basis.y * 0.05) if is_coming else Transform3D(Basis.IDENTITY, DEEP))
 	if multiplayer.is_server() and after > -0.12 and after < HOPS * HOP_SECONDS and at != DEEP:
 		_bonk(number, at, ground.basis.x * signf(goal.y) * ROLL_SPEED)
+
+
+## Where one that has been off the road for so long is.
+func _beside_road(at: Vector3, seconds: float) -> Vector3:
+	return at + Vector3.DOWN * 9.0 * seconds * seconds
 
 
 ## Each one hits everyone once at most.
@@ -174,7 +178,7 @@ func _bonk(number: int, at: Vector3, way: Vector3) -> void:
 func _process(_delta: float) -> void:
 	if _arm == null:
 		return
-	var time := (level as TreehouseTrack).drawn_time()
+	var time := level.drawn_time()
 	var number := floori(time / EVERY)
 	var since := time - number * EVERY
 	var is_throwing := number % REST != REST - 1

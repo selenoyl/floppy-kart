@@ -59,11 +59,6 @@ func _ready() -> void:
 	super()
 
 
-## The clock for things drawn between two steps.
-func drawn_time() -> float:
-	return time + (Engine.get_physics_interpolation_fraction() - 1.0) / Engine.physics_ticks_per_second
-
-
 ## It is a wild one.
 func malfunction_share() -> float:
 	return 0.35

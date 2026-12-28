@@ -40,7 +40,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_wobble = maxf(_wobble - delta / SPRING_BACK_SECONDS, 0.0)
-	_net.set_instance_shader_parameter("dip", sin(_wobble * 22.0) * _wobble * _wobble)
+	_wobble_net(sin(_wobble * 22.0) * _wobble * _wobble)
+
+
+func _wobble_net(dip: float) -> void:
+	_net.set_instance_shader_parameter("dip", dip)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -48,7 +52,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body is Kart:
 		who = body.owner as Dummy if body is RigidBody3D else body as Dummy
 	# Coming up from the road below doesn't count.
-	if who == null or who in _flying or body.global_position.y < global_position.y - 0.3:
+	if who == null or who in _flying or _is_from_below(body):
 		return
 	var dummy := who as Dummy
 	if dummy and (dummy.kart or dummy.is_carried):
@@ -64,6 +68,10 @@ func _on_body_entered(body: Node3D) -> void:
 	if dummy and dummy.state != Dummy.State.LIMP:
 		dummy.go_limp(Vector3.UP * _up_speed)
 	_throw(who, _to_middle(who) + Vector3.UP * _up_speed)
+
+
+func _is_from_below(body: Node3D) -> bool:
+	return body.global_position.y < global_position.y - 0.3
 
 
 func _physics_process(delta: float) -> void:
@@ -85,10 +93,9 @@ func _physics_process(delta: float) -> void:
 
 func _go_up(who: Node3D) -> void:
 	var velocity := _velocity_of(who)
-	var lip := road.place_on(road.jump_from).origin.y
-	if who.global_position.y > lip + CLEAR_OF_RAMP:
+	if who.global_position.y > _lip(who) + CLEAR_OF_RAMP:
 		_flying[who][1] = true
-		var goal := road.place_on(road.jump_from - TrackRoad.RAMP_LENGTH - TrackRoad.RUN_UP).origin
+		var goal := _goal(who)
 		var fall := who.global_position.y - goal.y
 		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 		var seconds := (velocity.y + sqrt(velocity.y * velocity.y + 2.0 * gravity * fall)) / gravity
@@ -98,6 +105,16 @@ func _go_up(who: Node3D) -> void:
 		_flying.erase(who)
 	elif who is Kart:
 		_throw(who, _to_middle(who) + Vector3.UP * velocity.y)
+
+
+## How high they have to get first.
+func _lip(_who: Node3D) -> float:
+	return road.place_on(road.jump_from).origin.y
+
+
+## Where they come down.
+func _goal(_who: Node3D) -> Vector3:
+	return road.place_on(road.jump_from - TrackRoad.RAMP_LENGTH - TrackRoad.RUN_UP).origin
 
 
 func _to_middle(who: Node3D) -> Vector3:

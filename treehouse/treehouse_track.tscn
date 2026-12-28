@@ -5892,122 +5892,122 @@ acorn_mesh = ExtResource("e52")
 shadow_material = SubResource("s271")
 road = NodePath("../Road")
 
-[node name="Squirrel" type="Node3D" parent="Acorns"]
+[node name="Thrower" type="Node3D" parent="Acorns"]
 
-[node name="Body" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Body" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 1.7, 0.1)
 mesh = SubResource("s272")
 
-[node name="Belly" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Belly" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 1.6, -0.42)
 mesh = SubResource("s273")
 
-[node name="Leg0" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Leg0" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.75, -0.1)
 mesh = SubResource("s274")
 
-[node name="Foot0" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Foot0" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.2, -0.95)
 mesh = SubResource("s275")
 
-[node name="Leg2" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Leg2" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.75, -0.1)
 mesh = SubResource("s276")
 
-[node name="Foot2" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="Foot2" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.2, -0.95)
 mesh = SubResource("s277")
 
-[node name="ArmL" type="MeshInstance3D" parent="Acorns/Squirrel"]
+[node name="ArmL" type="MeshInstance3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 0.64279, -0.76604, 0, 0.76604, 0.64279, -1.05, 2.3, -0.55)
 mesh = SubResource("s278")
 
-[node name="Arm" type="Node3D" parent="Acorns/Squirrel"]
+[node name="Arm" type="Node3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 2.9, -0.2)
 
-[node name="Upper" type="MeshInstance3D" parent="Acorns/Squirrel/Arm"]
+[node name="Upper" type="MeshInstance3D" parent="Acorns/Thrower/Arm"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("s279")
 
-[node name="Held" type="MeshInstance3D" parent="Acorns/Squirrel/Arm"]
+[node name="Held" type="MeshInstance3D" parent="Acorns/Thrower/Arm"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.3)
 mesh = ExtResource("e54")
 
-[node name="Head" type="Node3D" parent="Acorns/Squirrel"]
+[node name="Head" type="Node3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -0.25)
 
-[node name="Skull" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Skull" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 mesh = SubResource("s280")
 
-[node name="Snout" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Snout" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -0.72)
 mesh = SubResource("s281")
 
-[node name="Nose" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Nose" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -1.25)
 mesh = SubResource("s282")
 
-[node name="Teeth" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Teeth" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, -1.12)
 mesh = SubResource("s283")
 
-[node name="Eye0" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Eye0" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.42, -0.78)
 mesh = SubResource("s284")
 
-[node name="Glint0" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Glint0" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.52, -0.95)
 mesh = SubResource("s285")
 
-[node name="Ear0" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Ear0" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(0.9703, -0.24192, 0, 0.24192, 0.9703, 0, 0, 0, 1, -0.55, 1.15, 0.1)
 mesh = SubResource("s286")
 
-[node name="Brow0" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Brow0" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(0.95106, 0.30902, 0, -0.30902, 0.95106, 0, 0, 0, 1, -0.42, 0.76, -0.86)
 mesh = SubResource("s287")
 
-[node name="Eye2" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Eye2" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.42, -0.78)
 mesh = SubResource("s288")
 
-[node name="Glint2" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Glint2" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.52, -0.95)
 mesh = SubResource("s289")
 
-[node name="Ear2" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Ear2" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(0.9703, 0.24192, 0, -0.24192, 0.9703, 0, 0, 0, 1, 0.55, 1.15, 0.1)
 mesh = SubResource("s290")
 
-[node name="Brow2" type="MeshInstance3D" parent="Acorns/Squirrel/Head"]
+[node name="Brow2" type="MeshInstance3D" parent="Acorns/Thrower/Head"]
 transform = Transform3D(0.95106, -0.30902, 0, 0.30902, 0.95106, 0, 0, 0, 1, 0.42, 0.76, -0.86)
 mesh = SubResource("s287")
 
-[node name="Tail" type="Node3D" parent="Acorns/Squirrel"]
+[node name="Tail" type="Node3D" parent="Acorns/Thrower"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1)
 
-[node name="Puff0" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff0" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.4)
 mesh = SubResource("s291")
 
-[node name="Puff1" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff1" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.95)
 mesh = SubResource("s292")
 
-[node name="Puff2" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff2" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 1.15)
 mesh = SubResource("s293")
 
-[node name="Puff3" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff3" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 1)
 mesh = SubResource("s294")
 
-[node name="Puff4" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff4" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0.55)
 mesh = SubResource("s295")
 
-[node name="Puff5" type="MeshInstance3D" parent="Acorns/Squirrel/Tail"]
+[node name="Puff5" type="MeshInstance3D" parent="Acorns/Thrower/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -0.15)
 mesh = SubResource("s296")
 

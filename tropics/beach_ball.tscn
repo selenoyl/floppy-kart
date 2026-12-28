@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tropics/beach_ball.gd" id="e0"]
+[ext_resource type="Shader" path="res://tropics/beach_ball.gdshader" id="e1"]
+[ext_resource type="AudioStream" path="res://sounds/boing.wav" id="e2"]
+
+[sub_resource type="PhysicsMaterial" id="s0"]
+friction = 0.6
+bounce = 0.75
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("e1")
+
+[sub_resource type="SphereMesh" id="s2"]
+radius = 0.75
+height = 1.5
+radial_segments = 18
+rings = 10
+material = SubResource("s1")
+
+[sub_resource type="SphereShape3D" id="s3"]
+radius = 0.75
+
+[node name="BeachBall" type="RigidBody3D" groups=["props"]]
+script = ExtResource("e0")
+collision_layer = 32
+collision_mask = 63
+mass = 1.6
+linear_damp = 0.25
+angular_damp = 0.6
+physics_material_override = SubResource("s0")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("s2")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("s3")
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 40.0
+stream = ExtResource("e2")

@@ -315,7 +315,7 @@ s.n('CutPad',None,'BoostPads',inst=bp,transform=Tt(*cut(.36,.03),crx,cry))
 fur=s.mat((.62,.3,.12),0,.95); cream_=s.mat((.93,.78,.55),0,.95); ink=s.mat((.02,.02,.025),0,.15); nut=s.mat((.6,.36,.13),0,.55); cap_=s.mat((.32,.19,.09),0,.95)
 tp,_=on(320,0); s.n('Acorns','Node3D',transform=T(*QS,ry=atan2(-(tp[0]-QS[0]),-(tp[2]-QS[2]))*180/pi),script=s.e('Script',F+'tree_acorns.gd'),zone='Vector2(235, 405)',acorn_mesh=s.e('ArrayMesh',F+'acorn.res'),shadow_material=s.r('ShaderMaterial',shader=s.e('Shader',F+'acorn_shadow.gdshader'))); refs('road = NodePath("../Road")','road')
 def ell(n,m,r,h,at,g,rx=0,rz=0,seg=14): look(n,ballm(r,m,seg,h),T(*at,rx=rx,rz=rz),g)
-s.n('Squirrel','Node3D','Acorns'); g='Acorns/Squirrel'
+s.n('Thrower','Node3D','Acorns'); g='Acorns/Thrower'
 ell('Body',fur,1.25,3.5,(0,1.7,.1),g,rx=-8); ell('Belly',cream_,.95,2.7,(0,1.6,-.42),g,rx=-8)
 for sx in(-1,1): ell(f'Leg{sx+1}',fur,.75,1.5,(sx*.85,.75,-.1),g); ell(f'Foot{sx+1}',cream_,.38,.5,(sx*.85,.2,-.95),g,rx=0)
 ell('ArmL',fur,.33,1.7,(-1.05,2.3,-.55),g,rx=50)

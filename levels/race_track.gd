@@ -307,6 +307,11 @@ func _physics_process(delta: float) -> void:
 			_feel_sand(kart)
 
 
+## The clock for things drawn between two steps.
+func drawn_time() -> float:
+	return time + (Engine.get_physics_interpolation_fraction() - 1.0) / Engine.physics_ticks_per_second
+
+
 func _feel_sand(kart: Kart) -> void:
 	kart.is_in_sand = kart.is_on_ground() and _traps.any(func(trap: SandTrap) -> bool: return trap.holds(kart.global_position))
 	if kart.is_in_sand and kart not in _sprays:
