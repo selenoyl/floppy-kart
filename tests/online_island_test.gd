@@ -74,7 +74,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _wait(0.6)
 	_check("and they come back where they chose", guest.global_position.distance_to(post.at) < 18.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 2.0, str(_link.notes.get("place")))
 	battle._safe[me] = 0.0
-	var boat: Kart = battle._karts[0]
+	var boat: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
 	guest.get_in(boat)
 	await _wait(0.8)
 	_check("the guest sees themselves in a boat", _link.notes.get("boat", false), "")
@@ -91,6 +91,23 @@ func _host_plays(me: Node, guest: Node) -> void:
 		await physics_frame
 	await _wait(0.4)
 	_check("which goes for both", boat.global_position.distance_to(from) > 4.0 and guest.global_position.distance_to(_link.notes.get("place", Vector3.INF)) < 3.0, "%s %s" % [guest.global_position, _link.notes.get("place")])
+	var plane: Kart = battle._planes[0]
+	guest.get_in(plane)
+	battle._safe[guest] = 60.0
+	for i in 60 * 9:
+		if plane.is_aloft and plane.global_position.y > 22.0:
+			break
+		await physics_frame
+	await _wait(0.5)
+	_check("the guest takes off", plane.is_aloft and plane.driver == guest, "%s, off by up to %.2f m" % [plane.global_position, _link.notes.get("off", 0.0)])
+	_check("where they think they are", plane.global_position.distance_to(_link.notes.get("plane", Vector3.INF)) < 9.0, str(_link.notes.get("plane")))
+	battle.items.hit_plane(plane, Weapon.Shot.FLAK, mate)
+	plane.dents = 0.6
+	await _wait(0.6)
+	_check("and see when it is in a bad way", _link.notes.get("damage", 0) == 2, str(_link.notes.get("damage")))
+	guest.interact()
+	await _wait(1.4)
+	_check("they have a parachute on both PCs", guest.is_under_chute and _link.notes.get("chute", false), "%s %s" % [guest.is_under_chute, _link.notes.get("chute")])
 	battle.raid.reload = 0.0
 	battle.raid.call_in(mate)
 	await _wait(1.0)
@@ -113,6 +130,11 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 	while is_instance_valid(battle) and _game.online.is_online():
 		var game := battle.game
 		var mine := game.player_of(me)
+		if me.kart and me.kart.stats.flies:
+			# Full speed, and up a bit.
+			Input.action_press("accelerate")
+		else:
+			Input.action_release("accelerate")
 		if mine and mine.back_in == 0.0 and game.phase != FlagMatch.Phase.WAITING:
 			# The other flag once there is one of their own.
 			var starts := game.starts_of(mine.team)
@@ -120,6 +142,6 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 				game.ask(2, 1 if 1 in starts else starts[0], true)
 		if mine:
 			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
-					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), spot = me.spot, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
+					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})
 		await _wait(0.1)

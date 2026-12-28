@@ -9,6 +9,8 @@ const SHOULDER := Vector3(0.62, 0.72, 0.0)
 const DRIVER := Vector3(0.0, 1.5, 0.0)
 ## The eyes of whoever sits at a gun that is bolted down, from its turret.
 const GUNNER := Vector3(0.0, 1.22, 0.78)
+## Seen from behind a plane, from its middle.
+const PILOT := Vector3(0.0, 2.7, 0.0)
 const KART_FOCUS := 0.4
 ## Drivers have nothing of their own for a ray to hit. How far from the middle of
 ## one still counts, and how far above the hips that middle is.
@@ -25,6 +27,8 @@ static func flat(dummy: Dummy) -> Basis:
 static func eye(dummy: Dummy) -> Vector3:
 	if dummy.kart and dummy.kart.stats.is_fixed:
 		return dummy.kart.turret.global_transform * GUNNER
+	if dummy.kart and dummy.kart.stats.flies:
+		return dummy.kart.global_position + Basis.looking_at(dummy.aim) * PILOT if dummy.aim.length() > 0.1 and absf(dummy.aim.normalized().y) < 0.99 else dummy.kart.global_position
 	if dummy.kart:
 		var size := dummy.kart.size
 		return dummy.kart.global_position + Vector3.UP * KART_FOCUS * size + flat(dummy) * DRIVER * size

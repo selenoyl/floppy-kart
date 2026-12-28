@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 37
+const VERSION := 38
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -748,6 +748,7 @@ func _compare_me(host: DummyState) -> void:
 
 
 func _compare_my_kart(step: int, host: KartState) -> void:
+	me.kart.damage_shown = host.boost_level
 	if step not in _kart_history:
 		return
 	var mine: Array = _kart_history[step]

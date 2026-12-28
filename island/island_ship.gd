@@ -73,6 +73,14 @@ static func build(shell: IslandShell) -> void:
 		var tilt := atan2(HALF.y * 0.12, DECK + 2.0)
 		number.transform = here * Transform3D(Basis(Vector3.UP, PI if side < 0.0 else 0.0) * Basis(Vector3.RIGHT, tilt), Vector3(39.0, 2.7, side * (HALF.y * (1.0 - 0.12 * (DECK - 2.7) / (DECK + 2.0)) + 0.03)))
 		shell.add_child(number)
+	# Two planes at the back, up on something to get them over the rail.
+	for side: float in [-1.0, 1.0]:
+		var stand := here.translated_local(Vector3(-55.6, DECK + 0.55, side * 6.6))
+		shell._box(Vector3(13.8, 1.1, 2.9), stand, dark)
+		for edge: float in [-1.0, 1.0]:
+			shell._box(Vector3(13.8, 0.06, 0.2), stand.translated_local(Vector3(0, 0.57, edge * 1.25)), light, false)
+		shell._block(stand.origin, Vector2(6.9, 1.5))
+		shell.parking.append([Transform3D(Basis(Vector3.UP, PI / 2.0), here * Vector3(-52.6, DECK + 2.4, side * 6.6)), Level.MOTOR_POOL[4]])
 	for i in RAMPS * 2:
 		var at := here * Vector3((i - (RAMPS * 2 - 1) / 2.0) * APART / 2.0, DECK + 1.0, -6.4)
 		# Two to a slipway.

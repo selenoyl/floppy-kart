@@ -41,6 +41,8 @@ func _run() -> void:
 		await _guns_and_tickets(player, game)
 	if only in ["", "rides"]:
 		await _rides(player, game)
+	if only in ["", "planes"]:
+		await _planes(player, game)
 	if only == "watch":
 		await _watch(game)
 	print("%d failure(s)" % _failures)
@@ -174,7 +176,7 @@ func _sea(player: Node, game: Node) -> void:
 	await _seconds(5.0)
 	game.ask(0, 5, true)
 	await _seconds(0.5)
-	var jeep: Node = _battle._karts.filter(func(kart: Object) -> bool: return not kart.stats.floats and kart.driver == null)[0]
+	var jeep: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and kart.driver == null)[0]
 	jeep.place_at(Vector3(0, 0.6, 60), 0.0)
 	player.get_in(jeep)
 	await _seconds(2.0)
@@ -236,7 +238,7 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	_check("an empty one is replaced by itself", player.is_loading, str(items.my_loaded))
 	player.swing_held = false
 	player.is_loading = false
-	var humvee: Object = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and kart.driver == null)[0] if KartStats.Gun.keys().size() > 1 else null
+	var humvee: Object = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and kart.driver == null)[0] if KartStats.Gun.keys().size() > 1 else null
 	player.place_at(humvee.global_position + Vector3(2.4, 0.3, 0), 0.0)
 	await _seconds(0.3)
 	player.interact()
@@ -291,7 +293,7 @@ func _rides(player: Node, game: Node) -> void:
 	_clear(game, [me])
 	await _seconds(0.3)
 	var karts: Array = _battle._karts
-	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN)[1]
+	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN and not kart.stats.flies)[1]
 	mate.get_in(jeep)
 	await _seconds(0.2)
 	_check("a driver without passengers has the gun", Items.has_turret(mate))
@@ -353,6 +355,78 @@ func _rides(player: Node, game: Node) -> void:
 	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01)
 	await _seconds(8.0)
 	_check("then goes back to the fight", gunner.kart != flak)
+
+
+## Taking off, bombs, guns, parachutes and what is left when it goes wrong.
+func _planes(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team)[0]
+	for there: Object in game.players:
+		there.dummy.leave_world()
+	_clear(game, [me])
+	var plane: Kart = _battle._planes[0]
+	_check("four planes, two of them on the ship", _battle._planes.size() == 4 and IslandShip.is_aboard(plane.global_position))
+	player.place_at(plane.global_position + Vector3(0, -1.6, 2.6), 0.0)
+	await _seconds(0.3)
+	await _press_get_in(player)
+	_check("people can get in from the deck", player.kart == plane, "%.1f m away" % player.global_position.distance_to(plane.global_position))
+	player.get_in(plane)
+	player.follows_aim = true
+	player.aim = Vector3(-1.0, 0.15, 0.0).normalized()
+	for i in 60 * 5:
+		plane.throttle = 1.0
+		await physics_frame
+	_check("it takes off", plane.is_aloft and plane.global_position.y > 12.0, "%.0f m up" % plane.global_position.y)
+	player.aim = Vector3(0, 0, -1)
+	await _seconds(3.0)
+	var way := -plane.global_basis.z
+	_check("and goes where its pilot looks", way.dot(Vector3(0, 0, -1)) > 0.97 and absf(plane.global_basis.get_euler().z) < 0.2, str(way))
+	var height := plane.global_position.y
+	await _seconds(2.0)
+	_check("without sinking", absf(plane.global_position.y - height) < 3.0, "%.1f" % (plane.global_position.y - height))
+	_check("with its wheels up", not plane._gear.visible)
+	# Over someone who should have moved.
+	foe.dummy.place_at(IslandGround.on_round(-0.5, 0.0, 0.1), 0.0)
+	_battle._safe[foe.dummy] = 0.0
+	var at: Vector3 = foe.dummy.global_position
+	plane.global_transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 30, 60))
+	plane.linear_velocity = Vector3(0, 0, -34)
+	plane._last_velocity = plane.linear_velocity
+	for i in 10:
+		await physics_frame
+	plane.drift_held = true
+	await _seconds(0.1)
+	_check("a bomb is gone", _battle.items.my_bombs == 1)
+	plane.drift_held = false
+	await _seconds(2.6)
+	_check("and so is whoever was under it", foe.back_in >= 0.0 or foe.health < 0.6, "%.2f" % foe.health)
+	var by: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	_battle.items.hit_plane(plane, Weapon.Shot.FLAK, by.dummy)
+	_check("flak dents it", plane.dents > 0.05 and plane.dents < 0.2, str(plane.dents))
+	player.interact()
+	await _seconds(1.2)
+	_check("whoever jumps gets a parachute", player.kart == null and player.is_under_chute and player.velocity.y > -6.0, str(player.velocity))
+	await _seconds(12.0)
+	_check("which goes away on the ground", not player.is_under_chute and me.back_in < 0.0, "%.1f m up" % player.global_position.y)
+	_check("the empty plane crashed", _battle._gone.has(0) or plane.global_position.distance_to(_battle._homes[0].origin) < 2.0, str(plane.global_position))
+	await _seconds(9.0)
+	_check("and another one waits where it stood", plane.global_position.distance_to(_battle._homes[0].origin) < 2.0 and plane.dents == 0.0, str(plane.global_position))
+	plane = _battle._planes[1]
+	player.place_at(IslandGround.on_round(0.45, 0.0, 0.1), 0.0)
+	await _seconds(0.5)
+	player.get_in(plane)
+	plane.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 40, 60))
+	plane.linear_velocity = Vector3(0, 0, -30)
+	plane._last_velocity = plane.linear_velocity
+	player.aim = Vector3(0, 0, -1)
+	await _seconds(3.4)
+	_battle._safe[player] = 0.0
+	for i in 12:
+		_battle.items.hit_plane(plane, Weapon.Shot.SLUG, by.dummy)
+		if _battle._gone.has(_battle._karts.find(plane)):
+			break
+	await _seconds(0.3)
+	_check("enough of it brings a plane and its pilot down", _battle._gone.has(_battle._karts.find(plane)) and player.kart == null and me.back_in >= 0.0, "%s %s" % [_battle._gone, me.health])
 
 
 func _watch(game: Node) -> void:

@@ -395,6 +395,10 @@ func _build_airstrip(here: Transform3D) -> void:
 	_crate(_near(here, -5.0, 11.0), _yaw(here, 0.3))
 	_crate(_near(here, -6.3, 11.8), _yaw(here, 0.7), 1.0)
 	_crate(_near(here, 7.0, -4.0), _yaw(here, 0.1))
+	# At both ends of the runway, and past each other on the way.
+	for side: float in [-1.0, 1.0]:
+		var middle := IslandGround.spot(IslandGround.RUNWAY.x, IslandGround.RUNWAY.y)
+		parking.append([_place(IslandGround.on(middle.x + side * 47.0, middle.y + side * 3.2, 1.3), side * PI / 2.0), Level.MOTOR_POOL[4]])
 	_park(here, 23.0, 7.0, 0.0, Level.MOTOR_POOL[1], 1.2)
 	_park(here, -23.0, 7.0, 0.0, Level.MOTOR_POOL[0])
 	_flak(here, 0.0, 17.0)

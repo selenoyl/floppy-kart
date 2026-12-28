@@ -43,7 +43,10 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Soccer: watch the ball, or the road | C | Right stick click |
 | Crash Island: first person, or over the shoulder | C | Right stick click |
 | Crash Island: swap guns | Mouse wheel or X | D-pad left |
-| Crash Island: use the radio in the bunker | E | X |
+| Crash Island: use the radio in the bunker | E | Y |
+| Crash Island: fly a plane, faster or slower | Mouse, W / S | Right stick, RT / LT |
+| Crash Island: drop a bomb from a plane | Space | A |
+| Crash Island: jump out with a parachute | E | Y |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show FPS** tells how fast it goes.
 
@@ -231,11 +234,13 @@ A team that is out of tickets, with nobody left standing, has lost.
 - `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
   passengers, and the first of them has the gun.
+- The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
+  from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute.
 - `island/deploy_screen.gd` is where people choose. Make its picture again with `tools/make_island_map.gd` after
   changing the island.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides or watch for a part
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides, planes or watch for a part
     godot --headless --path . -s tests/online_island_test.gd
 
 ## No freezes

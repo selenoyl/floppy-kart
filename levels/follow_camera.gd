@@ -24,6 +24,8 @@ const TURRET_ZOOM := 0.68
 ## Seen from a big thing, the gun looks back to the front later.
 const TURRET_LOOK_BACK_SECONDS := 4.0
 const SHAKE_REACH := 45.0
+const PLANE_DISTANCE := 10.5
+const TAKES_OFF_LOOKING_UP := 0.12
 
 @export var target: Dummy
 @export var kart_distance := 5.5
@@ -222,7 +224,14 @@ func _follow(delta: float) -> void:
 	var wide := 0.0
 	var offset: Vector3
 	var look_ahead := Vector3.ZERO
-	if target.kart:
+	if target.kart and target.kart.stats.flies:
+		target.shows_head = true
+		_up = Vector3.UP
+		_look_with_stick(delta)
+		_rush = lerpf(_rush, 0.0, weight)
+		wide = clampf((target.kart.forward_speed() - Kart.LIFT_SPEED) / (target.kart.stats.top_speed - Kart.LIFT_SPEED), 0.0, 1.0)
+		_focus = _target_point()
+	elif target.kart:
 		target.shows_head = true
 		var forward := -target.kart.get_global_transform_interpolated().basis.z
 		# Pointing straight up or down has no heading, so keep the last one.
@@ -305,6 +314,9 @@ func _follow(delta: float) -> void:
 		global_transform = Transform3D(Basis.from_euler(Vector3(_aside.y, yaw + _aside.x, 0.0)), target.kart.turret.get_global_transform_interpolated() * Aiming.GUNNER)
 		_go_there(delta)
 		return
+	if in_kart and target.kart.stats.flies:
+		_look_after_plane(delta)
+		return
 	if in_kart:
 		fov *= lerpf(1.0, TURRET_ZOOM, smoothstep(0.0, 1.0, _zoom))
 	# The view may lean over the table, but what it must not be cut off from is the head.
@@ -318,6 +330,23 @@ func _follow(delta: float) -> void:
 		place = place.lerp(behind, smoothstep(0.0, 1.0, _on_wall))
 	global_position = place
 	look_at(_focus + look_ahead, _up)
+	_go_there(delta)
+
+
+## The mouse turns the view and the plane follows, so the view is not tied to it.
+## Steering turns the view as well, and on the ground it stays behind.
+func _look_after_plane(delta: float) -> void:
+	var plane := target.kart
+	if plane.is_aloft:
+		yaw = wrapf(yaw + plane.steer * Kart.FLY_TURN * delta, -PI, PI)
+	else:
+		var ahead := -plane.get_global_transform_interpolated().basis.z
+		yaw = lerp_angle(yaw, atan2(-ahead.x, -ahead.z), 1.0 - exp(-4.0 * delta))
+		_pitch = lerpf(_pitch, TAKES_OFF_LOOKING_UP, 1.0 - exp(-3.0 * delta))
+	fov *= lerpf(1.0, TURRET_ZOOM, smoothstep(0.0, 1.0, _zoom))
+	var look := Basis.from_euler(Vector3(_pitch, yaw, 0.0))
+	var over := plane.get_global_transform_interpolated().origin + look * Aiming.PILOT
+	global_transform = Transform3D(look, clear_of_walls(over, over + look.z * PLANE_DISTANCE))
 	_go_there(delta)
 
 
@@ -408,6 +437,10 @@ func _look(turn: Vector2) -> void:
 		turn = Vector2(turn.x * 0.5, 0.0)
 	if Settings.flip_look:
 		turn.y = -turn.y
+	if target.kart and target.kart.stats.flies:
+		yaw = wrapf(yaw + turn.x, -PI, PI)
+		_pitch = clampf(_pitch + turn.y, -Kart.STEEPEST, Kart.STEEPEST)
+		return
 	if _can_look_about() and turn != Vector2.ZERO:
 		_since_look = 0.0
 		_aside = Vector2(wrapf(_aside.x + turn.x, -PI, PI), clampf(_aside.y + turn.y, -0.5, maxf(target.kart.stats.barrel_up - 0.1, 0.65)))

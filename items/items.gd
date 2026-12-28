@@ -91,7 +91,11 @@ const BLAST_SPEED := 9.0
 const BLAST_RECOIL := 8.0
 const NUTS := 10
 ## From the driver's seat, shots look for someone this far away.
-const DRIVE_BY_RANGE: Array[float] = [0.0, 38.0, 60.0, 55.0, 130.0, 70.0, 0.0, 0.0, 90.0]
+const DRIVE_BY_RANGE: Array[float] = [0.0, 38.0, 60.0, 55.0, 130.0, 70.0, 0.0, 0.0, 90.0, 0.0]
+## Up there, everything is further apart.
+const PLANES_FURTHER := 2.0
+## The share of what hurts a bomber that a fighter feels.
+const NIMBLE := 0.55
 ## A shot this close to a driver hits them, even if it misses the kart.
 const BULLET_SHOVE := 0.35
 const BULLET_RATTLE := 0.45
@@ -101,6 +105,11 @@ const ROCKET_POWER := 1.0
 const SHELL_POWER := 1.25
 const GRENADE_POWER := 1.15
 const CHARGE_POWER := 1.3
+const BOMB_POWER := 1.45
+const BOMBS := 2
+const BOMB_RELOAD := 7.0
+const BOMB_PAUSE := 0.3
+const BLAMED_FOR := 8.0
 const TOSS_UP := 0.3
 const TOSS_BOUNCE := 0.38
 const GUN_RELOAD := 0.09
@@ -399,6 +408,8 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 			_reloads.erase(dummy)
 	if has_turret(dummy) and dummy.swing_held and (dummy.item == Item.Kind.NONE or Weapon.is_gun(dummy.item)):
 		_fire_turret(dummy)
+	if dummy.state == Dummy.State.DRIVING and dummy.spot == 0 and dummy.kart.stats.flies:
+		_run_bombs(dummy, delta)
 	if _pockets.has(dummy):
 		_run_pockets(dummy, delta)
 	if Weapon.is_gun(dummy.item):
@@ -1098,6 +1109,8 @@ func _mark_hit() -> void:
 
 
 func _on_wrecked(kart: Kart) -> void:
+	if kart.stats.flies:
+		return
 	happen(Event.WRECKED, kart.global_position + Vector3.UP)
 
 
@@ -1698,6 +1711,69 @@ func _fire_turret(dummy: Dummy) -> void:
 	_fire(dummy, from, way, kind)
 
 
+class Bay:
+	var left := BOMBS
+	var reload := 0.0
+	var pause := 0.0
+	var was_held := true
+	var told := -1
+	var told_to: Dummy
+
+
+## Host only: the bombs under each plane.
+var _bays := {}
+var my_bombs := 0
+
+
+## The button for drifting lets one go.
+func _run_bombs(dummy: Dummy, delta: float) -> void:
+	var plane := dummy.kart
+	var bay: Bay = _bays.get_or_add(plane, Bay.new())
+	bay.pause -= delta
+	if bay.left < BOMBS:
+		bay.reload -= delta
+		if bay.reload <= 0.0:
+			bay.left += 1
+			bay.reload = BOMB_RELOAD
+	var is_pressed := plane.drift_held and not bay.was_held
+	bay.was_held = plane.drift_held
+	if is_pressed and plane.is_aloft and bay.left > 0 and bay.pause <= 0.0:
+		if bay.left == BOMBS:
+			bay.reload = BOMB_RELOAD
+		bay.left -= 1
+		bay.pause = BOMB_PAUSE
+		_fire(dummy, plane.global_position - plane.global_basis.y * 1.3, Vector3.DOWN, Weapon.Shot.BOMB)
+	if bay.told != bay.left or bay.told_to != dummy:
+		bay.told = bay.left
+		bay.told_to = dummy
+		if dummy == _level.player:
+			_hear_bombs(bay.left)
+		elif _level.sync and _level.sync.id_of(dummy) > 1:
+			_hear_bombs.rpc_id(_level.sync.id_of(dummy), bay.left)
+
+
+@rpc("authority", "reliable")
+func _hear_bombs(left: int) -> void:
+	my_bombs = left
+
+
+## Who hit each plane last, and when. They get the credit when it goes down.
+var _plane_hits := {}
+
+
+func hit_plane(plane: Kart, kind: Weapon.Shot, by: Dummy) -> void:
+	if by:
+		tell_hit(by)
+		_plane_hits[plane] = [by, Time.get_ticks_msec()]
+	plane.dent(Weapon.HURTS_PLANES[kind] * (NIMBLE if kind in Weapon.SMALL else 1.0))
+
+
+func who_downed(plane: Kart) -> Dummy:
+	var hit: Array = _plane_hits.get(plane, [])
+	_plane_hits.erase(plane)
+	return hit[0] if hit and is_instance_valid(hit[0]) and Time.get_ticks_msec() - hit[1] < BLAMED_FOR * 1000.0 else null
+
+
 func _astray(way: Vector3, most: float) -> Vector3:
 	return (way + Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))).normalized()
 
@@ -1732,7 +1808,7 @@ func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: f
 			continue
 		var gap := (Aiming.middle_of(other) if other.kart else other.torso.global_position) - from
 		var straight := gap.normalized().dot(way)
-		if gap.length() > DRIVE_BY_RANGE[kind] or straight < best:
+		if gap.length() > DRIVE_BY_RANGE[kind] * (PLANES_FURTHER if other.kart and other.kart.is_aloft else 1.0) or straight < best:
 			continue
 		best = straight
 		var speed := (other.kart.linear_velocity if other.kart else other.velocity) - mine
@@ -1963,6 +2039,9 @@ func _end_shot(shot: Shot) -> void:
 func _land_shot(shot: Shot, what: Node) -> void:
 	var way := shot.speed.slide(Vector3.UP).normalized()
 	var by: Dummy = shot.by if is_instance_valid(shot.by) else null
+	if shot.kind == Weapon.Shot.BOMB:
+		explode(shot.node.global_position + Vector3.UP * 0.3, by, BOMB_POWER, Event.KABOOM)
+		return
 	if shot.kind == Weapon.Shot.ROCKET or shot.kind == Weapon.Shot.SHELL:
 		# Off the ground a little, or everything behind the smallest bump is safe.
 		explode(shot.node.global_position + Vector3.UP * 0.2, by, ROCKET_POWER if shot.kind == Weapon.Shot.ROCKET else SHELL_POWER, Event.KABOOM)
@@ -1970,6 +2049,10 @@ func _land_shot(shot: Shot, what: Node) -> void:
 	if what is AnimatableBody3D and what.get_parent() is Kart:
 		what = what.get_parent()
 	if _is_spared(by, what):
+		return
+	var ride: Kart = what if what is Kart else what.kart if what is Dummy else null
+	if ride and ride.is_aloft:
+		hit_plane(ride, shot.kind, by)
 		return
 	if what is Dummy and what.kart:
 		if shot.kind == Weapon.Shot.SLUG:

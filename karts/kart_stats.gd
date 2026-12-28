@@ -72,6 +72,8 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 @export_range(0.0, 1.0) var armor := 0.0
 ## Treads can't be knocked off. Enough dents throw the driver out instead.
 @export var has_treads := false
+## Takes off when it is fast enough, and then goes where the driver looks.
+@export var flies := false
 ## Drives on the sea, and only crawls on land.
 @export var floats := false
 

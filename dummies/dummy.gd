@@ -45,6 +45,12 @@ const CLIMB_HEIGHT := 0.75
 const BOWLED_OVER_SPEED := 5.0
 const SECONDS_BETWEEN_LAUNCHES := 0.4
 const REACH := 2.4
+const CHUTE_FALL := 4.6
+const CHUTE_SPEED := 8.5
+const CHUTE_DRAG := 14.0
+const CHUTE_BRAKES := 40.0
+const CHUTE_OPENS_AT := 3.0
+const CHUTE_ROOM := 7.0
 const BAIL_OUT_SPEED := 7.0
 ## Being thrown out again right after getting in is no fun.
 const SAFE_SECONDS_IN_KART := 3.0
@@ -261,6 +267,13 @@ var is_blowing := false
 var is_fizzing := false
 ## Strapped to a burning jetpack.
 var is_jetting := false
+## Where the level hands out parachutes, everyone who falls from high up has one.
+var has_chute := false:
+	set(value):
+		if value and not has_chute:
+			add_child(Chute.new(self))
+		has_chute = value
+var is_under_chute := false
 ## Safe from the next thing that would throw this dummy out.
 var is_wrapped := false
 ## Has a pie in the face, for this many more seconds.
@@ -376,6 +389,7 @@ func _physics_process(delta: float) -> void:
 		if _limbs_back_in <= 0.0 and state != State.LIMP:
 			lost = 0
 	_update_grab(delta)
+	_check_chute()
 	if state == State.ON_FOOT:
 		fists.run(delta)
 	else:
@@ -564,7 +578,7 @@ func nearest_kart(reach := REACH) -> Kart:
 	var best: Kart = null
 	for other: Kart in get_tree().get_nodes_in_group("karts"):
 		# Bigger ones can be reached from further off.
-		var distance := global_position.distance_to(other.global_position) - (other.size - 1.0) * 1.3 - (1.0 if other.stats.is_fixed else 0.0)
+		var distance := global_position.distance_to(other.global_position) - (other.size - 1.0) * 1.3 - (1.0 if other.stats.is_fixed else 1.4 if other.stats.flies else 0.0)
 		if distance < reach and other.place_for(self) >= 0:
 			best = other
 			reach = distance
@@ -653,6 +667,9 @@ func _walk(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() and _stagger == 0.0 else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
+	if is_under_chute:
+		flat = Vector3(velocity.x, 0.0, velocity.z).move_toward(move_input.limit_length() * CHUTE_SPEED, CHUTE_DRAG * delta)
+		fall_speed = move_toward(velocity.y, -CHUTE_FALL, CHUTE_BRAKES * delta)
 	if is_afloat():
 		fall_speed = move_toward(velocity.y, clampf((AFLOAT - global_position.y) * 5.0, -2.0, 3.0), 45.0 * delta)
 	velocity = Vector3(flat.x, fall_speed, flat.z)
@@ -670,6 +687,15 @@ func _walk(delta: float) -> void:
 	elif follows_aim:
 		_turn_to_aim(delta)
 	_pose_on_foot(is_on_floor(), delta)
+
+
+## Opens by itself, and only over a real drop.
+func _check_chute() -> void:
+	if not has_chute or state != State.ON_FOOT or (_puppet_on_floor if is_puppet else is_on_floor()) or is_afloat():
+		is_under_chute = false
+	elif not is_under_chute and velocity.y < -CHUTE_OPENS_AT and global_position.y > CHUTE_ROOM:
+		var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * CHUTE_ROOM, WORLD)
+		is_under_chute = get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## Swimming, or bobbing about.
@@ -1513,6 +1539,13 @@ func _floor_below(point: Vector3) -> Vector3:
 
 
 func _bail_out() -> void:
+	if kart.is_aloft and has_chute:
+		# Up and over the tail.
+		var speed := kart.linear_velocity
+		var ahead := atan2(kart.global_basis.z.x, kart.global_basis.z.z)
+		place_at(kart.global_position + Vector3.UP * 3.0, ahead)
+		velocity = speed * 0.4 + Vector3.UP * 7.0
+		return
 	go_limp(kart.linear_velocity - kart.global_basis.x * 4.0 + Vector3.UP * 3.0)
 	flopped = true
 

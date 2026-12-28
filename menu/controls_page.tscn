@@ -13,370 +13,400 @@ text = "Controls"
 [node name="List" type="GridContainer" parent="."]
 layout_mode = 2
 theme_override_constants/h_separation = 36
-theme_override_constants/v_separation = 1
+theme_override_constants/v_separation = 0
 columns = 3
 
 [node name="Cell0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
 text = ""
 
 [node name="Cell1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
 text = "Keyboard"
 
 [node name="Cell2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.98, 0.78, 0.1, 1)
 text = "Controller"
 
 [node name="Cell3" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Drive"
 
 [node name="Cell4" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "WASD"
 
 [node name="Cell5" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Left stick"
 
 [node name="Cell6" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hop, hold to drift"
 
 [node name="Cell7" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Space"
 
 [node name="Cell8" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "A"
 
 [node name="Cell9" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Get in or out"
 
 [node name="Cell10" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "E"
 
 [node name="Cell11" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Y"
 
 [node name="Cell12" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Go limp"
 
 [node name="Cell13" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Ctrl"
 
 [node name="Cell14" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "B"
 
 [node name="Cell15" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Grab, drop"
 
 [node name="Cell16" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Right click"
 
 [node name="Cell17" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "RB"
 
 [node name="Cell18" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Use item, throw"
 
 [node name="Cell19" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Left click"
 
 [node name="Cell20" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "X"
 
 [node name="CellTalk0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Talk to people nearby, online"
 
 [node name="CellTalk1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hold V"
 
 [node name="CellTalk2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hold LB"
 
 [node name="CellWatch0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Soccer: watch the ball, or the road"
 
 [node name="CellWatch1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "C"
 
 [node name="CellWatch2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Right stick click"
 
 [node name="CellEyes0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Crash Island: first person, or over the shoulder"
 
 [node name="CellEyes1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "C"
 
 [node name="CellEyes2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Right stick click"
 
 [node name="CellSwap0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Crash Island: swap guns"
 
 [node name="CellSwap1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Mouse wheel or X"
 
 [node name="CellSwap2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "D-pad left"
+
+[node name="CellFly0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crash Island: fly a plane, faster or slower"
+
+[node name="CellFly1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Mouse, W / S"
+
+[node name="CellFly2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Right stick, RT / LT"
+
+[node name="CellBomb0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Crash Island: drop a bomb from a plane"
+
+[node name="CellBomb1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Space"
+
+[node name="CellBomb2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "A"
 
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Aim, or turn a tank's gun"
 
 [node name="CellAim1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Mouse"
 
 [node name="CellAim2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Right stick"
 
 [node name="CellSight0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Look down the sights"
 
 [node name="CellSight1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Right click, holding a gun"
 
 [node name="CellSight2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "RB, holding a gun"
 
 [node name="Cell42" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Punch, hold for a haymaker"
 
 [node name="Cell43" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Left click, empty hands"
 
 [node name="Cell44" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "X, empty hands"
 
 [node name="CellShot0" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Golf and pool shots"
 
 [node name="CellShot1" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Click, then hold, drag back, let go"
 
 [node name="CellShot2" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "X, then hold X, right stick back"
 
 [node name="Cell21" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Flip a tipped kart, or reload"
 
 [node name="Cell22" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "R"
 
 [node name="Cell23" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Back"
 
 [node name="Cell24" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Change kart before a race, or hold for scores"
 
 [node name="Cell25" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Tab"
 
 [node name="Cell26" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "D-pad right"
 
 [node name="Cell27" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Start early, or skip ahead"
 
 [node name="Cell28" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Enter"
 
 [node name="Cell29" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "D-pad up"
 
 [node name="Cell30" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Menu"
 
 [node name="Cell31" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Esc"
 
 [node name="Cell32" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Start"
 
 [node name="Cell33" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Use item behind you"
 
 [node name="Cell34" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "S + left click"
 
 [node name="Cell35" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "LT + X"
 
 [node name="Drop" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Drop item"
 
 [node name="DropKey" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Q"
 
 [node name="DropButton" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "D-pad down"
 
 [node name="Cell36" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Boost off the start line"
 
 [node name="Cell37" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hit W right on GO"
 
 [node name="Cell38" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hit RT right on GO"
 
 [node name="Cell39" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Watch someone else once finished"
 
 [node name="Cell40" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "A / D"
 
 [node name="Cell41" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Left stick"
 
 [node name="Cell42Lid" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Block with a trash can lid"
 
 [node name="Cell43Lid" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Face it, don't swing"
 
 [node name="Cell44Lid" type="Label" parent="List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Face it, don't swing"
 
 [node name="Back" type="Button" parent="." groups=["back_button"]]

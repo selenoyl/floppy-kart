@@ -13,6 +13,17 @@ const HOLDS_FOR := 3.0
 const MANS_FROM := 45.0
 const CALLS_RAIDS := 0.4
 const RADIO_IN_REACH := 12.0
+## Who gets into a plane that is close by, and who goes after other planes.
+const PILOTS := 0.4
+const FLIES_FROM := 0.3
+const FIGHTS_FROM := 0.5
+const PLANE_FROM := 60.0
+const LEAST_HEIGHT := 17.0
+const FLIES_AT := Vector2(30.0, 50.0)
+const SHOOTS_PLANES_AT := 130.0
+const TOO_CLOSE := 26.0
+## Better out than in, with this much wrong with it.
+const JUMPS_AT := 0.7
 const LEAVES_GUN_AFTER := 5.0
 ## Boats wait this long for whoever is on the way.
 const WAITS_FOR := 7.0
@@ -75,6 +86,12 @@ var _reverse := 0.0
 var _jams := 0
 var _road := PackedVector2Array()
 var _idle := 0.0
+var _leg := Vector3.INF
+var _leg_left := 0.0
+var _is_bombing := false
+var _hunts := false
+var _wobbles := randf() * TAU
+var _clock := 0.0
 
 @onready var _dummy: Dummy = get_parent()
 
@@ -116,6 +133,9 @@ func _physics_process(delta: float) -> void:
 			_walk(me, delta)
 			_shoot(delta)
 		Dummy.State.DRIVING:
+			if _dummy.kart.stats.flies:
+				_pilot(me, delta)
+				return
 			if _dummy.kart.stats.is_fixed:
 				if _man_gun(me, delta):
 					return
@@ -212,7 +232,9 @@ func _choose_post(me: FlagMatch.Player) -> void:
 
 
 func _find_ride() -> void:
-	_ride = null
+	_ride = _plane_to_take()
+	if _ride:
+		return
 	var is_at_sea := IslandShip.is_aboard(_dummy.global_position)
 	if _dummy.kart or not is_at_sea and (randf() > DRIVE_CHANCE or battle.game.posts[_post].at.distance_to(_dummy.global_position) < WORTH_A_DRIVE):
 		return
@@ -222,7 +244,7 @@ func _find_ride() -> void:
 		return
 	for kart: Kart in battle._karts:
 		var gap := kart.global_position.distance_to(_dummy.global_position)
-		if kart.place_for(_dummy) >= 0 and not kart.stats.is_fixed and gap < best and kart.stats.floats == is_at_sea and not kart.is_tipped() and IslandShip.is_aboard(kart.global_position) == is_at_sea and not _is_wanted(kart):
+		if kart.place_for(_dummy) >= 0 and not kart.stats.is_fixed and not kart.stats.flies and gap < best and kart.stats.floats == is_at_sea and not kart.is_tipped() and IslandShip.is_aboard(kart.global_position) == is_at_sea and not _is_wanted(kart):
 			best = gap
 			_ride = kart
 
@@ -258,6 +280,117 @@ func _gun_to_man(me: FlagMatch.Player) -> Kart:
 	return found
 
 
+func _plane_to_take() -> Kart:
+	if skill < FLIES_FROM or _dummy.kart or randf() > PILOTS:
+		return null
+	for plane in battle._planes:
+		if plane.driver == null and plane.global_position.distance_to(_dummy.global_position) < PLANE_FROM and absf(plane.global_position.y - _dummy.global_position.y) < 4.0 and not plane.is_aloft and not _is_wanted(plane):
+			return plane
+	return null
+
+
+## Up, then over the flags with bombs and after the other planes. All there is
+## to it is where to look.
+func _pilot(me: FlagMatch.Player, delta: float) -> void:
+	_ride = null
+	var plane := _dummy.kart
+	var here := plane.global_position
+	var ahead := -plane.global_basis.z
+	_dummy.follows_aim = true
+	plane.throttle = 1.0
+	plane.steer = 0.0
+	plane.drift_held = false
+	if not plane.is_aloft:
+		_leg = Vector3.INF
+		_dummy.aim = (ahead.slide(Vector3.UP).normalized() + Vector3.UP * 0.2).normalized()
+		_slow = _slow + delta if plane.linear_velocity.length() < 2.0 else 0.0
+		if _slow > 4.0:
+			_slow = 0.0
+			_get_out()
+		return
+	if plane.dents > JUMPS_AT and skill > 0.4 and here.y > 12.0:
+		_get_out()
+		return
+	var height := here.y - maxf(IslandGround.height(here.x, here.z), 0.0)
+	_leg_left -= delta
+	if _leg == Vector3.INF or _leg_left <= 0.0:
+		_choose_leg(me, here)
+	var way := _leg - here
+	if _hunts:
+		way = _chase(me, plane, delta)
+	elif _is_bombing:
+		var flat := way.slide(Vector3.UP).length()
+		# Where one would land that was let go now.
+		var carry := plane.linear_velocity.slide(Vector3.UP).length() * sqrt(2.0 * maxf(height, 1.0) / 18.0)
+		way.y = 0.0 if height < FLIES_AT.y else -flat * 0.3
+		if flat < carry + lerpf(14.0, 3.0, skill) and ahead.slide(Vector3.UP).normalized().dot(way.slide(Vector3.UP).normalized()) > 0.9:
+			# Again and again, as only pressing it counts.
+			plane.drift_held = Engine.get_physics_frames() % 24 < 12
+		if flat < 9.0 or carry > flat + 22.0:
+			_fly_off(here, ahead)
+			if randf() < 0.12 and here.y > 12.0:
+				_get_out()
+				return
+	elif way.length() < 35.0:
+		_leg = Vector3.INF
+	if way.length() < 0.1:
+		way = ahead
+	way = way.normalized()
+	if height < LEAST_HEIGHT and way.y < 0.4:
+		way = (way.slide(Vector3.UP).normalized() + Vector3.UP * lerpf(0.75, 0.2, clampf(height / LEAST_HEIGHT, 0.0, 1.0))).normalized()
+	_dummy.aim = way
+
+
+func _choose_leg(me: FlagMatch.Player, here: Vector3) -> void:
+	_leg_left = 14.0
+	_hunts = skill >= FIGHTS_FROM and randf() < 0.65 and not battle.flying_against(me.team).is_empty()
+	_is_bombing = not _hunts
+	var wanted := battle.game.posts.filter(func(post: FlagMatch.Post) -> bool: return post.holder != me.team)
+	if wanted.is_empty():
+		_is_bombing = false
+		_leg = Vector3(randf_range(-150.0, 150.0), randf_range(FLIES_AT.x, FLIES_AT.y), randf_range(-150.0, 150.0))
+	else:
+		_leg = wanted.pick_random().at
+	if _is_bombing and _leg.distance_to(here) < 90.0:
+		_fly_off(here, -_dummy.kart.global_basis.z)
+
+
+## Some way on, to come back from.
+func _fly_off(here: Vector3, ahead: Vector3) -> void:
+	_is_bombing = false
+	_hunts = false
+	_leg_left = 7.0
+	var at := here + ahead.slide(Vector3.UP).normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7)) * randf_range(120.0, 180.0)
+	_leg = Vector3(clampf(at.x, -230.0, 230.0), randf_range(FLIES_AT.x, FLIES_AT.y), clampf(at.z, -230.0, 230.0))
+
+
+## After the closest one, a little ahead of it. Returns where to look.
+func _chase(me: FlagMatch.Player, plane: Kart, delta: float) -> Vector3:
+	var here := plane.global_position
+	var best := 260.0
+	var found := PackedVector3Array()
+	for other in battle.flying_against(me.team):
+		var gap := other[0].distance_to(here)
+		if gap < best:
+			best = gap
+			found = other
+	if found.is_empty():
+		_leg = Vector3.INF
+		return -plane.global_basis.z
+	if best < TOO_CLOSE:
+		_fly_off(here, -plane.global_basis.z)
+		return _leg - here
+	var speed := Weapon.SPEED[Weapon.Shot.BULLET]
+	var way := found[0] - here + (found[1] - plane.linear_velocity) * (best / speed) * lerpf(0.5, 1.0, skill)
+	_until_burst -= delta
+	if _until_burst < -1.2:
+		_pause()
+	var side := way.normalized().cross(Vector3.UP)
+	way += (side * _miss.x + Vector3.UP * _miss.y) * way.length() * 0.6
+	_dummy.swing_held = best < SHOOTS_PLANES_AT and _until_burst < 0.4 and plane.way_of_gun().dot(way.normalized()) > 0.985
+	return way
+
+
 ## Follows the closest plane, a little ahead of it. Returns whether there is one.
 func _man_gun(me: FlagMatch.Player, delta: float) -> bool:
 	_ride = null
@@ -281,7 +414,10 @@ func _man_gun(me: FlagMatch.Player, delta: float) -> bool:
 	var straight := gap.normalized()
 	var side := straight.cross(Vector3.UP).normalized()
 	_dummy.follows_aim = true
-	_dummy.aim = (straight + side * _miss.x + side.cross(straight) * _miss.y).normalized()
+	# Sweeps past it and back, some more than others.
+	_clock += delta
+	var off := lerpf(0.11, 0.035, skill)
+	_dummy.aim = (straight + side * (_miss.x + sin(_clock * 1.7 + _wobbles) * off) + side.cross(straight) * (_miss.y + sin(_clock * 2.3 + _wobbles) * off)).normalized()
 	_dummy.swing_held = _until_burst < 0.4 and kart.way_of_gun().dot(straight) > 0.97
 	return true
 

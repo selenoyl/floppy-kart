@@ -22,6 +22,12 @@ const WHOLE_AT := 0.75
 const FIN_AFTER := 14.0
 const LOST_AFTER := 26.0
 const KART_DEPTH := -0.8
+const PLANE_BLAST := 1.3
+const PLANE_BACK_SECONDS := 15.0
+## Out of sight, until then.
+const HANGAR := Vector3(0, -40.0, 0)
+const FLAK_REACH := 3.6
+const SHOT_REACH := 2.0
 const LONELY_SECONDS := 25.0
 const BOAT_BACK_SECONDS := 7.0
 const RADIO_REACH := 2.4
@@ -52,6 +58,10 @@ var _has_won_prize := false
 var _starts_in := -1.0
 var _last_phase := FlagMatch.Phase.WAITING
 var _was_out := false
+## The ones that fly, and the seconds until a lost one is back.
+var _planes: Array[Kart] = []
+var _gone := {}
+var _team_paints := {}
 ## Host only: seconds until each can be hurt again, and spent swimming.
 var _safe := {}
 var _swum := {}
@@ -80,6 +90,9 @@ func _enter_tree() -> void:
 		_karts.append(kart)
 		_homes.append(shell.parking[i][0])
 		_lonely.append(0.0)
+		if kart.stats.flies:
+			_planes.append(kart)
+			kart.wrecked.connect(_lose_plane.bind(i))
 	game = FlagMatch.new(shell.posts)
 	game.name = "Match"
 	game.battle = self
@@ -127,12 +140,58 @@ func first_kart() -> Kart:
 
 
 func hit_sky(from: Vector3, to: Vector3, kind: Weapon.Shot, by: Dummy) -> Vector3:
-	return raid.hit(from, to, kind, by)
+	var hit := raid.hit(from, to, kind, by)
+	if hit != Vector3.INF or kind == Weapon.Shot.BOMB:
+		return hit
+	var room := FLAK_REACH if kind == Weapon.Shot.FLAK else SHOT_REACH
+	for plane in _planes:
+		if not plane.is_aloft or by and (plane == by.kart or plane.driver and spares(by, plane.driver)):
+			continue
+		var near := Geometry3D.get_closest_point_to_segment(plane.global_position, from, to)
+		if near.distance_to(plane.global_position) < room:
+			if multiplayer.is_server():
+				items.hit_plane(plane, kind, by)
+			return near
+	return Vector3.INF
 
 
 ## Where everything is that flies for the others, and how fast it goes.
 func flying_against(team: int) -> Array[PackedVector3Array]:
-	return raid.flying() if raid.against == team else []
+	var found: Array[PackedVector3Array] = []
+	if raid.against == team:
+		found = raid.flying()
+	for plane in _planes:
+		var pilot := game.player_of(plane.driver) if plane.is_aloft and plane.driver else null
+		if pilot and pilot.team != team:
+			found.append(PackedVector3Array([plane.global_position, plane.linear_velocity]))
+	return found
+
+
+## Shot down, or into something. There will be another where it came from.
+func _lose_plane(which: int) -> void:
+	var plane := _karts[which]
+	var by := items.who_downed(plane)
+	if by and plane.driver:
+		get_tree().call_group("feats", "credit", by, "planes_downed")
+		game.tell(FlagMatch.News.PLANE_DOWN, game.player_of(by), null)
+	var aboard := plane.everyone()
+	items.explode(plane.global_position, by, PLANE_BLAST, Items.Event.KABOOM)
+	for pilot in aboard:
+		# Nobody walks away from that.
+		items._harm(by, pilot, 1.0)
+	_gone[which] = PLANE_BACK_SECONDS
+
+
+## In the colors of whoever flies them.
+func _paint_planes() -> void:
+	for plane in _planes:
+		var pilot := game.player_of(plane.driver) if plane.driver else null
+		if pilot:
+			if pilot.team not in _team_paints:
+				_team_paints[pilot.team] = StandardMaterial3D.new()
+				_team_paints[pilot.team].albedo_color = SoccerMatch.COLORS[pilot.team]
+				_team_paints[pilot.team].roughness = 0.6
+			plane.team_paint = _team_paints[pilot.team]
 
 
 func weld_cell() -> float:
@@ -326,6 +385,7 @@ func _line_up(there: FlagMatch.Player) -> void:
 
 func _get_used_to_water(dummy: Dummy) -> void:
 	dummy.swims = true
+	dummy.has_chute = true
 	dummy.has_health = true
 
 #endregion
@@ -467,6 +527,7 @@ func _start_match() -> void:
 	_fill_teams()
 	items.clear()
 	raid.stop()
+	_gone.clear()
 	for i in _karts.size():
 		if _karts[i].driver:
 			_karts[i].driver.leave_world()
@@ -602,6 +663,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	_paint_planes()
 	for kart in _karts:
 		if kart.stats.floats:
 			# Runs aground on a beach, but not on its own deck.
@@ -641,6 +703,17 @@ func _park(which: int) -> void:
 func _run_karts(delta: float) -> void:
 	for i in _karts.size():
 		var kart := _karts[i]
+		if _gone.has(i):
+			_gone[i] -= delta
+			kart.place_at(HANGAR + Vector3.RIGHT * i * 12.0, 0.0)
+			if _gone[i] <= 0.0:
+				_gone.erase(i)
+				_park(i)
+			continue
+		if kart.stats.flies and kart.global_position.y < 0.3 and kart.linear_velocity.length() > 5.0:
+			items.happen(Items.Event.POP, Vector3(kart.global_position.x, 0.2, kart.global_position.z))
+			kart.wreck()
+			continue
 		var is_away := kart.global_position.distance_to(_homes[i].origin) > 6.0 or kart.is_tipped()
 		_lonely[i] = _lonely[i] + delta if kart.driver == null and is_away else 0.0
 		if _lonely[i] > (2.0 if kart.global_position.y < KART_DEPTH else BOAT_BACK_SECONDS if kart.stats.floats else LONELY_SECONDS):

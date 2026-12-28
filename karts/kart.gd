@@ -14,6 +14,26 @@ enum Boost { DRIFT, PAD, ITEM, START, TRICK }
 
 const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
+## Planes have all of their lift at this speed, and none at half of it.
+const LIFT_SPEED := 16.0
+const THRUST := 13.0
+## How much slower it gets going straight up, and faster going down.
+const CLIMB_COST := 11.0
+const LEVEL_POWER := 0.74
+const LEAST_POWER := 0.5
+const FLY_TURN := 1.25
+const FLY_PITCH := 1.2
+const STEEPEST := 1.1
+const MOST_BANK := 1.05
+## Planes turn back out here, and don't get any higher.
+const SKY_ENDS := 285.0
+const CEILING := 85.0
+## How far the guns in the wings can point off to the side.
+const WING_GUNS_TURN := 0.13
+## Losing this much speed at once up there is the end of it.
+const PLANE_CRASH := 8.0
+const GEAR_SECONDS := 0.8
+const GEAR_LIFT := 0.6
 ## Between the ground and the body of a kart, more or less.
 const CLEARANCE := 0.4
 ## Slower than this for this long, and an empty kart goes to sleep.
@@ -206,6 +226,16 @@ var _trick_wish := 0.0
 var can_leap := false
 ## How much harder than usual a crash has to be here to throw the driver out.
 var sturdiness := 1.0
+## Up in the air, on its wings.
+var is_aloft := false
+var _is_wrecking := false
+var _propeller: Node3D
+## Goes up into the wings once it flies.
+var _gear: Node3D
+var _smoke: CPUParticles3D
+## How bad things are for a plane, from 0 to 3.
+var damage_shown := 0
+var _gear_up := 0.0
 ## How long it still sticks after leaving a sticky road.
 var sticky_seconds := STICKY_SECONDS
 ## How much of its weight it keeps while sticking.
@@ -281,6 +311,7 @@ func place_at(point: Vector3, yaw: float) -> void:
 	_end_drift()
 	stop_boosting()
 	_time_tipped = 0.0
+	is_aloft = false
 	_last_velocity = Vector3.ZERO
 	up = Vector3.UP
 	_sticky_left = 0.0
@@ -348,6 +379,9 @@ func pop_wheel() -> void:
 	if obeys_host or is_puppet:
 		return
 	if stats.has_treads:
+		if stats.flies:
+			wreck()
+			return
 		if driver:
 			wrecked.emit()
 		for aboard in everyone():
@@ -360,6 +394,17 @@ func pop_wheel() -> void:
 	wheels_off |= 1 << wheel
 	_until_wheel = WHEEL_SECONDS
 	lost_wheel.emit(_wheels[wheel].global_position)
+
+
+## The end of a plane. Whoever is in charge puts a new one somewhere.
+func wreck() -> void:
+	if obeys_host or is_puppet or _is_wrecking:
+		return
+	_is_wrecking = true
+	wrecked.emit()
+	for aboard in everyone():
+		aboard.go_limp(linear_velocity * 0.4 + Vector3.UP * 9.0)
+	_is_wrecking = false
 
 
 func fix() -> void:
@@ -460,6 +505,9 @@ func wish_for_trick() -> void:
 
 ## 0 for no boost earned yet, then 1 and 2.
 func boost_level() -> int:
+	if stats.flies:
+		# Nothing to charge up there, so this tells how bad things are.
+		return damage_shown if obeys_host or is_puppet else clampi(int(dents * 4.0), 0, 3)
 	var level := 0
 	for seconds in BOOST_CHARGE_TIMES:
 		if _drift_time >= seconds:
@@ -481,13 +529,15 @@ func _apply_stats() -> void:
 		for shape in _body_shapes:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
-	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team"])
+	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear"])
 	add_child(_body)
 	_paint_team()
 	_steering = _body.get_node("Steering")
 	_steering_at_rest = _steering.basis
 	turret = _body.get_node_or_null("Turret")
 	barrel = turret.get_node("Barrel") if turret else null
+	_propeller = _body.get_node_or_null("Propeller")
+	_gear = _body.get_node_or_null("Gear")
 	_barrel_at = barrel.position if barrel else Vector3.ZERO
 	for wheel in _wheels:
 		wheel.get_node("Visual").visible = not stats.has_treads
@@ -572,6 +622,8 @@ func _turn_turret(delta: float) -> void:
 		return
 	var by := gunner()
 	var look := by.look_wanted if by and by.state == Dummy.State.DRIVING else Vector2(-0.05, turret.rotation.y * TURRET_LOOK)
+	if stats.flies:
+		look = Vector2(clampf(look.x, -WING_GUNS_TURN, WING_GUNS_TURN), clampf(look.y / TURRET_LOOK, -WING_GUNS_TURN, WING_GUNS_TURN) * TURRET_LOOK)
 	turret.rotation.y = rotate_toward(turret.rotation.y, look.y / TURRET_LOOK, stats.turret_speed * delta)
 	barrel.rotation.x = move_toward(barrel.rotation.x, look.x, stats.turret_speed * 0.6 * delta)
 	barrel.position = _barrel_at + barrel.basis.z * BARREL_KICK * _kick
@@ -586,9 +638,16 @@ func _physics_process(delta: float) -> void:
 	var wanted := Wheels.on(driver.look) if driver and stats.size == 1.0 and not stats.has_treads else wheels
 	if wanted != wheels:
 		_change_wheels(wanted)
+	if _gear:
+		_gear_up = move_toward(_gear_up, 1.0 if is_aloft else 0.0, delta / GEAR_SECONDS)
+		_gear.position.y = GEAR_LIFT * _gear_up
+		_gear.visible = _gear_up < 1.0
+	if _propeller and driver:
+		_propeller.rotate_z(-(12.0 + 26.0 * clampf(linear_velocity.length() / stats.top_speed, 0.0, 1.0)) * delta)
 	if is_puppet:
 		trick_time += delta
 		_last_velocity = linear_velocity
+		is_aloft = stats.flies and linear_velocity.length() > LIFT_SPEED * 0.5 and not is_on_ground()
 		for wheel in _wheels:
 			wheel.force_raycast_update()
 		_stick(_wheel_normal(), delta)
@@ -606,8 +665,16 @@ func _physics_process(delta: float) -> void:
 	for i in _boosts.size():
 		_boosts[i] = maxf(_boosts[i] - delta, 0.0)
 	_spurs = maxf(_spurs - SPURS_FADE * delta, 0.0)
-	_update_trick(delta)
-	_update_drift(delta)
+	if stats.flies:
+		_fly(delta)
+	else:
+		_update_trick(delta)
+		_update_drift(delta)
+	if is_aloft:
+		_time_tipped = 0.0
+		_move_wheel_visuals(delta)
+		continuous_cd = true
+		return
 	if wheels_on_ground > 0:
 		var traction := wheels_on_ground / 4.0
 		_drive(ground_normal, traction, delta)
@@ -628,6 +695,41 @@ func _physics_process(delta: float) -> void:
 	continuous_cd = _might_go_through(delta)
 	if driver == null:
 		_rest(delta)
+
+
+## Lift, and once off the ground, everything else as well. It goes where the
+## driver looks, by leaning into the turn, but never upside down.
+func _fly(delta: float) -> void:
+	var ahead := -global_basis.z
+	var speed := linear_velocity.dot(ahead)
+	var lift := smoothstep(LIFT_SPEED * 0.5, LIFT_SPEED, speed)
+	is_aloft = wheels_on_ground == 0 and lift > 0.0
+	show_effects(false, 0, boost_level())
+	if driver == null:
+		lift *= 0.6
+	apply_central_force(-get_gravity() * mass * lift)
+	if wheels_on_ground > 0:
+		if driver and throttle > 0.0 and lift > 0.9:
+			apply_central_force(Vector3.UP * mass * 7.0)
+		return
+	if not is_aloft:
+		return
+	var wanted := stats.top_speed * (1.0 if throttle > 0.05 else LEAST_POWER if throttle < -0.05 else LEVEL_POWER) if driver else 0.0
+	wanted -= ahead.y * CLIMB_COST
+	apply_central_force(ahead * (move_toward(speed, wanted, (THRUST if wanted > speed else THRUST * 0.5) * delta) - speed) / delta * mass)
+	apply_central_force(-(linear_velocity - ahead * speed) * 3.6 * lift * mass)
+	var aim := driver.aim.normalized() if driver and driver.aim.length() > 0.1 else ahead - Vector3.UP * 0.4
+	var at := global_position
+	if maxf(absf(at.x), absf(at.z)) > SKY_ENDS:
+		aim = Vector3(-at.x, 0.0, -at.z).normalized()
+	if at.y > CEILING:
+		aim.y = minf(aim.y, -0.08)
+	var turned := global_basis.orthonormalized().get_euler()
+	var aside := angle_difference(turned.y, atan2(-aim.x, -aim.z))
+	var climb := clampf((clampf(asin(clampf(aim.y, -1.0, 1.0)), -STEEPEST, STEEPEST) - turned.x) * 2.8, -FLY_PITCH, FLY_PITCH) - (1.0 - lift) * 0.9
+	var bank := clampf((clampf(aside * 1.7, -MOST_BANK, MOST_BANK) - turned.z) * 4.0, -3.2, 3.2)
+	var spin := Vector3.UP * clampf(aside * 2.6, -FLY_TURN, FLY_TURN) + global_basis.x.slide(Vector3.UP).normalized() * climb + global_basis.z * bank
+	angular_velocity = angular_velocity.lerp(spin, 1.0 - exp(-6.0 * delta))
 
 
 ## Nobody in it and not going anywhere. There can be twenty of them about, and
@@ -663,6 +765,10 @@ func _check_for_crash(delta: float) -> void:
 		if _until_wheel <= 0.0:
 			fix()
 	var lost := _last_velocity - linear_velocity
+	if stats.flies and is_aloft and lost.length() > PLANE_CRASH:
+		_last_velocity = linear_velocity
+		wreck()
+		return
 	# Landing hard is not a crash, so only count speed lost along the ground.
 	var hit := lost.slide(up).length()
 	# So is brushing anything while hanging upside down.
@@ -812,6 +918,9 @@ func _dodge() -> void:
 
 
 func show_effects(drifting: bool, stack: int, level: int) -> void:
+	if stats.flies:
+		_show_damage(level)
+		return
 	is_sliding = drifting
 	is_boosting = stack > 0
 	_halo.visible = is_boosting
@@ -822,6 +931,26 @@ func show_effects(drifting: bool, stack: int, level: int) -> void:
 	for spark in _sparks:
 		spark.emitting = drifting or is_boosting
 		spark.color = STACK_COLORS[stack] if is_boosting else SPARK_COLORS[level]
+
+
+## Smoke from the engine, from halfway on.
+func _show_damage(level: int) -> void:
+	damage_shown = level
+	if _smoke == null:
+		_smoke = CPUParticles3D.new()
+		_smoke.amount = 30
+		_smoke.lifetime = 1.1
+		_smoke.mesh = ShotLooks.cloud()
+		_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_smoke.gravity = Vector3.UP * 2.0
+		_smoke.spread = 180.0
+		_smoke.initial_velocity_max = 0.8
+		_smoke.position = Vector3(0, 0.5, -1.9)
+		_smoke.emitting = false
+		add_child(_smoke)
+	_smoke.emitting = level > 1 and is_aloft
+	_smoke.scale_amount_min = 0.25 if level < 3 else 0.45
+	_smoke.scale_amount_max = 0.6 if level < 3 else 1.1
 
 
 ## Other players' tricks are only copied, so which one it is may differ.

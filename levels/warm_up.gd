@@ -336,6 +336,11 @@ func _gather() -> void:
 		_things.add_child(ShotLooks.new_shot(kind))
 	_things.add_child(ShotLooks.flash(Vector3.ZERO, Weapon.Shot.BULLET))
 	_things.add_child(ShotLooks.puff(Vector3.ZERO, Vector3.UP))
+	if level is IslandBattle:
+		var smoke := CPUParticles3D.new()
+		smoke.mesh = ShotLooks.cloud()
+		smoke.preprocess = 0.5
+		_things.add_child(smoke)
 	if level is ArmyTrack:
 		var ring := MeshInstance3D.new()
 		ring.mesh = PlaneMesh.new()

@@ -6,9 +6,10 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/blast.wav"), preload("res://sounds/thwop.wav"), preload("res://sounds/rifle.wav"),
 	preload("res://sounds/rocket.wav"), preload("res://sounds/crack.wav"), preload("res://sounds/cannon.wav"),
 	preload("res://sounds/throw.wav"), preload("res://sounds/throw.wav"), preload("res://sounds/pop.wav"),
+	preload("res://sounds/incoming.wav"),
 ]
-const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0, 1.0]
-const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8]
+const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0, 1.0, -2.0]
+const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8, 0.0]
 ## Its middle is this far past the muzzle, for each meter it is big.
 const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
@@ -147,6 +148,9 @@ static func _make(what: Variant) -> Mesh:
 		Weapon.Shot.SHELL:
 			paint.albedo_color = Color(0.95, 0.75, 0.25)
 			return _lying(_rod(0.03, 0.13, 0.5, 10, paint))
+		Weapon.Shot.BOMB:
+			paint.albedo_color = Color(0.2, 0.21, 0.22)
+			return _lying(_rod(0.05, 0.2, 0.95, 10, paint))
 	# Bullets are too quick to see, so they are streaks.
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.3, 0.15) if what == Weapon.Shot.FLAK else Color(1.0, 0.95, 0.7)

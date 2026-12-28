@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/plane.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Plane"
+body_scene = ExtResource("2")
+engine_pitch = 0.55
+seat = Vector3(0, 0.62, 0.22)
+knee_bend = 0.3
+most_lean_back = 0.1
+most_lean_sideways = 0.25
+top_speed = 38.0
+reverse_speed = 5.0
+acceleration = 18.0
+turn_rate = 1.6
+hop = 0.0
+mass = 300.0
+spring_frequency = 1.8
+size = 1.5
+gun = 1
+turret_speed = 5.0
+armor = 0.3
+has_treads = true
+flies = true

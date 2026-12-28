@@ -59,6 +59,12 @@ func _draw() -> void:
 			draw_arc(at, 15.0, 0.0, TAU, 32, LIGHT, 2.5, true)
 	if kart and kart.barrel and kart.stats.gun != KartStats.Gun.CANNON and level.items.my_heat > 0.01:
 		_draw_heat(middle + Vector2(0, 52), level.items.my_heat, level.items.is_my_gun_over)
+	if kart and kart.stats.flies and level.player.spot == 0:
+		for i in Items.BOMBS:
+			var at := middle + Vector2(84.0 + i * 22.0, 0.0)
+			draw_circle(at, 8.0, INK)
+			if i < level.items.my_bombs:
+				draw_circle(at, 5.0, Color(1.0, 0.82, 0.2))
 	if _marked > 0.0:
 		for way: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			draw_line(middle + way * 9.0, middle + way * 20.0, INK, 7.0)

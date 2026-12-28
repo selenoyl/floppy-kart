@@ -53,25 +53,25 @@ const SIGHTS_FOV := {Item.Kind.BLUNDERBUSS: 60.0, Item.Kind.TENNIS: 58.0, Item.K
 ## Seen from outside, the gun is on the shoulder, not in the middle of the face.
 const SHOULDERED := Vector3(0.1, -0.05, 0.0)
 
-enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL, GRENADE, CHARGE, FLAK }
+enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL, GRENADE, CHARGE, FLAK, BOMB }
 
 const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG, Item.Kind.GRENADE: Shot.GRENADE, Item.Kind.DYNAMITE: Shot.CHARGE}
 ## Tossed, and they lie about before they go off: a grenade by itself, and
 ## dynamite when whoever threw it says so.
 const TOSSED: Array[Shot] = [Shot.GRENADE, Shot.CHARGE]
 ## What each does: metres per second, how fast it falls, and for how long it flies.
-const SPEED: Array[float] = [30.0, 27.0, 95.0, 42.0, 240.0, 72.0, 21.0, 13.5, 130.0]
-const FALL: Array[float] = [9.0, 9.0, 1.0, 0.0, 0.0, 3.0, 18.0, 15.0, 0.0]
-const SECONDS: Array[float] = [0.7, 2.5, 1.6, 4.0, 1.1, 3.0, 2.3, 90.0, 1.5]
+const SPEED: Array[float] = [30.0, 27.0, 95.0, 42.0, 240.0, 72.0, 21.0, 13.5, 130.0, 2.0]
+const FALL: Array[float] = [9.0, 9.0, 1.0, 0.0, 0.0, 3.0, 18.0, 15.0, 0.0, 18.0]
+const SECONDS: Array[float] = [0.7, 2.5, 1.6, 4.0, 1.1, 3.0, 2.3, 90.0, 1.5, 9.0]
 ## How close to the line of fire someone has to be for a shot to bend towards
 ## them, as a cosine. On foot and from a kart.
-const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0, 2.0, 2.0, 2.0]
-const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998, 2.0, 2.0, 0.998]
+const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
+const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998, 2.0, 2.0, 0.998, 2.0]
 ## Where people have health: what one hit takes off, of 1. A blunderbuss and
 ## bangs take more from up close.
-const HURTS: Array[float] = [0.0, 0.08, 0.27, 0.0, 0.6, 0.0, 0.0, 0.0, 0.3]
+const HURTS: Array[float] = [0.0, 0.08, 0.27, 0.0, 0.6, 0.0, 0.0, 0.0, 0.3, 0.0]
 ## The same for a plane.
-const HURTS_PLANES: Array[float] = [0.0, 0.0, 0.035, 1.0, 0.22, 1.0, 0.0, 0.0, 0.12]
+const HURTS_PLANES: Array[float] = [0.0, 0.0, 0.035, 1.0, 0.22, 1.0, 0.0, 0.0, 0.12, 0.0]
 ## Many little ones, that only sting.
 const SMALL: Array[Shot] = [Shot.BULLET, Shot.FLAK]
 
