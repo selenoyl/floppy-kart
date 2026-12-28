@@ -1,6 +1,6 @@
 class_name RinkShell
 extends StuntShell
-## Builds the roller rink: a hall with a mirror ball, ice to slide on, and
+## Builds the roller rink: a hall with a disco ball, ice to slide on, and
 ## ramps, a loop and a skate the size of a bus in the way.
 
 const PINK := Color(1.0, 0.2, 0.62)

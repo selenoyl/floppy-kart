@@ -1,6 +1,6 @@
 extends "res://tests/online_test.gd"
 ## Two copies of the game at the roller rink: the guest's stunts and knockouts
-## count, both see the same clock, and the mirror ball rolls for both.
+## count, both see the same clock, and the disco ball rolls for both.
 ## Run: godot --headless --path . -s tests/online_rink_test.gd
 
 var _link: Node
@@ -66,4 +66,4 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 		await _wait(0.05)
 	_check("points and knockouts come back", mine != null and mine.points >= 1100 and mine.hits > 0, "%d points" % (mine.points if mine else -1))
 	_check("the clock runs for the guest", rink.game.time_left > 1.0 and rink.game.time_left < 600.0)
-	_check("the mirror ball comes down there too", lowest < 5.0, "%.1f" % lowest)
+	_check("the disco ball comes down there too", lowest < 5.0, "%.1f" % lowest)

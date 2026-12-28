@@ -1,5 +1,5 @@
 extends SceneTree
-## The roller rink: its ramps, its points, the mirror ball, and a whole match
+## The roller rink: its ramps, its points, the disco ball, and a whole match
 ## between robots. Run: godot --headless --fixed-fps 60 --path . -s tests/rink_test.gd
 
 var _failures := 0
@@ -134,7 +134,7 @@ func _test_ball() -> void:
 		await physics_frame
 		lowest = minf(lowest, ball.global_position.y)
 		gone = maxf(gone, (ball.global_position - home).slide(Vector3.UP).length())
-	_check("the mirror ball comes down and rolls about", lowest < 3.2 and gone > 15.0, "%.1f m high, %.1f m away" % [lowest, gone])
+	_check("the disco ball comes down and rolls about", lowest < 3.2 and gone > 15.0, "%.1f m high, %.1f m away" % [lowest, gone])
 	await _wait(18.0)
 	_check("and is pulled back up", ball.global_position.distance_to(home) < 0.2 and ball.freeze, str(ball.global_position))
 

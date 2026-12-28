@@ -353,7 +353,7 @@ func malfunction_kind() -> Malfunction.Kind:
 
 
 func malfunction_name() -> String:
-	return "MIRROR BALL LOOSE"
+	return "DISCO BALL LOOSE"
 
 
 func malfunction_seconds() -> float:

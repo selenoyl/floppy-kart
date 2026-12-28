@@ -1,4 +1,4 @@
-// The spots of light a mirror ball throws around the hall. Each is a mirror on
+// The spots of light a disco ball throws around the hall. Each is a mirror on
 // the ball, so they are small and round close by and long far away.
 
 const vec3 BALL = vec3(0.0, 17.0, 0.0);
