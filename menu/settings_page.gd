@@ -24,7 +24,6 @@ var _rows: Array[Control] = []
 @onready var _graphics: HSlider = $Graphics/Slider
 @onready var _graphics_value: Label = $Graphics/Value
 @onready var _fps: CheckButton = $Picture/Fps
-@onready var _motion_blur: CheckButton = $Picture/MotionBlur
 @onready var _direct3d: CheckButton = $Direct3D
 
 
@@ -38,7 +37,6 @@ func _ready() -> void:
 	_rumble.toggled.connect(func(on: bool) -> void: Settings.rumbles = on)
 	_fullscreen.toggled.connect(_on_fullscreen_toggled)
 	_graphics.value_changed.connect(_on_graphics_changed)
-	_motion_blur.toggled.connect(func(on: bool) -> void: Settings.motion_blur = on)
 	_fps.toggled.connect(func(on: bool) -> void: Settings.shows_fps = on)
 	_direct3d.toggled.connect(Settings.use_direct3d)
 	_direct3d.visible = Settings.can_use_direct3d()
@@ -77,7 +75,6 @@ func open() -> void:
 	_graphics.set_value_no_signal(Settings.graphics)
 	_graphics_value.text = Graphics.CHOICES[Settings.graphics]
 	_fps.set_pressed_no_signal(Settings.shows_fps)
-	_motion_blur.set_pressed_no_signal(Settings.motion_blur)
 	_direct3d.set_pressed_no_signal(Settings.direct3d)
 	_mouse_speed.grab_focus()
 

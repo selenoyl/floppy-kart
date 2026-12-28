@@ -101,7 +101,6 @@ var _was_in_kart := false
 ## How far the mouse is dragged back for a shot at pool or golf.
 var pull := 0.0
 var _blend := 1.0
-var _blur: PanBlur
 var _blend_from := Transform3D.IDENTITY
 
 
@@ -114,8 +113,6 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		_blur = PanBlur.new()
-		add_child(_blur)
 	snap.call_deferred()
 
 
@@ -200,9 +197,6 @@ func _process(delta: float) -> void:
 	_follow(delta)
 	if not current:
 		target.shows_head = true
-	if _blur:
-		var size := get_viewport().get_visible_rect().size
-		_blur.follow(global_basis if current else Basis.IDENTITY, fov, size.x / size.y)
 
 
 func _follow(delta: float) -> void:
@@ -296,6 +290,10 @@ func _follow(delta: float) -> void:
 			_leans_to = target.pool_ball
 		_lean = move_toward(_lean, 1.0 if is_shooting else 0.0, delta / LEAN_SECONDS)
 		var lean := smoothstep(0.0, 1.0, _lean)
+		if target.aboard:
+			# Along with the boat, and only smoothed inside it.
+			_walk_focus += target.aboard.linear_velocity * delta
+			yaw = wrapf(yaw + target.aboard.angular_velocity.y * delta, -PI, PI)
 		_walk_focus = _walk_focus.lerp(_target_point(), 1.0 - exp(-20.0 * delta))
 		if is_first_person():
 			_look_out_of_eyes(delta)

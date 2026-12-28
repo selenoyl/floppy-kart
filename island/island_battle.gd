@@ -719,7 +719,7 @@ func _run_karts(delta: float) -> void:
 			kart.wreck()
 			continue
 		var is_away := kart.global_position.distance_to(_homes[i].origin) > 6.0 or kart.is_tipped() or kart.stats.floats and not kart.is_hanging()
-		_lonely[i] = _lonely[i] + delta if kart.driver == null and is_away else 0.0
+		_lonely[i] = _lonely[i] + delta if kart.driver == null and is_away and not (kart.boat and kart.is_in_use()) else 0.0
 		if _lonely[i] > (2.0 if kart.global_position.y < KART_DEPTH else BOAT_BACK_SECONDS if kart.stats.floats else LONELY_SECONDS):
 			_park(i)
 

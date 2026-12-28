@@ -50,14 +50,15 @@ func _draw() -> void:
 		draw_circle(middle, 2.6, INK)
 		draw_circle(middle, 1.6, LIGHT)
 	var kart := level.player.kart
-	if kart and kart.barrel:
+	var is_gunner := Items.has_turret(level.player)
+	if is_gunner:
 		# Where the barrel has got to, as big ones take a while to turn.
 		var point := kart.muzzle() + kart.way_of_gun() * 60.0
 		if not _camera.is_position_behind(point):
 			var at := _camera.unproject_position(point)
 			draw_arc(at, 15.0, 0.0, TAU, 32, INK, 5.0, true)
 			draw_arc(at, 15.0, 0.0, TAU, 32, LIGHT, 2.5, true)
-	if kart and kart.barrel and kart.stats.gun != KartStats.Gun.CANNON and level.items.my_heat > 0.01:
+	if is_gunner and kart.stats.gun != KartStats.Gun.CANNON and level.items.my_heat > 0.01:
 		_draw_heat(middle + Vector2(0, 52), level.items.my_heat, level.items.is_my_gun_over)
 	if kart and kart.stats.flies and level.player.spot == 0:
 		for i in Items.BOMBS:

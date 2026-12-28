@@ -433,7 +433,7 @@ func _ride_along(_me: FlagMatch.Player, delta: float) -> void:
 		if _idle > 0.6:
 			_idle = 0.0
 			if kart.stats.floats and not kart.is_in_sand:
-				_dummy.interact()
+				_dummy.get_in(kart)
 			else:
 				_jump_off()
 		return
@@ -596,7 +596,7 @@ func _get_out() -> void:
 	_jams = 0
 	_goal = Vector3.INF
 	_way.clear()
-	_dummy.interact()
+	_dummy.climb_out()
 
 #endregion
 #region Shooting

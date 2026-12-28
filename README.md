@@ -292,6 +292,8 @@ number down. This lists what it missed:
     godot --headless --path . -s tests/online_rink_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/bay_test.gd
     godot --headless --path . -s tests/online_bay_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/moon_test.gd
+    godot --headless --path . -s tests/online_moon_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/doorway_test.gd
@@ -356,6 +358,20 @@ Everything in it is in `tropics/`.
 - A malfunction here is a VOLCANO TANTRUM.
 - `tools/levels/bayshape.py` has the shape of the land, and `gen_bay.py` makes the level from it.
 
+## Lunar Impact
+
+The moon: a base, a deep crater, a mine where the cheese comes from, and a crack in the ground full of fondue. Finishing a race at Whiplash Bay opens it.
+Everything in it is in `moon/`.
+
+- **Low gravity**, a third of normal. `levels/floaty_track.gd` sets it, for Nowhere Rock too. Anything that works out a throw has to ask the level for it.
+- **The flying saucers** (`saucers.gd`) go up and down stretches of the road. Their light flickers first, then lifts karts and people and drops them further along, or now and then further back.
+- **The mice** (`mice.gd`) run across the cheese mine (`cheese_mine.gd`).
+- **The golfer** (`moon_golfer.gd`) hits balls onto the road.
+- **The fondue jump** can be made in every kart, also the slowest and without a run-up. `tests/moon_test.gd` checks that.
+- The fondue throws people and karts back onto the road. So does the far side of the moon, for whoever drives off it.
+- A malfunction here is an ABDUCTION: nine more saucers fly round the track.
+- `tools/levels/moonshape.py` has the shape of the land, and `gen_moon.py` makes the level from it.
+
 ## The lab track
 
 `levels/track_road.gd` builds the road from its curve. `jump_from` and `jump_to` are the ends of the gap in the big jump. `corkscrew_from` and `corkscrew_to` say where it rolls all the way over; the curve should be straight there. Karts stick to the corkscrew as long as they keep moving. Stop upside down and you fall off.
@@ -384,7 +400,7 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
 | Golden wheel (rare) | For 10 seconds after the first click, every click is a boost. Clicking faster makes you faster | Corners |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at the rink the disco ball comes loose, at the bay the volcano goes off, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at the rink the disco ball comes loose, at the bay the volcano goes off, on the moon the saucers come, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.

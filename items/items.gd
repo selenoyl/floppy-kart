@@ -202,6 +202,9 @@ class Shot:
 	var kind := Weapon.Shot.NUTS
 	var by: Dummy
 	var bounces := 0
+	## How far it has come, and where the tip of the gun was from its start.
+	var flown := 0.0
+	var aside := Vector3.ZERO
 	## Dynamite that is about to go off, rather than being forgotten.
 	var is_lit := false
 	## Whoever shot it, and what they sit in.
@@ -1664,7 +1667,7 @@ func _cool_guns(delta: float) -> void:
 			heat.share = maxf(heat.share - COOLS * delta, 0.0)
 		if heat.share == 0.0:
 			heat.is_over = false
-		var driver: Dummy = kart.driver
+		var driver: Dummy = kart.gunner()
 		if driver == null:
 			continue
 		if driver == _level.player:
@@ -1896,12 +1899,26 @@ func _show_shot(from: Vector3, packed: int) -> void:
 		kart.kick_gun(1.0 if kind == Weapon.Shot.SHELL else 0.25)
 	if kind != Weapon.Shot.NUTS:
 		_add_shot(kind, from, -turn.z * fast + speed)
+		if not _is_from_turret(kart, from) and kind not in Weapon.TOSSED:
+			_lead_from_tip(_shots.back())
 		if kart and kart.everyone():
 			_shots.back().skips.append_array(Aiming.bodies(kart.everyone()[0]))
 		return
 	for i in NUTS:
 		var spread := Vector3(randf_range(-0.22, 0.22), randf_range(-0.16, 0.16), -1.0).normalized()
 		_add_shot(kind, from, turn * spread * fast * randf_range(0.7, 1.0) + speed)
+
+
+func _lead_from_tip(shot: Shot) -> void:
+	var from := shot.node.global_position
+	var gun := _gun_near(from)
+	if gun == null:
+		return
+	var aside: Vector3 = gun.tip() - from
+	if aside.length() < 2.5:
+		shot.aside = aside
+		ShotLooks.lead(shot.node, shot.kind, aside, 0.0)
+		shot.node.get_node("Look").reset_physics_interpolation()
 
 
 ## Passengers shoot past the gun on top.
@@ -1973,6 +1990,8 @@ func _add_shot(kind: Weapon.Shot, from: Vector3, speed: Vector3) -> void:
 	add_child(shot.node)
 	shot.node.global_position = from
 	ShotLooks.point(shot.node, kind, speed)
+	if kind not in Weapon.TOSSED:
+		ShotLooks.lead(shot.node, kind, Vector3.ZERO, 0.0)
 	shot.node.reset_physics_interpolation()
 	_shots.append(shot)
 
@@ -2017,6 +2036,8 @@ func _fly(shot: Shot, delta: float) -> void:
 	if not hit:
 		shot.node.global_position = from + step
 		ShotLooks.point(shot.node, shot.kind, shot.speed)
+		shot.flown += step.length()
+		ShotLooks.lead(shot.node, shot.kind, shot.aside, shot.flown)
 		return
 	shot.node.global_position = hit.position + hit.normal * 0.09
 	if is_host and is_new:

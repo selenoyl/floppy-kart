@@ -389,6 +389,8 @@ func press(dummy: Dummy, presses: int) -> void:
 		items.drop(dummy)
 	if presses & PlayerInput.SWAP:
 		items.swap(dummy)
+	if presses & PlayerInput.SWAP_SEAT:
+		dummy.swap_seat()
 	if presses & PlayerInput.RESET and not (dummy.kart == null and items.reload(dummy)):
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats not in MOTOR_POOL:

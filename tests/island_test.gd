@@ -1,7 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
-## One part at a time, with ONLY=rules, sea, guns, rides or planes: "guns" ends the battle.
+## One part at a time, with ONLY=rules, doors, sea, guns, rides or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -68,6 +68,8 @@ func _run() -> void:
 		_hold_still(game)
 	if only in ["", "rules"]:
 		await _rules(player, game)
+	if only in ["", "doors"]:
+		await _through_doors(player)
 	if only in ["", "sea"]:
 		await _sea(player, game)
 	if only in ["", "guns"]:
@@ -230,6 +232,97 @@ func _run_ashore(boat: Node) -> void:
 	_check("no sand comes through its floor", boat.is_in_sand and worst < 0.0, "%.2f" % worst)
 
 
+## Changing places, the gun, and walking around in it while it moves.
+func _about_the_boat(player: Node, boat: Node) -> void:
+	player.swap_seat()
+	_check("the next place is the gun", player.kart == boat and player.spot == 1 and boat.driver == null and Items.has_turret(player))
+	var heat := 0.0
+	player.follows_aim = false
+	for turn in 4:
+		player.aim = boat.global_basis * Basis(Vector3.UP, turn * PI / 2.0) * Vector3.FORWARD
+		player.swing_held = true
+		await _seconds(1.0)
+		heat = maxf(heat, _battle.items.my_heat)
+	player.swing_held = false
+	_check("which shoots and gets hot", heat > 0.3, "%.2f" % heat)
+	await _seconds(0.5)
+	_check("and cools down", _battle.items.my_heat < heat)
+	player.follows_aim = true
+	for i in 2:
+		player.swap_seat()
+	_check("then the benches", player.spot == 3 and not Items.has_turret(player))
+	player.swap_seat()
+	_check("and round to the wheel", player.spot == 0 and boat.driver == player)
+	for i in 60:
+		boat.throttle = 1.0
+		await physics_frame
+	player.interact()
+	await _seconds(0.8)
+	var from: Vector3 = boat.global_position
+	var where: Vector3 = boat.global_transform.affine_inverse() * player.global_position
+	boat.linear_velocity = -boat.global_basis.z * 15.0
+	var strayed := 0.0
+	var least := INF
+	for i in 240:
+		boat.angular_velocity.y = 0.5
+		player.move_input = Vector3(sin(i * 0.05), 0, cos(i * 0.07)) if i > 60 and absi(i - 140) > 25 else Vector3.ZERO
+		if i == 120:
+			player.jump()
+		await physics_frame
+		var at: Vector3 = boat.global_transform.affine_inverse() * player.global_position
+		if i == 20:
+			where = at
+		elif i > 20 and i < 60:
+			strayed = maxf(strayed, at.distance_to(where))
+		least = minf(least, 1.15 - absf(at.x))
+	player.move_input = Vector3.ZERO
+	_check("standing still in a moving boat", strayed < 0.2 and boat.global_position.distance_to(from) > 6.0, "%.2f m off after %.0f m" % [strayed, boat.global_position.distance_to(from)])
+	_check("nobody walks through its side", least > 0.2 and player.aboard == boat, "%.2f" % least)
+	player.interact()
+	await _seconds(0.8)
+	_check("and back into a seat", player.kart == boat, str(player.spot))
+
+
+## The door comes down on the beach.
+func _over_the_door(player: Node, boat: Node) -> void:
+	boat.throttle = 0.0
+	player.interact()
+	await _seconds(1.6)
+	_check("the door comes down on a beach", boat.boat.is_open() and player.aboard == boat)
+	var way: Vector3 = -boat.global_basis.z
+	var highest := -INF
+	player.move_input = way
+	for i in 90:
+		await physics_frame
+		highest = maxf(highest, player.global_position.y - IslandGround.height(player.global_position.x, player.global_position.z))
+	_check("and people run out over it", player.aboard == null and player.state == 0 and player.global_position.distance_to(boat.global_position) > 4.5 and player.has_footing(), "%.1f m, up to %.2f m above the sand" % [player.global_position.distance_to(boat.global_position), highest])
+	player.move_input = -way
+	await _seconds(2.6)
+	player.move_input = Vector3.ZERO
+	_check("or back in", player.aboard == boat, "%.1f m" % player.global_position.distance_to(boat.global_position))
+
+
+## Walks into every hut and bunker, and out again, without a jump.
+func _through_doors(player: Node) -> void:
+	var stuck := []
+	for room: Array in _battle.shell.rooms:
+		for way: Array in [[room[4], room[3]], [room[3], room[4]]]:
+			var from: Vector2 = way[0]
+			var to: Vector2 = way[1]
+			var ray := PhysicsRayQueryParameters3D.create(Vector3(from.x, IslandGround.height(from.x, from.y) + 1.6, from.y), Vector3(from.x, -5.0, from.y), Dummy.WORLD)
+			var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
+			player.place_at(hit.position + Vector3.UP * 0.02, 0.0)
+			for i in 90:
+				var gap := to - Vector2(player.global_position.x, player.global_position.z)
+				player.move_input = Vector3(gap.x, 0, gap.y).normalized() if gap.length() > 0.3 else Vector3.ZERO
+				await physics_frame
+			var left := Vector2(player.global_position.x, player.global_position.z).distance_to(to)
+			if left > 0.5:
+				stuck.append([room[0].round(), "in" if to == room[3] else "out", snappedf(left, 0.1)])
+	player.move_input = Vector3.ZERO
+	_check("every hut can be walked into and out of", stuck.is_empty(), "%d huts, stuck %s" % [_battle.shell.rooms.size(), stuck])
+
+
 ## Boats float, jeeps don't, and people only for a while.
 func _sea(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
@@ -245,8 +338,14 @@ func _sea(player: Node, game: Node) -> void:
 	await _seconds(1.0)
 	_check("and wait for everyone", boat.global_position.distance_to(boat.davit) < 0.1)
 	player.interact()
-	await _seconds(1.2)
-	_check("with time to change your mind", player.kart == null and IslandShip.is_aboard(player.global_position) and player.is_on_floor(), str(player.global_position))
+	await _seconds(1.0)
+	_check("getting up means standing in it", player.kart == null and player.aboard == boat and player.has_footing(), str(player.global_position))
+	player.jump()
+	player.move_input = Vector3(1 if boat.deck_spot.x > boat.global_position.x else -1, 0, 0)
+	await _seconds(0.7)
+	player.move_input = Vector3.ZERO
+	await _seconds(0.7)
+	_check("with time to change your mind", player.kart == null and player.aboard == null and IslandShip.is_aboard(player.global_position) and player.is_on_floor(), str(player.global_position))
 	player.interact()
 	await _seconds(1.6)
 	for i in 380:
@@ -257,11 +356,21 @@ func _sea(player: Node, game: Node) -> void:
 	var lid: Node3D = boat.find_child("Dry", true, false)
 	_check("and dry inside", lid.global_position.y > 0.1 and lid.global_position.y - boat.global_position.y < 0.9, "%.2f" % lid.global_position.y)
 	var out_at: Transform3D = boat.global_transform
+	await _about_the_boat(player, boat)
 	await _run_ashore(boat)
+	await _over_the_door(player, boat)
+	player.place_at(boat.global_position + Vector3.UP * 5.0, 0.0)
+	player.get_in(boat)
 	boat.place_at(out_at.origin, out_at.basis.get_euler().y)
 	boat.throttle = 0.0
 	player.interact()
-	await _seconds(6.0)
+	await _seconds(1.0)
+	_check("standing up out there too", player.aboard == boat and player.global_position.distance_to(boat.global_position) < 1.5)
+	player.jump()
+	player.move_input = boat.global_basis.x
+	await _seconds(1.0)
+	player.move_input = Vector3.ZERO
+	await _seconds(5.0)
 	_check("overboard, people float", player.state == 0 and absf(player.global_position.y + 0.95) < 0.3 and me.back_in < 0.0, "%s state %d" % [player.global_position, player.state])
 	player.move_input = Vector3(0, 0, -1)
 	var from: float = player.global_position.z
@@ -278,7 +387,7 @@ func _sea(player: Node, game: Node) -> void:
 	await _seconds(5.0)
 	game.ask(0, 5, true)
 	await _seconds(0.5)
-	var jeep: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and kart.driver == null)[0]
+	var jeep: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and not kart.stats.floats and kart.driver == null)[0]
 	jeep.place_at(Vector3(0, 0.6, 60), 0.0)
 	player.get_in(jeep)
 	await _seconds(2.0)
@@ -382,7 +491,7 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	_check("an empty one is replaced by itself", player.is_loading, str(items.my_loaded))
 	player.swing_held = false
 	player.is_loading = false
-	var humvee: Object = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and kart.driver == null)[0] if KartStats.Gun.keys().size() > 1 else null
+	var humvee: Object = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.gun == 1 and not kart.stats.flies and not kart.stats.floats and kart.driver == null)[0] if KartStats.Gun.keys().size() > 1 else null
 	player.place_at(humvee.global_position + Vector3(2.4, 0.3, 0), 0.0)
 	await _seconds(0.3)
 	player.interact()
@@ -437,7 +546,7 @@ func _rides(player: Node, game: Node) -> void:
 	_clear(game, [me])
 	await _seconds(0.3)
 	var karts: Array = _battle._karts
-	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN and not kart.stats.flies)[1]
+	var jeep: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.gun == KartStats.Gun.MACHINE_GUN and not kart.stats.flies and not kart.stats.floats)[1]
 	mate.get_in(jeep)
 	await _seconds(0.2)
 	_check("a driver without passengers has the gun", Items.has_turret(mate))
@@ -457,9 +566,10 @@ func _rides(player: Node, game: Node) -> void:
 	mate.leave_world()
 	mate.place_at(jeep.global_position + Vector3(8, 0.5, 0), 0.0)
 	await _seconds(1.5)
-	player.interact()
+	player.swap_seat()
+	player.swap_seat()
 	await _seconds(0.2)
-	_check("with the driver gone, it takes the wheel", jeep.driver == player and player.spot == 0 and jeep.riders[0] == null)
+	_check("with the driver gone, it can take the wheel", jeep.driver == player and player.spot == 0 and jeep.riders[0] == null)
 	player.interact()
 	await _seconds(1.2)
 	_check("and then gets out", player.kart == null and jeep.everyone().is_empty())

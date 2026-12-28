@@ -176,6 +176,8 @@ var is_puppet := false:
 var is_held := false
 ## Where it hangs beside the ship, for landing boats.
 var davit := Vector3.INF
+## What people can stand in, for landing boats.
+var boat: LandingBoat
 ## Back on deck, for whoever changes their mind.
 var deck_spot := Vector3.INF
 ## House rules change these: how fast it is, how well it holds the road and how
@@ -464,7 +466,17 @@ func place_for(who: Dummy) -> int:
 
 ## Whoever has the gun on top: the first passenger, or else the driver.
 func gunner() -> Dummy:
-	return null if barrel == null else riders[0] if riders and riders[0] else driver
+	return null if barrel == null else riders[0] if riders and riders[0] or stats.gun_needs_gunner else driver
+
+
+## Whether anyone sits or stands in it.
+func is_in_use() -> bool:
+	return not everyone().is_empty() or boat != null and get_tree().get_nodes_in_group("dummies").any(func(who: Dummy) -> bool: return who.aboard == self)
+
+
+## Whoever sits there. See place_for.
+func who_is_at(place: int) -> Dummy:
+	return riders[place - 1] if place else driver
 
 
 ## Lets go of everything, for when the driver leaves.
@@ -536,9 +548,13 @@ func _apply_stats() -> void:
 		for shape in _body_shapes:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
-	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear"])
+	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear", "Ramp"])
 	add_child(_body)
 	_paint_team()
+	boat = _body as LandingBoat
+	if boat:
+		boat.kart = self
+		add_to_group("boats")
 	_steering = _body.get_node("Steering")
 	_steering_at_rest = _steering.basis
 	turret = _body.get_node_or_null("Turret")

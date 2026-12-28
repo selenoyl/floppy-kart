@@ -43,7 +43,7 @@ def bend(d): return (on(d+15,0)[1]-on(d-15,0)[1]+180)%360-180
 def where(a,b,z): return min((a+k*.25 for k in range(int((b-a)*4))),key=lambda d:abs(on(d,0)[0][2]-z))
 JF,JT=round(where(935,1000,ts.RIFT_Z-14),1),round(where(960,1030,ts.RIFT_Z+14),1)
 MA,MB=705.0,805.0
-LEFT_OPEN=[(18,118),(236,352),(420,560),(MA-4,MB+4),(1322,1350)]; RIGHT_OPEN=[(140,300),(372,520),(640,680),(MA-4,MB+4),(1130,1158),(1395,1425)]
+LEFT_OPEN=[(18,118),(236,352),(420,560),(MA+3,MB-3),(1322,1350)]; RIGHT_OPEN=[(140,300),(372,520),(640,680),(MA+3,MB-3),(1130,1158),(1395,1425)]
 print('length',LEN,'jump',JF,JT)
 sun_=(sin(SUN[1]*pi/180)*cos(SUN[0]*pi/180),-sin(SUN[0]*pi/180),cos(SUN[1]*pi/180)*cos(SUN[0]*pi/180))
 land=shader('moon/ground',sun=V(*sun_)); road_=dict(mine=v2(MA,MB),slabs_to=130.0,slabs_from=1430.0)

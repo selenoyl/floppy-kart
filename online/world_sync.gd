@@ -40,6 +40,8 @@ const CORRECTION_PER_STEP := 0.12
 const SPRING_CORRECTION_PER_STEP := 0.02
 ## Loose things sent in one update, to keep messages small.
 const PROPS_PER_UPDATE := 16
+## Updates in which my dummy stands in a boat only here, or only on the host's PC.
+const MOST_STEPS_APART := 8
 const NONE := 255
 const PAINTS: Array[Color] = [
 	Color(0.98, 0.78, 0.1), Color(0.3, 0.6, 0.95), Color(0.9, 0.3, 0.25), Color(0.4, 0.8, 0.35),
@@ -52,6 +54,7 @@ const DUMMY := preload("res://dummies/dummy.tscn")
 
 var level: Level
 var me: Dummy
+var _steps_apart := 0
 var my_input: PlayerInput
 
 ## One step of another PC's buttons.
@@ -383,9 +386,9 @@ func _pack_update() -> PackedByteArray:
 		out.put_32(id)
 		out.put_u8(player.slot)
 		out.put_u32(player.played_step)
-		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6 | int(dummy.is_in_pieces) << 7)
+		out.put_u8(dummy.state | int(dummy.has_footing()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_gripped) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
-		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else _karts.find(dummy.aboard) if dummy.aboard else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		out.put_u8(int(dummy.pull_progress * 100.0) | int(dummy.is_pied) << 7)
 		out.put_u8(dummy.item | int(dummy.is_jetting) << 5 | int(dummy.is_loading) << 6 | int(dummy.is_aiming()) << 7)
@@ -394,7 +397,7 @@ func _pack_update() -> PackedByteArray:
 		out.put_half(place.basis.get_euler().y)
 		out.put_8(roundi(dummy.look_wanted.x * 100.0))
 		out.put_8(roundi(dummy.look_wanted.y * 100.0))
-		_put_small(out, dummy.velocity)
+		_put_small(out, dummy.speed_to_share())
 	var chosen := _karts_to_send((MOST_BYTES - out.get_size() - 1) / BYTES_PER_KART)
 	out.put_u8(chosen.size())
 	for i in chosen:
@@ -450,14 +453,14 @@ func _put_crowd(out: StreamPeerBuffer) -> void:
 	out.put_u8(awake.size())
 	for dummy: Dummy in awake:
 		out.put_u8(level.crowd.people.find(dummy))
-		out.put_u8(dummy.state | int(dummy.is_on_floor()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6 | int(dummy.is_in_pieces) << 7)
+		out.put_u8(dummy.state | int(dummy.has_footing()) << 3 | int(dummy.held != null or dummy.is_holding) << 4 | int(dummy.is_carried) << 5 | int(dummy.is_angry) << 6 | int(dummy.is_in_pieces) << 7)
 		out.put_u8(dummy.fists.to_byte())
-		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else NONE)
+		out.put_u8(_karts.find(dummy.kart) | dummy.spot << 6 if dummy.kart else _karts.find(dummy.aboard) if dummy.aboard else NONE)
 		out.put_u8(_karts.find(dummy.hanging_on) if dummy.hanging_on else NONE)
 		var place := dummy.place_to_share()
 		_put_near_place(out, place.origin)
 		out.put_half(place.basis.get_euler().y)
-		_put_small(out, dummy.velocity)
+		_put_small(out, dummy.speed_to_share())
 
 
 ## Things that are moving, plus a couple that aren't, so everyone catches up.
@@ -713,9 +716,9 @@ func _remember_step() -> void:
 		_limp_since = _step
 	_was_limp = limp
 	if limp or me.state in [Dummy.State.ON_FOOT, Dummy.State.GETTING_UP]:
-		_history[_step] = [me.global_position, limp]
+		_history[_step] = [me.place_to_share().origin, limp, me.aboard]
 	_history.erase(_step - HISTORY_STEPS)
-	if me.state == Dummy.State.DRIVING:
+	if me.state == Dummy.State.DRIVING and me.spot == 0:
 		_kart_history[_step] = [me.kart.global_position, me.kart.quaternion, me.kart.linear_velocity]
 	else:
 		_kart_history.clear()
@@ -740,11 +743,23 @@ func _compare_me(host: DummyState) -> void:
 		return
 	var limp := host.state == Dummy.State.LIMP
 	var was_limp: bool = _history[host.played_step][1]
-	if limp == was_limp:
-		_correction = host.place - _history[host.played_step][0]
+	var boat := _kart(host.kart)
+	if limp == was_limp and not limp and boat != _history[host.played_step][2]:
+		# In or out of a boat, but not here. It usually only takes a moment.
+		_steps_apart += 1
+		if _steps_apart > MOST_STEPS_APART:
+			_steps_apart = 0
+			_history.clear()
+			_correction = Vector3.ZERO
+			me.obey(host.state, boat, 0, host.place, host.yaw, host.speed)
+			if boat == null:
+				me.global_position = host.place
+	elif limp == was_limp:
+		_steps_apart = 0
+		_correction = host.place - _history[host.played_step][0] if boat == me.aboard else Vector3.ZERO
 	elif limp and me.state != Dummy.State.LIMP or not limp and me.state == Dummy.State.LIMP and host.played_step >= _limp_since:
 		_correction = Vector3.ZERO
-		me.obey(host.state, null, 0, host.place, host.yaw, host.speed)
+		me.obey(host.state, boat, 0, host.place, host.yaw, host.speed)
 	if host.is_in_pieces and limp:
 		me.come_apart()
 
@@ -853,7 +868,7 @@ func _show_dummy(dummy: Dummy, from: DummyState, to: DummyState, share: float, g
 		dummy.come_apart()
 	dummy.hang_on_to(_kart(from.hanging_on))
 	# Getting up moves a body's middle to its feet; that isn't real movement.
-	if from.state != to.state or _was_moved(from.place, from.speed, to.place, gap):
+	if from.state != to.state or from.kart != to.kart or _was_moved(from.place, from.speed, to.place, gap):
 		share = 0.0
 	dummy.follow(from.place.lerp(to.place, share), lerp_angle(from.yaw, to.yaw, share), from.speed.lerp(to.speed, share), from.on_floor)
 

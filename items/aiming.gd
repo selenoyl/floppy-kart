@@ -72,6 +72,9 @@ static func bodies(dummy: Dummy) -> Array[RID]:
 	var found: Array[RID] = [dummy.get_rid()]
 	for part: RigidBody3D in dummy.get_node("Parts").get_children():
 		found.append(part.get_rid())
+	if dummy.aboard:
+		found.append(dummy.aboard.get_rid())
+		found.append(dummy.aboard.shell.get_rid())
 	if dummy.kart:
 		found.append(dummy.kart.get_rid())
 		found.append(dummy.kart.shell.get_rid())

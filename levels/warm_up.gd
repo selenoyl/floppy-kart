@@ -384,7 +384,7 @@ func _gather() -> void:
 			var copy := MeshInstance3D.new()
 			copy.mesh = mesh.mesh
 			copy.material_override = mesh.material_override
-			for i in mesh.get_surface_override_material_count():
+			for i in copy.get_surface_override_material_count():
 				copy.set_surface_override_material(i, mesh.get_surface_override_material(i))
 			_things.add_child(copy)
 	_gather_place()

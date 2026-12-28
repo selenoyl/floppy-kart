@@ -14,6 +14,9 @@ const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8,
 const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
 const PUFF_SECONDS := 0.45
+## How long bullets look, and after how many meters they are where they seem to be.
+const STREAKS := {Weapon.Shot.BULLET: 1.1, Weapon.Shot.SLUG: 5.0, Weapon.Shot.FLAK: 2.4}
+const JOINS_AFTER := 14.0
 
 static var _meshes := {}
 
@@ -22,12 +25,25 @@ static var _meshes := {}
 static func new_shot(kind: Weapon.Shot) -> Node3D:
 	if kind in Weapon.TOSSED:
 		return Item.MODELS[Item.Kind.GRENADE if kind == Weapon.Shot.GRENADE else Item.Kind.DYNAMITE].instantiate()
-	var node := MeshInstance3D.new()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.mesh = _mesh(kind)
+	# What is seen of it is a part of its own, see lead.
+	var node := Node3D.new()
+	var look := MeshInstance3D.new()
+	look.name = "Look"
+	look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	look.mesh = _mesh(kind)
 	if kind == Weapon.Shot.ROCKET:
-		node.add_child(_trail())
+		look.add_child(_trail())
+	node.add_child(look)
 	return node
+
+
+## Shows a shot coming from the tip of the gun, although it starts closer to the
+## body. A streak grows out of the tip and never reaches back behind it.
+static func lead(node: Node3D, kind: Weapon.Shot, aside: Vector3, flown: float) -> void:
+	var look: Node3D = node.get_node("Look")
+	look.position = node.global_basis.inverse() * (aside * (1.0 - smoothstep(0.0, JOINS_AFTER, flown)))
+	if kind in STREAKS:
+		look.scale.z = clampf(flown / STREAKS[kind], 0.02, 1.0)
 
 
 ## Long things fly with the pointy end first.
@@ -154,10 +170,8 @@ static func _make(what: Variant) -> Mesh:
 	# Bullets are too quick to see, so they are streaks.
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.3, 0.15) if what == Weapon.Shot.FLAK else Color(1.0, 0.95, 0.7)
-	if what == Weapon.Shot.FLAK:
-		# All of it ahead of the barrel.
-		return _lying(_rod(0.07, 0.07, 2.4, 6, paint), 1.2)
-	return _lying(_rod(0.028, 0.028, 1.1 if what == Weapon.Shot.BULLET else 5.0, 5, paint))
+	var thick := 0.07 if what == Weapon.Shot.FLAK else 0.028
+	return _lying(_rod(thick, thick, STREAKS[what], 5, paint), STREAKS[what] / -2.0)
 
 
 ## Spikes of fire around the muzzle and one long one ahead, orange with a hot

@@ -139,11 +139,6 @@ text = "Auto"
 [node name="Picture" type="HBoxContainer" parent="."]
 layout_mode = 2
 
-[node name="MotionBlur" type="CheckButton" parent="Picture"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Motion blur"
-
 [node name="Fps" type="CheckButton" parent="Picture"]
 layout_mode = 2
 size_flags_horizontal = 3

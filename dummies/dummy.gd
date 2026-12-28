@@ -58,6 +58,9 @@ const HIP_HEIGHT := 0.6
 const STUNT_HEIGHT := 0.95
 const STOOL_LIFT := 0.24
 const SEATED_HIP_HEIGHT := 0.09
+## What it gets up on without a jump, and how far onto it one step goes.
+const STEP := 0.45
+const STEP_LENGTH := 0.15
 const WORLD := 1
 const KARTS := 2
 const PEOPLE := 4
@@ -251,6 +254,14 @@ var hanging_on: Kart
 var pull_progress := 0.0
 var state := State.ON_FOOT
 var kart: Kart
+## The landing boat it stands in, and moves along with. Online, places are sent
+## as seen from there.
+var aboard: Kart
+var _deck := Vector3.ZERO
+var _is_on_deck := false
+## How fast the boat went there, and which way it pointed.
+var _boat_speed := Vector3.ZERO
+var _boat_yaw := 0.0
 ## Which place in it: 0 is behind the wheel, and from 1 are for passengers.
 var spot := 0
 ## Online: the host decides when this dummy is knocked down and gets back up.
@@ -400,7 +411,10 @@ func _physics_process(delta: float) -> void:
 			if is_puppet:
 				_pose_on_foot(_puppet_on_floor, delta)
 			elif is_jetting:
+				aboard = null
 				_jet_about(delta)
+			elif aboard or _steps_aboard():
+				_walk_aboard(delta)
 			else:
 				_walk(delta)
 			if not obeys_host:
@@ -421,8 +435,14 @@ func _physics_process(delta: float) -> void:
 			_check_for_karts()
 
 
+## Whether there is something under its feet.
+func has_footing() -> bool:
+	return _is_on_deck if aboard else is_on_floor()
+
+
 ## Moves the dummy, on its feet, to a point.
 func place_at(point: Vector3, yaw: float) -> void:
+	aboard = null
 	fists.stop()
 	_leave_kart()
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
@@ -434,10 +454,18 @@ func place_at(point: Vector3, yaw: float) -> void:
 
 ## Online: changes to the state the host says this dummy is in.
 func obey(new_state: State, new_kart: Kart, new_spot: int, point: Vector3, yaw: float, speed: Vector3) -> void:
+	var boat: Kart = null
+	if new_kart and new_state not in [State.GETTING_IN, State.DRIVING]:
+		boat = new_kart
+		var place := deck_of(boat) * Transform3D(Basis(Vector3.UP, yaw), point)
+		point = place.origin
+		yaw = place.basis.get_euler().y
 	if new_state in [State.GETTING_IN, State.DRIVING]:
 		if kart == new_kart and spot == new_spot:
 			return
-		if state == State.LIMP:
+		if state == State.DRIVING and new_state == State.DRIVING and kart == new_kart:
+			_move_to(new_spot)
+		elif state == State.LIMP:
 			_swing_in(new_kart)
 		elif new_state == State.DRIVING:
 			get_in(new_kart, new_spot)
@@ -448,11 +476,17 @@ func obey(new_state: State, new_kart: Kart, new_spot: int, point: Vector3, yaw: 
 		go_limp(speed)
 	elif kart:
 		if new_state == State.GETTING_OUT:
-			_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), point))
+			_start_climbing_out(Transform3D(Basis(Vector3.UP, yaw), point), boat)
 		else:
 			place_at(point, yaw)
 	elif state == State.LIMP:
 		get_up_at(point, yaw)
+	elif new_state == State.GETTING_OUT and state == State.ON_FOOT and aboard and boat == null:
+		_hop_to(Transform3D(Basis(Vector3.UP, yaw), point))
+	if new_state == State.ON_FOOT and state == State.ON_FOOT and boat != aboard:
+		aboard = null
+		if boat:
+			_step_aboard(boat, deck_of(boat).affine_inverse() * point)
 
 
 ## Online: moves someone else's dummy along with where the host has it.
@@ -464,6 +498,12 @@ func follow(point: Vector3, yaw: float, speed: Vector3, on_floor: bool) -> void:
 		var gap := point - torso.global_position
 		shift(gap if gap.length() > 3.0 else gap * 0.2)
 		torso.linear_velocity = torso.linear_velocity.lerp(speed, 0.3)
+	elif aboard and state == State.ON_FOOT:
+		_deck = point
+		_is_on_deck = on_floor
+		var there := deck_of(aboard)
+		velocity = speed + _speed_of_deck(there)
+		global_transform = Transform3D(Basis(Vector3.UP, yaw + there.basis.get_euler().y), there * point)
 	elif state in [State.ON_FOOT, State.GETTING_UP]:
 		velocity = speed
 		global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
@@ -480,7 +520,16 @@ func hang_on_to(which: Kart) -> void:
 
 ## Online: where to tell other PCs this dummy is, or is climbing out to.
 func place_to_share() -> Transform3D:
-	return _climb_end if state == State.GETTING_OUT else global_transform
+	if state == State.GETTING_OUT:
+		return _climb_end
+	if aboard:
+		return Transform3D(Basis(Vector3.UP, global_rotation.y - deck_of(aboard).basis.get_euler().y), _deck)
+	return global_transform
+
+
+## Online: the speed that goes with it.
+func speed_to_share() -> Vector3:
+	return velocity - _boat_speed if aboard else velocity
 
 
 ## Lets go of everything before being removed from the game.
@@ -495,6 +544,9 @@ func leave_world() -> void:
 
 ## Moves the dummy without disturbing what it is doing.
 func shift(offset: Vector3) -> void:
+	if aboard:
+		_deck += offset
+		return
 	global_position += offset
 	if state == State.LIMP:
 		for part: RigidBody3D in _parts.values():
@@ -502,8 +554,8 @@ func shift(offset: Vector3) -> void:
 
 
 func jump() -> void:
-	if state == State.ON_FOOT and is_on_floor():
-		velocity.y = JUMP_SPEED
+	if state == State.ON_FOOT and has_footing():
+		velocity.y = JUMP_SPEED + (_boat_speed.y if aboard else 0.0)
 
 
 ## Flops on purpose, keeping whatever speed the dummy has.
@@ -557,11 +609,14 @@ func let_go() -> void:
 ## Gets into a nearby kart, heaves a tipped one upright, or gets out.
 func interact() -> void:
 	if state == State.DRIVING:
-		if spot and kart.driver == null and not is_puppet:
-			# Somebody has to steer.
-			get_in(kart)
+		if kart.boat and not kart.is_tipped():
+			_stand_in_boat()
 		else:
 			climb_out()
+	elif aboard and state == State.ON_FOOT:
+		var place := _nearest_place()
+		if place >= 0:
+			_start_climbing_in(aboard, place)
 	elif hanging_on and hanging_on.driver == null:
 		_swing_in(hanging_on)
 	elif state == State.ON_FOOT:
@@ -572,6 +627,32 @@ func interact() -> void:
 			near.flip_upright()
 		else:
 			_start_climbing_in(near, near.place_for(self))
+
+
+## The next place in the same kart that is free, or that a robot will give up.
+func swap_seat() -> void:
+	if state != State.DRIVING or is_puppet:
+		return
+	var places := kart.riders.size() + 1
+	for i in range(1, places):
+		var to := (spot + i) % places
+		var them := kart.who_is_at(to)
+		if them and (not them.has_node("Brain") or them.state != State.DRIVING):
+			continue
+		var from := spot
+		_move_to(to)
+		if them:
+			them._move_to(from)
+		return
+
+
+func _move_to(new_spot: int) -> void:
+	if spot == 0 and kart.driver == self:
+		kart.release_controls()
+		kart.driver = null
+	elif spot and kart.riders[spot - 1] == self:
+		kart.riders[spot - 1] = null
+	_take_place(kart, new_spot)
 
 
 ## The closest kart within reach with a place for it, or null.
@@ -634,6 +715,7 @@ func go_limp(launch: Vector3) -> void:
 		return
 	_start_clearing(kart)
 	_leave_kart()
+	aboard = null
 	let_go()
 	_limp_seconds = MIN_LIMP_SECONDS
 	state = State.LIMP
@@ -674,12 +756,142 @@ func _walk(delta: float) -> void:
 	if is_afloat():
 		fall_speed = move_toward(velocity.y, clampf((AFLOAT - global_position.y) * 5.0, -2.0, 3.0), 45.0 * delta)
 	velocity = Vector3(flat.x, fall_speed, flat.z)
+	var was_down := is_on_floor()
 	move_and_slide()
+	if was_down and is_on_wall() and wanted.length() > 0.1:
+		_step_up(wanted.normalized())
 	_slip_off_people()
 	if is_on_floor() and fall_speed < -HARD_LANDING_SPEED:
 		go_limp(Vector3(flat.x, 2.0, flat.z))
 		return
 	_kick_loose_things()
+	_face(delta)
+	_pose_on_foot(is_on_floor(), delta)
+
+
+## Over a doorstep or a kerb without a jump.
+func _step_up(way: Vector3) -> void:
+	var there := global_transform
+	if test_move(there, Vector3.UP * STEP):
+		return
+	there.origin += Vector3.UP * STEP
+	if test_move(there, way * STEP_LENGTH):
+		return
+	there.origin += way * STEP_LENGTH
+	var landing := KinematicCollision3D.new()
+	if test_move(there, Vector3.DOWN * STEP, landing) and landing.get_normal().y > 0.7 and landing.get_collider() is StaticBody3D and landing.get_travel().length() < STEP - 0.05:
+		global_position = there.origin + landing.get_travel()
+
+
+#region Standing in a boat
+
+## Where to count from in a boat, which rocks a little.
+static func deck_of(which: Kart) -> Transform3D:
+	return which.global_transform * Transform3D(which.boat.basis, Vector3.ZERO)
+
+
+## Whoever lands in a boat, or walks in over its door, moves along with it.
+func _steps_aboard() -> bool:
+	for which: Kart in get_tree().get_nodes_in_group("boats"):
+		if which.global_position.distance_squared_to(global_position) > 25.0 or which.is_tipped() or has_node("Brain"):
+			continue
+		var at := deck_of(which).affine_inverse() * global_position
+		if which.boat.holds(at) and velocity.y - which.linear_velocity.y < 0.5:
+			_step_aboard(which, at)
+			return true
+	return false
+
+
+func _step_aboard(which: Kart, at: Vector3) -> void:
+	aboard = which
+	_deck = at
+	_is_on_deck = false
+	var there := deck_of(which)
+	_boat_yaw = there.basis.get_euler().y
+	_boat_speed = _speed_of_deck(there)
+
+
+func _speed_of_deck(there: Transform3D) -> Vector3:
+	return aboard.linear_velocity + aboard.angular_velocity.cross(there * _deck - aboard.global_position)
+
+
+## In the boat's own space, as if it lay still.
+func _walk_aboard(delta: float) -> void:
+	var boat := aboard.boat
+	if boat == null or aboard.is_tipped():
+		aboard = null
+		return
+	var there := deck_of(aboard)
+	var way := velocity - _boat_speed
+	var flat := Vector3(way.x, 0.0, way.z)
+	flat = flat.move_toward(move_input.limit_length() * RUN_SPEED * pace * _slowdown(), (GROUND_ACCELERATION if _is_on_deck and _stagger == 0.0 else AIR_ACCELERATION) * delta)
+	var fall := way.y + get_gravity().y * delta
+	var wanted := _deck + there.basis.inverse() * (flat * delta)
+	wanted.y = _deck.y + fall * delta
+	_boat_speed = _speed_of_deck(there)
+	var kept := boat.keep_in(wanted)
+	var is_over := wanted.y > LandingBoat.RIM and kept.is_finite() and Vector2(kept.x - wanted.x, kept.z - wanted.z).length() > 0.001
+	if not kept.is_finite() or is_over:
+		velocity = flat + _boat_speed + Vector3.UP * fall
+		var from := aboard
+		global_position = there * wanted
+		aboard = null
+		if from.is_hanging():
+			_hop_to(Transform3D(Basis(Vector3.UP, global_rotation.y), from.deck_spot))
+		return
+	if not kept.is_equal_approx(wanted):
+		var moved := there.basis * (kept - _deck) / delta
+		flat = Vector3(moved.x, 0.0, moved.z).limit_length(flat.length())
+	var ground := boat.floor_at(kept)
+	_is_on_deck = kept.y <= ground + 0.02 and fall <= 0.0
+	if _is_on_deck:
+		kept.y = ground
+		fall = 0.0
+	_deck = kept
+	var yaw := there.basis.get_euler().y
+	velocity = flat + _boat_speed + Vector3.UP * fall
+	global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y + angle_difference(_boat_yaw, yaw)), there * kept)
+	_boat_yaw = yaw
+	_face(delta)
+	_pose_on_foot(_is_on_deck, delta)
+
+
+## The place that is best to get into from where it stands. The wheel goes first.
+func _nearest_place() -> int:
+	var best := -1
+	var closest := INF
+	if aboard.place_for(self) < 0:
+		return best
+	for i in aboard.riders.size() + 1:
+		if aboard.who_is_at(i):
+			continue
+		var at := aboard.stats.riders[i - 1] if i else aboard.stats.seat
+		var away := Vector2(at.x - _deck.x, at.z - _deck.z).length() - (1.2 if i == 0 else 0.0)
+		if away < closest:
+			closest = away
+			best = i
+	return best
+
+
+## Up from a place in the boat, but not out of it.
+func _stand_in_boat() -> void:
+	var boat := kart
+	_start_climbing_out(deck_of(boat) * Transform3D(Basis(Vector3.UP, _facing if spot else 0.0), boat.boat.stand_from(spot)), boat)
+
+
+## Across to the deck of the ship.
+func _hop_to(place: Transform3D) -> void:
+	aboard = null
+	_seated_angles = _standing_angles()
+	_climb_start = global_transform
+	_climb_end = place
+	state = State.GETTING_OUT
+	_state_time = 0.0
+	_capsule.disabled = true
+
+#endregion
+
+func _face(delta: float) -> void:
 	if is_aiming():
 		_turn_to_aim(delta)
 	elif move_input.length() > 0.1:
@@ -687,12 +899,11 @@ func _walk(delta: float) -> void:
 		global_rotation = Vector3(0.0, lerp_angle(global_rotation.y, facing, 1.0 - exp(-TURN_RESPONSE * delta)), 0.0)
 	elif follows_aim:
 		_turn_to_aim(delta)
-	_pose_on_foot(is_on_floor(), delta)
 
 
 ## Opens by itself, and only over a real drop.
 func _check_chute() -> void:
-	if not has_chute or state != State.ON_FOOT or (_puppet_on_floor if is_puppet else is_on_floor()) or is_afloat():
+	if not has_chute or state != State.ON_FOOT or (_puppet_on_floor if is_puppet else has_footing()) or is_afloat():
 		is_under_chute = false
 	elif not is_under_chute and velocity.y < -CHUTE_OPENS_AT and global_position.y > CHUTE_ROOM:
 		var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * CHUTE_ROOM, WORLD)
@@ -701,7 +912,7 @@ func _check_chute() -> void:
 
 ## Swimming, or bobbing about.
 func is_afloat() -> bool:
-	return swims and state == State.ON_FOOT and global_position.y < AFLOAT + 0.12
+	return swims and aboard == null and state == State.ON_FOOT and global_position.y < AFLOAT + 0.12
 
 
 ## Flies where the camera looks, more or less. Any wall ends it.
@@ -1304,7 +1515,7 @@ func _check_for_karts() -> void:
 	var middle := torso.global_position
 	for hit in _touching(0.5, KARTS):
 		var other := hit.collider as Kart
-		if other == null or other == _clearing_kart or other == hanging_on:
+		if other == null or other == _clearing_kart or other == hanging_on or other == aboard:
 			continue
 		var closing := other.linear_velocity - velocity
 		var towards_me := (middle - other.global_position).slide(Vector3.UP).normalized()
@@ -1360,7 +1571,7 @@ func _ride(delta: float) -> void:
 		if not is_puppet:
 			var way := kart.global_basis.inverse() * aim
 			look_wanted = Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), -1.2, 1.2), atan2(-way.x, -way.z) * Kart.TURRET_LOOK) if aim.length() > 0.1 else Vector2.ZERO
-	elif kart.barrel and not is_puppet:
+	elif kart.gunner() == self and not is_puppet:
 		look_wanted = kart.look_for(Aiming.target(self) if follows_aim else kart.barrel.global_position + aim * 50.0) if aim.length() > 0.1 else Vector2(-0.05, 0.0)
 	_wobble(velocity, delta)
 	_rest_against_seat()
@@ -1388,7 +1599,12 @@ func _rest_against_seat() -> void:
 func _seat() -> Transform3D:
 	if spot:
 		_facing = lerp_angle(_facing, look_wanted.y / Kart.TURRET_LOOK, 0.2)
-		return kart.global_transform.translated_local(kart.stats.riders[spot - 1]) * Transform3D(Basis(Vector3.UP, _facing), Vector3.ZERO)
+		var around := Transform3D(Basis(Vector3.UP, _facing), Vector3.ZERO)
+		if kart.stats.gunner_walks and kart.gunner() == self:
+			# Behind the gun, but not on top of the driver.
+			var back := around.basis.z * kart.stats.gunner_walks
+			around.origin = Vector3(back.x, 0.0, maxf(back.z, back.z * 0.65))
+		return (deck_of(kart) if kart.boat else kart.global_transform).translated_local(kart.stats.riders[spot - 1]) * around
 	if kart.stats.is_fixed:
 		return kart.turret.global_transform.translated_local(kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
 	var seat := kart.global_transform.translated_local(
@@ -1444,6 +1660,7 @@ func _stunt_height() -> float:
 
 
 func _take_place(new_kart: Kart, new_spot: int) -> void:
+	aboard = null
 	kart = new_kart
 	spot = new_spot
 	if spot:
@@ -1484,9 +1701,13 @@ func _climb_in() -> void:
 
 func _climb_out() -> void:
 	var share := minf(_state_time / CLIMB_SECONDS, 1.0)
-	_climb(_climb_start, _climb_end, share, _seated_angles, _standing_angles())
+	var base := deck_of(aboard) if aboard else Transform3D.IDENTITY
+	_climb(base * _climb_start, base * _climb_end, share, _seated_angles, _standing_angles())
 	if share >= 1.0:
 		velocity = Vector3.ZERO
+		if aboard:
+			_step_aboard(aboard, _climb_end.origin)
+			velocity = _boat_speed
 		_stand_up()
 		_lean_speed = Vector2(-4.0, 0.0)
 
@@ -1525,12 +1746,15 @@ func climb_out() -> void:
 	place_at(old_kart.global_position + Vector3.UP * 1.2 * old_kart.size, yaw)
 
 
-func _start_climbing_out(to: Transform3D) -> void:
+## Into a boat, it moves along while it does.
+func _start_climbing_out(to: Transform3D, boat: Kart = null) -> void:
 	_seated_angles = _driving_angles()
-	_climb_start = global_transform
-	_climb_end = to
+	var base := deck_of(boat).affine_inverse() if boat else Transform3D.IDENTITY
+	_climb_start = base * global_transform
+	_climb_end = base * to
 	kart.apply_central_impulse(Vector3.DOWN * kart.mass * 1.2)
 	_leave_kart()
+	aboard = boat
 	state = State.GETTING_OUT
 	_state_time = 0.0
 

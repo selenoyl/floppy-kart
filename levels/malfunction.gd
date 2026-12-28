@@ -128,7 +128,7 @@ func _thump() -> void:
 		if not kart.is_puppet and kart.is_on_ground():
 			kart.shift(Vector3.ZERO, Quaternion.IDENTITY, Vector3.UP * THUMP * randf_range(0.8, 1.1))
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy.state == Dummy.State.ON_FOOT and not dummy.is_puppet and dummy.is_on_floor():
+		if dummy.state == Dummy.State.ON_FOOT and not dummy.is_puppet and dummy.has_footing():
 			dummy.velocity.y = THUMP
 	if _level.items.is_host:
 		for prop: RigidBody3D in get_tree().get_nodes_in_group("props"):

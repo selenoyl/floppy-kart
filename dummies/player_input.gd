@@ -11,9 +11,10 @@ const RESET := 16
 const NEXT_KART := 32
 const DROP := 64
 const SWAP := 128
+const SWAP_SEAT := 256
 const ACTIONS := {
 	"jump": JUMP, "go_limp": FLOP, "interact": INTERACT, "use_item": USE,
-	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP, "swap_item": SWAP,
+	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP, "swap_item": SWAP, "swap_seat": SWAP_SEAT,
 }
 ## Buttons that do something while held.
 const HOLD_LIMP := 1

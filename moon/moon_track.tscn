@@ -761,8 +761,8 @@ led_material = SubResource("s8")
 jump_from = 955.0
 jump_to = 983.0
 ramp_height = 1.9
-left_openings = Array[Vector2]([Vector2(18, 118), Vector2(236, 352), Vector2(420, 560), Vector2(701, 809), Vector2(1322, 1350)])
-right_openings = Array[Vector2]([Vector2(140, 300), Vector2(372, 520), Vector2(640, 680), Vector2(701, 809), Vector2(1130, 1158), Vector2(1395, 1425)])
+left_openings = Array[Vector2]([Vector2(18, 118), Vector2(236, 352), Vector2(420, 560), Vector2(708, 802), Vector2(1322, 1350)])
+right_openings = Array[Vector2]([Vector2(140, 300), Vector2(372, 520), Vector2(640, 680), Vector2(708, 802), Vector2(1130, 1158), Vector2(1395, 1425)])
 
 [node name="Ground" type="Node3D" parent="."]
 script = ExtResource("e18")

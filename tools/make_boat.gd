@@ -11,6 +11,9 @@ const TALL := 1.15
 ## through it. The surface that holds it up in the sea is lower in return, see
 ## IslandGround.
 const UP := 0.5
+## The top of what the gunner stands on, and the foot of the gun.
+const PERCH := 0.43
+const GUN := Vector3(0, 1.27, 1.85)
 
 var _boat: Node3D
 var _paints := {}
@@ -70,17 +73,35 @@ func _initialize() -> void:
 	lid.position.y = LOW + TALL - 0.02
 	lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add(lid)
-	# The door in front leans forward a little.
-	var lean := Basis(Vector3.RIGHT, 0.2)
-	_box("Door", Vector3(WIDE - 0.02, TALL + 0.16, WALL), Vector3(0, LOW + TALL / 2.0 + 0.06, -LONG / 2.0 - 0.06), hull.lightened(0.08), true, lean.inverse())
+	# The door in front leans forward a little, and comes down on a beach.
+	var lean := Basis(Vector3.RIGHT, 0.2).inverse()
+	var door := Vector3(WIDE - 0.02, TALL + 0.16, WALL)
+	var middle := Vector3(0, LOW + TALL / 2.0 + 0.06, -LONG / 2.0 - 0.06)
+	var ramp := Node3D.new()
+	ramp.name = "Ramp"
+	ramp.transform = Transform3D(lean, middle - lean.y * door.y / 2.0)
+	_add(ramp)
+	_box("Door", door, Vector3(0, door.y / 2.0, 0), hull.lightened(0.08), false, Basis.IDENTITY, ramp)
 	for i in 3:
-		_box("Rib%d" % i, Vector3(0.12, TALL, 0.07), Vector3((i - 1) * 0.72, LOW + TALL / 2.0 + 0.06, -LONG / 2.0 - 0.155), trim, false, lean.inverse())
+		_box("Rib%d" % i, Vector3(0.12, TALL, 0.07), Vector3((i - 1) * 0.72, door.y / 2.0, -0.095), trim, false, Basis.IDENTITY, ramp)
+	_solid("SolidDoor", door, Transform3D(lean, middle))
 	# The engine under the seat, and what steers it.
 	_box("Engine", Vector3(1.2, 0.62, 1.0), Vector3(0, LOW + 0.2 + 0.31, 1.2), steel, true)
 	_box("Seat", Vector3(0.84, 0.12, 0.7), Vector3(0, LOW + 0.88, 1.15), wood)
-	_box("SeatBack", Vector3(0.84, 0.5, 0.1), Vector3(0, LOW + 1.12, 1.5), wood)
+	_box("SeatBack", Vector3(0.84, 0.5, 0.1), Vector3(0, LOW + 1.12, 1.34), wood)
 	_box("Stand", Vector3(0.24, 0.96, 0.2), Vector3(0, LOW + 0.66, 0.2), trim)
-	_tube("Pipe", 0.07, 0.9, Transform3D(Basis.IDENTITY, Vector3(0.75, LOW + 0.95, 2.1)), steel)
+	# Whoever has the gun stands on this, so that it clears the driver's head.
+	_box("Perch", Vector3(1.9, PERCH - LOW - 0.26, 1.08), Vector3(0, (PERCH + LOW + 0.14) / 2.0, 1.92), hull.darkened(0.12))
+	_box("PerchTop", Vector3(1.96, 0.06, 1.12), Vector3(0, PERCH - 0.03, 1.91), trim)
+	_solid("SolidPerch", Vector3(1.9, PERCH - LOW - 0.2, 1.08), Transform3D(Basis.IDENTITY, Vector3(0, (PERCH + LOW + 0.2) / 2.0, 1.92)))
+	_tube("Pipe", 0.07, 0.7, Transform3D(Basis.IDENTITY, Vector3(0.82, PERCH + 0.2, 2.3)), steel)
+	_tube("Post", 0.08, GUN.y - PERCH + 0.04, Transform3D(Basis.IDENTITY, Vector3(0, (GUN.y + PERCH) / 2.0, GUN.z)), steel)
+	# The same gun as on a jeep.
+	var jeep: Node3D = load("res://karts/bodies/humvee.tscn").instantiate()
+	var turret: Node3D = jeep.get_node("Turret").duplicate()
+	jeep.free()
+	turret.position = GUN
+	_add(turret)
 	var steering := Node3D.new()
 	steering.name = "Steering"
 	steering.transform = Transform3D(Basis(Vector3.RIGHT, -0.7), Vector3(0, 0.36, 0.36))
@@ -123,17 +144,21 @@ func _mesh(name: String, mesh: Mesh, place: Transform3D, color: Color, parent: N
 	_add(shown, parent)
 
 
-func _box(name: String, size: Vector3, at: Vector3, color: Color, is_solid := false, turn := Basis.IDENTITY) -> void:
+func _box(name: String, size: Vector3, at: Vector3, color: Color, is_solid := false, turn := Basis.IDENTITY, parent: Node = null) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	_mesh(name, mesh, Transform3D(turn, at), color)
+	_mesh(name, mesh, Transform3D(turn, at), color, parent)
 	if is_solid:
-		var holder := CollisionShape3D.new()
-		holder.name = "Solid" + name
-		holder.shape = BoxShape3D.new()
-		holder.shape.size = size
-		holder.transform = Transform3D(turn, at)
-		_add(holder)
+		_solid("Solid" + name, size, Transform3D(turn, at))
+
+
+func _solid(name: String, size: Vector3, place: Transform3D) -> void:
+	var holder := CollisionShape3D.new()
+	holder.name = name
+	holder.shape = BoxShape3D.new()
+	holder.shape.size = size
+	holder.transform = place
+	_add(holder)
 
 
 func _tube(name: String, radius: float, length: float, place: Transform3D, color: Color) -> void:

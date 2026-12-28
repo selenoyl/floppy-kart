@@ -29,8 +29,6 @@ static var rumbles := true
 static var fullscreen := false
 static var graphics := Graphics.Choice.AUTO
 static var shows_fps := false
-## The slightest bit, while the view turns.
-static var motion_blur := true
 ## Windows only: draws with Direct3D instead of OpenGL, from the next start on.
 ## Some graphics cards freeze or crash with one but not the other.
 static var direct3d := false
@@ -65,7 +63,6 @@ static func load_saved() -> void:
 	Graphics.auto_step = clampi(int(file.get_value("screen", "auto_step", -1)), -1, Graphics.HIGH)
 	Graphics.auto_floor = clampi(int(file.get_value("screen", "auto_floor", Graphics.LOWEST)), Graphics.LOWEST, Graphics.HIGH)
 	shows_fps = bool(file.get_value("screen", "fps", false))
-	motion_blur = bool(file.get_value("screen", "motion_blur", true))
 	direct3d = bool(file.get_value("screen", "direct3d", false))
 	robots = clampi(int(file.get_value("race", "robots", USUAL_ROBOTS)), 0, MOST_ROBOTS)
 	last_scene = int(file.get_value("menu", "scene", -1))
@@ -91,7 +88,6 @@ static func save() -> void:
 	file.set_value("screen", "auto_step", Graphics.auto_step)
 	file.set_value("screen", "auto_floor", Graphics.auto_floor)
 	file.set_value("screen", "fps", shows_fps)
-	file.set_value("screen", "motion_blur", motion_blur)
 	file.set_value("screen", "direct3d", direct3d)
 	file.set_value("menu", "scene", last_scene)
 	file.set_value("race", "robots", robots)

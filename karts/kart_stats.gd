@@ -66,6 +66,10 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 @export var turret_speed := 6.0
 ## How far up the gun goes, in radians.
 @export var barrel_up := 0.75
+## Whoever drives can't reach the gun.
+@export var gun_needs_gunner := false
+## How far behind the gun its gunner walks around it. 0 stays in one place.
+@export var gunner_walks := 0.0
 ## Bolted to the ground. Only its gun turns, and whoever sits there with it.
 @export var is_fixed := false
 ## The share of a bang or a shove that it shrugs off.
