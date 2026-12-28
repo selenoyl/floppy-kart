@@ -109,6 +109,12 @@ func _test_finish() -> void:
 			shots[_camera._shot] = true
 			var to_target: Vector3 = _camera.target.torso.global_position - _camera.global_position
 			most_lost = maxf(most_lost, rad_to_deg((-_camera.global_basis.z).angle_to(to_target)))
+	# Not in the middle of a jump.
+	for i in 90:
+		if _road.has_on_it(_kart.global_position):
+			break
+		await physics_frame
+	print("  at ", _kart.global_position, " ", _kart.linear_velocity.length(), " m/s, wheels on the road ", _kart.wheels_on_ground)
 	_check("the player's kart drives itself on", _road.has_on_it(_kart.global_position) and _road.distance_along(_kart.global_position) > 60.0, "%d m past the line" % _road.distance_along(_kart.global_position))
 	var target: Node = _camera.target
 	_check("then it follows someone still racing", target != _player and _race.racer_for(target).finished_at < 0.0)

@@ -253,11 +253,16 @@ A team that is out of tickets, with nobody left standing, has lost.
   passengers, and the first of them has the gun.
 - The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
   from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute.
+- Everything there with wheels, a rudder or a barrel can be shot to bits (`Kart.can_blow_up`): it smokes, burns for a
+  few seconds and blows up, and there is another one 20 seconds later. Crews can get out in time.
+- Ladders are lists of a foot, a way and a height (`Dummy.ladders`), and whoever walks into one climbs it.
 - `island/deploy_screen.gd` is where people choose. Make its picture again with `tools/make_island_map.gd` after
   changing the island.
+- After changing a kart's body or a set of wheels, run `tools/fit_wheels.gd`, which finds out how far out every set has
+  to sit to stay clear of every body. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides, planes or watch for a part
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides, planes, ladders, wrecks or watch for a part
     godot --headless --path . -s tests/online_island_test.gd
 
 ## No freezes

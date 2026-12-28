@@ -428,7 +428,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0.5)
 mesh = SubResource("s28")
 
 [node name="Loop" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.74, 1)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.73, 0.89)
 mesh = SubResource("s29")
 
 [node name="Stud0" type="MeshInstance3D" parent="."]
