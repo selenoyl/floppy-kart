@@ -3,6 +3,8 @@ shader_type spatial;
 
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 
+uniform vec2 runway;
+
 varying vec3 at;
 varying vec3 up;
 
@@ -23,6 +25,11 @@ void fragment() {
 	vec3 dirt = mix(vec3(0.7, 0.56, 0.4), vec3(0.8, 0.67, 0.5), small) * (0.92 + 0.16 * fine);
 	float worn = max(smoothstep(0.35, 0.65, COLOR.r + (small - 0.5) * 0.6), smoothstep(0.35, 0.7, COLOR.g + (small - 0.5) * 0.7) * 0.85);
 	color = mix(color, dirt, worn * smoothstep(0.9, 1.4, at.y));
+	// Rolled flat, with a white line down the middle.
+	vec3 strip = mix(vec3(0.62, 0.6, 0.55), vec3(0.72, 0.7, 0.64), small) * (0.94 + 0.12 * fine);
+	float line = step(abs(at.z - runway.y), 0.35) * step(0.5, fract((at.x - runway.x) / 9.0));
+	strip = mix(strip, vec3(0.95), line * 0.8);
+	color = mix(color, strip, smoothstep(0.35, 0.65, COLOR.b + (small - 0.5) * 0.3));
 	vec3 rock = mix(vec3(0.42, 0.36, 0.3), vec3(0.6, 0.53, 0.44), fine);
 	color = mix(color, rock, 1.0 - smoothstep(0.84, 0.9, up.y + (small - 0.5) * 0.06));
 	ALBEDO = pow(color, vec3(2.2));

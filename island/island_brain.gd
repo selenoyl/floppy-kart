@@ -1,0 +1,460 @@
+class_name IslandBrain
+extends Node
+## Fights for the flags with the dummy above it. Picks one to take or hold, gets
+## there on foot, by road or by boat, and shoots what it can see on the way.
+## Some are a lot better at it than others.
+
+const SECONDS_BETWEEN_PLANS := 0.7
+const SECONDS_BETWEEN_LOOKS := 0.25
+const SIGHT := 75.0
+const SHOOTS_FROM := Vector2(38.0, 60.0)
+const HOLDS_AT := Vector2(8.0, 19.0)
+const HOLDS_FOR := 3.0
+const GUARDS_FOR := 25.0
+## How many go round the back rather than to where everybody is.
+const RAID_CHANCE := 0.3
+## How good each one is, dealt out at random. 0 is hopeless and 1 rarely misses.
+const SKILLS: Array[float] = [0.0, 0.2, 0.3, 0.3, 0.5, 0.5, 0.7, 0.85, 1.0]
+## How far off the first shots at someone are, in radians, and the later ones.
+## For the worst and for the best.
+const ERROR := [Vector2(0.12, 0.06), Vector2(0.05, 0.012)]
+const SETTLES_IN := [2.2, 0.8]
+const NOTICES_IN := [Vector2(0.5, 1.1), Vector2(0.1, 0.25)]
+const BURST := Vector2(0.45, 1.0)
+const REST := Vector2(0.7, 1.7)
+const FAR_ENOUGH := 1.3
+## Closer than this to a flag, they are there.
+const AT_POST := 9.0
+const DRIVES_FROM := 26.0
+const WORTH_A_DRIVE := 70.0
+const DRIVE_CHANCE := 0.6
+const GETS_OUT_AT := 18.0
+const SECONDS_STUCK := 0.9
+const THINKS_AGAIN := Vector2(9.0, 16.0)
+const TOSS_RANGE := Vector2(8.0, 19.0)
+const ROCKET_RANGE := Vector2(9.0, 45.0)
+## Below this much health, the clever ones look for cover.
+const HIDES_BELOW := 0.4
+
+var battle: IslandBattle
+## See SKILLS.
+var skill: float = SKILLS.pick_random()
+
+var _way := PackedVector2Array()
+var _next := 0
+var _goal := Vector3.INF
+## The flag it is after.
+var _post := -1
+## Goes for a flag behind the others' backs this time.
+var _is_raiding := false
+## How long it has been at a flag with nothing going on.
+var _guarded_for := 0.0
+var _until_rethink := 0.0
+var _until_plan := 0.0
+var _until_look := 0.0
+var _foe: Dummy
+var _seen_for := 0.0
+var _miss := Vector2.ZERO
+var _until_burst := 0.0
+var _until_special := randf_range(4.0, 9.0)
+var _special_for := 0.0
+var _side := 1.0
+var _strafe := 0.0
+var _slow := 0.0
+var _dodge := 0.0
+var _ride: Kart
+var _was_out := true
+var _reverse := 0.0
+var _jams := 0
+var _road := PackedVector2Array()
+
+@onready var _dummy: Dummy = get_parent()
+
+
+func _ready() -> void:
+	_until_plan = randf() * SECONDS_BETWEEN_PLANS
+	_until_look = randf() * SECONDS_BETWEEN_LOOKS
+
+
+func _physics_process(delta: float) -> void:
+	_dummy.move_input = Vector3.ZERO
+	_dummy.swing_held = false
+	_dummy.grab_held = false
+	_dummy.follows_aim = false
+	var game := battle.game
+	var me := game.player_of(_dummy)
+	if me == null or not game.is_on() or me.back_in >= 0.0:
+		_was_out = true
+		if _dummy.state == Dummy.State.DRIVING:
+			_dummy.kart.release_controls()
+		return
+	if _was_out:
+		_was_out = false
+		_set_out(me)
+	_until_look -= delta
+	if _until_look <= 0.0:
+		_until_look = SECONDS_BETWEEN_LOOKS
+		_look_for_foes(me)
+	_until_rethink -= delta
+	if _until_rethink <= 0.0:
+		_until_rethink = randf_range(THINKS_AGAIN.x, THINKS_AGAIN.y)
+		_choose_post(me)
+	_until_plan -= delta
+	match _dummy.state:
+		Dummy.State.ON_FOOT:
+			if _until_plan <= 0.0:
+				_until_plan = SECONDS_BETWEEN_PLANS
+				_plan(me)
+			_walk(me, delta)
+			_shoot(delta)
+		Dummy.State.DRIVING:
+			_drive(me, delta)
+			_shoot(delta)
+
+
+## A new life, and maybe another flag.
+func _set_out(me: FlagMatch.Player) -> void:
+	_goal = Vector3.INF
+	_way.clear()
+	_foe = null
+	_ride = null
+	_jams = 0
+	_road.clear()
+	_post = -1
+	_until_rethink = 0.0
+
+
+#region Where to go
+
+func choose_role() -> int:
+	return [0, 0, 1, 2].pick_random()
+
+
+## Close to the flag they would want next. The hopeless ones just pick one.
+func choose_start(me: FlagMatch.Player, starts: Array) -> int:
+	_is_raiding = randf() < (RAID_CHANCE if FlagMatch.SHIP in starts else RAID_CHANCE / 3.0) and battle.game.posts.any(func(post: FlagMatch.Post) -> bool: return post.holder == me.team)
+	if _is_raiding and FlagMatch.SHIP in starts:
+		return FlagMatch.SHIP
+	if randf() > 0.4 + skill * 0.6:
+		return starts.pick_random()
+	var best: int = starts[0]
+	var most := -INF
+	for where: int in starts:
+		var at := IslandShip.AT if where == FlagMatch.SHIP else battle.game.posts[where].at
+		var worth := randf() * 0.25
+		for post in battle.game.posts:
+			worth = maxf(worth, _need(me, post) - at.distance_to(post.at) / 260.0 + randf() * 0.2)
+		if worth > most:
+			most = worth
+			best = where
+	return best
+
+
+## How far a flag is from the nearest one that is theirs, from 0 to 1.
+func _behind_the_lines(me: FlagMatch.Player, post: FlagMatch.Post) -> float:
+	if post.holder == me.team:
+		return 0.0
+	var nearest := INF
+	for other in battle.game.posts:
+		if other.holder == me.team:
+			nearest = minf(nearest, other.at.distance_to(post.at))
+	return clampf(nearest / 300.0, 0.0, 1.0) if nearest < INF else 0.0
+
+
+## How much a flag needs someone.
+func _need(me: FlagMatch.Player, post: FlagMatch.Post) -> float:
+	if post.holder != me.team:
+		return 1.0 if post.holder >= 0 else 1.15
+	if post.there[1 - me.team] > 0:
+		return 1.25
+	# Safe, so someone may keep an eye on it, but not all day.
+	return 0.35 if _guarded_for < GUARDS_FOR else -0.6
+
+
+func _choose_post(me: FlagMatch.Player) -> void:
+	var game := battle.game
+	var going: Array[int] = [0, 0, 0, 0, 0]
+	for there in game.players:
+		var brain: IslandBrain = there.dummy.get_node_or_null("Brain") if is_instance_valid(there.dummy) else null
+		if brain and brain != self and there.team == me.team and there.back_in < 0.0 and brain._post >= 0:
+			going[brain._post] += 1
+	var best := 0
+	var most := -INF
+	for post in game.posts:
+		var far := _dummy.global_position.distance_to(post.at)
+		var worth := _need(me, post) - far / 220.0 - going[post.which] * lerpf(0.05, 0.16, skill) + randf() * lerpf(0.6, 0.15, skill)
+		if _is_raiding:
+			worth += _behind_the_lines(me, post) * 1.6 + far / 300.0
+		if post.which == _post:
+			# Not back and forth.
+			worth += 0.25
+		if worth > most:
+			most = worth
+			best = post.which
+	if best != _post:
+		_post = best
+		_road.clear()
+		_find_ride()
+
+
+func _find_ride() -> void:
+	_ride = null
+	var is_at_sea := IslandShip.is_aboard(_dummy.global_position)
+	if _dummy.kart or not is_at_sea and (randf() > DRIVE_CHANCE or battle.game.posts[_post].at.distance_to(_dummy.global_position) < WORTH_A_DRIVE):
+		return
+	var best := 90.0 if is_at_sea else DRIVES_FROM
+	for kart: Kart in battle._karts:
+		var gap := kart.global_position.distance_to(_dummy.global_position)
+		if kart.driver == null and gap < best and kart.stats.floats == is_at_sea and not kart.is_tipped() and IslandShip.is_aboard(kart.global_position) == is_at_sea and not _is_wanted(kart):
+			best = gap
+			_ride = kart
+
+
+func _is_wanted(kart: Kart) -> bool:
+	return battle.game.players.any(func(there: FlagMatch.Player) -> bool:
+		if not is_instance_valid(there.dummy):
+			return false
+		var brain: IslandBrain = there.dummy.get_node_or_null("Brain")
+		return brain != null and brain != self and brain._ride == kart)
+
+
+func _plan(me: FlagMatch.Player) -> void:
+	var here := _dummy.global_position
+	if _ride:
+		if _ride.driver or _ride.global_position.distance_to(here) > 95.0:
+			_ride = null
+		elif _dummy.nearest_kart() == _ride:
+			_dummy.interact()
+			return
+		else:
+			_go_to(_ride.global_position)
+			return
+	if IslandShip.is_aboard(here):
+		# No boat, no war.
+		_find_ride()
+		return
+	var post := battle.game.posts[_post]
+	var is_quiet := post.holder == me.team and post.there[1 - me.team] == 0 and here.distance_to(post.at) < AT_POST * 1.5
+	_guarded_for = _guarded_for + SECONDS_BETWEEN_PLANS if is_quiet else maxf(_guarded_for - SECONDS_BETWEEN_PLANS * 0.4, 0.0)
+	if post.holder == me.team and post.there[1 - me.team] == 0 and absf(post.raised) == 1.0 and here.distance_to(post.at) < AT_POST and _until_rethink > 3.0 and skill > 0.4:
+		# Done here, so where next.
+		_until_rethink = randf_range(0.5, 3.0)
+	if _foe and skill >= 0.5 and me.health < HIDES_BELOW and here.distance_to(post.at) > 3.0:
+		var away := (here - _foe.global_position).slide(Vector3.UP).normalized() * 11.0
+		_go_to(here + away.rotated(Vector3.UP, 0.7 * _side))
+		return
+	if here.distance_to(post.at) < AT_POST:
+		# Stays within reach of the flag, but not on the spot.
+		if _goal == Vector3.INF or here.distance_to(_goal) < 2.5 or _goal.distance_to(post.at) > AT_POST:
+			var turn := randf() * TAU
+			_go_to(battle.map.free_near(post.at + Vector3(cos(turn), 0, sin(turn)) * randf_range(3.0, AT_POST - 1.0)))
+		return
+	_go_to(post.at)
+
+
+func _go_to(place: Vector3) -> void:
+	if _goal != Vector3.INF and _goal.distance_to(place) < 1.5 and _next < _way.size():
+		return
+	_goal = place
+	_way = battle.map.way(_dummy.global_position, place)
+	_next = 0
+
+
+func _walk(_me: FlagMatch.Player, delta: float) -> void:
+	var here := Vector2(_dummy.global_position.x, _dummy.global_position.z)
+	while _next < _way.size() and _way[_next].distance_to(here) < FAR_ENOUGH:
+		_next += 1
+	var way := Vector2.ZERO
+	if _next < _way.size():
+		way = (_way[_next] - here).normalized()
+	elif _goal != Vector3.INF:
+		var left := Vector2(_goal.x, _goal.z) - here
+		if left.length() > 0.7:
+			way = left.normalized()
+	# In a fight they hold their ground, but not when there is a flag to take.
+	if _foe and _seen_for < HOLDS_FOR and _post >= 0 and not _dummy.is_afloat():
+		var gap := _foe.global_position - _dummy.global_position
+		if gap.length() < HOLDS_AT.y:
+			_strafe -= delta
+			if _strafe <= 0.0:
+				_strafe = randf_range(0.5, 1.4)
+				_side = -_side
+			var to := Vector2(gap.x, gap.z).normalized()
+			way = to.orthogonal() * _side * lerpf(0.3, 1.0, skill) - to * (0.6 if gap.length() < HOLDS_AT.x else 0.0)
+			if not battle.map.is_free(_dummy.global_position + Vector3(way.x, 0, way.y) * 2.5):
+				way = to * 0.5
+	_dodge -= delta
+	if _dodge > 0.0:
+		way = way.rotated(1.1 * _side)
+	_dummy.move_input = Vector3(way.x, 0, way.y)
+	if way.length() > 0.5 and _dummy.velocity.slide(Vector3.UP).length() < 0.8:
+		_slow += delta
+		if _slow > SECONDS_STUCK:
+			_slow = 0.0
+			_dodge = 0.5
+			_side = -_side
+			_way.clear()
+			_goal = Vector3.INF
+			_dummy.jump()
+	else:
+		_slow = 0.0
+
+
+## Along the road or over the sea, until the flag is close.
+func _drive(_me: FlagMatch.Player, delta: float) -> void:
+	var kart := _dummy.kart
+	var is_boat := kart.stats.floats
+	_ride = null
+	var post := battle.game.posts[_post]
+	if _road.is_empty():
+		_road = IslandMap.sea_way(kart.global_position, _post) if is_boat else IslandMap.road(kart.global_position, _post)
+		_next = 0
+	var here := Vector2(kart.global_position.x, kart.global_position.z)
+	while _next < _road.size() - 1 and _road[_next].distance_to(here) < (11.0 if is_boat else 7.0):
+		_next += 1
+	var way := _road[_next] - here
+	var angle := (-kart.global_basis.z).slide(Vector3.UP).signed_angle_to(Vector3(way.x, 0, way.y), Vector3.UP)
+	kart.steer = clampf(angle * 2.2, -1.0, 1.0)
+	kart.throttle = lerpf(0.75, 1.0, skill) if absf(angle) < 0.6 else 0.5
+	var is_ashore := is_boat and kart.is_in_sand
+	if _reverse > 0.0:
+		_reverse -= delta
+		kart.throttle = -0.8
+		kart.steer = -kart.steer
+	elif kart.linear_velocity.length() < 1.2 and _dummy._state_time > 1.5 and not is_ashore:
+		_slow += delta
+		if _slow > SECONDS_STUCK:
+			_slow = 0.0
+			_reverse = 0.9
+			_jams += 1
+	else:
+		_slow = 0.0
+	var is_there := is_ashore and (kart.linear_velocity.length() < 4.0 or way.length() < 4.0) if is_boat else kart.global_position.distance_to(post.at) < GETS_OUT_AT
+	if is_there:
+		if is_boat:
+			_get_out()
+			return
+		kart.throttle = -0.6 if kart.forward_speed() > 3.0 else 0.0
+		# Tanks stay a while.
+		if absf(kart.forward_speed()) < 4.0 and (kart.barrel == null or _dummy._state_time > 45.0 or not _foe and randf() < delta * 0.2):
+			_get_out()
+	elif kart.is_tipped() or _jams > 3:
+		_get_out()
+
+
+func _get_out() -> void:
+	_road.clear()
+	_jams = 0
+	_goal = Vector3.INF
+	_way.clear()
+	_dummy.interact()
+
+#endregion
+#region Shooting
+
+func _look_for_foes(me: FlagMatch.Player) -> void:
+	var best: Dummy = null
+	var closest := SIGHT
+	var eye := _dummy.torso.global_position + Vector3.UP * 0.6
+	for there in battle.game.players:
+		if there.team == me.team or there.back_in >= 0.0 or there.dummy == null or there.dummy.state == Dummy.State.LIMP:
+			continue
+		var gap := there.dummy.torso.global_position.distance_to(eye)
+		if there.health < 0.5:
+			gap *= lerpf(1.0, 0.7, skill)
+		if there.dummy == _foe:
+			gap *= 0.75
+		if gap < closest and _can_see(eye, there.dummy):
+			closest = gap
+			best = there.dummy
+	if best != _foe:
+		_foe = best
+		_seen_for = 0.0
+		var notices: Vector2 = NOTICES_IN[0].lerp(NOTICES_IN[1], skill)
+		_until_burst = randf_range(notices.x, notices.y)
+
+
+func _can_see(eye: Vector3, them: Dummy) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(eye, them.torso.global_position + Vector3.UP * 0.3, Dummy.WORLD)
+	return battle.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _shoot(delta: float) -> void:
+	var is_gunner := Items.has_turret(_dummy)
+	if (_foe == null or not is_instance_valid(_foe)) and not is_gunner:
+		battle.items.top_up(_dummy)
+	if _foe == null or not is_instance_valid(_foe) or not is_gunner and not Weapon.is_gun(_dummy.item):
+		if _dummy.state == Dummy.State.DRIVING:
+			_dummy.follows_aim = true
+			_dummy.aim = -_dummy.kart.global_basis.z
+		return
+	_seen_for += delta
+	_until_burst -= delta
+	_dummy.follows_aim = true
+	var gap := Aiming.middle_of(_foe) - Aiming.eye(_dummy)
+	if not is_gunner and _use_special(gap.length(), delta):
+		return
+	var kind: Weapon.Shot = Weapon.Shot.BULLET if is_gunner else Weapon.SHOT_OF[_dummy.item]
+	var seconds := gap.length() / Weapon.SPEED[kind]
+	gap += (_foe.kart.linear_velocity if _foe.kart else _foe.velocity) * seconds * lerpf(0.4, 1.0, skill)
+	var straight := gap.normalized()
+	var side := straight.cross(Vector3.UP).normalized()
+	_dummy.aim = (straight + side * _miss.x + Vector3.UP * _miss.y).normalized()
+	var reach := lerpf(SHOOTS_FROM.x, SHOOTS_FROM.y, skill)
+	if gap.length() > reach:
+		return
+	if is_gunner or _dummy.item in Weapon.AUTOMATIC:
+		_dummy.swing_held = _until_burst < 0.0
+		if _until_burst < -randf_range(BURST.x, BURST.y):
+			_pause()
+	elif _until_burst < 0.0 and (_dummy.item != Item.Kind.BLUNDERBUSS or gap.length() < 8.0):
+		_pause()
+		battle.items.use(_dummy)
+
+
+## A grenade, a rocket or dynamite now and then, when the distance is right.
+## Returns whether it is busy with that.
+func _use_special(far: float, delta: float) -> bool:
+	var special: Item.Kind = Item.Kind.NONE
+	for kind: Item.Kind in [Item.Kind.GRENADE, Item.Kind.DYNAMITE, Item.Kind.BAZOOKA]:
+		if _dummy.item == kind or battle.items.has(_dummy, kind):
+			special = kind
+	var reach := ROCKET_RANGE if special == Item.Kind.BAZOOKA else TOSS_RANGE
+	_until_special -= delta
+	if special == Item.Kind.NONE or _until_special > 0.0 or far < reach.x or far > reach.y:
+		# Back to the other one.
+		if _dummy.item == special and special != Item.Kind.NONE and _special_for <= 0.0:
+			battle.items.swap(_dummy)
+		_special_for -= delta
+		return false
+	if not battle.items.switch_to(_dummy, special):
+		if _dummy.item != special:
+			_until_special = 3.0
+			return false
+	_special_for = 0.6
+	var gap := Aiming.middle_of(_foe) - Aiming.eye(_dummy)
+	var flat := gap.slide(Vector3.UP)
+	if special == Item.Kind.BAZOOKA:
+		_dummy.aim = (gap + Vector3.DOWN * 0.7).normalized()
+	else:
+		# Further takes a higher throw.
+		_dummy.aim = (flat.normalized() + Vector3.UP * (far / 26.0 - 0.3)).normalized()
+	if _until_special < -0.45:
+		battle.items.use(_dummy)
+		if special == Item.Kind.DYNAMITE and not battle.items.is_charge_near(_dummy, _foe.global_position):
+			# Waits for them to come close.
+			_until_special = -0.2
+			if _seen_for > 6.0:
+				_until_special = 5.0
+			return true
+		_until_special = randf_range(5.0, 9.0) * lerpf(1.8, 1.0, skill)
+	return true
+
+
+func _pause() -> void:
+	_until_burst = randf_range(REST.x, REST.y) * lerpf(1.25, 0.55, skill)
+	var error: Vector2 = ERROR[0].lerp(ERROR[1], skill)
+	var off := lerpf(error.x, error.y, clampf(_seen_for / lerpf(SETTLES_IN[0], SETTLES_IN[1], skill), 0.0, 1.0))
+	_miss = Vector2(randf_range(-1, 1), randf_range(-0.5, 0.5)) * off
+
+#endregion

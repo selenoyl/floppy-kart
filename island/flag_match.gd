@@ -1,30 +1,55 @@
 class_name FlagMatch
 extends Node
-## The referee on the island: teams, flags, tickets, the clock and who won. The
-## host's is the real one, and tells everyone else.
+## The referee on the island: teams, the five flags, tickets, the clock and who
+## won. The host's is the real one, and tells everyone else.
+##
+## Whoever stands at a flag brings down the enemy's, and once it is white their
+## own goes up. Holding fewer flags than the others costs tickets, and so does
+## every loss.
 
 signal changed
 ## Something worth telling: a News, who did it, and to whom. Either can be null.
 signal heard(news: News, by: Player, victim: Player)
 
 enum Phase { WAITING, READY, PLAYING, RESULTS }
-enum Place { HOME, CARRIED, DROPPED }
-enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, DROPPED, RETURNED, CAPTURED, RAID, LAST_STAND }
+enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND }
 
-const READY_SECONDS := 4.0
+## Those from the ship, and those who hold the island at the start.
+const ATTACKERS := 0
+const DEFENDERS := 1
+const NOBODY := -1
+const POST_NAMES: Array[String] = ["Fuel Dock", "Bunker Hill", "Airstrip", "Village", "Crash Site"]
+## Instead of the number of a flag.
+const SHIP := 5
+const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]
+const ROLES: Array = [
+	[Item.Kind.RIFLE, Item.Kind.GRENADE], [Item.Kind.BLUNDERBUSS, Item.Kind.BAZOOKA], [Item.Kind.SNIPER, Item.Kind.DYNAMITE],
+]
+
+const READY_SECONDS := 20.0
+## Once everyone has chosen where to start.
+const COUNTDOWN := 3.4
 const RESULTS_SECONDS := 16.0
-const PLAY_SECONDS := 8.0 * 60.0
-const TO_WIN := 3
+const PLAY_SECONDS := 15.0 * 60.0
 ## Never coming back, as there was no ticket left.
 const GONE := 9999.0
-const DROPPED_SECONDS := 25.0
-const REACH := 1.7
-const KART_REACH := 3.4
-const HOME_REACH := 3.4
 const SECONDS_BETWEEN_UPDATES := 0.25
 const DRAW := -1
 ## Blame for falling apart goes to whoever hit them this recently.
 const BLAME_SECONDS := 6.0
+## This close to a flag counts.
+const POST_REACH := 15.0
+const POST_HEIGHT := 9.0
+## How much of the way from one team's flag to the other's a second takes, for one
+## person and for each one more. All the way is 2.
+const TAKES := 0.17
+const TAKES_MORE := 0.06
+const MOST_TAKERS := 4
+const RISES_AGAIN := 0.08
+## One flag more than the others takes all their tickets in this long.
+const DRAIN_SECONDS := 20.0 * 60.0
+## Until it starts, so that there is time to land.
+const GRACE_SECONDS := 75.0
 
 class Player:
 	## A connection id, or below 0 for a robot.
@@ -34,44 +59,64 @@ class Player:
 	var dummy: Dummy
 	var hits := 0
 	var losses := 0
+	## Flags they helped take.
 	var captures := 0
-	## Host only.
+	## See ROLES.
+	var role := 0
+	## Host only. From 1 for good as new.
+	var health := 1.0
+	var since_hurt := 0.0
 	var hit_by: Player
 	var hit_at := -INF
-	## Until they are back, or below 0.
+	## Where to come back, and whether they have said so.
+	var wants := SHIP
+	var is_ready := false
+	## Until they can be back, or below 0 when they are.
 	var back_in := -1.0
 
 	func is_gone() -> bool:
 		return back_in >= GONE
 
-class Flag:
-	var team: int
-	var place := Place.HOME
-	var carrier: Player
-	## Its foot.
-	var at := Vector3.ZERO
-	var left := 0.0
+class Post:
+	var which: int
+	var at: Vector3
+	## Whose it is, or NOBODY while it changes hands.
+	var holder := NOBODY
+	## How far up a flag is and whose: from -1 for the attackers' at the top, by
+	## way of 0 for a white one at the bottom, to 1 for the defenders'.
+	var raised := 0.0
+	## How many of each team are there.
+	var there: Array[int] = [0, 0]
+
+	func is_contested() -> bool:
+		return there[0] > 0 and there[1] > 0
 
 var battle: IslandBattle
 var phase := Phase.WAITING
 ## Counts down to GO, or to whatever comes after the results.
 var clock := 0.0
 var time_left := PLAY_SECONDS
-var score: Array[int] = [0, 0]
 var tickets: Array[int] = [0, 0]
+var full_tickets := 1
 var players: Array[Player] = []
-var flags: Array[Flag] = []
+var posts: Array[Post] = []
 
 var _until_update := 0.0
 var _played := 0.0
+var _drained: Array[float] = [0.0, 0.0]
 
 
-func _init() -> void:
-	for team in 2:
-		var flag := Flag.new()
-		flag.team = team
-		flag.at = IslandShell.stand_of(team)
-		flags.append(flag)
+func _init(places: Array[Vector3]) -> void:
+	for i in places.size():
+		var post := Post.new()
+		post.which = i
+		post.at = places[i]
+		posts.append(post)
+	_give_back()
+
+
+static func sign_of(team: int) -> float:
+	return -1.0 if team == ATTACKERS else 1.0
 
 
 func player_of(dummy: Dummy) -> Player:
@@ -97,8 +142,26 @@ func is_on() -> bool:
 	return phase == Phase.PLAYING
 
 
-func carries(player: Player) -> bool:
-	return flags[1 - player.team].carrier == player
+func held_by(team: int) -> int:
+	return posts.filter(func(post: Post) -> bool: return post.holder == team).size()
+
+
+## Whether someone of this team can come back there.
+func can_start(team: int, where: int) -> bool:
+	return team == ATTACKERS if where == SHIP else where >= 0 and posts[where].holder == team
+
+
+## Where a team can come back, the ship included.
+func starts_of(team: int) -> Array:
+	return range(SHIP + 1).filter(func(where: int) -> bool: return can_start(team, where))
+
+
+## The flag someone stands at, or null.
+func post_near(at: Vector3) -> Post:
+	for post in posts:
+		if Vector2(at.x - post.at.x, at.z - post.at.z).length() < POST_REACH and absf(at.y - post.at.y) < POST_HEIGHT:
+			return post
+	return null
 
 
 ## Those who are standing, or have paid a ticket to be soon.
@@ -109,37 +172,47 @@ func left_of(team: int) -> int:
 	return count
 
 
-## Being out of tickets is not the end, as long as anyone is left.
+func _standing(team: int) -> int:
+	var count := 0
+	for player in players:
+		count += int(player.team == team and player.back_in < 0.0)
+	return count
+
+
+## Being out of tickets is not the end, as long as anyone is left. Having nowhere
+## to come back to is, once nobody stands who could take a flag again.
 func _is_wiped_out(team: int) -> bool:
-	return tickets[team] <= 0 and left_of(team) == 0
+	return tickets[team] <= 0 and left_of(team) == 0 or _standing(team) == 0 and starts_of(team).is_empty()
 
 
 func winner() -> int:
-	for team in 2:
-		if score[team] >= TO_WIN:
-			return team
 	if _is_wiped_out(0) != _is_wiped_out(1):
 		return 1 if _is_wiped_out(0) else 0
-	if score[0] != score[1]:
-		return 0 if score[0] > score[1] else 1
 	return DRAW if tickets[0] == tickets[1] else 0 if tickets[0] > tickets[1] else 1
 
 
 #region Host
 
+## Everything belongs to the defenders at the start.
+func _give_back() -> void:
+	for post in posts:
+		post.holder = DEFENDERS
+		post.raised = sign_of(DEFENDERS)
+		post.there = [0, 0]
+
+
 func start(with: Array[Player], tickets_each: int) -> void:
 	players = with
-	score = [0, 0]
 	time_left = PLAY_SECONDS
 	_played = 0.0
+	_drained = [0.0, 0.0]
 	var sizes := [0, 0]
 	for player in players:
 		sizes[player.team] += 1
 	# A smaller team doesn't get fewer.
-	var each_side := tickets_each * maxi(sizes.max(), 1)
-	tickets = [each_side, each_side]
-	for flag in flags:
-		_send_home(flag)
+	full_tickets = tickets_each * maxi(sizes.max(), 1)
+	tickets = [full_tickets, full_tickets]
+	_give_back()
 	clock = READY_SECONDS
 	_go_to(Phase.READY)
 
@@ -160,7 +233,7 @@ func note_loss(dummy: Dummy, at_sea := false) -> bool:
 	player.losses += 1
 	var comes_back := tickets[player.team] > 0
 	if comes_back:
-		tickets[player.team] -= 1
+		_take_ticket(player.team)
 	var by: Player = player.hit_by if _played - player.hit_at < BLAME_SECONDS else null
 	player.hit_by = null
 	if by and by not in players:
@@ -168,11 +241,23 @@ func note_loss(dummy: Dummy, at_sea := false) -> bool:
 	if by and by.team != player.team:
 		by.hits += 1
 		get_tree().call_group("feats", "credit", by.dummy, "island_hits")
+		var post := post_near(dummy.global_position)
+		if post and post.holder == by.team:
+			get_tree().call_group("feats", "credit", by.dummy, "flag_defenses")
 	tell(News.WRECKED if by else News.LOST_AT_SEA if at_sea else News.FELL_APART, by, player)
-	if comes_back and tickets[player.team] == 0:
-		tell(News.LAST_STAND, null, null, player.team)
 	_tell_everyone()
 	return comes_back
+
+
+## Without waiting for the next time.
+func tell_soon() -> void:
+	_until_update = minf(_until_update, 0.04)
+
+
+func _take_ticket(team: int) -> void:
+	tickets[team] -= 1
+	if tickets[team] == 0:
+		tell(News.LAST_STAND, null, null, team)
 
 
 ## Someone took over a robot's place, or left.
@@ -187,7 +272,9 @@ func swap(old: Dummy, id: int, dummy: Dummy) -> void:
 func _physics_process(delta: float) -> void:
 	match phase:
 		Phase.READY, Phase.RESULTS:
-			clock = maxf(clock - delta, 0.0)
+			# Alone, there is no hurry to choose.
+			if phase == Phase.RESULTS or battle.sync or clock <= COUNTDOWN or battle.is_show:
+				clock = maxf(clock - delta, 0.0)
 		Phase.PLAYING:
 			_played += delta
 			time_left = maxf(time_left - delta, 0.0)
@@ -195,18 +282,19 @@ func _physics_process(delta: float) -> void:
 		return
 	for player in players.duplicate():
 		if not is_instance_valid(player.dummy) or player.dummy.is_queued_for_deletion():
-			for flag in flags:
-				if flag.carrier == player:
-					_drop(flag)
 			players.erase(player)
 	match phase:
 		Phase.READY:
+			if clock > COUNTDOWN and players.all(func(player: Player) -> bool: return player.back_in < 0.0):
+				clock = COUNTDOWN
+				_tell_everyone()
 			if clock == 0.0:
 				_go_to(Phase.PLAYING)
 		Phase.PLAYING:
-			for flag in flags:
-				_run_flag(flag, delta)
-			if time_left == 0.0 or score.max() >= TO_WIN or _is_wiped_out(0) or _is_wiped_out(1):
+			for post in posts:
+				_run_post(post, delta)
+			_drain(delta)
+			if time_left == 0.0 or _is_wiped_out(0) or _is_wiped_out(1):
 				clock = RESULTS_SECONDS
 				_go_to(Phase.RESULTS)
 		Phase.RESULTS:
@@ -217,75 +305,57 @@ func _physics_process(delta: float) -> void:
 		_tell_everyone()
 
 
-func _can_hold(player: Player) -> bool:
+func _counts(player: Player) -> bool:
 	return player.back_in < 0.0 and player.dummy.state != Dummy.State.LIMP
 
 
-func _run_flag(flag: Flag, delta: float) -> void:
-	if flag.place == Place.CARRIED:
-		if not _can_hold(flag.carrier):
-			var by := flag.carrier
-			_drop(flag)
-			tell(News.DROPPED, by, null)
-			return
-		flag.at = flag.carrier.dummy.global_position
-		var own := flags[flag.carrier.team]
-		if own.place == Place.HOME and _gap(flag.at, IslandShell.stand_of(own.team)) < HOME_REACH + (1.6 if flag.carrier.dummy.kart else 0.0):
-			_capture(flag)
+func _people_at(post: Post, team: int) -> Array:
+	return players.filter(func(player: Player) -> bool:
+		return player.team == team and _counts(player) and post_near(player.dummy.kart.global_position if player.dummy.kart else player.dummy.global_position) == post)
+
+
+func _run_post(post: Post, delta: float) -> void:
+	for team in 2:
+		post.there[team] = _people_at(post, team).size()
+	if post.is_contested():
 		return
-	if flag.place == Place.DROPPED:
-		flag.left -= delta
-		if flag.left <= 0.0:
-			_send_home(flag)
-			tell(News.RETURNED, null, null, flag.team)
-			return
-	for player in players:
-		if player.team == flag.team and flag.place == Place.HOME or not _can_hold(player):
-			continue
-		var there := player.dummy.kart.global_position if player.dummy.kart else player.dummy.global_position
-		if _gap(there, flag.at) > (KART_REACH if player.dummy.kart else REACH) or absf(there.y - flag.at.y) > 3.5:
-			continue
-		if player.team == flag.team:
-			_send_home(flag)
-			get_tree().call_group("feats", "credit", player.dummy, "flag_returns")
-			tell(News.RETURNED, player, null)
-		else:
-			flag.place = Place.CARRIED
-			flag.carrier = player
-			tell(News.TAKEN, player, null)
+	var team := ATTACKERS if post.there[ATTACKERS] else DEFENDERS if post.there[DEFENDERS] else NOBODY
+	if team == NOBODY:
+		# Goes back up by itself, but a white one stays white.
+		if post.holder != NOBODY:
+			post.raised = move_toward(post.raised, sign_of(post.holder), RISES_AGAIN * delta)
+		return
+	var before := post.raised
+	post.raised = move_toward(before, sign_of(team), (TAKES + TAKES_MORE * (mini(post.there[team], MOST_TAKERS) - 1)) * delta)
+	if post.holder != NOBODY and post.holder != team and post.raised * sign_of(team) >= 0.0:
+		var lost_by := post.holder
+		post.holder = NOBODY
+		tell(News.LOST, null, null, lost_by, post.which)
 		_tell_everyone()
+	if post.holder != team and post.raised == sign_of(team):
+		post.holder = team
+		var takers := _people_at(post, team)
+		for player: Player in takers:
+			player.captures += 1
+			get_tree().call_group("feats", "credit", player.dummy, "flag_captures")
+		tell(News.TAKEN, takers[0], null, team, post.which)
+		_tell_everyone()
+
+
+## Those with fewer flags slowly run out of tickets.
+func _drain(delta: float) -> void:
+	if _played < GRACE_SECONDS:
 		return
-
-
-func _gap(from: Vector3, to: Vector3) -> float:
-	return Vector2(from.x - to.x, from.z - to.z).length()
-
-
-func _drop(flag: Flag) -> void:
-	flag.place = Place.DROPPED
-	flag.carrier = null
-	flag.left = DROPPED_SECONDS
-	var ground := battle.ground_below(flag.at)
-	if ground.y < -0.25:
-		_send_home(flag)
-	else:
-		flag.at = ground
-
-
-func _send_home(flag: Flag) -> void:
-	flag.place = Place.HOME
-	flag.carrier = null
-	flag.at = IslandShell.stand_of(flag.team)
-
-
-func _capture(flag: Flag) -> void:
-	var player := flag.carrier
-	_send_home(flag)
-	player.captures += 1
-	score[player.team] += 1
-	get_tree().call_group("feats", "credit", player.dummy, "flag_captures")
-	tell(News.CAPTURED, player, null)
-	_tell_everyone()
+	var more := held_by(0) - held_by(1)
+	if more == 0:
+		return
+	var team := 1 if more > 0 else 0
+	if tickets[team] <= 0:
+		return
+	_drained[team] += absi(more) * full_tickets / DRAIN_SECONDS * delta
+	if _drained[team] >= 1.0:
+		_drained[team] -= 1.0
+		_take_ticket(team)
 
 
 func _go_to(next: Phase) -> void:
@@ -296,12 +366,12 @@ func _go_to(next: Phase) -> void:
 
 
 ## Everyone hears of it at once.
-func tell(news: News, by: Player, victim: Player, team := DRAW) -> void:
-	_hear(news, by.id if by else 0, victim.id if victim else 0, team)
+func tell(news: News, by: Player, victim: Player, team := DRAW, where := -1) -> void:
+	_hear(news, by.id if by else 0, victim.id if victim else 0, team, where)
 	if battle.sync:
 		for id: int in battle.sync.people():
 			if id != 1:
-				_hear.rpc_id(id, news, by.id if by else 0, victim.id if victim else 0, team)
+				_hear.rpc_id(id, news, by.id if by else 0, victim.id if victim else 0, team, where)
 
 
 func _tell_everyone() -> void:
@@ -311,36 +381,37 @@ func _tell_everyone() -> void:
 		return
 	var rows := PackedInt32Array()
 	for player in players:
-		rows.append_array([player.id, player.slot, player.team, player.hits, player.losses, player.captures, ceili(player.back_in)])
-	var places := PackedFloat32Array()
-	for flag in flags:
-		places.append_array([flag.place, flag.at.x, flag.at.y, flag.at.z])
-	var carriers := PackedInt32Array([flags[0].carrier.id if flags[0].carrier else 0, flags[1].carrier.id if flags[1].carrier else 0])
+		rows.append_array([player.id, player.slot, player.team, player.hits, player.losses, player.captures, ceili(player.back_in), player.role, ceili(player.health * 100.0)])
+	var flags := PackedFloat32Array()
+	for post in posts:
+		flags.append_array([post.holder, post.raised, post.there[0], post.there[1]])
 	for id: int in battle.sync.people():
 		if id != 1:
-			_take_news.rpc_id(id, phase, clock, time_left, score, tickets, places, carriers, rows)
+			_take_news.rpc_id(id, phase, clock, time_left, tickets, full_tickets, flags, rows)
 
 #endregion
 
-## Of which team it is about, when nobody in particular did it.
+## Of which team and which flag it is about, when that isn't clear from who did it.
 var news_team := DRAW
+var news_post := -1
 
 
 @rpc("authority", "reliable")
-func _hear(news: News, by: int, victim: int, team: int) -> void:
+func _hear(news: News, by: int, victim: int, team: int, where: int) -> void:
 	news_team = team
+	news_post = where
 	heard.emit(news, player_with(by) if by else null, player_with(victim) if victim else null)
 
 
 @rpc("authority", "reliable")
-func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_score: Array[int], new_tickets: Array[int], places: PackedFloat32Array, carriers: PackedInt32Array, rows: PackedInt32Array) -> void:
+func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_tickets: Array[int], new_full: int, flags: PackedFloat32Array, rows: PackedInt32Array) -> void:
 	phase = new_phase
 	clock = new_clock
 	time_left = new_time
-	score = new_score
 	tickets = new_tickets
+	full_tickets = new_full
 	var there := {}
-	for i in range(0, rows.size(), 7):
+	for i in range(0, rows.size(), 9):
 		var player := player_with(rows[i])
 		if player == null:
 			player = Player.new()
@@ -352,11 +423,39 @@ func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_score: 
 		player.losses = rows[i + 4]
 		player.captures = rows[i + 5]
 		player.back_in = rows[i + 6]
+		player.role = rows[i + 7]
+		player.health = rows[i + 8] / 100.0
 		player.dummy = battle.sync.players[player.id].dummy if player.id in battle.sync.players else null
 		there[player] = true
 	players = players.filter(func(player: Player) -> bool: return player in there)
-	for i in 2:
-		flags[i].place = int(places[i * 4]) as Place
-		flags[i].at = Vector3(places[i * 4 + 1], places[i * 4 + 2], places[i * 4 + 3])
-		flags[i].carrier = player_with(carriers[i]) if carriers[i] else null
+	for i in posts.size():
+		posts[i].holder = int(flags[i * 4])
+		posts[i].raised = flags[i * 4 + 1]
+		posts[i].there = [int(flags[i * 4 + 2]), int(flags[i * 4 + 3])]
 	changed.emit()
+
+
+#region Coming back
+
+## From the screen where people choose: which role, and where to start.
+func ask(role: int, where: int, is_ready: bool) -> void:
+	if multiplayer.is_server():
+		_note_wish(player_of(battle.player), role, where, is_ready)
+	else:
+		_take_wish.rpc_id(1, role, where, is_ready)
+
+
+@rpc("any_peer", "reliable")
+func _take_wish(role: int, where: int, is_ready: bool) -> void:
+	if multiplayer.is_server():
+		_note_wish(player_with(multiplayer.get_remote_sender_id()), role, where, is_ready)
+
+
+func _note_wish(player: Player, role: int, where: int, is_ready: bool) -> void:
+	if player == null or role < 0 or role >= ROLES.size() or where < 0 or where > SHIP:
+		return
+	player.role = role
+	player.wants = where
+	player.is_ready = is_ready
+
+#endregion

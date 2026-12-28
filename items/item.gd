@@ -1,7 +1,7 @@
 class_name Item
 ## The things that come out of item crates.
 
-enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP, GREASE, AIRBAG, BOWLING, SPRING, TOOLBOX, GLOVE, PIE, GLUE, MALFUNCTION, CLUB, LID, CHICKEN, BLUNDERBUSS, TENNIS, CUE, JETPACK, GOLDEN_WHEEL, RIFLE, BAZOOKA, SNIPER }
+enum Kind { NONE, PLUNGER, BLOWER, SODA, GOOSE, WRAP, GREASE, AIRBAG, BOWLING, SPRING, TOOLBOX, GLOVE, PIE, GLUE, MALFUNCTION, CLUB, LID, CHICKEN, BLUNDERBUSS, TENNIS, CUE, JETPACK, GOLDEN_WHEEL, RIFLE, BAZOOKA, SNIPER, GRENADE, DYNAMITE }
 
 ## How many come out of crates, besides the golden wheel. The rest are weapons.
 const COUNT := 14
@@ -15,6 +15,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://items/blunderbuss.tscn"), preload("res://items/tennis.tscn"), preload("res://items/cue.tscn"),
 	preload("res://items/jetpack.tscn"), preload("res://items/golden_wheel.tscn"),
 	preload("res://items/rifle.tscn"), preload("res://items/bazooka.tscn"), preload("res://items/sniper.tscn"),
+	preload("res://items/grenade.tscn"), preload("res://items/dynamite.tscn"),
 ]
 ## Spilled grease looks nothing like the can.
 const PUDDLE := preload("res://items/puddle.tscn")
@@ -28,6 +29,7 @@ const ICONS: Array[Texture2D] = [
 	preload("res://items/icons/blunderbuss.png"), preload("res://items/icons/tennis.png"), preload("res://items/icons/cue.png"),
 	preload("res://items/icons/jetpack.png"), preload("res://items/icons/golden_wheel.png"),
 	preload("res://items/icons/rifle.png"), preload("res://items/icons/bazooka.png"), preload("res://items/icons/sniper.png"),
+	preload("res://items/icons/grenade.png"), preload("res://items/icons/dynamite.png"),
 ]
 ## How often each comes up, for whoever is first and whoever is last.
 const ODDS_FIRST: Array[float] = [0.0, 1.0, 1.5, 1.0, 0.7, 2.0, 2.0, 1.5, 0.6, 0.8, 1.2, 0.6, 0.8, 0.9, 0.15]

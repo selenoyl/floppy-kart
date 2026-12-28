@@ -417,7 +417,8 @@ func _add_brain(dummy: Dummy) -> void:
 	brain.level = self
 	brain.road = _road
 	brain.race = _race
-	brain.skill = randf_range(0.86, 0.98)
+	brain.wits = randf()
+	brain.skill = lerpf(0.85, 0.98, brain.wits)
 	dummy.add_child(brain)
 
 

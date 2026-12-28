@@ -16,6 +16,9 @@ const HARD_LANDING := 14.0
 const SPRING_LENGTH := 0.45
 ## Between the ground and the body of a kart, more or less.
 const CLEARANCE := 0.4
+## Slower than this for this long, and an empty kart goes to sleep.
+const STILL := 0.06
+const RESTS_AFTER := 1.0
 const MAX_WHEEL_ANGLE := 0.5
 const MAX_STEERING_ANGLE := 1.3
 const SIDE_GRIP_RESPONSE := 12.0
@@ -231,6 +234,7 @@ var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
 ## Set by the level every step.
 var is_in_sand := false
+var _rested := 0.0
 
 ## 1 for a kart, and more for bigger things.
 var size := 1.0
@@ -269,6 +273,7 @@ func forward_speed() -> float:
 
 ## Puts the kart upright and still at a position, facing along yaw.
 func place_at(point: Vector3, yaw: float) -> void:
+	sleeping = false
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -436,6 +441,9 @@ func boost_level() -> int:
 func _apply_stats() -> void:
 	mass = stats.mass
 	_grow(stats.size)
+	collision_mask = Dummy.WORLD | Dummy.KARTS | (Dummy.WATER if stats.floats else 0)
+	for wheel in _wheels:
+		wheel.collision_mask = Dummy.WORLD | (Dummy.WATER if stats.floats else 0)
 	if _body:
 		_body.queue_free()
 		for shape in _body_shapes:
@@ -551,6 +559,11 @@ func _physics_process(delta: float) -> void:
 		_stick(_wheel_normal(), delta)
 		_move_wheel_visuals(delta)
 		return
+	if driver:
+		_rested = 0.0
+	elif sleeping:
+		return
+	can_sleep = false
 	_check_for_crash(delta)
 	_slip_left -= delta
 	var ground_normal := _push_springs()
@@ -578,6 +591,19 @@ func _physics_process(delta: float) -> void:
 	_right_itself(delta)
 	_move_wheel_visuals(delta)
 	continuous_cd = _might_go_through(delta)
+	if driver == null:
+		_rest(delta)
+
+
+## Nobody in it and not going anywhere. There can be twenty of them about, and
+## pushing against the ground is work. Anything that touches it wakes it up.
+func _rest(delta: float) -> void:
+	var is_still := wheels_on_ground == 4 and linear_velocity.length() < STILL and angular_velocity.length() < STILL and boost_left <= 0.0 and _slip_left <= 0.0
+	_rested = _rested + delta if is_still else 0.0
+	if _rested > RESTS_AFTER:
+		can_sleep = true
+		sleeping = true
+		_rested = 0.0
 
 
 ## Whether to have the engine look for collisions between steps. That holds the

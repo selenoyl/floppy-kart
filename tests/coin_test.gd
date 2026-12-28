@@ -85,9 +85,10 @@ func _in_the_room() -> void:
 	await _wait(0.1)
 	shop._tiles.get_child(1).pressed.emit()
 	_check("no hat without the money", wallet.look == 0 and wallet.coins == 65)
+	var bare: Mesh = me.get_node("Parts/Head").get_node(DummySkin.NODE).mesh
 	shop._tiles.get_child(0).pressed.emit()
 	await _wait(0.1)
-	_check("a hat can be bought", wallet.coins == 5 and me.look == 1 and me.get_node("Parts/Head/Worn0").visible, "%d left" % wallet.coins)
+	_check("a hat can be bought", wallet.coins == 5 and me.look == 1 and me.get_node("Parts/Head").get_node(DummySkin.NODE).mesh != bare, "%d left" % wallet.coins)
 	shop._tiles.get_child(0).pressed.emit()
 	await _wait(0.1)
 	_check("and taken off for free", wallet.coins == 5 and me.look == 0)

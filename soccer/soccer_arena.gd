@@ -215,7 +215,7 @@ func _add_brain(dummy: Dummy) -> void:
 	var brain := SoccerBrain.new()
 	brain.name = "Brain"
 	brain.arena = self
-	brain.skill = randf_range(0.8, 0.95)
+	brain.skill = randf_range(0.74, 1.0)
 	dummy.add_child(brain)
 
 

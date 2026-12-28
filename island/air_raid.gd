@@ -1,8 +1,8 @@
 class_name AirRaid
 extends Node3D
 ## Someone called for help on the radio in the bunker. Three planes come over
-## and drop everything they have on the other end of the island. Every PC works
-## out the same bombs, but only the host's hurt.
+## and drop everything they have on a flag the enemy holds. Every PC works out
+## the same bombs, but only the host's hurt.
 
 const RELOAD := 80.0
 const PLANES := 3
@@ -11,8 +11,8 @@ const APART := 13.0
 const HEIGHT := 34.0
 const SPEED := 46.0
 const FROM := 210.0
-## Where along the island the bombs fall, from the middle.
-const ZONE := Vector2(30.0, 92.0)
+## How far before and after the flag the bombs fall.
+const ZONE := 27.0
 const FALL_SECONDS := 1.6
 const POWER := 1.0
 const PLANE_COLOR := Color(0.36, 0.42, 0.25)
@@ -22,7 +22,8 @@ var battle: IslandBattle
 var reload := 20.0
 
 var _left := 0.0
-var _side := 1.0
+## Over the flag, with -z the way they fly.
+var _course := Transform3D.IDENTITY
 var _by: Dummy
 var _planes: Array[Node3D] = []
 var _shells: Array[MeshInstance3D] = []
@@ -68,16 +69,33 @@ func call_in(by: Dummy) -> void:
 	get_tree().call_group("feats", "credit", by, "air_raids")
 	battle.game.tell(FlagMatch.News.RAID, there, null)
 	var luck := randi()
-	_begin(1 - there.team, luck)
+	var where := _worst_of(1 - there.team)
+	_begin(where, luck)
 	if battle.sync:
 		for id: int in battle.sync.people():
 			if id != 1:
-				_begin.rpc_id(id, 1 - there.team, luck)
+				_begin.rpc_id(id, where, luck)
+
+
+## The flag with the most of them around it, one of their own if there is any.
+func _worst_of(team: int) -> int:
+	var best := 0
+	var most := -INF
+	for post in battle.game.posts:
+		var count := randf() + (100.0 if post.holder == team else 0.0)
+		for there in battle.game.players:
+			if there.team == team and there.back_in < 0.0 and is_instance_valid(there.dummy) and there.dummy.global_position.distance_to(post.at) < ZONE:
+				count += 2.0
+		if count > most:
+			most = count
+			best = post.which
+	return best
 
 
 @rpc("authority", "reliable")
-func _begin(on_team: int, luck: int) -> void:
-	_side = IslandShell.side_of(on_team)
+func _begin(where: int, luck: int) -> void:
+	var post := battle.game.posts[where]
+	_course = Transform3D(Basis(Vector3.UP, IslandGround.along(IslandGround.POSTS[where].x)), Vector3(post.at.x, 0, post.at.z))
 	reload = RELOAD
 	_age = 0.0
 	_left = FROM * 2.0 / SPEED
@@ -86,12 +104,13 @@ func _begin(on_team: int, luck: int) -> void:
 	dice.seed = luck
 	for i in BOMBS:
 		var share := (i + dice.randf()) / BOMBS
-		var z := lerpf(ZONE.x, ZONE.y, share) * _side
-		var x := (i % PLANES - (PLANES - 1) / 2.0) * APART + dice.randf_range(-7.0, 7.0)
-		var at := IslandGround.on(x, z, 0.3)
+		var ahead := lerpf(-ZONE, ZONE, share)
+		var aside := (i % PLANES - (PLANES - 1) / 2.0) * APART + dice.randf_range(-7.0, 7.0)
+		var spot := _course * Vector3(aside, 0, -ahead)
+		var at := IslandGround.on(spot.x, spot.z, 0.3)
 		at.y = maxf(at.y, 0.2)
 		# When the planes get there.
-		_bombs.append(Vector4(at.x, at.y, at.z, (z * _side + FROM) / SPEED + FALL_SECONDS))
+		_bombs.append(Vector4(at.x, at.y, at.z, (ahead + FROM) / SPEED + FALL_SECONDS))
 
 
 func stop() -> void:
@@ -105,9 +124,8 @@ func _process(_delta: float) -> void:
 		_planes[i].visible = _left > 0.0
 		if _left > 0.0:
 			var behind := absf(i - (PLANES - 1) / 2.0) * 9.0
-			var at := (_age * SPEED - FROM - behind) * _side
-			_planes[i].global_position = Vector3((i - (PLANES - 1) / 2.0) * APART, HEIGHT + sin(_age * 1.7 + i) * 0.6, at)
-			_planes[i].rotation = Vector3(0, 0.0 if _side < 0.0 else PI, sin(_age * 1.3 + i * 2.0) * 0.06)
+			var ahead := _age * SPEED - FROM - behind
+			_planes[i].global_transform = _course * Transform3D(Basis(Vector3.BACK, sin(_age * 1.3 + i * 2.0) * 0.06), Vector3((i - (PLANES - 1) / 2.0) * APART, HEIGHT + sin(_age * 1.7 + i) * 0.6, -ahead))
 			(_planes[i].get_node("Blades") as Node3D).rotation.z = _age * 30.0
 	for i in _shells.size():
 		var left := _bombs[i].w - _age if i < _bombs.size() else INF

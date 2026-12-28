@@ -64,6 +64,8 @@ enum Gun { NONE, MACHINE_GUN, CANNON }
 @export_range(0.0, 1.0) var armor := 0.0
 ## Treads can't be knocked off. Enough dents throw the driver out instead.
 @export var has_treads := false
+## Drives on the sea, and only crawls on land.
+@export var floats := false
 
 ## How hard it sends a soccer ball off.
 @export_range(0.5, 2.0) var kick := 1.0

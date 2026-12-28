@@ -42,6 +42,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Soccer: jump, when not steering. Again in the air to dodge | Space | A |
 | Soccer: watch the ball, or the road | C | Right stick click |
 | Crash Island: first person, or over the shoulder | C | Right stick click |
+| Crash Island: swap guns | Mouse wheel or X | D-pad left |
 | Crash Island: use the radio in the bunker | E | X |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show FPS** tells how fast it goes.
@@ -216,11 +217,22 @@ whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crate
 
 ## Crash Island
 
-Two teams, two flags and a pile of tickets. `island/flag_match.gd` is the referee, `island/island_battle.gd`
-the level, and `island/island_shell.gd` builds everything on the island. Robots think in
-`island/flag_brain.gd` and find their way with `island/island_map.gd`.
+One team comes from a ship, the other holds all five flags at the start. Whoever stands at a flag brings down the
+enemy's, and then their own goes up. Every loss costs a ticket, and so does holding fewer flags than the others.
+A team that is out of tickets, with nobody left standing, has lost.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
+- `island/flag_match.gd` is the referee, and holds the names of the flags and what each role carries (`ROLES`).
+- `island/island_battle.gd` is the level: who is hurt, who swims, and who comes back where.
+- `island/island_ground.gd` is the land itself, told by how far round the horseshoe something is. The sea shader has
+  the same shape in it, so change both. `island/island_shell.gd` puts everything on it and `island/island_ship.gd` is
+  the ship.
+- `island/island_brain.gd` thinks for the robots, some a lot better than others (`SKILLS`). They find their way on
+  foot, by road and by boat with `island/island_map.gd`.
+- `island/deploy_screen.gd` is where people choose. Make its picture again with `tools/make_island_map.gd` after
+  changing the island.
+- `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
+
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns or watch for a part
     godot --headless --path . -s tests/online_island_test.gd
 
 ## No freezes

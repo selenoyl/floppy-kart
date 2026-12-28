@@ -12,7 +12,7 @@ const KART := preload("res://karts/kart.tscn")
 @export var garage: Array[KartStats]
 const EVERYWHERE := 900.0
 ## Things to drive that nobody starts a race in. They stand about in the level.
-const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres")]
+const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres")]
 
 ## Set before adding the level to play with others.
 var online: Online
@@ -22,6 +22,10 @@ var is_show := false
 var has_endless_ammo := false
 ## Guns have to be reloaded.
 var has_magazines := false
+## Whether people carry more than one thing, see Items.stock.
+var has_pockets := false
+## Whether people can take a few hits, see hurt.
+var has_health := false
 ## What crates hold here now and then, besides the usual.
 var crate_extras: Array[Item.Kind] = []
 ## Set by a house rule: the only thing crates hold.
@@ -64,6 +68,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	add_to_group("levels")
 	items = Items.new()
 	items.name = "Items"
 	add_child(items)
@@ -174,7 +179,8 @@ func _show_item() -> void:
 		kind = Item.Kind.JETPACK
 	elif player.is_wrapped and kind == Item.Kind.NONE:
 		kind = Item.Kind.WRAP
-	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player)
+	# At the gun of a humvee or a tank, that is the one that counts.
+	_item_slot.visible = kind != Item.Kind.NONE and not is_done(player) and not Items.has_turret(player)
 	_item_slot.modulate.a = 1.0 if kind == player.item else 0.55
 	_item_icon.texture = Item.ICONS[kind]
 	if kind != _last_shown:
@@ -186,7 +192,7 @@ func _show_item() -> void:
 			items.my_loaded = Weapon.MAGAZINE.get(kind, 0)
 	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
 	_ammo_label.text = str(items.my_loaded if has_magazines else items.my_ammo)
-	_spare_label.visible = _ammo_label.visible and has_magazines and not player.is_loading
+	_spare_label.visible = _ammo_label.visible and has_magazines and not player.is_loading and not (has_pockets and kind in Weapon.ENDLESS)
 	_spare_label.text = "/ %d" % (items.my_ammo - items.my_loaded)
 	# Nearly out.
 	var is_low := Weapon.is_gun(kind) and (items.my_loaded <= ceili(Weapon.MAGAZINE[kind] * 0.25) if has_magazines else items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25))
@@ -321,6 +327,12 @@ func spares(_by: Dummy, _victim: Dummy) -> bool:
 	return false
 
 
+## Host only, and only with health: takes this much off what is left of someone,
+## which starts at 1. Returns whether that was the end of them.
+func hurt(_by: Dummy, _victim: Dummy, _amount: float) -> bool:
+	return false
+
+
 ## Host only: someone has just been taken out by someone else's shot or bang.
 func shot_down(_by: Dummy, _victim: Dummy) -> void:
 	pass
@@ -367,6 +379,8 @@ func press(dummy: Dummy, presses: int) -> void:
 			items.use(dummy, dummy.kart != null and dummy.kart.throttle < -0.1)
 	if presses & PlayerInput.DROP:
 		items.drop(dummy)
+	if presses & PlayerInput.SWAP:
+		items.swap(dummy)
 	if presses & PlayerInput.RESET and not (dummy.kart == null and items.reload(dummy)):
 		_reset(dummy)
 	if presses & PlayerInput.NEXT_KART and dummy.kart and dummy.kart.stats not in MOTOR_POOL:

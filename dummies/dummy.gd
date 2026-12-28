@@ -59,6 +59,11 @@ const PARTS := 8
 const KART_SHELLS := 16
 ## Light loose things, like cones. Karts plough through these without slowing.
 const PROPS := 32
+## The sea, which only boats notice.
+const WATER := 64
+## Where the feet are when afloat, and how fast that is.
+const AFLOAT := -0.95
+const SWIM_SPEED := 0.6
 const HEAVIEST_CARRY := 50.0
 const CARRY_HEIGHT := 1.95
 const SLIP_SPEED := 4.0
@@ -199,6 +204,11 @@ var is_angry := false:
 var grudge: Dummy
 ## Jumps onto any kart about to run it over.
 var catches_rides := false
+## Whether the sea is at 0 here. People then float instead of sinking.
+var swims := false
+## Whether the level keeps track of how hurt people are, see Level.hurt. Then
+## punches don't add up here.
+var has_health := false
 ## Runs this many times faster than usual.
 var pace := 1.0
 ## Direction to run in, flat, length 0 to 1.
@@ -357,7 +367,7 @@ func _physics_process(delta: float) -> void:
 	_stagger = maxf(_stagger - delta, 0.0)
 	_hurt = maxf(_hurt - HEALS_PER_SECOND * delta, 0.0)
 	_pelted = maxf(_pelted - delta, 0.0)
-	if lost and not obeys_host:
+	if lost and not obeys_host and not has_health:
 		_limbs_back_in -= delta
 		if _limbs_back_in <= 0.0 and state != State.LIMP:
 			lost = 0
@@ -631,9 +641,13 @@ func _walk(delta: float) -> void:
 	var wanted := move_input.limit_length() * RUN_SPEED * pace * _slowdown()
 	if shot_spot.is_finite() and PoolTable.is_shooting(self):
 		wanted = ((shot_spot - global_position) * Vector3(1, 0, 1) * 9.0).limit_length(SHOT_WALK_SPEED)
+	if is_afloat():
+		wanted *= SWIM_SPEED
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	flat = flat.move_toward(wanted, (GROUND_ACCELERATION if is_on_floor() and _stagger == 0.0 else AIR_ACCELERATION) * delta)
 	var fall_speed := velocity.y - get_gravity().y * -delta
+	if is_afloat():
+		fall_speed = move_toward(velocity.y, clampf((AFLOAT - global_position.y) * 5.0, -2.0, 3.0), 45.0 * delta)
 	velocity = Vector3(flat.x, fall_speed, flat.z)
 	move_and_slide()
 	_slip_off_people()
@@ -649,6 +663,11 @@ func _walk(delta: float) -> void:
 	elif follows_aim:
 		_turn_to_aim(delta)
 	_pose_on_foot(is_on_floor(), delta)
+
+
+## Swimming, or bobbing about.
+func is_afloat() -> bool:
+	return swims and state == State.ON_FOOT and global_position.y < AFLOAT + 0.12
 
 
 ## Flies where the camera looks, more or less. Any wall ends it.
@@ -795,7 +814,7 @@ func gun_pitch() -> float:
 
 ## Looking down the barrel instead of grabbing things.
 func is_aiming() -> bool:
-	return (aims_there if is_puppet else grab_held) and state == State.ON_FOOT and Weapon.is_gun(item) and held == null and not is_loading
+	return (aims_there if is_puppet else grab_held) and state == State.ON_FOOT and Weapon.SIGHTS.has(item) and held == null and not is_loading
 
 
 ## Whether there is nothing to stop a punch.
@@ -810,11 +829,13 @@ func blocks(way: Vector3) -> bool:
 
 ## Hit by a tennis ball. One is nothing, but enough of them in a row are.
 func pelt(by: Dummy, way: Vector3, how_hard := 1.0) -> void:
+	if has_health:
+		how_hard = minf(how_hard, 0.4)
 	if state == State.LIMP:
 		torso.linear_velocity += way * 2.0
 	if state != State.ON_FOOT or is_unmovable or _state_time < SAFE_SECONDS_ON_FEET:
 		return
-	_pelted += how_hard
+	_pelted += how_hard * float(not has_health)
 	velocity += way * 2.2 * how_hard
 	_bendy.kick("Head", global_basis.inverse() * way.cross(Vector3.UP) * -5.0 * bendiness)
 	if _pelted > MOST_PELTED:
@@ -975,8 +996,13 @@ func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
 	let_go()
 	fists.stop()
 	var is_knockout := charge >= Fists.KNOCKS_OUT_FROM
+	if has_health:
+		get_tree().call_group("levels", "hurt", by, self, 0.45 + 0.4 * charge if is_knockout else 0.12 + 0.1 * charge)
+		if state == State.LIMP:
+			torso.linear_velocity += way * 3.0
+			return true
 	var hurt_before := _hurt
-	_hurt += 2.0 + 1.5 * charge if is_knockout else 1.0 + charge
+	_hurt += 0.0 if has_health else 2.0 + 1.5 * charge if is_knockout else 1.0 + charge
 	if _hurt >= MOST_HURT and not is_wrapped and not is_in_pieces:
 		_hurt = 0.0
 		knock_out(way * 3.0 + Vector3.UP * 5.0)
@@ -997,6 +1023,8 @@ func take_punch(by: Dummy, way: Vector3, charge: float) -> bool:
 
 ## Hurts without a punch, which may cost an arm or a leg.
 func wound(amount: float) -> void:
+	if has_health:
+		return
 	var before := _hurt
 	_hurt = minf(_hurt + amount, MOST_HURT - 0.1)
 	_lose_limbs(before)
@@ -1008,6 +1036,14 @@ func _lose_limbs(hurt_before: float) -> void:
 	for limit in LIMBS_OFF_AT:
 		if hurt_before < limit and _hurt >= limit:
 			_lose_one()
+
+
+## Bits come off as people get hurt, but never the arm a gun needs. Host only.
+func lose_most(limbs: int) -> void:
+	for limb: int in LIMBS:
+		if limbs & limb and not lost & limb and not is_wrapped:
+			get_tree().call_group("items", "happen", Items.Event.LEG if limb & (LEG_L | LEG_R) else Items.Event.ARM, _parts[LIMBS[limb][0]].global_position)
+			lost |= limb
 
 
 ## Never both legs, or there would be nothing left to hop on.
@@ -1543,12 +1579,19 @@ func _flop() -> void:
 	_keep_clearing()
 	if not is_in_pieces:
 		_close_joints()
+	if swims and global_position.y < 1.0:
+		for part: RigidBody3D in _parts.values():
+			var depth := -0.2 - part.global_position.y
+			if depth > 0.0:
+				part.linear_velocity = part.linear_velocity * 0.93 + Vector3.UP * minf(0.33 + depth * 0.5, 1.0)
 	if is_carried or is_gripped or limp_held or obeys_host:
 		return
 	var still := velocity.length() < 1.5
 	if _state_time < _limp_seconds or not (still or _state_time > MAX_LIMP_SECONDS):
 		return
 	var spot := _place_to_stand()
+	if spot == Vector3.INF and swims and torso.global_position.y < 0.4:
+		spot = Vector3(torso.global_position.x, AFLOAT, torso.global_position.z)
 	if spot == Vector3.INF:
 		# Wedged somewhere with no room. Pop out on top rather than wait forever.
 		if not still or _state_time < MAX_LIMP_SECONDS:
@@ -1731,7 +1774,7 @@ func _pose(angles: Dictionary, base: Transform3D, snaps := true) -> void:
 func _reach_for_gun(side: String, body: Transform3D, shoulder: Vector3) -> void:
 	_reaches.erase("Arm" + side)
 	_reaches.erase("Forearm" + side)
-	if not Weapon.is_gun(item) or side == "L" and (not Weapon.is_long(item) or lost & ARM_L):
+	if not Weapon.SIGHTS.has(item) or side == "L" and (not Weapon.is_long(item) or lost & ARM_L):
 		return
 	var facing := Basis.looking_at(Items.way_of(self)) * Basis(Vector3.RIGHT, gun_pitch())
 	var eye: Vector3 = _parts["Torso"].global_position + Vector3.UP * 0.4 + Basis(Vector3.UP, facing.get_euler().y) * FollowCamera.EYES

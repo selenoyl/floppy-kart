@@ -119,7 +119,7 @@ static func some_after(last: int, can_go: Callable) -> Array[int]:
 
 ## Each, on the island. Here and not there, or the scripts go round in circles.
 static func tickets(laps: int) -> int:
-	return laps + 2
+	return (laps + 1) * 4
 
 
 static func all() -> Array[int]:

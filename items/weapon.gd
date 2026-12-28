@@ -11,8 +11,8 @@ const WIDER := {Item.Kind.CLUB: 0.3, Item.Kind.CHICKEN: 0.15, Item.Kind.LID: 0.2
 const DRIVE := Vector2(11.0, 8.0)
 const DRIVE_CHARGED := Vector2(13.0, 5.0)
 ## Shots in a gun out on a track. In the Break Room they never run out.
-const AMMO := {Item.Kind.BLUNDERBUSS: 4, Item.Kind.TENNIS: 45, Item.Kind.RIFLE: 60, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 8}
-const RELOAD := {Item.Kind.BLUNDERBUSS: 0.9, Item.Kind.TENNIS: 0.14, Item.Kind.RIFLE: 0.11, Item.Kind.BAZOOKA: 1.3, Item.Kind.SNIPER: 1.3}
+const AMMO := {Item.Kind.BLUNDERBUSS: 4, Item.Kind.TENNIS: 45, Item.Kind.RIFLE: 60, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 8, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2}
+const RELOAD := {Item.Kind.BLUNDERBUSS: 0.9, Item.Kind.TENNIS: 0.14, Item.Kind.RIFLE: 0.11, Item.Kind.BAZOOKA: 1.3, Item.Kind.SNIPER: 1.3, Item.Kind.GRENADE: 0.7, Item.Kind.DYNAMITE: 0.6}
 ## These go on shooting for as long as the button is held.
 const AUTOMATIC: Array[Item.Kind] = [Item.Kind.TENNIS, Item.Kind.RIFLE]
 ## Needs both hands.
@@ -22,9 +22,13 @@ const ZOOMED_FOV := {Item.Kind.BLUNDERBUSS: 54.0, Item.Kind.TENNIS: 50.0, Item.K
 
 ## Where the level has magazines (see Level): shots in one, how many there are
 ## all together, and how long putting in a new one takes.
-const MAGAZINE := {Item.Kind.BLUNDERBUSS: 2, Item.Kind.TENNIS: 30, Item.Kind.RIFLE: 30, Item.Kind.BAZOOKA: 1, Item.Kind.SNIPER: 5}
-const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFLE: 150, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 20}
-const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4}
+const MAGAZINE := {Item.Kind.BLUNDERBUSS: 2, Item.Kind.TENNIS: 30, Item.Kind.RIFLE: 30, Item.Kind.BAZOOKA: 1, Item.Kind.SNIPER: 5, Item.Kind.GRENADE: 1, Item.Kind.DYNAMITE: 1}
+const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFLE: 150, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 20, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2}
+const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4, Item.Kind.GRENADE: 0.8, Item.Kind.DYNAMITE: 1.2}
+## Where people have pockets: these never run out, and the others come back one
+## at a time, after this many seconds.
+const ENDLESS: Array[Item.Kind] = [Item.Kind.RIFLE, Item.Kind.BLUNDERBUSS, Item.Kind.SNIPER]
+const COMES_BACK := {Item.Kind.BAZOOKA: 14.0, Item.Kind.GRENADE: 12.0, Item.Kind.DYNAMITE: 16.0}
 ## What comes off a gun when it is loaded, and from where it goes back on.
 const LOADS := {
 	Item.Kind.RIFLE: ["Magazine"], Item.Kind.BAZOOKA: ["Rocket", "Nose"],
@@ -37,6 +41,7 @@ const LOADS_FROM := {
 const HANDLES := {
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
 	Item.Kind.RIFLE: Vector3(0, -0.13, 0.12), Item.Kind.BAZOOKA: Vector3(0, -0.16, 0.05), Item.Kind.SNIPER: Vector3(0, -0.12, 0.2),
+	Item.Kind.GRENADE: Vector3(0, -0.02, 0.06), Item.Kind.DYNAMITE: Vector3(0, -0.04, 0.1),
 }
 const GRIPS := {Item.Kind.RIFLE: Vector3(0, -0.1, -0.22), Item.Kind.BAZOOKA: Vector3(0, -0.14, -0.28), Item.Kind.SNIPER: Vector3(0, -0.08, -0.22)}
 ## Where the eye goes to look down the sights, and how far the view then closes in.
@@ -48,17 +53,23 @@ const SIGHTS_FOV := {Item.Kind.BLUNDERBUSS: 60.0, Item.Kind.TENNIS: 58.0, Item.K
 ## Seen from outside, the gun is on the shoulder, not in the middle of the face.
 const SHOULDERED := Vector3(0.1, -0.05, 0.0)
 
-enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL }
+enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL, GRENADE, CHARGE }
 
-const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG}
+const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG, Item.Kind.GRENADE: Shot.GRENADE, Item.Kind.DYNAMITE: Shot.CHARGE}
+## Tossed, and they lie about before they go off: a grenade by itself, and
+## dynamite when whoever threw it says so.
+const TOSSED: Array[Shot] = [Shot.GRENADE, Shot.CHARGE]
 ## What each does: metres per second, how fast it falls, and for how long it flies.
-const SPEED: Array[float] = [30.0, 27.0, 95.0, 42.0, 240.0, 72.0]
-const FALL: Array[float] = [9.0, 9.0, 1.0, 0.0, 0.0, 3.0]
-const SECONDS: Array[float] = [0.7, 2.5, 1.6, 4.0, 1.1, 3.0]
+const SPEED: Array[float] = [30.0, 27.0, 95.0, 42.0, 240.0, 72.0, 21.0, 13.5]
+const FALL: Array[float] = [9.0, 9.0, 1.0, 0.0, 0.0, 3.0, 18.0, 15.0]
+const SECONDS: Array[float] = [0.7, 2.5, 1.6, 4.0, 1.1, 3.0, 2.3, 90.0]
 ## How close to the line of fire someone has to be for a shot to bend towards
 ## them, as a cosine. On foot and from a kart.
-const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0]
-const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998]
+const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0, 2.0, 2.0]
+const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998, 2.0, 2.0]
+## Where people have health: what one hit takes off, of 1. A blunderbuss and
+## bangs take more from up close.
+const HURTS: Array[float] = [0.0, 0.08, 0.27, 0.0, 0.6, 0.0, 0.0, 0.0]
 
 
 static func is_one(kind: Item.Kind) -> bool:

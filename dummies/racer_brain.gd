@@ -63,6 +63,9 @@ var road: TrackRoad
 var race: Race
 ## Share of the kart's top speed it aims for.
 var skill := 0.92
+## How clever it is, from 0 to 1. The clever ones slip up less, keep a tighter
+## line, do more tricks and wait for the right moment to use what they have.
+var wits := 0.3
 
 var _until_item := -1.0
 var _item_patience := 0.0
@@ -107,8 +110,8 @@ func _ready() -> void:
 
 ## Forgets the last race.
 func get_ready() -> void:
-	_reaction = randf_range(0.0, 0.45)
-	_until_mistake = randf_range(8.0, 40.0)
+	_reaction = randf_range(0.0, 0.45) * lerpf(1.2, 0.2, wits)
+	_until_mistake = randf_range(8.0, 40.0) * lerpf(0.7, 2.6, wits)
 	_calm_left = randf_range(LEAST_CALM, MOST_CALM) * 0.6
 	_rival = null
 	_lane_time = 0.0
@@ -240,7 +243,7 @@ func _drive(kart: Kart, delta: float) -> void:
 ## Shows off now and then when leaving a ramp.
 func _do_tricks(kart: Kart) -> void:
 	var is_flying := kart.wheels_on_ground == 0
-	if is_flying and not _was_flying and randf() < TRICK_CHANCE:
+	if is_flying and not _was_flying and randf() < lerpf(TRICK_CHANCE * 0.7, 0.95, wits):
 		kart.wish_for_trick()
 	_was_flying = is_flying
 
@@ -250,7 +253,7 @@ func _choose_lane(kart: Kart, distance: float, delta: float) -> void:
 	_lane_time -= delta
 	if _lane_time < 0.0:
 		_lane_time = randf_range(2.5, 6.0)
-		_lane = randf_range(-WIDEST_LANE, WIDEST_LANE)
+		_lane = randf_range(-WIDEST_LANE, WIDEST_LANE) * lerpf(1.0, 0.45, wits)
 	var here := road.place_on(distance).affine_inverse()
 	var me := here * kart.global_position
 	for other: Kart in get_tree().get_nodes_in_group("karts"):
@@ -290,8 +293,8 @@ func _use_item(delta: float) -> void:
 		return
 	if _dummy.item == Item.Kind.NONE:
 		_dummy.swing_held = false
-		_until_item = randf_range(1.5, 6.0)
-		_item_patience = randf_range(8.0, 16.0)
+		_until_item = randf_range(1.5, 6.0) * lerpf(1.2, 0.4, wits)
+		_item_patience = randf_range(8.0, 16.0) * lerpf(0.7, 2.0, wits)
 		return
 	_until_item -= delta
 	_item_patience -= delta
@@ -409,7 +412,7 @@ func _wanted_speed() -> float:
 		return 0.6
 	var lead := (mine.progress - best) * road.length / Race.PARTS
 	if lead > 0.0:
-		return skill - 0.1 * clampf(lead / COMFORTABLE_LEAD - 0.5, 0.0, 1.0)
+		return skill - lerpf(0.11, 0.06, wits) * clampf(lead / COMFORTABLE_LEAD - 0.5, 0.0, 1.0)
 	return minf(skill + 0.08 * clampf(-lead / COMFORTABLE_LEAD, 0.0, 1.0), 1.0)
 
 
@@ -417,7 +420,7 @@ func _wanted_speed() -> float:
 func _make_mistakes(kart: Kart, delta: float) -> void:
 	_until_mistake -= delta
 	if _until_mistake < 0.0:
-		_until_mistake = randf_range(20.0, 50.0)
+		_until_mistake = randf_range(20.0, 50.0) * lerpf(0.6, 3.0, wits)
 		_mistake_time = randf_range(0.3, 0.8)
 		_mistake_side = 1.0 if randf() < 0.5 else -1.0
 	if _mistake_time > 0.0:

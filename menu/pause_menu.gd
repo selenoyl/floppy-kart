@@ -17,6 +17,7 @@ var _code := ""
 
 
 func _ready() -> void:
+	add_to_group("pause_menu")
 	%Resume.pressed.connect(close)
 	%OpenSettings.pressed.connect(_open_settings)
 	%OpenControls.pressed.connect(_open_controls)

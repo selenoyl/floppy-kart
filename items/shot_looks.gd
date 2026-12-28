@@ -5,9 +5,10 @@ class_name ShotLooks
 const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/blast.wav"), preload("res://sounds/thwop.wav"), preload("res://sounds/rifle.wav"),
 	preload("res://sounds/rocket.wav"), preload("res://sounds/crack.wav"), preload("res://sounds/cannon.wav"),
+	preload("res://sounds/throw.wav"), preload("res://sounds/throw.wav"),
 ]
-const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0]
-const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7]
+const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0]
+const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0]
 ## Its middle is this far past the muzzle, for each meter it is big.
 const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
@@ -18,6 +19,8 @@ static var _meshes := {}
 
 ## The part that flies.
 static func new_shot(kind: Weapon.Shot) -> Node3D:
+	if kind in Weapon.TOSSED:
+		return Item.MODELS[Item.Kind.GRENADE if kind == Weapon.Shot.GRENADE else Item.Kind.DYNAMITE].instantiate()
 	var node := MeshInstance3D.new()
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.mesh = _mesh(kind)
@@ -28,7 +31,7 @@ static func new_shot(kind: Weapon.Shot) -> Node3D:
 
 ## Long things fly with the pointy end first.
 static func point(node: Node3D, kind: Weapon.Shot, speed: Vector3) -> void:
-	if kind > Weapon.Shot.BALL and speed.length() > 0.1:
+	if kind > Weapon.Shot.BALL and kind not in Weapon.TOSSED and speed.length() > 0.1:
 		node.global_basis = Basis.looking_at(speed, Vector3.RIGHT if absf(speed.normalized().y) > 0.98 else Vector3.UP)
 
 

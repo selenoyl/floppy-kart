@@ -4,8 +4,9 @@ render_mode cull_disabled;
 // shape of the island, see IslandGround.shore.
 
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform vec2 half_size = vec2(62.0, 106.0);
-uniform float squareness = 2.6;
+uniform vec2 center = vec2(0.0, -60.0);
+uniform float radius = 165.0;
+uniform float span = 2.18;
 
 varying vec3 at;
 
@@ -14,10 +15,10 @@ void vertex() {
 }
 
 float shore(vec2 place) {
-	vec2 share = vec2(place.x, abs(place.y)) / half_size;
-	float far = pow(pow(abs(share.x), squareness) + pow(share.y, squareness), 1.0 / squareness);
-	float angle = atan(share.y, share.x);
-	return far + 0.03 * sin(angle * 5.0 + 1.3) + 0.018 * sin(angle * 11.0);
+	vec2 gap = place - center;
+	float by = clamp(atan(gap.x, -gap.y), -span, span);
+	float half_width = 40.0 + 7.0 * cos(by * 6.5) + 9.0 * exp(-by * by * 9.0) + 1.6 * sin(by * 23.0) + 1.1 * sin(by * 41.0 + 1.0);
+	return length(gap - vec2(sin(by), -cos(by)) * radius) / half_width;
 }
 
 void fragment() {

@@ -1,19 +1,21 @@
 class_name BattleText
 extends CanvasLayer
-## Everything written on the screen during the battle: captures, tickets and the
-## clock at the top, who got whom on the right, where the flags are, and the
-## lists at the end.
+## Everything written on the screen during the battle: tickets, the clock and the
+## flags at the top, who got whom on the right, how hurt you are, and the lists
+## at the end.
 
 const FEED_SECONDS := 6.0
 const MOST_NEWS := 5
 const GO_SECONDS := 0.9
 const TOLD_SECONDS := 2.6
 const EDGE := 58.0
+## Down there are the gun and its ammo.
+const CORNER := Vector2(196.0, 196.0)
+const BAR := Vector2(300.0, 20.0)
 
 var battle: IslandBattle
 
 var _scores: Array[Label] = []
-var _tickets: Array[Label] = []
 var _clock := Label.new()
 var _big := Label.new()
 var _small := Label.new()
@@ -21,6 +23,9 @@ var _next := Label.new()
 var _feed := VBoxContainer.new()
 var _results := HBoxContainer.new()
 var _marks := FlagMarks.new()
+var _row := FlagRow.new()
+var _taking := TakingBar.new()
+var _health := HealthBar.new()
 var _told := ""
 var _told_color := Color.WHITE
 var _told_for := 0.0
@@ -31,7 +36,20 @@ var _last_count := 0
 var _beep := AudioStreamPlayer.new()
 
 
-## Shows which way both flags are, at the edge of the screen when off it.
+static func draw_flag(on: CanvasItem, spot: Vector2, color: Color, seen := Color.WHITE, big := 1.0) -> void:
+	on.draw_set_transform(spot, 0.0, Vector2.ONE * big)
+	on.draw_circle(Vector2.ZERO, 17.0, Color(0.07, 0.08, 0.11, 0.75) * seen)
+	on.draw_line(Vector2(-6, -10), Vector2(-6, 11), Color(0.95, 0.93, 0.88) * seen, 2.5)
+	on.draw_colored_polygon(PackedVector2Array([Vector2(-5, -10), Vector2(10, -5), Vector2(-5, 1)]), color * seen)
+	on.draw_set_transform(Vector2.ZERO)
+
+
+## Someone is changing this one.
+static func is_busy(post: FlagMatch.Post) -> bool:
+	return post.there[0] > 0 and post.there[1] > 0 or absf(post.raised) < 1.0 and post.there[0] + post.there[1] > 0
+
+
+## Shows which way every flag is, at the edge of the screen when off it.
 class FlagMarks extends Control:
 	var battle: IslandBattle
 
@@ -40,46 +58,127 @@ class FlagMarks extends Control:
 
 	func _draw() -> void:
 		var camera := get_viewport().get_camera_3d()
-		if camera == null or not battle.game.is_on():
+		if camera == null or not battle.game.is_on() or battle.is_out(battle.player) and battle.watched() == null:
 			return
-		for flag in battle.game.flags:
-			var is_mine := flag.carrier and flag.carrier.dummy == battle.player
-			if is_mine:
-				continue
-			var at := flag.at + Vector3.UP * 3.4
+		var middle := size / 2.0
+		for post in battle.game.posts:
+			var at := post.at + Vector3.UP * 8.2
 			var back := camera.global_transform.affine_inverse() * at
 			var spot := camera.unproject_position(at)
-			var middle := size / 2.0
 			if back.z > -0.5 or not Rect2(Vector2.ONE * EDGE, size - Vector2.ONE * EDGE * 2.0).has_point(spot):
 				var way := Vector2(back.x, -back.y if back.z < 0.0 else absf(back.y) + 0.3 * absf(back.z)).normalized()
 				var reach := middle - Vector2.ONE * EDGE
 				spot = middle + way * minf(reach.x / maxf(absf(way.x), 0.001), reach.y / maxf(absf(way.y), 0.001))
+			# Clear of both corners at the bottom.
+			if spot.y > size.y - CORNER.y and (spot.x < CORNER.x or spot.x > size.x - CORNER.x):
+				spot.y = size.y - CORNER.y
 			# Out of the way of the sights.
 			var there := 1.0
 			if battle.player.is_aiming():
 				there = lerpf(0.12, 1.0, smoothstep(40.0, 130.0, spot.distance_to(middle)))
+			var far := battle.player.global_position.distance_to(post.at)
+			if far < FlagMatch.POST_REACH:
+				# The bar says it all.
+				continue
 			var seen := Color(1.0, 1.0, 1.0, there)
-			var color := SoccerMatch.COLORS[flag.team] * seen
-			var is_busy := flag.place != FlagMatch.Place.HOME
-			var big := 1.0 + (0.12 * sin(Time.get_ticks_msec() * 0.008) if is_busy else 0.0)
-			draw_set_transform(spot, 0.0, Vector2.ONE * big)
-			draw_circle(Vector2.ZERO, 17.0, Color(0.07, 0.08, 0.11, 0.75) * seen)
-			draw_line(Vector2(-6, -10), Vector2(-6, 11), Color(0.95, 0.93, 0.88) * seen, 2.5)
-			draw_colored_polygon(PackedVector2Array([Vector2(-5, -10), Vector2(10, -5), Vector2(-5, 1)]), color)
-			if is_busy:
-				draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 28, color, 3.0, true)
-			draw_set_transform(Vector2.ZERO)
-			var far := "%d m" % roundi(battle.player.global_position.distance_to(flag.at))
-			draw_string_outline(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, 5, SoccerText.DARK * seen)
-			draw_string(SoccerText.LILITA, spot + Vector2(-30, 36), far, HORIZONTAL_ALIGNMENT_CENTER, 60, 15, seen)
+			var color := TeamFlag.color_of(post.raised)
+			BattleText.draw_flag(self, spot, color, seen, 0.9 + (0.12 * sin(Time.get_ticks_msec() * 0.008) if BattleText.is_busy(post) else 0.0))
+			if BattleText.is_busy(post):
+				draw_arc(spot, 17.0, 0.0, TAU, 28, color * seen, 3.0, true)
+			var text := "%d m" % roundi(far)
+			draw_string_outline(SoccerText.LILITA, spot + Vector2(-30, 33), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 5, SoccerText.DARK * seen)
+			draw_string(SoccerText.LILITA, spot + Vector2(-30, 33), text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, seen)
+
+
+## All five below the clock, in the order they lie along the island.
+class FlagRow extends Control:
+	var battle: IslandBattle
+
+	func _process(_delta: float) -> void:
+		visible = battle.game.is_on()
+		queue_redraw()
+
+	func _draw() -> void:
+		for post in battle.game.posts:
+			var spot := Vector2(size.x / 2.0 + (post.which - 2) * 44.0, 20.0)
+			var color := TeamFlag.color_of(post.raised)
+			BattleText.draw_flag(self, spot, color)
+			if absf(post.raised) < 1.0:
+				draw_arc(spot, 18.0, -PI / 2.0, -PI / 2.0 + TAU * absf(post.raised), 28, color, 3.0, true)
+
+
+## How far the flag is that you stand at.
+class TakingBar extends Control:
+	var battle: IslandBattle
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var game := battle.game
+		if not game.is_on() or battle.is_out(battle.player):
+			return
+		var post := game.post_near(battle.player.global_position)
+		var mine := game.player_of(battle.player)
+		if post == null or mine == null:
+			return
+		var spot := Vector2(size.x / 2.0 - BAR.x / 2.0, 142.0)
+		var name := FlagMatch.POST_NAMES[post.which]
+		draw_string_outline(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24, 8, SoccerText.DARK)
+		draw_string(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24)
+		if post.holder == mine.team and absf(post.raised) == 1.0 and post.there[1 - mine.team] == 0:
+			return
+		draw_rect(Rect2(spot - Vector2.ONE * 3.0, BAR + Vector2.ONE * 6.0), Color(0.07, 0.08, 0.11, 0.85))
+		draw_rect(Rect2(spot, Vector2(BAR.x * absf(post.raised), BAR.y)), TeamFlag.color_of(signf(post.raised)))
+		if post.is_contested():
+			draw_string_outline(SoccerText.LILITA, spot + Vector2(0, 46), "Contested", HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 20, 7, SoccerText.DARK)
+			draw_string(SoccerText.LILITA, spot + Vector2(0, 46), "Contested", HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 20, Color(1.0, 0.8, 0.2))
+
+
+## Above the gun in the corner, and red edges when there isn't much left.
+class HealthBar extends Control:
+	var battle: IslandBattle
+	var _shown := 1.0
+	var _ouch := 0.0
+
+	func _process(delta: float) -> void:
+		var mine := battle.game.player_of(battle.player)
+		visible = mine != null and battle.game.is_on() and mine.back_in < 0.0
+		if not visible:
+			_shown = 1.0
+			_ouch = 0.0
+			return
+		if mine.health < _shown - 0.03:
+			_ouch = 1.0
+		_ouch = move_toward(_ouch, 0.0, delta * 1.6)
+		_shown = move_toward(_shown, mine.health, delta * 2.5)
+		queue_redraw()
+
+	func _draw() -> void:
+		var low := clampf(1.0 - _shown / 0.55, 0.0, 1.0)
+		var red := maxf(_ouch * 0.5, low * (0.5 + 0.12 * sin(Time.get_ticks_msec() * 0.006)))
+		if red > 0.01:
+			for i in 12:
+				var edge := 7.0 * i
+				draw_rect(Rect2(Vector2.ONE * edge, size - Vector2.ONE * edge * 2.0), Color(0.85, 0.08, 0.05, red * pow(1.0 - i / 12.0, 2.0)), false, 7.0)
+		var spot := Vector2(24.0, size.y - 24.0 - 140.0 - 24.0)
+		draw_rect(Rect2(spot - Vector2.ONE * 3.0, Vector2(146.0, 18.0)), Color(0.07, 0.08, 0.11, 0.85))
+		draw_rect(Rect2(spot, Vector2(140.0 * clampf(_shown, 0.0, 1.0), 12.0)), Color(0.95, 0.2, 0.15).lerp(Color(0.45, 0.9, 0.35), smoothstep(0.25, 0.7, _shown)))
 
 
 func _ready() -> void:
 	layer = 2
-	_marks.battle = battle
-	_marks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_marks)
+	for layer_part: Control in [_health, _marks, _taking]:
+		layer_part.battle = battle
+		layer_part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer_part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(layer_part)
+	_row.battle = battle
+	_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_row.offset_top = 70.0
+	_row.offset_bottom = 110.0
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_row)
 	var top := HBoxContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -105,21 +204,14 @@ func _ready() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		box.add_child(row)
-		var names := VBoxContainer.new()
-		names.add_theme_constant_override("separation", -6)
+		var names := Label.new()
+		names.text = SoccerMatch.TEAMS[i / 2].trim_prefix("The ")
 		names.custom_minimum_size.x = 104.0
-		var team := Label.new()
-		team.text = SoccerMatch.TEAMS[i / 2].trim_prefix("The ")
-		_write(team, 24, 6)
-		names.add_child(team)
-		var tickets := Label.new()
-		_write(tickets, 17, 5)
-		names.add_child(tickets)
-		_tickets.append(tickets)
+		_write(names, 24, 6)
 		var score := Label.new()
 		score.text = "0"
-		score.custom_minimum_size.x = 34.0
-		_write(score, 44, 8)
+		score.custom_minimum_size.x = 60.0
+		_write(score, 40, 8)
 		_scores.append(score)
 		row.add_child(names if i == 0 else score)
 		row.add_child(score if i == 0 else names)
@@ -167,10 +259,9 @@ func _write(label: Label, size: int, outline: int) -> void:
 func _on_changed() -> void:
 	var game := battle.game
 	for team in 2:
-		if _scores[team].text != str(game.score[team]):
-			_scores[team].text = str(game.score[team])
-			_pop(_scores[team], 1.8)
-		_tickets[team].text = "%d %s" % [game.tickets[team], "ticket" if game.tickets[team] == 1 else "tickets"] if game.tickets[team] > 0 or not game.is_on() else "%d standing" % game.left_of(team)
+		if _scores[team].text != str(game.tickets[team]):
+			_scores[team].text = str(game.tickets[team])
+			_scores[team].add_theme_color_override("font_color", Color(1.0, 0.82, 0.2) if game.tickets[team] <= game.full_tickets * 0.15 and game.is_on() else Color.WHITE)
 	var is_over := game.phase == FlagMatch.Phase.RESULTS
 	if _results.visible or is_over:
 		_list_players()
@@ -188,6 +279,10 @@ func _process(delta: float) -> void:
 	if shows and not _results.visible:
 		_list_players()
 	_results.visible = shows
+	var screen: DeployScreen = battle.get_node_or_null("DeployScreen")
+	var is_choosing := screen != null and screen.is_open()
+	_big.visible = not is_choosing
+	_small.visible = not is_choosing
 	var left := ceili(game.time_left)
 	_clock.text = "%d:%02d" % [left / 60, left % 60]
 	_clock.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2) if left <= 30 else Color.WHITE)
@@ -214,9 +309,6 @@ func _big_text(game: FlagMatch) -> String:
 		FlagMatch.Phase.PLAYING:
 			if _since_go < GO_SECONDS:
 				return "GO!"
-			var mine := game.player_of(battle.player)
-			if mine and mine.back_in >= 0.0 and not mine.is_gone():
-				return str(maxi(ceili(mine.back_in), 1))
 		FlagMatch.Phase.RESULTS:
 			var won := game.winner()
 			return "%s win!" % SoccerMatch.TEAMS[won] if won >= 0 else "It's a draw!"
@@ -227,7 +319,7 @@ func _small_text(game: FlagMatch) -> String:
 	match game.phase:
 		FlagMatch.Phase.READY:
 			var mine := game.player_of(battle.player)
-			return "You're with the %s" % SoccerMatch.TEAMS[mine.team].trim_prefix("The ") if mine else ""
+			return "You're with the %s" % SoccerMatch.TEAMS[mine.team].trim_prefix("The ") if mine and mine.back_in < 0.0 else ""
 		FlagMatch.Phase.PLAYING:
 			if _told_for > 0.0:
 				return _told
@@ -249,17 +341,13 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 		FlagMatch.News.FELL_APART:
 			_add_news([[_name_of(victim), victim.team], ["fell apart", -1]], victim == mine)
 		FlagMatch.News.LOST_AT_SEA:
-			_add_news([[_name_of(victim), victim.team], ["went swimming", -1]], victim == mine)
+			_add_news([[_name_of(victim), victim.team], ["was lost at sea", -1]], victim == mine)
 		FlagMatch.News.TAKEN:
-			_tell("You have the flag!" if by == mine else "%s has the %s' flag" % [_name_of(by), _team(1 - by.team)], by.team)
-		FlagMatch.News.DROPPED:
-			_tell("The %s' flag is on the ground" % _team(1 - by.team), 1 - by.team)
-		FlagMatch.News.RETURNED:
-			var team := by.team if by else battle.game.news_team
-			_tell("The %s' flag is back home" % _team(team), team)
-		FlagMatch.News.CAPTURED:
-			_tell("Point for the %s!" % _team(by.team), by.team)
-			battle.get_node("Cheer").play()
+			_tell("The %s took the %s" % [_team(battle.game.news_team), FlagMatch.POST_NAMES[battle.game.news_post]], battle.game.news_team)
+			if mine and battle.game.news_team == mine.team:
+				battle.get_node("Cheer").play()
+		FlagMatch.News.LOST:
+			_tell("The %s lost the %s" % [_team(battle.game.news_team), FlagMatch.POST_NAMES[battle.game.news_post]], battle.game.news_team)
 		FlagMatch.News.LAST_STAND:
 			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:

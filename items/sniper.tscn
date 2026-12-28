@@ -155,9 +155,9 @@ transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, 0, -
 mesh = SubResource("s15")
 
 [node name="LegL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, -0.05, -0.08, -0.62)
+transform = Transform3D(0.9563, 0.27474, -0.099997, -0.29237, 0.89863, -0.32708, 0, 0.34202, 0.93969, -0.043595, -0.068343, -0.65933)
 mesh = SubResource("s16")
 
 [node name="LegR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, 0.05, -0.08, -0.62)
+transform = Transform3D(0.9563, -0.27474, 0.099997, 0.29237, 0.89863, -0.32708, 0, 0.34202, 0.93969, 0.043595, -0.068343, -0.65933)
 mesh = SubResource("s17")

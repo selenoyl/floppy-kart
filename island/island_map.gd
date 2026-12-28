@@ -1,9 +1,14 @@
 class_name IslandMap
-## Where robots can walk on the island, and the way from one place to another.
+## Where robots can walk on the island, and the way from one place to another, on
+## foot, by road or by boat.
 
 const CELL := 2.0
 const ROOM := 0.75
 const DEEPEST := 0.96
+## Radians, along the road.
+const ROAD_STEP := 0.045
+## Where every boat goes first, off the slipway and clear of the others.
+const OUT_AT := 186.0
 
 var _grid := AStarGrid2D.new()
 var _rooms: Array = []
@@ -11,24 +16,29 @@ var _rooms: Array = []
 
 func _init(shell: IslandShell) -> void:
 	_rooms = shell.rooms
-	var half := Vector2i(ceili(IslandGround.HALF_WIDTH / CELL), ceili(IslandGround.HALF_LENGTH / CELL))
-	_grid.region = Rect2i(-half, half * 2 + Vector2i.ONE)
+	var reach := IslandGround.REACH
+	_grid.region = Rect2i(Vector2i((reach.position / CELL).floor()), Vector2i((reach.size / CELL).ceil()))
 	_grid.cell_size = Vector2.ONE * CELL
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
-	for x in range(-half.x, half.x + 1):
-		for z in range(-half.y, half.y + 1):
-			var at := Vector2(x, z) * CELL
-			if IslandGround.shore(at.x, at.y) > DEEPEST or _is_blocked(shell, at):
+	for x in range(_grid.region.position.x, _grid.region.end.x):
+		for z in range(_grid.region.position.y, _grid.region.end.y):
+			if IslandGround.shore(x * CELL, z * CELL) > DEEPEST:
 				_grid.set_point_solid(Vector2i(x, z))
-
-
-func _is_blocked(shell: IslandShell, at: Vector2) -> bool:
 	for thing: Array in shell.blocked:
-		var gap: Vector2 = (at - thing[0]).rotated(thing[2]).abs() - thing[1]
-		if gap.max(Vector2.ZERO).length() < ROOM:
-			return true
-	return false
+		_block(thing)
+
+
+## Everything within reach of something in the way.
+func _block(thing: Array) -> void:
+	var far: float = (thing[1] as Vector2).length() + ROOM
+	var from := Vector2i(((thing[0] - Vector2.ONE * far) / CELL).floor())
+	var to := Vector2i(((thing[0] + Vector2.ONE * far) / CELL).ceil())
+	for x in range(from.x, to.x + 1):
+		for z in range(from.y, to.y + 1):
+			var gap: Vector2 = (Vector2(x, z) * CELL - thing[0]).rotated(thing[2]).abs() - thing[1]
+			if gap.max(Vector2.ZERO).length() < ROOM and _grid.is_in_bounds(x, z):
+				_grid.set_point_solid(Vector2i(x, z))
 
 
 func is_free(at: Vector3) -> bool:
@@ -43,7 +53,7 @@ func _cell(at: Vector3) -> Vector2i:
 ## The free spot closest to there.
 func _free_cell(at: Vector3) -> Vector2i:
 	var middle := _cell(at)
-	for ring in 8:
+	for ring in 10:
 		var best := Vector2i.MAX
 		var closest := INF
 		for x in range(-ring, ring + 1):
@@ -59,25 +69,60 @@ func _free_cell(at: Vector3) -> Vector2i:
 	return middle
 
 
+func free_near(at: Vector3) -> Vector3:
+	var cell := Vector2(_free_cell(at)) * CELL
+	return IslandGround.on(cell.x, cell.y)
+
+
+## The closest dry place.
+static func ashore(x: float, z: float) -> Vector3:
+	var there := IslandGround.round_of(x, z)
+	var by := clampf(there.x, -IslandGround.SPAN, IslandGround.SPAN)
+	var half := IslandGround.half_width(by) * 0.8
+	return IslandGround.on_round(by, clampf(there.y, -half, half))
+
+
 ## Points on the ground from one place to the other, without the first.
 func way(from: Vector3, to: Vector3) -> PackedVector2Array:
 	var out := PackedVector2Array()
+	if IslandShip.is_aboard(from):
+		return [Vector2(to.x, to.z)]
 	for room: Array in _rooms:
 		var gap: Vector2 = (Vector2(from.x, from.z) - room[0]).rotated(room[2]).abs()
 		if gap.x < room[1].x and gap.y < room[1].y and from.y < IslandGround.height(from.x, from.z) + 2.2:
 			# By the door, not through the wall.
 			out.append_array([room[3], room[4]])
 			from = Vector3(room[4].x, from.y, room[4].y)
+	if IslandGround.shore(from.x, from.z) > DEEPEST:
+		# Out swimming.
+		from = ashore(from.x, from.z)
+		out.append(Vector2(from.x, from.z))
 	var found := _grid.get_point_path(_free_cell(from), _free_cell(to), true)
 	out.append_array(found.slice(1) if found.size() > 1 else found)
 	return out
 
 
-## Along one of the two roads, from one base to the other.
-static func road(side: float, from_team: int) -> PackedVector2Array:
+## Along the road, to where it passes that flag.
+static func road(from: Vector3, which: int) -> PackedVector2Array:
 	var found := PackedVector2Array()
-	var end := IslandShell.side_of(from_team)
-	for i in range(1, 25):
-		var z := lerpf(IslandGround.BASE_AT - 8.0, -IslandGround.BASE_AT + 12.0, i / 24.0) * end
-		found.append(Vector2(side * IslandGround.ROAD_BOW * cos(z / IslandGround.BASE_AT * PI / 2.0), z))
+	var by := clampf(IslandGround.round_of(from.x, from.z).x, IslandGround.POSTS[0].x, IslandGround.POSTS[-1].x)
+	var end: float = IslandGround.POSTS[which].x
+	while absf(end - by) > ROAD_STEP:
+		by = move_toward(by, end, ROAD_STEP)
+		found.append(IslandGround.spot(by, 0.0))
+	found.append(IslandGround.spot(end, 0.0))
+	return found
+
+
+## Over the sea to the beach closest to that flag.
+static func sea_way(from: Vector3, which: int) -> PackedVector2Array:
+	var found := PackedVector2Array()
+	var side := signf(IslandGround.POSTS[which].x)
+	if from.z > OUT_AT:
+		found.append(Vector2(from.x, OUT_AT))
+	if from.z > 70.0:
+		found.append(Vector2(side * 42.0 + from.x * 0.15, 60.0))
+	var by: float = IslandGround.POSTS[which].x * 0.98
+	found.append(IslandGround.spot(by, -IslandGround.half_width(by) - 14.0))
+	found.append(IslandGround.spot(by, -IslandGround.half_width(by) * 0.86))
 	return found

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/landing_boat.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Landing boat"
+body_scene = ExtResource("2")
+engine_pitch = 0.5
+seat = Vector3(0, 0.3, 1.0)
+knee_bend = 0.9
+most_lean_back = 0.14
+most_lean_sideways = 0.3
+top_speed = 17.0
+reverse_speed = 6.0
+acceleration = 8.0
+braking = 12.0
+coasting = 3.0
+turn_rate = 1.5
+high_speed_turn = 0.75
+steer_response = 4.0
+grip = 13.0
+drift_angle = 0.3
+drift_turn = 1.15
+hop = 1.2
+mass = 460.0
+spring_frequency = 1.3
+spring_damping = 0.5
+lean = 0.1
+size = 1.6
+armor = 0.45
+has_treads = true
+floats = true

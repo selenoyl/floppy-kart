@@ -169,6 +169,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Right stick click"
 
+[node name="CellSwap0" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Crash Island: swap guns"
+
+[node name="CellSwap1" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Mouse wheel or X"
+
+[node name="CellSwap2" type="Label" parent="List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "D-pad left"
+
 [node name="CellAim0" type="Label" parent="List"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19

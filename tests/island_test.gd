@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	load("res://menu/settings.gd").robots = 9
+	load("res://menu/settings.gd").keeps_changes = false
 	_battle = load("res://island/island_battle.tscn").instantiate()
 	root.add_child(_battle)
 	var player: Node = _battle.player
@@ -19,79 +20,113 @@ func _run() -> void:
 	var game: Node = _battle.game
 	await _seconds(1.5)
 	_check("teams are even", game.players.size() == 10 and game.players.filter(func(there: Object) -> bool: return there.team == 0).size() == 5, str(game.players.size()))
-	await _seconds(4.5)
-	_check("the battle starts", game.is_on())
-	_check("everyone has a rifle", game.players.all(func(there: Object) -> bool: return there.dummy.item == Item.Kind.RIFLE))
-	if OS.get_environment("ONLY") not in ["watch", "guns"]:
+	await _seconds(2.0)
+	_check("nothing starts before the player has chosen", game.phase == 1 and _battle.get_node("DeployScreen").is_open())
+	game.ask(0, 2, true)
+	await _seconds(0.3)
+	_check("the other team's flag is no place to start", game.player_of(player).back_in == 0.0)
+	game.ask(0, 5, true)
+	await _seconds(4.0)
+	_check("then the battle starts", game.is_on() and not _battle.get_node("DeployScreen").is_open())
+	_check("the attackers on their ship, with a rifle and grenades", IslandShip.is_aboard(player.global_position) and player.item == Item.Kind.RIFLE and _battle.items.has(player, Item.Kind.GRENADE), str(player.global_position))
+	_check("the defenders with all the flags", game.held_by(1) == 5)
+	var only := OS.get_environment("ONLY")
+	if only != "watch":
+		_hold_still(game)
+	if only in ["", "rules"]:
 		await _rules(player, game)
-	if OS.get_environment("ONLY") not in ["rules", "guns"]:
-		await _watch(game)
-	if OS.get_environment("ONLY") != "watch" and game.phase == 2:
+	if only in ["", "sea"]:
+		await _sea(player, game)
+	if only in ["", "guns"]:
 		await _guns_and_tickets(player, game)
+	if only == "watch":
+		await _watch(game)
 	print("%d failure(s)" % _failures)
 	quit(_failures)
 
 
-## Friends, foes, the sea, spare rifles and the flag, with the robots standing by.
-func _rules(player: Node, game: Node) -> void:
+func _hold_still(game: Node) -> void:
 	for there: Object in game.players:
 		var brain: Node = there.dummy.get_node_or_null("Brain")
 		if brain:
 			brain.process_mode = Node.PROCESS_MODE_DISABLED
-			there.dummy.move_input = Vector3.ZERO
-			there.dummy.swing_held = false
+		there.dummy.move_input = Vector3.ZERO
+		there.dummy.swing_held = false
+		if there.dummy.kart:
+			there.dummy.interact()
+
+
+## Everyone but these, out of the way.
+func _clear(game: Node, but: Array) -> void:
+	for there: Object in game.players:
+		if there not in but and there.back_in < 0.0:
+			there.dummy.place_at(IslandGround.on_round(-0.5 + there.slot * 0.01, 0.0, 0.1), 0.0)
+
+
+## Friends, foes, health and the flags, with the robots standing by.
+func _rules(player: Node, game: Node) -> void:
 	await _seconds(3.0)
 	var me: Object = game.player_of(player)
 	var mate: Object = game.players.filter(func(there: Object) -> bool: return there.team == me.team and there != me)[0]
 	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team)[0]
 	for pair: Array in [[mate, false], [foe, true]]:
-		for there: Object in game.players:
-			if there not in [me, pair[0]]:
-				there.dummy.place_at(IslandGround.on(-43 + there.slot, 2, 0.1), 0.0)
-		player.place_at(IslandGround.on(0, 98 * _battle.shell.side_of(me.team), 0.1), 0.0)
-		pair[0].dummy.place_at(IslandGround.on(9, 98 * _battle.shell.side_of(me.team), 0.1), 0.0)
+		_clear(game, [me, pair[0]])
+		player.place_at(IslandGround.on_round(0.45, 0.0, 0.1), 0.0)
+		pair[0].dummy.place_at(IslandGround.on_round(0.5, 0.0, 0.1), 0.0)
 		await _seconds(0.8)
-		_battle.items.fill(player)
 		player.follows_aim = true
 		player.swing_held = true
+		var shots := 0
 		for i in 150:
 			player.aim = (pair[0].dummy.torso.global_position + Vector3.UP * 0.2 - Aiming.eye(player)).normalized()
 			await physics_frame
+			if pair[0].health < 0.6 and shots == 0:
+				shots = 1
+				_check("getting hurt costs an arm first", pair[0].back_in < 0.0)
 			if pair[0].back_in >= 0.0:
 				break
 		player.swing_held = false
 		_check("shooting a %s %s" % ["foe" if pair[1] else "friend", "takes them out" if pair[1] else "does nothing"], pair[0].back_in >= 0.0 == pair[1], "%d hits" % me.hits)
 	_check("which costs a ticket", game.tickets[foe.team] == game.tickets[me.team] - 1, str(game.tickets))
-	await _seconds(4.5)
-	_check("they come back at their base", foe.back_in < 0.0 and foe.dummy.global_position.distance_to(_battle.shell.stand_of(foe.team)) < 16.0)
-	player.item = Item.Kind.NONE
+	await _seconds(5.6)
+	_check("they come back at one of their flags", foe.back_in < 0.0 and game.posts.any(func(post: Object) -> bool: return foe.dummy.global_position.distance_to(post.at) < 16.0))
 	await _seconds(2.0)
-	_check("a spare rifle turns up", player.item == Item.Kind.RIFLE)
-	player.place_at(_battle.shell.stand_of(foe.team) + Vector3.UP * 0.1, 0.0)
-	await _seconds(0.2)
-	_check("the flag can be taken", game.carries(me))
-	player.place_at(_battle.shell.stand_of(me.team) + Vector3.UP * 0.1, 0.0)
+	_clear(game, [me, foe])
+	_battle.hurt(foe.dummy, player, 0.6)
 	await _seconds(0.3)
-	_check("and brought home for a point", game.score[me.team] == 1 and me.captures == 1, str(game.score))
-	player.place_at(_battle.shell.stand_of(foe.team) + Vector3.UP * 0.1, 0.0)
-	await _seconds(0.2)
-	player.place_at(IslandGround.on(30, 30, 0.1), 0.0)
-	await _seconds(0.2)
-	player.go_limp(Vector3.UP)
+	_check("0.6 is not the end", me.back_in < 0.0 and player.lost != 0, "%.2f, lost %d" % [me.health, player.lost])
+	await _seconds(8.0)
+	_check("and hiding makes it better", me.health == 1.0 and player.lost == 0, "%.2f" % me.health)
+	# A flag.
+	var post: Object = game.posts[3]
+	_clear(game, [me])
+	player.place_at(post.at + Vector3(5, 0.2, 0), 0.0)
+	await _seconds(5.0)
+	_check("standing at a flag brings it down", post.raised < 0.6 and post.holder == 1, "%.2f" % post.raised)
+	foe.dummy.place_at(post.at + Vector3(-9, 0.2, 0), 0.0)
 	await _seconds(0.3)
-	var flag: Object = game.flags[foe.team]
-	_check("falling over drops it", flag.carrier == null and flag.place == 2)
-	foe.dummy.place_at(flag.at + Vector3.UP * 0.1, 0.0)
+	var before: float = post.raised
+	await _seconds(2.0)
+	_check("unless one of theirs is there too", post.raised == before and post.is_contested())
+	_clear(game, [me])
+	await _seconds(3.4)
+	_check("then it is nobody's", post.holder == -1, "%.2f" % post.raised)
+	await _seconds(6.6)
+	_check("and then ours", post.holder == me.team and me.captures == 1, "%.2f" % post.raised)
+	_battle.hurt(foe.dummy, player, 2.0)
+	await _seconds(6.0)
+	_check("the fallen wait for the player to choose", me.back_in == 0.0 and _battle.get_node("DeployScreen").is_open())
+	game.ask(1, 3, true)
 	await _seconds(0.3)
-	_check("and they can bring it back", flag.place == 0)
-	await _seconds(3.0)
-	var tickets: int = game.tickets[me.team]
-	player.place_at(Vector3(80, 0.5, 0), 0.0)
-	await _seconds(1.5)
-	_check("the sea takes a ticket", game.tickets[me.team] == tickets - 1 and me.back_in >= 0.0)
-	await _seconds(4.0)
-	var things: int = _battle.items._things.filter(func(thing: Object) -> bool: return thing.kind == Item.Kind.RIFLE).size()
-	_check("no rifles lying about", things == 0, str(things))
+	_check("and come back at the new flag, as another role", me.back_in < 0.0 and player.global_position.distance_to(post.at) < 16.0 and player.item == Item.Kind.BLUNDERBUSS)
+	# Holding more flags.
+	var tickets: Array = game.tickets.duplicate()
+	game._played = 100.0
+	for other: Object in game.posts:
+		other.holder = me.team
+		other.raised = -1.0
+	await _seconds(6.0)
+	_check("holding more flags costs the others tickets", game.tickets[foe.team] < tickets[foe.team] and game.tickets[me.team] == tickets[me.team], str(game.tickets))
 	player.place_at(_battle.shell.radio_at + Vector3.UP * 0.1, 0.0)
 	_battle.raid.reload = 0.0
 	await _seconds(0.3)
@@ -101,35 +136,94 @@ func _rules(player: Node, game: Node) -> void:
 	barrels[0].go_off(player)
 	await _seconds(0.3)
 	_check("barrels blow up", barrels[0].global_position.y < -20.0, str(barrels.size()))
-	for i in 10:
-		await _seconds(1.0)
-	for there: Object in game.players:
-		var brain: Node = there.dummy.get_node_or_null("Brain")
-		if brain:
-			brain.process_mode = Node.PROCESS_MODE_INHERIT
+	await _seconds(8.0)
+
+
+## Boats float, jeeps don't, and people only for a while.
+func _sea(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	await _seconds(1.5)
+	var boat: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.floats and kart.driver == null)[0]
+	player.place_at(boat.global_position + Vector3(1.9, -0.6, 1.2), 0.0)
+	await _seconds(0.3)
+	player.interact()
+	await _seconds(1.6)
+	_check("getting into a boat", player.kart == boat)
+	for i in 480:
+		boat.throttle = 1.0
+		await physics_frame
+	_check("down the ramp and out to sea", player.kart == boat and boat.global_position.z < 140.0 and absf(boat.global_position.y - 0.7) < 0.7 and boat.global_basis.y.y > 0.9, str(boat.global_position))
+	boat.throttle = 0.0
+	player.interact()
+	await _seconds(6.0)
+	_check("overboard, people float", player.state == 0 and absf(player.global_position.y + 0.95) < 0.3 and me.back_in < 0.0, "%s state %d" % [player.global_position, player.state])
+	player.move_input = Vector3(0, 0, -1)
+	var from: float = player.global_position.z
+	await _seconds(2.0)
+	_check("and swim, slowly", from - player.global_position.z > 3.0 and from - player.global_position.z < 9.0, "%.1f m" % (from - player.global_position.z))
+	player.move_input = Vector3.ZERO
+	player.go_limp(Vector3.UP * 3.0)
+	await _seconds(6.0)
+	_check("getting up in the water works too", player.state == 0 and absf(player.global_position.y + 0.95) < 0.3, "%s state %d" % [player.global_position, player.state])
+	_check("the boat goes back to the ship", IslandShip.is_aboard(boat.global_position), str(boat.global_position))
+	var tickets: int = game.tickets[me.team]
+	await _seconds(18.0)
+	_check("something in the sea takes a ticket", game.tickets[me.team] == tickets - 1 and me.back_in >= 0.0, "swum %.1f" % _battle.swum(player))
+	await _seconds(5.0)
+	game.ask(0, 5, true)
+	await _seconds(0.5)
+	var jeep: Node = _battle._karts.filter(func(kart: Object) -> bool: return not kart.stats.floats and kart.driver == null)[0]
+	jeep.place_at(Vector3(0, 0.6, 60), 0.0)
+	player.get_in(jeep)
+	await _seconds(2.0)
+	_check("jeeps sink and throw people out", player.kart == null and jeep.global_position.y < -0.8 and me.back_in < 0.0, "%s" % jeep.global_position)
+	await _seconds(3.0)
+	_check("and turn up where they came from", jeep.global_position.y > 0.5, "%s" % jeep.global_position)
 
 
 ## Magazines, and what happens without tickets.
 func _guns_and_tickets(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	var items: Node = _battle.items
-	for there: Object in game.players:
-		var brain: Node = there.dummy.get_node_or_null("Brain")
-		if brain:
-			brain.process_mode = Node.PROCESS_MODE_DISABLED
-		there.dummy.move_input = Vector3.ZERO
-		there.dummy.swing_held = false
-		there.dummy.place_at(IslandGround.on(-20 + there.slot * 3, 30, 0.1), 0.0)
 	_battle.raid._left = 0.0
-	player.item = Item.Kind.NONE
+	if me.back_in >= 0.0:
+		game.ask(0, 5, true)
+		await _seconds(6.0)
+	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
+	_clear(game, [me])
+	player.place_at(IslandGround.on_round(0.5, 0.0, 0.1), 0.0)
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	await _seconds(3.0)
+	_battle.press(player, 128)
+	_check("the wheel swaps guns", player.item == Item.Kind.GRENADE and items.has(player, Item.Kind.RIFLE))
+	player.follows_aim = true
+	player.aim = Vector3(-1, 0.1, 0.0)
+	items.use(player)
+	await _seconds(0.5)
+	_check("a grenade flies", items._shots.any(func(shot: Object) -> bool: return shot.kind == Weapon.Shot.GRENADE))
+	await _seconds(1.5)
+	foe.dummy.place_at(items._shots[0].node.global_position + Vector3(1, 0.2, 0), 0.0)
+	_battle._safe[foe.dummy] = 0.0
+	await _seconds(0.6)
+	_check("and takes out whoever is next to it", foe.back_in >= 0.0, "health %.2f" % foe.health)
+	items.stock(player, [Item.Kind.SNIPER, Item.Kind.DYNAMITE])
+	items.swap(player)
+	player.aim = Vector3(1, 0.1, 0.0)
+	items.use(player)
+	await _seconds(3.0)
+	var charges: Array = items._shots.filter(func(shot: Object) -> bool: return shot.kind == Weapon.Shot.CHARGE)
+	_check("dynamite lies still until told", charges.size() == 1 and charges[0].speed == Vector3.ZERO)
+	items.use(player)
+	await _seconds(0.3)
+	_check("then goes off", items._shots.is_empty())
+	await _seconds(6.0)
+	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
 	await _seconds(0.1)
-	player.item = Item.Kind.RIFLE
-	items.fill(player)
 	player.swing_held = true
 	await _seconds(1.0)
 	player.swing_held = false
 	await _seconds(0.1)
-	_check("shooting empties the magazine", items.my_loaded < 25 and items.my_ammo - items.my_loaded == 120, "%d of %d" % [items.my_loaded, items.my_ammo])
+	_check("shooting empties the magazine", items.my_loaded < 25 and items.my_ammo == 150, "%d of %d" % [items.my_loaded, items.my_ammo])
 	_battle.press(player, 16)
 	await _seconds(0.3)
 	_check("R reloads, and no shooting then", player.is_loading)
@@ -156,15 +250,16 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	player.interact()
 	await _seconds(1.5)
 	for thing: Array in _battle.shell.blocked:
-		var gap: float = IslandGround.road_gap(thing[0].x, thing[0].y) - minf(thing[1].x, thing[1].y)
-		if absf(thing[0].y) < IslandGround.BASE_AT - 4.0 and gap < 3.4:
-			_check("the roads are clear", false, "%s in the way" % thing[0])
+		if IslandGround.shore(thing[0].x, thing[0].y) < 1.0 and IslandGround.road_gap(thing[0].x, thing[0].y) - minf(thing[1].x, thing[1].y) < 3.2:
+			_check("the road is clear", false, "%s in the way" % thing[0])
 	game.tickets[me.team] = 1
 	player.go_limp(Vector3.UP)
 	player.come_apart()
 	await _seconds(0.3)
 	_check("the last ticket brings one back", game.tickets[me.team] == 0 and not me.is_gone() and game.phase == 2, "%d tickets, back in %.1f, phase %d, state %d, pieces %s" % [game.tickets[me.team], me.back_in, game.phase, player.state, player.is_in_pieces])
-	await _seconds(4.5)
+	await _seconds(5.5)
+	game.ask(0, 5, true)
+	await _seconds(0.3)
 	_check("who fights on", me.back_in < 0.0 and game.phase == 2)
 	player.go_limp(Vector3.UP)
 	player.come_apart()
@@ -182,9 +277,7 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 func _watch(game: Node) -> void:
 	var player: Node = _battle.player
 	_battle._add_brain(player)
-	var seconds := int(OS.get_environment("SECONDS")) if OS.get_environment("SECONDS") else 150
-	game.tickets.assign([90, 90])
-	var before: Array = game.score.duplicate()
+	var seconds := int(OS.get_environment("SECONDS")) if OS.get_environment("SECONDS") else 120
 	var far := {}
 	var drives := 0
 	var stuck := {}
@@ -214,7 +307,7 @@ func _watch(game: Node) -> void:
 		hits += there.hits
 		losses += there.losses
 		captures += there.captures
-	print("  %d s: score %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.score, game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
+	print("  %d s: flags %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.posts.map(func(post: Object) -> int: return post.holder), game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
 	_check("robots fight", hits > 10, str(hits))
 	_check("and go for the flags", captures > 0, str(captures))
 	_check("nobody stands still for long", worst < 20, "%d s" % worst)

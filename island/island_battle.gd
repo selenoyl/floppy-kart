@@ -1,28 +1,35 @@
 class_name IslandBattle
 extends Level
-## Capture the flag on Crash Island. Everyone starts on foot with a rifle at
-## their own base, and there are things to drive for whoever gets there first.
-## FlagMatch keeps the score.
+## The battle for Crash Island. One team comes from a ship and has to take the
+## flags, the other holds all of them at the start. Everyone chooses where to
+## come back and with which guns. FlagMatch keeps the score.
 
 signal race_over
 
 const SECONDS_FOR_STRAGGLERS := 90.0
 const SECONDS_ALONE := 1.0
-const BACK_SECONDS := 4.0
+const BACK_SECONDS := 5.0
 ## Nobody gets hurt right after coming back.
 const SAFE_SECONDS := 2.5
-const SPARE_SECONDS := 1.6
-const SEA_DEPTH := -0.9
+## Until someone unhurt for this long gets better, and how much each second.
+const HEALS_AFTER := 4.5
+const HEALS := 0.28
+## An arm comes off below the first, a leg below the other, and they come back
+## above the last.
+const LOSES_AT := Vector2(0.55, 0.28)
+const WHOLE_AT := 0.75
+## Something in the sea gets hungry after a while.
+const FIN_AFTER := 14.0
+const LOST_AFTER := 26.0
 const KART_DEPTH := -0.8
-const LONELY_SECONDS := 22.0
+const LONELY_SECONDS := 25.0
+const BOAT_BACK_SECONDS := 7.0
 const RADIO_REACH := 2.4
 const PRIZE_WIN := 60
 const PRIZE_DRAW := 35
 const PRIZE_LOSS := 20
-const PRIZE_CAPTURE := 20
+const PRIZE_CAPTURE := 10
 const PRIZE_HIT := 2
-const STARTS: Array[Vector2] = [Vector2(4.4, 2.0), Vector2(-4.4, 2.0), Vector2(4.4, 4.6), Vector2(-4.4, 4.6), Vector2(7.6, 2.4),
-		Vector2(-7.6, 2.4), Vector2(4.2, 12.4), Vector2(-4.2, 12.4), Vector2(7.0, 11.0), Vector2(-7.0, 11.0)]
 
 ## Turn off to play only against other players.
 @export var has_robots := true
@@ -45,9 +52,10 @@ var _has_won_prize := false
 var _starts_in := -1.0
 var _last_phase := FlagMatch.Phase.WAITING
 var _was_out := false
-## Host only: seconds without a gun, and until each can be hurt again.
-var _empty_for := {}
+## Host only: seconds until each can be hurt again, and spent swimming.
 var _safe := {}
+var _swum := {}
+var _fins: SharkFins
 var _next_start := 0
 var _lamp_on := StandardMaterial3D.new()
 
@@ -55,9 +63,10 @@ var _lamp_on := StandardMaterial3D.new()
 func _enter_tree() -> void:
 	if online:
 		rule = online.rule
-	spare_gun = Item.Kind.RIFLE
 	has_first_person = true
 	has_magazines = true
+	has_pockets = true
+	has_health = true
 	shell = IslandShell.new()
 	add_child(shell)
 	move_child(shell, 0)
@@ -71,7 +80,7 @@ func _enter_tree() -> void:
 		_karts.append(kart)
 		_homes.append(shell.parking[i][0])
 		_lonely.append(0.0)
-	game = FlagMatch.new()
+	game = FlagMatch.new(shell.posts)
 	game.name = "Match"
 	game.battle = self
 	add_child(game)
@@ -85,8 +94,13 @@ func _ready() -> void:
 	for i in _karts.size():
 		_park(i)
 	super()
-	for team in 2:
-		add_child(TeamFlag.new(self, team))
+	for post in game.posts:
+		add_child(TeamFlag.new(post))
+	_fins = SharkFins.new()
+	_fins.name = "Fins"
+	_fins.battle = self
+	add_child(_fins)
+	_get_used_to_water(player)
 	_lamp_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	shell.radio_lamp.material_override = _lamp_on
 	game.changed.connect(_on_changed)
@@ -95,6 +109,10 @@ func _ready() -> void:
 		text.name = "BattleText"
 		text.battle = self
 		add_child(text)
+		var screen := DeployScreen.new()
+		screen.name = "DeployScreen"
+		screen.battle = self
+		add_child(screen)
 	if multiplayer.is_server():
 		_fill_teams()
 		if sync:
@@ -109,7 +127,7 @@ func first_kart() -> Kart:
 
 
 func weld_cell() -> float:
-	return 60.0
+	return 92.0
 
 
 func loose_parts() -> Array[Node3D]:
@@ -117,26 +135,35 @@ func loose_parts() -> Array[Node3D]:
 
 
 func spot(slot: int) -> Vector3:
-	return start_of(slot % 2, slot / 2)
+	return IslandShip.start(slot)
 
 
-func start_of(team: int, number: int) -> Vector3:
-	var side := IslandShell.side_of(team)
-	var at := STARTS[number % STARTS.size()]
-	return IslandGround.on(at.x, side * (IslandGround.BASE_AT + at.y), 0.1)
+## Around a flag, or on the ship.
+func start_of(where: int, number: int) -> Vector3:
+	if where == FlagMatch.SHIP:
+		return IslandShip.start(number)
+	var turn := number * 2.4
+	var at: Vector3 = shell.posts[where] + Vector3(cos(turn), 0, sin(turn)) * (6.0 + number % 3 * 2.0)
+	return map.free_near(at) + Vector3.UP * 0.1
+
+
+## Facing the island from the ship, and the lagoon from a flag.
+func _facing(where: int, at: Vector3) -> float:
+	return 0.0 if where == FlagMatch.SHIP else atan2(at.x - IslandGround.CENTER.x, at.z - IslandGround.CENTER.y)
 
 
 func look_spots() -> Array[Vector3]:
-	return [IslandGround.on(0, 70, 4), IslandGround.on(-43, 0, 4), IslandGround.on(0, -70, 4), IslandGround.on(20, 5, 5)]
+	var found: Array[Vector3] = [IslandShip.start(4) + Vector3.UP * 1.8]
+	for post in shell.posts:
+		found.append(post + Vector3.UP * 4.0)
+	return found
 
 
 func coin_spots() -> Array:
 	var found := []
-	for i in 10:
-		var z := -63.0 + i * 14.0
-		for side: float in [-1.0, 1.0]:
-			var x := side * IslandGround.ROAD_BOW * cos(z / IslandGround.BASE_AT * PI / 2.0)
-			found.append([IslandGround.on(x, z, 0.9), Coins.GOLD if i % 5 == 2 else Coins.SILVER])
+	for i in 46:
+		var by := lerpf(-1.98, 1.98, i / 45.0)
+		found.append([IslandGround.on_round(by, sin(i * 0.9) * 2.0, 0.9), Coins.GOLD if i % 6 == 3 else Coins.SILVER])
 	return found
 
 
@@ -164,10 +191,40 @@ func spares(by: Dummy, victim: Dummy) -> bool:
 	return not game.is_on() or game.team_of(by) == game.team_of(victim) and game.team_of(by) >= 0 or _safe.get(victim, 0.0) > 0.0
 
 
-func shot_down(by: Dummy, victim: Dummy) -> void:
-	game.note_hit(by, victim)
-	if not is_out(victim):
-		victim.come_apart()
+func hurt(by: Dummy, victim: Dummy, amount: float) -> bool:
+	var there := game.player_of(victim)
+	if there == null or is_out(victim) or not game.is_on() or _safe.get(victim, 0.0) > 0.0:
+		return false
+	if by and by != victim:
+		game.note_hit(by, victim)
+	there.health -= amount
+	there.since_hurt = 0.0
+	game.tell_soon()
+	if there.health > 0.0:
+		_shed(there)
+		return false
+	victim.is_wrapped = false
+	victim.go_limp(Vector3.UP * 4.0)
+	victim.come_apart()
+	return true
+
+
+func _shed(there: FlagMatch.Player) -> void:
+	var gone := 0
+	if there.health < LOSES_AT.x:
+		gone |= Dummy.ARM_L
+	if there.health < LOSES_AT.y:
+		gone |= Dummy.LEG_L if there.slot % 2 else Dummy.LEG_R
+	if gone & ~there.dummy.lost:
+		there.dummy.lose_most(gone)
+
+
+func _heal(there: FlagMatch.Player, delta: float) -> void:
+	there.since_hurt += delta
+	if there.since_hurt > HEALS_AFTER and there.health < 1.0:
+		there.health = minf(there.health + HEALS * delta, 1.0)
+	if there.dummy.lost and there.health > WHOLE_AT:
+		there.dummy.lost = 0
 
 
 func _run_losses(delta: float) -> void:
@@ -181,40 +238,86 @@ func _run_losses(delta: float) -> void:
 			dummy._limp_seconds = 99.0
 			if there.is_gone():
 				continue
-			there.back_in -= delta
-			if there.back_in < 0.0:
-				there.back_in = -1.0
-				_bring_back(there)
+			there.back_in = maxf(there.back_in - delta, 0.0)
+			if there.back_in == 0.0:
+				if is_robot(there):
+					_choose_for(there)
+				if there.is_ready and game.can_start(there.team, there.wants):
+					_bring_back(there)
 			continue
-		_hand_out_spare(dummy, delta)
-		var is_at_sea := dummy.global_position.y < SEA_DEPTH if dummy.kart == null else dummy.kart.global_position.y < KART_DEPTH
-		if is_at_sea or dummy.is_in_pieces:
-			if is_at_sea:
-				dummy.go_limp(Vector3.UP * 3.0)
-				items.happen(Items.Event.POP, Vector3(dummy.global_position.x, 0.2, dummy.global_position.z))
-			there.back_in = BACK_SECONDS if game.note_loss(dummy, is_at_sea) else FlagMatch.GONE
+		_heal(there, delta)
+		if dummy.kart and dummy.kart.global_position.y < KART_DEPTH:
+			# Only boats float.
+			dummy.go_limp(Vector3.UP * 5.0)
+			items.happen(Items.Event.POP, Vector3(dummy.global_position.x, 0.2, dummy.global_position.z))
+		var is_eaten := _swim(dummy, delta)
+		if is_eaten:
+			items.happen(Items.Event.POP, Vector3(dummy.torso.global_position.x, 0.2, dummy.torso.global_position.z))
+			dummy.go_limp(Vector3.UP * 6.0)
+			dummy.come_apart()
+		if dummy.is_in_pieces:
+			there.back_in = BACK_SECONDS if game.note_loss(dummy, is_eaten) else FlagMatch.GONE
+			there.is_ready = false
+
+
+## Returns whether that was enough of it.
+func _swim(dummy: Dummy, delta: float) -> bool:
+	var is_in := dummy.kart == null and (dummy.torso.global_position.y < 0.5 and dummy.state == Dummy.State.LIMP or dummy.is_afloat()) and IslandGround.height(dummy.torso.global_position.x, dummy.torso.global_position.z) < -1.2
+	_swum[dummy] = _swum.get(dummy, 0.0) + delta if is_in else maxf(_swum.get(dummy, 0.0) - delta * 4.0, 0.0)
+	return _swum[dummy] > LOST_AFTER
+
+
+func swum(dummy: Dummy) -> float:
+	return _swum.get(dummy, 0.0)
+
+
+func is_robot(there: FlagMatch.Player) -> bool:
+	return there.dummy.has_node("Brain")
+
+
+## Robots choose for themselves.
+func _choose_for(there: FlagMatch.Player) -> void:
+	var brain: IslandBrain = there.dummy.get_node("Brain")
+	var starts := game.starts_of(there.team)
+	there.is_ready = not starts.is_empty()
+	if there.is_ready:
+		there.role = brain.choose_role()
+		there.wants = brain.choose_start(there, starts)
 
 
 func _bring_back(there: FlagMatch.Player) -> void:
 	_next_start += 1
+	there.back_in = -1.0
+	there.is_ready = false
+	there.health = 1.0
+	there.since_hurt = 0.0
 	there.dummy.leave_world()
 	there.dummy.empty_pockets()
 	there.dummy.lost = 0
-	there.dummy.place_at(start_of(there.team, _next_start), 0.0 if there.team == 0 else PI)
-	there.dummy.item = spare_gun
-	items.fill(there.dummy)
+	var at := start_of(there.wants, _next_start)
+	there.dummy.place_at(at, _facing(there.wants, at))
+	items.stock(there.dummy, FlagMatch.ROLES[there.role])
 	_safe[there.dummy] = SAFE_SECONDS
+	_swum[there.dummy] = 0.0
+	game.tell_soon()
 
 
-## Nobody goes without a gun for long.
-func _hand_out_spare(dummy: Dummy, delta: float) -> void:
-	if dummy.item != Item.Kind.NONE or dummy.held or dummy.is_jetting or dummy.lost & Dummy.ARM_R or dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING]:
-		_empty_for[dummy] = 0.0
-		return
-	_empty_for[dummy] = _empty_for.get(dummy, 0.0) + delta
-	if _empty_for[dummy] > SPARE_SECONDS:
-		dummy.item = spare_gun
-		items.fill(dummy)
+## Before the first start, and for whoever joins later.
+func _line_up(there: FlagMatch.Player) -> void:
+	_get_used_to_water(there.dummy)
+	there.back_in = 0.0
+	there.is_ready = false
+	there.wants = FlagMatch.SHIP if there.team == FlagMatch.ATTACKERS else there.slot / 2 % game.posts.size()
+	there.dummy.leave_world()
+	there.dummy.empty_pockets()
+	there.dummy.lost = 0
+	var at := start_of(there.wants, there.slot)
+	there.dummy.place_at(at, _facing(there.wants, at))
+
+
+func _get_used_to_water(dummy: Dummy) -> void:
+	dummy.swims = true
+	dummy.has_health = true
 
 #endregion
 #region Who plays
@@ -231,7 +334,7 @@ func player_arrived(id: int, dummy: Dummy, slot: int) -> void:
 		game.players.append(_player(id, slot, _smaller_team(), dummy))
 	var there := game.player_of(dummy)
 	if there:
-		_bring_back(there)
+		_line_up(there)
 
 
 func _smaller_team() -> int:
@@ -263,13 +366,14 @@ func _add_robot(slot: int) -> void:
 	dummy.takes_items = true
 	dummy.look = Outfit.random(0.3)
 	dummy.position = spot(slot)
+	_get_used_to_water(dummy)
 	_add_brain(dummy)
 	add_child(dummy, true)
 	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
 
 
 func _add_brain(dummy: Dummy) -> void:
-	var brain := FlagBrain.new()
+	var brain := IslandBrain.new()
 	brain.name = "Brain"
 	brain.battle = self
 	dummy.add_child(brain)
@@ -309,7 +413,7 @@ func _replace_leavers() -> void:
 			_add_robot(slot)
 			var there := _player(_robots[slot][0], slot, 0 if counts[0] < counts[1] else 1, _robots[slot][1])
 			game.players.append(there)
-			_bring_back(there)
+			_line_up(there)
 			return
 
 
@@ -332,7 +436,8 @@ func _pick_teams() -> Array[FlagMatch.Player]:
 	else:
 		humans.append([1, 0, player])
 	humans.shuffle()
-	var first := randi() % 2 if humans.size() > 1 else 0
+	# Alone, you always come from the sea.
+	var first := randi() % 2 if humans.size() > 1 else FlagMatch.ATTACKERS
 	var is_together := rule == HouseRule.Kind.AGAINST_ROBOTS and not _robots.is_empty()
 	var counts := [0, 0]
 	for i in humans.size():
@@ -359,7 +464,7 @@ func _start_match() -> void:
 		_park(i)
 	game.start(_pick_teams(), Tracks.tickets(online.laps if online else Settings.laps))
 	for there in game.players:
-		_bring_back(there)
+		_line_up(there)
 
 
 func go_on() -> void:
@@ -399,6 +504,7 @@ func _dress() -> void:
 	for there in game.players:
 		if is_instance_valid(there.dummy) and there.dummy:
 			there.dummy.uniform = SoccerMatch.COLORS[there.team]
+			_get_used_to_water(there.dummy)
 
 
 func _give_prize(won: int) -> void:
@@ -477,7 +583,7 @@ func _process(delta: float) -> void:
 	for kart in _karts:
 		kart.is_held = not game.is_on()
 	_lamp_on.albedo_color = Color(0.3, 1.0, 0.35) if raid.is_ready() else Color(0.9, 0.15, 0.1)
-	# Looks away from the base when back on their feet.
+	# Looks the right way when back on their feet.
 	var is_out_now := is_out(player)
 	if _was_out and not is_out_now:
 		$FollowCamera.snap.call_deferred()
@@ -487,6 +593,10 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	for kart in _karts:
+		if kart.stats.floats:
+			# Runs aground on a beach, but not on its own deck.
+			kart.is_in_sand = kart.is_on_ground() and kart.global_position.z < 180.0 and IslandGround.height(kart.global_position.x, kart.global_position.z) > -0.5
 	if not multiplayer.is_server():
 		return
 	if _starts_in >= 0.0:
@@ -524,13 +634,16 @@ func _run_karts(delta: float) -> void:
 		var kart := _karts[i]
 		var is_away := kart.global_position.distance_to(_homes[i].origin) > 6.0 or kart.is_tipped()
 		_lonely[i] = _lonely[i] + delta if kart.driver == null and is_away else 0.0
-		if _lonely[i] > (2.0 if kart.global_position.y < KART_DEPTH else LONELY_SECONDS):
+		if _lonely[i] > (2.0 if kart.global_position.y < KART_DEPTH else BOAT_BACK_SECONDS if kart.stats.floats else LONELY_SECONDS):
 			_park(i)
 
 
 func _rescue_dummy(dummy: Dummy) -> void:
-	var team := maxi(game.team_of(dummy), 0)
-	dummy.place_at(start_of(team, 0), 0.0 if team == 0 else PI)
+	var there := game.player_of(dummy)
+	var starts := game.starts_of(there.team) if there else []
+	var where: int = starts[0] if starts else FlagMatch.SHIP
+	var at := start_of(where, 0)
+	dummy.place_at(at, _facing(where, at))
 
 
 func _reset(dummy: Dummy) -> void:

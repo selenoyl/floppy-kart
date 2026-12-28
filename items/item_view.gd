@@ -34,6 +34,10 @@ const OFF_BY := 0.2
 const BACK_FROM := 0.42
 const BACK_BY := 0.62
 const KICK_FADES := 11.0
+## Of a gun that isn't up to the eyes, from where the hand would have it.
+const ASIDE := Vector3(0.085, 0.0, 0.0)
+## Small things are held up where they can be seen.
+const IN_HAND := Vector3(0.04, 0.2, -0.16)
 
 ## Set by the camera when it looks out of these eyes: from where, and how much
 ## the gun is in front of them. The scope of a sniper takes over completely.
@@ -180,7 +184,10 @@ func _aim_and_kick(kind: Item.Kind, delta: float) -> void:
 		# Up where it can be seen.
 		var up := smoothstep(0.0, 0.14, _loading) * (1.0 - smoothstep(0.82, 1.0, _loading))
 		$Hold.global_position += eye.basis * Vector3(-0.12, 0.13, -0.05) * up
-	var close := smoothstep(0.0, 1.0, is_at_eye)
+	var close := smoothstep(0.0, 1.0, is_at_eye) if Weapon.SIGHTS.has(kind) else 0.0
+	if _dummy.looks_out:
+		# A bit to the side, out of the middle of the view.
+		$Hold.global_position += eye.basis * (ASIDE if Weapon.SIGHTS.has(kind) else IN_HAND)
 	if close > 0.0:
 		$Hold.global_transform = $Hold.global_transform.interpolate_with(Weapon.at_eye(kind, eye), close)
 	_kick *= exp(-KICK_FADES * delta)
