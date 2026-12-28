@@ -33,9 +33,13 @@ func loose_parts() -> Array[Node3D]:
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	# From a deep canyon it takes more.
-	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	var gravity := _gravity()
 	var climb := road.place_on(road.jump_from).origin.y + CLEAR_OF_RAMP - global_position.y
 	_up_speed = maxf(UP_SPEED, sqrt(2.0 * gravity * climb + SPARE_SPEED * SPARE_SPEED))
+
+
+func _gravity() -> float:
+	return (owner as FloatyTrack).gravity if owner is FloatyTrack else ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _process(delta: float) -> void:
@@ -97,7 +101,7 @@ func _go_up(who: Node3D) -> void:
 		_flying[who][1] = true
 		var goal := _goal(who)
 		var fall := who.global_position.y - goal.y
-		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+		var gravity := _gravity()
 		var seconds := (velocity.y + sqrt(velocity.y * velocity.y + 2.0 * gravity * fall)) / gravity
 		_throw(who, (goal - who.global_position).slide(Vector3.UP) / seconds + Vector3.UP * velocity.y)
 	elif velocity.y < 2.0:

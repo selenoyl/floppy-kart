@@ -1,5 +1,5 @@
 class_name SpaceTrack
-extends RaceTrack
+extends FloatyTrack
 ## Nowhere Rock: a haul road strung between the ships that are taking a meteor
 ## apart. Things weigh half of what they should, and there is nothing at all
 ## beside the road.
@@ -20,9 +20,6 @@ const BEHIND_WALL := 0.3
 const STUCK_SECONDS := 5.0
 const STEPS_BETWEEN_LOOKS := 15
 
-## What everything here falls with. Malfunctions change it, on every PC alike.
-var gravity := GRAVITY
-
 ## Host only: for how long each has been down there.
 var _stuck := {}
 var _step := 0
@@ -30,9 +27,8 @@ var _step := 0
 @onready var _launcher: OreLauncher = $Launcher
 
 
-func _enter_tree() -> void:
-	super()
-	_pull()
+func _usual_gravity() -> float:
+	return GRAVITY
 
 
 func _ready() -> void:
@@ -40,13 +36,7 @@ func _ready() -> void:
 	super()
 
 
-## The space is shared with whichever level comes next, so it has to be as it was.
-func _exit_tree() -> void:
-	PhysicsServer3D.area_set_param(get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, ProjectSettings.get_setting("physics/3d/default_gravity"))
-
-
 func _physics_process(delta: float) -> void:
-	_pull()
 	super(delta)
 	_step += 1
 	if multiplayer.is_server() and _step % STEPS_BETWEEN_LOOKS == 0:
@@ -87,13 +77,6 @@ func _is_stuck_at(point: Vector3, too_low: float, minds_walls: bool) -> bool:
 	if local.y < -too_low:
 		return true
 	return minds_walls and local.y < -BEHIND_WALL and absf(local.x) > _road.edge and not _road.is_open(distance, local.x)
-
-
-## Every step, because the level before this one may only close after this one opens.
-func _pull() -> void:
-	var space := get_world_3d().space
-	if PhysicsServer3D.area_get_param(space, PhysicsServer3D.AREA_PARAM_GRAVITY) != gravity:
-		PhysicsServer3D.area_set_param(space, PhysicsServer3D.AREA_PARAM_GRAVITY, gravity)
 
 
 func malfunction_kind() -> Malfunction.Kind:

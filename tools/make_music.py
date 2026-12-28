@@ -690,7 +690,41 @@ def clipboard_groove():
     tune.save("clipboard_groove")
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion]
+def one_small_stomp():
+    a = ["C", "Ab", "C", "Ab", "Fm", "C", "Ab", "G7"]
+    b = ["Eb", "Bb", "Fm", "C", "Eb", "Bb", "Ab", "G7"]
+    chords = a + a + b + a
+    tune = Tune(104, len(chords), seed=43)
+    for bar, name in enumerate(chords):
+        low = near(chord(name)[0], 40)
+        # Something heavy, in slow motion.
+        for beat, up, length in ((0, 0, 1.4), (1.5, 0, 0.4), (2, 7, 0.9), (3.5, 12, 0.4)):
+            tune.play(bass, bar * 4 + beat, low + up, length, 0.62, echo=0.08)
+        for note in voicing(name, 60):
+            tune.play(organ, bar * 4, note, 3.8, 0.075, -0.35, 0.35)
+        notes = voicing(name, 72)
+        for i in range(8):
+            tune.play(vibes, bar * 4 + i / 2, notes[(i * 2 + bar) % len(notes)], 0.5, 0.11, 0.45 if i % 2 else -0.45, 0.45)
+        for beat in (0, 2.5):
+            tune.add(bar * 4 + beat, kick(), 0.55)
+        for beat in (1, 3):
+            tune.add(bar * 4 + beat, snare(), 0.3, 0.1, 0.3)
+        for i in range(8):
+            tune.add(bar * 4 + i / 2, shaker(), 0.1 if i % 2 else 0.05, 0.4)
+    rhythms = [[(0, 1.5), (1.5, 0.5), (2, 2)], [(0, 1), (1, 1), (2, 1.5)], [(0.5, 0.5), (1, 1), (2.5, 1.5)], [(0, 3)]]
+    tune_a = melody(tune.luck, a, 4, 0, MINOR, rhythms, 74)
+    tune_b = melody(tune.luck, b, 4, 0, MINOR, rhythms, 77)
+    sing(tune, flute, tune_a, 0, 0.34, 0.1, 0.45)
+    sing(tune, flute, tune_a, 32, 0.3, 0.1, 0.45)
+    sing(tune, twang, tune_a, 32, 0.22, -0.2, 0.4, up=-12)
+    sing(tune, epiano, tune_b, 64, 0.36, 0.15, 0.45)
+    sing(tune, flute, tune_b, 64, 0.2, -0.2, 0.45)
+    sing(tune, flute, tune_a, 96, 0.34, 0.1, 0.45)
+    sing(tune, vibes, tune_a, 96, 0.2, -0.2, 0.45, up=12)
+    tune.save("one_small_stomp")
+
+
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp]
 
 
 def _make(name):

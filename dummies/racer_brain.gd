@@ -578,7 +578,7 @@ func _find_kart(delta: float) -> void:
 	var here := _dummy.global_position
 	var beside := road.place_on(road.distance_along(here)).affine_inverse() * here
 	var kart := _closest_worth_having()
-	var is_walled_off := absf(beside.x) > road.edge and (kart == null or not _is_outside(kart.global_position))
+	var is_walled_off := absf(beside.x) > road.edge and not road.is_open(road.distance_along(here), beside.x) and (kart == null or not _is_outside(kart.global_position))
 	if not is_walled_off and kart and kart.global_position.distance_to(here) < RUNNING_DISTANCE and absf(kart.global_position.y - here.y) < 2.5:
 		_run_to(kart, delta)
 	elif is_walled_off or beside.y < -1.5:

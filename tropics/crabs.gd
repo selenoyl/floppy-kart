@@ -16,6 +16,8 @@ const HAPPENS := Items.Event.BONK
 ## How far along the road each one crosses.
 @export var places: Array[float] = []
 @export var widest := 9.0
+## What getting hit by one adds to. See Feats.
+@export var counts_as := "crabs"
 
 var _crabs: Array[Node3D] = []
 ## When each last got somebody, for its claws.
@@ -30,10 +32,14 @@ func loose_parts() -> Array[Node3D]:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in places.size():
-		var crab := new_crab()
+		var crab := _new_one()
 		crab.name = "Crab%d" % i
 		add_child(crab)
 		_crabs.append(crab)
+
+
+func _new_one() -> Node3D:
+	return new_crab()
 
 
 ## Looks towards -z.
@@ -101,7 +107,7 @@ func _hurt() -> void:
 				kart.dent(0.35)
 				_level.items.shove(kart, gap.slide(Vector3.UP).normalized() * THROW + Vector3.UP * LIFT - kart.linear_velocity * 0.75)
 				if kart.driver:
-					get_tree().call_group("feats", "credit", kart.driver, "crabs")
+					get_tree().call_group("feats", "credit", kart.driver, counts_as)
 		for dummy in _people_to_hit():
 			var gap := dummy.torso.global_position - place.origin
 			if gap.length() < REACH:

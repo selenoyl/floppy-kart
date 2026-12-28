@@ -6,12 +6,12 @@ extends AudioStreamPlayer
 const TUNES: Array[String] = [
 	"ten_w_thirty", "oil_change_bossa", "whiplash_blues", "headrest_rag", "crumple_zone_disco",
 	"clipboard_groove", "airbag_surf", "brake_failure", "no_seatbelt", "fore", "high_noonish",
-	"double_time", "coconut_concussion",
+	"double_time", "coconut_concussion", "one_small_stomp",
 ]
 const TITLES: Array[String] = [
 	"10W-30", "Oil Change Bossa", "Whiplash Blues", "Headrest Rag", "Crumple Zone Disco",
 	"Clipboard Groove", "Airbag Surf", "Brake Failure", "No Seatbelt", "Fore!", "High Noonish",
-	"Double Time", "Coconut Concussion",
+	"Double Time", "Coconut Concussion", "One Small Stomp",
 ]
 const FOR_MENU := 5
 const FOR_RACES: Array[int] = [6, 7, 8]
@@ -19,6 +19,7 @@ const FOR_GOLF := 9
 const FOR_THE_WEST := 10
 const FOR_THE_ARMY := 11
 const FOR_THE_BAY := 12
+const FOR_THE_MOON := 13
 const FOR_MESSING_ABOUT := 4
 const LOUDNESS := -5.0
 const FADE_SECONDS := 0.6
@@ -75,6 +76,8 @@ func start_for(new_level: Level) -> void:
 		start(FOR_THE_ARMY)
 	elif level is TropicTrack:
 		start(FOR_THE_BAY)
+	elif level is MoonTrack:
+		start(FOR_THE_MOON)
 	elif level is RaceTrack or level is SoccerArena or level is IslandBattle or level is StuntBowl:
 		# Never the same one twice in a row.
 		var choices := FOR_RACES.filter(func(tune: int) -> bool: return tune != _last_race_tune)

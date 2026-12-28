@@ -11,6 +11,8 @@ const SPARE := 9.0
 const FLOPPY := 1.5
 
 @export var is_lava := false
+## What drivers falling in adds to. See Feats.
+@export var counts_as := ""
 ## Up from here instead, if set.
 @export var middle := Vector3.INF
 
@@ -32,7 +34,7 @@ func _is_from_below(_body: Node3D) -> bool:
 
 func _on_body_entered(body: Node3D) -> void:
 	# Out in front of the pier it takes less than from the lava.
-	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	var gravity := _gravity()
 	var climb := maxf(_goal(body).y + CLEAR_OF_RAMP - body.global_position.y, 3.0) * (1.0 if body is Kart else FLOPPY)
 	_up_speed = sqrt(2.0 * gravity * climb + SPARE * SPARE)
 	super(body)
@@ -40,6 +42,8 @@ func _on_body_entered(body: Node3D) -> void:
 		var kart := body as Kart
 		if kart and kart in _flying and _flying[kart][0] == 0.0:
 			kart.dent(0.5)
+			if counts_as and kart.driver:
+				get_tree().call_group("feats", "credit", kart.driver, counts_as)
 
 
 ## Whoever is still in there, because something kept them from flying.

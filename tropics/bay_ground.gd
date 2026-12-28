@@ -5,7 +5,6 @@ extends Node3D
 ## it meets the road.
 
 const PIECE := 32
-const DEEPEST := -4.0
 const BOTTOM := -5.0
 const SEA_SIZE := 2400.0
 const LAVA_STEP := 4.0
@@ -23,6 +22,8 @@ const LAVA_STEP := 4.0
 @export var lava_line := PackedVector3Array()
 @export var lava_half := 10.0
 
+## No ground is drawn where it is lower than this.
+var deepest := -4.0
 var rows := 0
 var lava := ShaderMaterial.new()
 
@@ -111,7 +112,7 @@ func _piece(first_column: int, first_row: int) -> ArrayMesh:
 	for row in last_row - first_row:
 		for column in last_column - first_column:
 			var a := row * wide + column
-			if maxf(maxf(spots[a].y, spots[a + 1].y), maxf(spots[a + wide].y, spots[a + wide + 1].y)) < DEEPEST:
+			if maxf(maxf(spots[a].y, spots[a + 1].y), maxf(spots[a + wide].y, spots[a + wide + 1].y)) < deepest:
 				continue
 			order.append_array([a, a + 1, a + wide, a + 1, a + wide + 1, a + wide])
 	if order.is_empty():
@@ -142,7 +143,7 @@ func _build_sea() -> void:
 	# So nothing shows through the sea where the ground ends.
 	var bottom := StandardMaterial3D.new()
 	bottom.albedo_color = Color(0.1, 0.45, 0.55)
-	_plane("SeaBottom", DEEPEST - 0.35, bottom)
+	_plane("SeaBottom", deepest - 0.35, bottom)
 
 
 func _plane(called: String, at_height: float, material: Material) -> void:
