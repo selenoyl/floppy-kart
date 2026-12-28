@@ -290,6 +290,8 @@ number down. This lists what it missed:
     godot --headless --fixed-fps 60 --path . -s tests/west_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/rink_test.gd
     godot --headless --path . -s tests/online_rink_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/bay_test.gd
+    godot --headless --path . -s tests/online_bay_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/doorway_test.gd
@@ -338,6 +340,21 @@ A highway at dusk, driven the wrong way. Four of its five lanes come towards you
 - **The bridge** is out. Anyone who falls short lands on the road below and drives on from there.
 - A malfunction here puts every driver to sleep.
 - `tools/levels/gen_highway.py` makes the level, and `make_highway_things.py` its sounds and trailers.
+
+## Whiplash Bay
+
+A tropical island: beach, pier, jungle, volcano and a village. Finishing a race on Rush Hour opens it.
+Everything in it is in `tropics/`.
+
+- **The big wave** (`big_wave.gd`) washes over the beach every so often. The signs with the lamps warn first.
+- **The crabs** cross the road. They pinch.
+- **The monkey** on the totem throws coconuts at the road.
+- **The geysers** shoot karts up. They bubble first.
+- **The lava jump** can be made in every kart, also the slowest. `tests/bay_test.gd` checks that.
+- **The short cut** goes along the side of the volcano.
+- The sea, the lava and the crater throw people and karts back onto the road (`sea_net.gd`).
+- A malfunction here is a VOLCANO TANTRUM.
+- `tools/levels/bayshape.py` has the shape of the land, and `gen_bay.py` makes the level from it.
 
 ## The lab track
 
