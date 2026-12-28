@@ -41,6 +41,7 @@ var _lobby_rule_row := HBoxContainer.new()
 var _lobby_cup := Button.new()
 var _cup := Button.new()
 var _dares := DaresCard.new()
+var _dim := ColorRect.new()
 
 @onready var _main: Control = %Main
 @onready var _where: LevelSelect = %Where
@@ -125,6 +126,13 @@ func _ready() -> void:
 		button.pressed.connect(cup_picked.emit)
 	_cup.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lobby_cup.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# Behind pages full of small writing.
+	_dim.color = Color(0.04, 0.05, 0.08, 0.72)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.hide()
+	$Screen.add_child(_dim)
+	$Screen.move_child(_dim, $Screen/Shade.get_index() + 1)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	$Screen.add_child(_dares)
 	_dares.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_dares.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -381,6 +389,7 @@ func _show_page(page: Control, message: String) -> void:
 	%Credit.visible = page not in [_lobby, _where]
 	%LobbyPicture.visible = page == _lobby
 	_dares.visible = false
+	_dim.visible = page in [_settings, _controls, _credits, _feats]
 	# That one has its own way of coming in.
 	$Screen/Shade.visible = page != _where
 	_message.text = message

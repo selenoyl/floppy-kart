@@ -63,12 +63,12 @@ func _ready() -> void:
 		Scene.BAR:
 			_add_level()
 			_level.player.place_at(Vector3(6.1, 0.05, -5.3), -0.5)
-			_look_from(Vector3(-3.4, 2.0, -1.4), Vector3(-1.6, 1.4, -8.0), 54.0)
+			_look_from(Vector3(-3.6, 2.35, -1.2), Vector3(-1.75, 0.55, -8.0), 46.0)
 		Scene.POOL:
 			_add_level()
 			_level.player.item = Item.Kind.CUE
 			_go_round_table()
-			_look_from(Vector3(4.6, 2.5, 10.0), Vector3(3.9, 0.7, 5.2), 60.0)
+			_look_from(Vector3(4.6, 2.5, 10.0), Vector3(3.4, 0.7, 5.2), 60.0)
 
 
 func _add_level() -> void:

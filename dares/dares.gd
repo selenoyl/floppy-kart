@@ -23,7 +23,7 @@ const ALL := [
 	["miles", "Drive 5 miles", "miles", 5, 60, ANYWHERE, false],
 	["three", "Drive 10 seconds with a wheel missing", "three_wheels", 10, 50, ANYWHERE, false],
 	["punch", "Land 12 punches", "punches", 12, 40, ANYWHERE, false],
-	["knock", "Knock out 4", "knockouts", 4, 50, ANYWHERE, false],
+	["knock", "Knock out 4 people", "knockouts", 4, 50, ANYWHERE, false],
 	["pieces", "Punch someone to pieces", "blowups", 1, 50, ANYWHERE, false],
 	["launch", "Launch 5 with your kart", "launches", 5, 50, ANYWHERE, false],
 	["steal", "Take 2 karts from their drivers", "steals", 2, 60, ANYWHERE, false],
