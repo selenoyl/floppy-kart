@@ -114,7 +114,7 @@ func _drift_about() -> void:
 func _test_springs_and_pins() -> void:
 	_check("ten pins, all standing", _bowl.pins.size() == 10 and _bowl.pins_down() == 0)
 	_check("coins lie about", _bowl.coin_spots().size() > 100)
-	var is_inside: bool = range(20).all(func(slot: int) -> bool: return _shell.outside_by(_bowl.spot(slot)) < -12.0)
+	var is_inside: bool = range(20).all(func(slot: int) -> bool: return _bowl.shell.outside_by(_bowl.spot(slot)) < -12.0)
 	_check("room for twenty to start", is_inside)
 
 
@@ -128,7 +128,7 @@ func _test_robots() -> void:
 		for slot: int in _bowl._robots:
 			var at: Vector3 = _bowl._robots[slot][1].torso.global_position
 			spots[[slot, (at / 12.0).round()]] = true
-			is_out = is_out or _shell.outside_by(at) > _shell.DECK_WIDTH + 2.0 or at.y < -1.0
+			is_out = is_out or _bowl.shell.outside_by(at) > _shell.DECK_WIDTH + 2.0 or at.y < -1.0
 	_check("robots get about", spots.size() > 5 * 8, str(spots.size()))
 	_check("and stay in the bowl", not is_out)
 

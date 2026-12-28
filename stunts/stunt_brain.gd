@@ -126,7 +126,7 @@ func _pick_way(kart: Kart) -> void:
 	if roll < WALL_SHARE:
 		_go_up_wall(kart)
 		return
-	if roll < WALL_SHARE + PIN_SHARE:
+	if roll < WALL_SHARE + PIN_SHARE and not level.pins.is_empty():
 		_way = [Vector3(randf_range(-4, 4), 0.5, 30), StuntBowl.PINS_AT, StuntBowl.PINS_AT + Vector3.BACK * 10.0]
 		return
 	var least := INF
@@ -154,7 +154,7 @@ func _pick_way(kart: Kart) -> void:
 func _go_up_wall(kart: Kart) -> void:
 	var here := kart.global_position
 	var goal := here + Vector3(randf_range(-40, 40), 0, randf_range(-40, 40))
-	var core := StuntShell.BOWL - Vector2.ONE * StuntShell.BEND
+	var core := level.shell.bowl - Vector2.ONE * level.shell.bend
 	var middle := Vector2(clampf(goal.x, -core.x, core.x), clampf(goal.z, -core.y, core.y))
 	var out := (Vector2(goal.x, goal.z) - middle)
 	if out.length() < 1.0:
@@ -163,7 +163,7 @@ func _go_up_wall(kart: Kart) -> void:
 		middle.x = core.x * out.x
 	out = out.normalized()
 	for spot: Vector2 in [Vector2(-26, 0.5), Vector2(-13, 0.5), Vector2(-6, 1.0), Vector2(-3, 3.0), Vector2(-0.8, 6.0)]:
-		var at := middle + out * (StuntShell.BEND + spot.x)
+		var at := middle + out * (level.shell.bend + spot.x)
 		_way.append(Vector3(at.x, spot.y, at.y))
 
 

@@ -34,7 +34,7 @@ static func name_of(rule: Kind) -> String:
 
 static func for_map(which: int) -> Array[Kind]:
 	var found := EVERYWHERE.duplicate()
-	if Tracks.has_match(which):
+	if Tracks.has_teams(which):
 		return [Kind.AGAINST_ROBOTS]
 	if not Tracks.has_race(which):
 		found.clear()
@@ -56,7 +56,7 @@ static func choices(which: int) -> Array[int]:
 
 static func choice_name(which: int, wanted: int) -> String:
 	if wanted == Kind.NONE or wanted not in choices(which):
-		return "Mixed" if Tracks.has_match(which) else "None"
+		return "Mixed" if Tracks.has_teams(which) else "None"
 	return "Random" if wanted == RANDOM else NAMES[wanted]
 
 
@@ -74,12 +74,12 @@ static func settle(which: int, wanted: int, last := Kind.NONE) -> Kind:
 
 ## Matches keep the teams that were picked, also after a vote.
 static func usual(which: int, wanted: int) -> Kind:
-	return settle(which, wanted) if Tracks.has_match(which) else Kind.NONE
+	return settle(which, wanted) if Tracks.has_teams(which) else Kind.NONE
 
 
 ## What the row to pick it with is called.
 static func title(which: int) -> String:
-	return "Teams" if Tracks.has_match(which) else "House rule"
+	return "Teams" if Tracks.has_teams(which) else "House rule"
 
 
 ## Which of these maps get one, by map. At least one race is always left without.

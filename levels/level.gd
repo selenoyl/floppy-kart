@@ -12,7 +12,7 @@ const KART := preload("res://karts/kart.tscn")
 @export var garage: Array[KartStats]
 const EVERYWHERE := 900.0
 ## Things to drive that nobody starts a race in. They stand about in the level.
-const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres"), preload("res://karts/stats/flak.tres"), preload("res://karts/stats/plane.tres")]
+const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres"), preload("res://karts/stats/flak.tres"), preload("res://karts/stats/plane.tres"), preload("res://karts/stats/resurfacer.tres")]
 ## How many of those are at home anywhere there is ground.
 const ON_LAND := 2
 

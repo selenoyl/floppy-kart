@@ -218,6 +218,15 @@ It has no laps and nothing to win but points. `stunts/stunt_shell.gd` builds it:
 list of places and which way is up at each, so a new loop or ramp is a few lines. Robots drive
 whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crates and weapons in it.
 
+## The Roller Rink
+
+Everybody for themselves, against the clock. Landed stunt combos and knockouts give points, and the
+most points win. The laps setting is how many minutes it takes, plus one. Wheels hardly grip on the
+ice, but do on ramps, walls and the carpet. `rink/rink_shell.gd` builds the hall out of the Stunt
+Bowl's parts, `rink/rink_match.gd` counts, and `tools/levels/gen_rink.py` puts pads, crates and
+weapons in it. A knocked-out driver is worth 400 and a skater 100. When a malfunction hits, the
+mirror ball comes down and goes after people.
+
 ## Crash Island
 
 Each team comes from its own ship, and all five flags are white at the start. Whoever stands at a flag brings down the
@@ -279,6 +288,8 @@ number down. This lists what it missed:
     godot --headless --fixed-fps 60 --path . -s tests/jump_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/show_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/west_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/rink_test.gd
+    godot --headless --path . -s tests/online_rink_test.gd
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/doorway_test.gd
@@ -356,7 +367,7 @@ Drive through the floating crates to get one. Left click uses it; hold S as well
 | Cream pie | Homes in on a driver's face. They can't see much for a while | |
 | Superglue | Sticks you to the kart nearest you for 10 seconds. On foot, sticks two other karts together | You're stuck to them too |
 | Golden wheel (rare) | For 10 seconds after the first click, every click is a boost. Clicking faster makes you faster | Corners |
-| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
+| Malfunction (rare) | Breaks the building for a while. On the lab track gravity goes, in the Stunt Bowl it goes too, at the rink the mirror ball comes loose, at mini golf it rains balls, in Boomtown the chickens come, and Camp Crumple starts its artillery drill | For everyone |
 
 Guns and jetpacks are hidden around the tracks. Drive or walk over one to take it. `levels/malfunction.gd` has
 what can go wrong; each level picks one with `malfunction_kind()`.

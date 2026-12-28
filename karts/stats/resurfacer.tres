@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="KartStats" format=3]
+
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karts/bodies/resurfacer.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ice Resurfacer"
+body_scene = ExtResource("2")
+engine_pitch = 0.5
+seat = Vector3(0, 0.2, 0.32)
+knee_bend = 0.0
+most_lean_back = 0.14
+most_lean_sideways = 0.3
+top_speed = 15.0
+acceleration = 8.0
+braking = 28.0
+turn_rate = 1.8
+steer_response = 7.0
+grip = 32.0
+mass = 620.0
+spring_frequency = 1.8
+spring_damping = 0.4
+lean = 0.14
+size = 1.5
+armor = 0.5

@@ -52,7 +52,27 @@ var stunts: Array[Stunt] = []
 var hoops: Array[Transform3D] = []
 var screens: Array[Label3D] = []
 
+## The rest is for whoever builds something else out of the same parts.
+var bowl := BOWL
+var bend := BEND
+var sky := SKY
+var tiers := TIERS
+var shirts: Array[Color] = [ORANGE, Color(0.1, 0.6, 0.65)]
+var fence_color := RED
+var fence_glass := FENCE_GLASS
+var mesa_top := MESA_TOP
+var mesa_foot := MESA_FOOT
+var mesa_height := MESA_HEIGHT
+var mesa_colors: Array[Color] = [Color(0.14, 0.66, 0.68), Color(0.1, 0.55, 0.6), RED, CREAM]
+var wall_paint := ShaderMaterial.new()
+var deck_paint: Material
+
 var _steel: StandardMaterial3D
+
+
+func _init() -> void:
+	wall_paint.shader = preload("res://stunts/wall.gdshader")
+	deck_paint = _plain(Color(0.86, 0.8, 0.7))
 
 
 static func deck_height() -> float:
@@ -60,16 +80,16 @@ static func deck_height() -> float:
 
 
 ## How far outside the top of the walls. Less than nothing is inside the bowl.
-static func outside_by(place: Vector3) -> float:
-	var over := Vector2(absf(place.x), absf(place.z)) - BOWL + Vector2.ONE * BEND
-	return Vector2(maxf(over.x, 0.0), maxf(over.y, 0.0)).length() + minf(maxf(over.x, over.y), 0.0) - BEND
+func outside_by(place: Vector3) -> float:
+	var over := Vector2(absf(place.x), absf(place.z)) - bowl + Vector2.ONE * bend
+	return Vector2(maxf(over.x, 0.0), maxf(over.y, 0.0)).length() + minf(maxf(over.x, over.y), 0.0) - bend
 
 
 ## The closest place that is at least this far inside the top of the walls.
-static func keep_in_bowl(place: Vector3, room: float) -> Vector3:
-	var core := BOWL - Vector2.ONE * BEND
+func keep_in_bowl(place: Vector3, room: float) -> Vector3:
+	var core := bowl - Vector2.ONE * bend
 	var middle := Vector2(clampf(place.x, -core.x, core.x), clampf(place.z, -core.y, core.y))
-	var out := (Vector2(place.x, place.z) - middle).limit_length(BEND - room)
+	var out := (Vector2(place.x, place.z) - middle).limit_length(bend - room)
 	return Vector3(middle.x + out.x, place.y, middle.y + out.y)
 
 
@@ -97,17 +117,17 @@ func cheer_all() -> void:
 ## Round the top of the walls: where, which way is out, and how far along.
 func _rim() -> Array:
 	var found := []
-	var core := BOWL - Vector2.ONE * BEND
+	var core := bowl - Vector2.ONE * bend
 	var signs := [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]
 	for corner in 4:
 		var middle: Vector2 = core * signs[corner]
 		for i in BEND_STEPS + 1:
 			var way := Vector2.from_angle((corner + i / float(BEND_STEPS)) * PI / 2.0)
-			found.append([middle + way * BEND, way, 0.0])
+			found.append([middle + way * bend, way, 0.0])
 		var next: Vector2 = core * signs[(corner + 1) % 4]
 		var out := Vector2.from_angle((corner + 1) * PI / 2.0)
 		for i in range(1, SIDE_STEPS):
-			found.append([middle.lerp(next, i / float(SIDE_STEPS)) + out * BEND, out, 0.0])
+			found.append([middle.lerp(next, i / float(SIDE_STEPS)) + out * bend, out, 0.0])
 	for i in range(1, found.size()):
 		found[i][2] = found[i - 1][2] + found[i][0].distance_to(found[i - 1][0])
 	return found
@@ -167,20 +187,18 @@ func _build_bowl() -> void:
 		var turn := WALL_TURN * i / WALL_STEPS
 		rows.append([WALL_RADIUS * sin(turn) - foot, WALL_RADIUS * (1.0 - cos(turn)), -sin(turn), cos(turn)])
 	var faces := PackedVector3Array()
-	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://stunts/wall.gdshader")
-	paint.set_shader_parameter("top", top)
-	_go_round(rim, rows, "Wall", paint, faces)
+	wall_paint.set_shader_parameter("top", top)
+	_go_round(rim, rows, "Wall", wall_paint, faces)
 	_add_solid("Walls", faces, true)
 	faces = PackedVector3Array()
-	_go_round(rim, [[0.0, top, 0.0, 1.0], [DECK_WIDTH, top, 0.0, 1.0]], "Deck", _plain(Color(0.86, 0.8, 0.7)), faces)
-	_go_round(rim, [[DECK_WIDTH, top, -1.0, 0.0], [DECK_WIDTH, SKY, -1.0, 0.0]], "", null, faces)
+	_go_round(rim, [[0.0, top, 0.0, 1.0], [DECK_WIDTH, top, 0.0, 1.0]], "Deck", deck_paint, faces)
+	_go_round(rim, [[DECK_WIDTH, top, -1.0, 0.0], [DECK_WIDTH, sky, -1.0, 0.0]], "", null, faces)
 	_add_solid("Decks", faces, false)
 	var fence := top + FENCE
-	_go_round(rim, [[DECK_WIDTH, top, -1.0, 0.0], [DECK_WIDTH, fence, -1.0, 0.0]], "Fence", _plain(RED), PackedVector3Array())
+	_go_round(rim, [[DECK_WIDTH, top, -1.0, 0.0], [DECK_WIDTH, fence, -1.0, 0.0]], "Fence", _plain(fence_color), PackedVector3Array())
 	_go_round(rim, [[DECK_WIDTH, fence, 0.0, 1.0], [DECK_WIDTH + 0.5, fence, 0.0, 1.0]], "FenceTop", _plain(CREAM), PackedVector3Array())
-	_go_round(rim, [[DECK_WIDTH + 0.2, fence, -1.0, 0.0], [DECK_WIDTH + 0.2, fence + FENCE_GLASS, -1.0, 0.0]], "Glass", _glass_paint(0.03, 2.5), PackedVector3Array())
-	_add_box("Sky", Vector3(BOWL.x * 2.0 + 40.0, 1.0, BOWL.y * 2.0 + 40.0), Vector3(0, SKY + 0.5, 0), null)
+	_go_round(rim, [[DECK_WIDTH + 0.2, fence, -1.0, 0.0], [DECK_WIDTH + 0.2, fence + fence_glass, -1.0, 0.0]], "Glass", _glass_paint(0.03, 2.5), PackedVector3Array())
+	_add_box("Sky", Vector3(bowl.x * 2.0 + 40.0, 1.0, bowl.y * 2.0 + 40.0), Vector3(0, sky + 0.5, 0), null)
 
 
 func _build_seats() -> void:
@@ -188,22 +206,22 @@ func _build_seats() -> void:
 	var from := DECK_WIDTH + 0.5
 	var low := deck_height() + 0.6
 	var rows := []
-	for tier in TIERS:
+	for tier in tiers:
 		var out := from + tier * ROW_DEPTH
 		var high := low + tier * ROW_RISE
 		rows.append([out, high - (ROW_RISE if tier else 0.0), -1.0, 0.0])
 		rows.append([out, high, -1.0, 0.0])
 		rows.append([out, high, 0.0, 1.0])
 		rows.append([out + ROW_DEPTH, high, 0.0, 1.0])
-	var back := from + TIERS * ROW_DEPTH
-	var high_up := low + (TIERS - 1) * ROW_RISE
+	var back := from + tiers * ROW_DEPTH
+	var high_up := low + (tiers - 1) * ROW_RISE
 	rows.append_array([[back, high_up, -1.0, 0.0], [back, high_up + 2.4, -1.0, 0.0], [back, high_up + 2.4, 0.0, 1.0], [back + 0.5, high_up + 2.4, 0.0, 1.0],
 			[back + 0.5, high_up + 2.4, 1.0, 0.0], [back + 0.5, -0.1, 1.0, 0.0]])
 	_go_round(rim, rows, "Stands", _plain(CONCRETE), PackedVector3Array())
 	var luck := RandomNumberGenerator.new()
 	luck.seed = 12
 	var seats: Array[Array] = [[], []]
-	for tier in TIERS:
+	for tier in tiers:
 		var out := from + (tier + 0.5) * ROW_DEPTH
 		var until := luck.randf_range(0.0, SEAT_GAP)
 		for i in rim.size():
@@ -215,7 +233,7 @@ func _build_seats() -> void:
 			while until < length:
 				var at := one.lerp(two, until / length)
 				until += SEAT_GAP * luck.randf_range(1.0, 2.2)
-				if tier == TIERS - 1 and absf(at.x) > BOWL.x and _is_behind_ad(at.y):
+				if _is_covered(at, tier == tiers - 1):
 					continue
 				var way: Vector2 = here[1]
 				seats[luck.randi() % 2].append(Transform3D(Basis(Vector3.UP, atan2(way.x, way.y)), Vector3(at.x, low + tier * ROW_RISE, at.y)))
@@ -224,7 +242,7 @@ func _build_seats() -> void:
 	for team in 2:
 		var paint := ShaderMaterial.new()
 		paint.shader = FAN
-		paint.set_shader_parameter("shirt", [ORANGE, Color(0.1, 0.6, 0.65)][team])
+		paint.set_shader_parameter("shirt", shirts[team])
 		_fans.append(paint)
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
@@ -242,8 +260,9 @@ func _build_seats() -> void:
 		add_child(fans)
 
 
-func _is_behind_ad(place: float) -> bool:
-	return StuntBowl.ADS_AT.any(func(at: float) -> bool: return absf(place - at) < 8.0)
+## Nobody sits where they couldn't be seen.
+func _is_covered(place: Vector2, is_top_row: bool) -> bool:
+	return is_top_row and absf(place.x) > bowl.x and StuntBowl.ADS_AT.any(func(at: float) -> bool: return absf(place.y - at) < 8.0)
 
 
 func _build_lamps() -> void:
@@ -353,7 +372,10 @@ func _pave(called: String, frames: Array[Transform3D], width: float, color: Colo
 		var way := frames[i].basis.z * (1.0 if i == 0 else -1.0)
 		var ring: Array[Vector3] = rings[i]
 		var normals: Array[Vector3] = [way, way, way, way]
-		_add_face(tool, [ring[0], ring[1], ring[6], ring[7]] as Array[Vector3], normals, color, faces)
+		for part: Array in [[0, 1, 2, 3], [0, 3, 4, 7], [7, 4, 5, 6]]:
+			var corners: Array[Vector3] = []
+			corners.assign(part.map(func(k: int) -> Vector3: return ring[k]))
+			_add_face(tool, corners, normals, color, faces)
 	_show(tool.commit(), _painted(), called.replace(" ", ""))
 	_add_solid(called.replace(" ", "") + "Road", faces, is_sticky)
 
@@ -601,23 +623,23 @@ func _build_mesa() -> void:
 	for k in 4:
 		var way := ways[k]
 		var side := way.cross(Vector3.UP)
-		var normal := (way * MESA_HEIGHT + Vector3.UP * (MESA_FOOT - MESA_TOP)).normalized()
+		var normal := (way * mesa_height + Vector3.UP * (mesa_foot - mesa_top)).normalized()
 		for band in bands:
 			var corners: Array[Vector3] = []
 			for spot: Vector2 in [Vector2(-1, band), Vector2(1, band), Vector2(1, band + 1), Vector2(-1, band + 1)]:
 				var part := spot.y / bands
-				var out := lerpf(MESA_FOOT, MESA_TOP, part)
-				corners.append(way * out + side * spot.x * out + Vector3.UP * (0.01 + MESA_HEIGHT * part))
-			_add_face(tool, corners, [normal, normal, normal, normal] as Array[Vector3], Color(0.1, 0.55, 0.6) if band % 2 else Color(0.14, 0.66, 0.68), faces)
+				var out := lerpf(mesa_foot, mesa_top, part)
+				corners.append(way * out + side * spot.x * out + Vector3.UP * (0.01 + mesa_height * part))
+			_add_face(tool, corners, [normal, normal, normal, normal] as Array[Vector3], mesa_colors[band % 2], faces)
 	var rings := 4
 	for ring in rings:
-		var out := MESA_TOP * (rings - ring) / rings
-		var within := MESA_TOP * (rings - ring - 1) / rings
+		var out := mesa_top * (rings - ring) / rings
+		var within := mesa_top * (rings - ring - 1) / rings
 		for k in 4:
 			var way := ways[k]
 			var side := way.cross(Vector3.UP)
-			var high := Vector3.UP * (0.01 + MESA_HEIGHT)
-			_add_face(tool, [way * out - side * out + high, way * out + side * out + high, way * within + side * within + high, way * within - side * within + high] as Array[Vector3], ups, CREAM if ring % 2 else RED, faces)
+			var high := Vector3.UP * (0.01 + mesa_height)
+			_add_face(tool, [way * out - side * out + high, way * out + side * out + high, way * within + side * within + high, way * within - side * within + high] as Array[Vector3], ups, mesa_colors[2 + ring % 2], faces)
 	_show(tool.commit(), _painted(), "Mesa")
 	_add_solid("MesaHill", faces, false)
 

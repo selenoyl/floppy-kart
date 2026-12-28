@@ -24,6 +24,8 @@ const SPRINGS: Array[Vector3] = [Vector3(12, 0, -34), Vector3(-12, 0, -34), Vect
 
 var shell: StuntShell
 var pins: Array[RigidBody3D] = []
+## The player's. Not there behind the start menu.
+var score: StuntScore
 
 var _karts: Array[Kart] = []
 var _vehicles: Array[Kart] = []
@@ -40,26 +42,27 @@ func _enter_tree() -> void:
 		kart.stats = garage[i % garage.size()]
 		$Karts.add_child(kart)
 		_karts.append(kart)
-	for i in ON_LAND:
+	for parked: Array in parking():
 		var kart: Kart = KART.instantiate()
-		kart.name = "Vehicle%d" % i
-		kart.stats = MOTOR_POOL[i]
-		kart.position = Vector3(-24 + 48 * i, 1.2, 62)
+		kart.name = "Vehicle%d" % _vehicles.size()
+		kart.stats = parked[0]
+		kart.position = parked[1]
+		kart.rotation.y = parked[2]
 		$Karts.add_child(kart)
 		_vehicles.append(kart)
 	for kart in _karts + _vehicles:
 		kart.sticky_seconds = STICKY_SECONDS
 		kart.weight_on_walls = WEIGHT_ON_WALLS
 		kart.sturdiness = STURDINESS
-	shell = StuntShell.new()
+	shell = make_shell()
 	shell.name = "Shell"
 	add_child(shell)
 	move_child(shell, 0)
-	for at in SPRINGS:
+	for at in springs():
 		var spring := SpringPlate.new()
 		spring.position = at
 		$Springs.add_child(spring, true)
-	for row in 4:
+	for row in pin_rows():
 		for i in row + 1:
 			var pin: RigidBody3D = preload("res://stunts/pin.tscn").instantiate()
 			pin.name = "Pin%d" % pins.size()
@@ -69,11 +72,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	for i in _karts.size():
-		_karts[i].place_at(spot(i) + Vector3.UP * 0.55, 0.0)
+		_karts[i].place_at(spot(i) + Vector3.UP * 0.55, heading(i))
 	_set_pins()
 	super()
 	if not is_show:
-		var score := StuntScore.new()
+		score = StuntScore.new()
 		score.name = "StuntScore"
 		score.level = self
 		add_child(score)
@@ -83,6 +86,43 @@ func _ready() -> void:
 		_add_robots()
 		if sync:
 			sync.players_changed.connect(func() -> void: _add_robots.call_deferred())
+
+
+#region What is here
+
+func make_shell() -> StuntShell:
+	return StuntShell.new()
+
+
+func springs() -> Array[Vector3]:
+	return SPRINGS
+
+
+func pin_rows() -> int:
+	return 4
+
+
+## Things to drive that stand about: what, where and which way round.
+func parking() -> Array:
+	return [[MOTOR_POOL[0], Vector3(-24, 1.2, 62), 0.0], [MOTOR_POOL[1], Vector3(24, 1.2, 62), 0.0]]
+
+
+## What a jump from there to here was besides time in the air, as pairs of a name
+## and what it is worth.
+func jumped(from: Vector3, to: Vector3, seconds: float) -> Array:
+	var found := []
+	if seconds > 0.4 and to.z - from.z > 11.0 and absf(from.x) < 5.0 and from.y > 2.0 and from.z < -20.0 and from.z > -36.0:
+		found.append(["The Drop", 300.0])
+	if seconds > StuntScore.LEAST_AIR and absf(from.x - 42.0) < 6.0 and absf(to.x - 42.0) < 7.0 and absf(to.z - from.z) > 27.0 and from.z > -6.0 and from.z < 32.0:
+		found.append(["Bus jump", 400.0])
+	return found
+
+
+## What the screens say between stunts.
+func title() -> String:
+	return "The Stunt Bowl"
+
+#endregion
 
 
 func first_kart() -> Kart:
@@ -99,6 +139,11 @@ func spot(slot: int) -> Vector3:
 	var place := slot % PLACES_ACROSS
 	var side := 1.0 if place % 2 else -1.0
 	return Vector3(side * ((place + 1) / 2) * PLACE_GAP, 0.1, FIRST_ROW + slot / PLACES_ACROSS * ROW_GAP)
+
+
+## Which way that one faces.
+func heading(_slot: int) -> float:
+	return 0.0
 
 
 func look_spots() -> Array[Vector3]:
@@ -120,8 +165,8 @@ func coin_spots() -> Array:
 	var out := StuntShell.DECK_WIDTH / 2.0
 	for i in 72:
 		var way := Vector2.from_angle(i * TAU / 72.0)
-		var core := StuntShell.BOWL - Vector2.ONE * StuntShell.BEND
-		var at := Vector2(way.x * core.x * 1.4, way.y * core.y * 1.4).clamp(-core, core) + way * (StuntShell.BEND + out)
+		var core := shell.bowl - Vector2.ONE * shell.bend
+		var at := Vector2(way.x * core.x * 1.4, way.y * core.y * 1.4).clamp(-core, core) + way * (shell.bend + out)
 		found.append([Vector3(at.x, StuntShell.deck_height(), at.y) + up, Coins.GOLD if i % 6 == 0 else Coins.SILVER])
 	return found
 
@@ -157,7 +202,7 @@ func _add_robot(slot: int) -> void:
 	add_child(dummy, true)
 	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
 	if _karts[slot].driver == null:
-		_karts[slot].place_at(spot(slot) + Vector3.UP * 0.55, 0.0)
+		_karts[slot].place_at(spot(slot) + Vector3.UP * 0.55, heading(slot))
 		dummy.get_in(_karts[slot])
 
 
@@ -196,7 +241,7 @@ func player_arrived(_id: int, dummy: Dummy, slot: int) -> void:
 		kart = _karts[slot]
 	if kart.driver == null:
 		if _taken_kart == null:
-			kart.place_at(spot(slot) + Vector3.UP * 0.55, 0.0)
+			kart.place_at(spot(slot) + Vector3.UP * 0.55, heading(slot))
 		dummy.get_in(kart)
 
 #endregion
@@ -229,12 +274,12 @@ func _reset(dummy: Dummy) -> void:
 
 
 func _rescue_kart(kart: Kart) -> void:
-	var at := StuntShell.keep_in_bowl(kart.global_position, 12.0)
+	var at := shell.keep_in_bowl(kart.global_position, 12.0)
 	kart.place_at(Vector3(at.x, 1.0, at.z), kart.global_rotation.y)
 
 
 func _rescue_dummy(dummy: Dummy) -> void:
-	dummy.place_at(StuntShell.keep_in_bowl(dummy.global_position, 12.0) * Vector3(1, 0, 1) + Vector3.UP * 0.3, 0.0)
+	dummy.place_at(shell.keep_in_bowl(dummy.global_position, 12.0) * Vector3(1, 0, 1) + Vector3.UP * 0.3, 0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -242,7 +287,7 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 	for kart in _karts + _vehicles:
-		if StuntShell.outside_by(kart.global_position) > StuntShell.DECK_WIDTH + 1.5:
+		if shell.outside_by(kart.global_position) > StuntShell.DECK_WIDTH + 1.5:
 			_rescue_kart(kart)
 	_pins_down_for = _pins_down_for + delta if pins_down() > 0 else 0.0
 	if _pins_down_for > PIN_SECONDS:
@@ -255,7 +300,7 @@ func pins_down() -> int:
 
 func _set_pins() -> void:
 	_pins_down_for = 0.0
-	for row in 4:
+	for row in pin_rows():
 		for i in row + 1:
 			var pin := pins[row * (row + 1) / 2 + i]
 			pin.linear_velocity = Vector3.ZERO

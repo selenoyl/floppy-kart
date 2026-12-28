@@ -174,7 +174,7 @@ func _on_launched(by: Dummy, dummy: Dummy) -> void:
 		return
 	_level.items.happen(Items.Event.UNMOVED if dummy.is_unmovable else Items.Event.BONK, dummy.torso.global_position + Vector3.UP)
 	_look_at_crash(dummy.global_position)
-	var racer := race.racer_for(by) if by else null
+	var racer := race.racer_for(by) if by and race else null
 	if racer and race.phase == Race.Phase.RACING and racer.finished_at < 0.0:
 		if dummy.is_unmovable:
 			racer.stopped += 1

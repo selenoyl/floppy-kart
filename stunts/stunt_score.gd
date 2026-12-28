@@ -21,11 +21,15 @@ const SHOW_SECONDS := 2.6
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const GOLD := Color(1.0, 0.8, 0.2)
 const LOST := Color(1.0, 0.35, 0.3)
-const POINTS := {"Big loop": 300, "Double loop": 250, "Corkscrew": 350, "The Drop": 300, "Bus jump": 400, "Hoop": 250, "Trick": 100, "Strike": 800}
+const POINTS := {"Big loop": 300, "Double loop": 250, "Corkscrew": 350, "Neon loop": 300, "Hoop": 250, "Trick": 100, "Strike": 800}
 ## Which achievement counts each.
-const COUNTS := {"Big loop": "loops", "Double loop": "loops", "Corkscrew": "loops", "Hoop": "hoops", "Bus jump": "bus_jumps", "Strike": "strikes"}
+const COUNTS := {"Big loop": "loops", "Double loop": "loops", "Corkscrew": "loops", "Neon loop": "loops", "Hoop": "hoops", "Bus jump": "bus_jumps", "Strike": "strikes"}
 
 var level: StuntBowl
+## Whose, if not the player's.
+var who: Dummy
+## For robots, who don't need to see any of it.
+var is_silent := false
 var names: Array[String] = []
 var points := 0.0
 
@@ -48,6 +52,8 @@ var _box := VBoxContainer.new()
 
 func _ready() -> void:
 	layer = 2
+	if is_silent:
+		return
 	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -79,13 +85,15 @@ func add(what: String, worth: float) -> void:
 	names.append(what)
 	points += worth
 	_quiet = 0.0
-	if what in COUNTS:
+	if what in COUNTS and not is_silent:
 		Feats.add(COUNTS[what])
 	_write()
 
 
 func _physics_process(delta: float) -> void:
-	var me := level.player
+	var me := who if who else level.player
+	if not is_instance_valid(me):
+		return
 	var kart := me.kart
 	if me.state != Dummy.State.DRIVING or kart == null:
 		if not names.is_empty() and me.state == Dummy.State.LIMP:
@@ -95,9 +103,13 @@ func _physics_process(delta: float) -> void:
 		_drift = 0.0
 		_was_over = false
 		_last_place = me.global_position
+		if not names.is_empty() and me.state == Dummy.State.ON_FOOT:
+			_quiet += delta
+			if _quiet > COMBO_SECONDS:
+				_bank()
 		return
 	var here := kart.global_position
-	_watch_air(kart, here, delta)
+	_watch_air(kart, me, here, delta)
 	_watch_road(kart, here, delta)
 	_watch_drift(kart, delta)
 	for hoop in level.shell.hoops:
@@ -119,25 +131,23 @@ func _physics_process(delta: float) -> void:
 		_bank()
 
 
-func _watch_air(kart: Kart, here: Vector3, delta: float) -> void:
+func _watch_air(kart: Kart, me: Dummy, here: Vector3, delta: float) -> void:
 	if kart.trick > 0 and _trick <= 0:
 		add("Trick", POINTS["Trick"])
 	_trick = kart.trick
-	if kart.wheels_on_ground == 0 and not level.player.is_jetting:
+	if kart.wheels_on_ground == 0 and not me.is_jetting:
 		if _air == 0.0:
 			_left_at = here
 		_air += delta
 		return
-	if _air > 0.4 and kart.wheels_on_ground > 1 and here.z - _left_at.z > 11.0 and absf(_left_at.x) < 5.0 and _left_at.y > 2.0 and _left_at.z < -20.0 and _left_at.z > -36.0:
-		add("The Drop", POINTS["The Drop"])
 	if _air > LEAST_AIR and kart.wheels_on_ground > 1:
 		add("Air %.1f s" % _air, 100.0 * pow(_air, 1.5))
-		var gone := here - _left_at
-		if absf(_left_at.x - 42.0) < 6.0 and absf(here.x - 42.0) < 7.0 and absf(gone.z) > 27.0 and _left_at.z > -6.0 and _left_at.z < 32.0:
-			add("Bus jump", POINTS["Bus jump"])
-		elif _left_at.y > 4.0 and StuntShell.outside_by(_left_at) > -3.0 and here.y > StuntShell.deck_height() - 0.5 and StuntShell.outside_by(here) > 0.0:
+		if _left_at.y > 4.0 and level.shell.outside_by(_left_at) > -3.0 and here.y > StuntShell.deck_height() - 0.5 and level.shell.outside_by(here) > 0.0:
 			add("On deck", 100.0)
 	if kart.wheels_on_ground > 1:
+		if _air > 0.0:
+			for jump: Array in level.jumped(_left_at, here, _air):
+				add(jump[0], jump[1])
 		_air = 0.0
 
 
@@ -156,7 +166,7 @@ func _watch_road(kart: Kart, here: Vector3, delta: float) -> void:
 					best = stunt.name
 		if best:
 			add(best, POINTS[best])
-	var is_on_wall := kart.up.y < 0.6 and kart.wheels_on_ground > 1 and StuntShell.outside_by(here) > -StuntShell.WALL_RADIUS
+	var is_on_wall := kart.up.y < 0.6 and kart.wheels_on_ground > 1 and level.shell.outside_by(here) > -StuntShell.WALL_RADIUS
 	if is_on_wall:
 		_wall += delta
 	elif _wall > 0.0 and kart.wheels_on_ground != 1:
@@ -178,12 +188,30 @@ func _watch_drift(kart: Kart, delta: float) -> void:
 			if _drift >= LEAST_DRIFT:
 				_drift = minf(_drift, MOST_DRIFT)
 				add("Drift %.1f s" % _drift, 80.0 * pow(_drift, 1.5))
-				Feats.reach("longest_drift", _drift)
+				if not is_silent:
+					Feats.reach("longest_drift", _drift)
 			_drift = 0.0
+
+
+## As if nothing had happened yet.
+func forget() -> void:
+	_finish()
+	_shown = 0.0
+	_box.hide()
+
+
+## Ends the combo at once, for when time is up.
+func hurry() -> void:
+	if not names.is_empty():
+		_bank()
 
 
 func _bank() -> void:
 	var sum := total()
+	if is_silent:
+		_finish()
+		banked.emit(sum)
+		return
 	level.coins.win(clampi(roundi(sum / POINTS_PER_COIN), 1, MOST_COINS))
 	Feats.reach("best_stunt", sum)
 	if sum >= CHEERS_FROM:
@@ -197,6 +225,9 @@ func _bank() -> void:
 
 
 func _lose() -> void:
+	if is_silent:
+		_finish()
+		return
 	_sum.modulate = LOST
 	_sum.text = "Wiped out"
 	_finish()
@@ -206,11 +237,13 @@ func _finish() -> void:
 	names.clear()
 	points = 0.0
 	_quiet = 0.0
-	_shown = SHOW_SECONDS
+	_shown = 0.0 if is_silent else SHOW_SECONDS
 
 
 ## With what is still going on at the end, if anything.
 func _write(ongoing := "") -> void:
+	if is_silent:
+		return
 	_shown = 0.0
 	_box.show()
 	_box.modulate.a = 1.0
@@ -234,4 +267,4 @@ func _process(delta: float) -> void:
 func _show_best() -> void:
 	var best := roundi(Feats.counts.get("best_stunt", 0.0))
 	for screen in level.shell.screens:
-		screen.text = "Your best stunt\n%s" % with_commas(best) if best else "The Stunt Bowl"
+		screen.text = "Your best stunt\n%s" % with_commas(best) if best else level.title()

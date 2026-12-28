@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rink/roller_rink.gd" id="rink"]
+[ext_resource type="Script" path="res://dummies/player_input.gd" id="input"]
+[ext_resource type="Script" path="res://levels/follow_camera.gd" id="camera"]
+[ext_resource type="PackedScene" path="res://dummies/dummy.tscn" id="dummy"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://levels/boost_pad.tscn" id="pad"]
+[ext_resource type="PackedScene" path="res://items/item_crate.tscn" id="crate"]
+[ext_resource type="Script" path="res://items/weapon_spot.gd" id="weapon"]
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="stats"]
+[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="chair"]
+[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="tub"]
+[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="trolley"]
+[ext_resource type="AudioStream" path="res://sounds/cheer.wav" id="cheer"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="go"]
+[ext_resource type="AudioStream" path="res://sounds/whistle_stop.wav" id="whistle"]
+[ext_resource type="PackedScene" path="res://levels/cone.tscn" id="cone"]
+
+[sub_resource type="Environment" id="hall"]
+background_mode = 1
+background_color = Color(0.05, 0.03, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.74, 0.68, 1, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2
+tonemap_exposure = 1.08
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.8
+glow_strength = 1.0
+glow_bloom = 0.03
+glow_hdr_threshold = 1.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.12
+
+[node name="RollerRink" type="Node3D"]
+script = ExtResource("rink")
+garage = Array[ExtResource("stats")]([ExtResource("chair"), ExtResource("tub"), ExtResource("trolley")])
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("hall")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.88295, -0.44147, 0.15979, 0, 0.34034, 0.94030, -0.46947, -0.83025, 0.30051, 0, 20, 0)
+light_color = Color(1, 0.95, 0.98, 1)
+light_energy = 0.75
+shadow_enabled = true
+shadow_bias = 0.05
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Karts" type="Node3D" parent="."]
+
+
+[node name="Springs" type="Node3D" parent="."]
+
+
+[node name="Pins" type="Node3D" parent="."]
+
+
+[node name="Player" parent="." instance=ExtResource("dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.1, 30)
+
+[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]
+script = ExtResource("input")
+camera = NodePath("../../FollowCamera")
+
+[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+far = 260.0
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="Pads" type="Node3D" parent="."]
+
+
+[node name="Pad0" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.02, 4)
+seconds = 1.0
+
+[node name="Pad1" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33, 0.02, -8)
+seconds = 1.0
+
+[node name="Pad2" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.02, 33.5)
+seconds = 1.0
+
+[node name="Pad3" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23, 0.02, -29.5)
+seconds = 1.0
+
+[node name="Pad4" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.02, 21.5)
+seconds = 1.0
+
+[node name="Pad5" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0.02, 36)
+seconds = 1.0
+
+[node name="Pad6" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.02, -57)
+seconds = 1.0
+
+[node name="Pad7" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.02, 57)
+seconds = 1.0
+
+[node name="Pad8" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 19)
+seconds = 1.0
+
+[node name="Pad9" parent="Pads" instance=ExtResource("pad")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.02, -19)
+seconds = 1.0
+
+[node name="ItemCrates" type="Node3D" parent="."]
+
+
+[node name="Crate0" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.02, 0)
+
+[node name="Crate1" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.02, 0)
+
+[node name="Crate2" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.02, 2.5)
+
+[node name="Crate3" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.02, -2.5)
+
+[node name="Crate4" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -50)
+
+[node name="Crate5" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -50)
+
+[node name="Crate6" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 49)
+
+[node name="Crate7" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 49)
+
+[node name="Crate8" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 30)
+
+[node name="Crate9" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, -30)
+
+[node name="Crate10" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 25)
+
+[node name="Crate11" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -25)
+
+[node name="Crate12" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 7.44, 20)
+
+[node name="Crate13" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 7.44, -20)
+
+[node name="Crate14" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 7.44, -40)
+
+[node name="Crate15" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 7.44, 40)
+
+[node name="Crate16" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 7.44, -74)
+
+[node name="Crate17" parent="ItemCrates" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 7.44, 74)
+
+[node name="Weapons" type="Node3D" parent="."]
+
+
+[node name="Spot0" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+script = ExtResource("weapon")
+kind = 21
+seconds = 12.0
+
+[node name="Spot1" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 7.74, 40)
+script = ExtResource("weapon")
+kind = 19
+seconds = 12.0
+
+[node name="Spot2" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 7.74, -40)
+script = ExtResource("weapon")
+kind = 18
+seconds = 12.0
+
+[node name="Spot3" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 7.74, -74)
+script = ExtResource("weapon")
+kind = 21
+seconds = 12.0
+
+[node name="Spot4" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 7.74, 74)
+script = ExtResource("weapon")
+kind = 19
+seconds = 12.0
+
+[node name="Spot5" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.3, 27)
+script = ExtResource("weapon")
+kind = 15
+seconds = 12.0
+
+[node name="Spot6" type="Marker3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.3, -27)
+script = ExtResource("weapon")
+kind = 16
+seconds = 12.0
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Cone0" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 30)
+
+[node name="Cone1" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 30)
+
+[node name="Cone2" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 18)
+
+[node name="Cone3" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 18)
+
+[node name="Cone4" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -29.5)
+
+[node name="Cone5" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -42.5)
+
+[node name="Cone6" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 29.8)
+
+[node name="Cone7" parent="Props" instance=ExtResource("cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 42.2)
+
+[node name="Cheer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("cheer")
+volume_db = -9.0
+
+[node name="Go" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("go")
+volume_db = -4.0
+
+[node name="Whistle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("whistle")
+volume_db = -4.0
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+
