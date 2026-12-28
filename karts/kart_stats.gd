@@ -23,6 +23,9 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 @export var riders: Array[Vector3] = []
 ## Stands this much higher than a kart, before it is made bigger.
 @export var legs := 0.0
+## How much further out every set of wheels sits to stay clear of the body, for
+## the front and then for the back. See tools/fit_wheels.gd.
+@export var wheel_room := PackedFloat32Array()
 
 @export_group("Speed")
 ## Metres per second.

@@ -11,9 +11,19 @@ const RADIUS := 0.07
 const CUP := 0.17
 ## Faster than this, a ball jumps right over the cup.
 const CUP_SPEED := 3.3
-const SLOWS := 0.85
-const DRAG := 0.34
+const SLOWS := 0.74
+const DRAG := 0.29
 const PULL := 9.0
+## In the air. A ball that comes down harder than the last one bounces.
+const AIR_DRAG := 0.06
+const HOP := 0.42
+const HOPS_FROM := 0.9
+const LANDS := 0.93
+## A ball higher than this above the felt goes right over a bumper, a red block,
+## or whatever has a tunnel or a mouth to go into.
+const RAIL_TOP := 0.13
+const BLOCK_TOP := 0.26
+const TUNNEL_TOP := 0.5
 const BOUNCE := 0.74
 const SLOWEST := 0.03
 ## A ball that trembles against a bumper for this long has come to rest.
@@ -51,7 +61,7 @@ const ALL := [
 		# The windmill stands on these, with the tunnel in between.
 		blocks = [[[15.0, 31.5], [16.5, 31.5], [16.5, 32.03], [15.0, 32.03]], [[15.0, 32.57], [16.5, 32.57], [16.5, 33.1], [15.0, 33.1]]],
 		humps = [[Hump.RIDGE, Vector2(18.1, 32.3), Vector2(1, 0), 0.8, 0.12]],
-		gate = [Vector2(16.62, 32.0), Vector2(16.62, 32.6)],
+		gate = [Vector2(16.62, 32.0), Vector2(16.62, 32.6)], solid = Vector3(15.75, 32.3, 0.8),
 		path = [Vector2(20.0, 32.3), Vector2(14.6, 32.3), Vector2(11.8, 32.3)],
 	},
 	{
@@ -80,7 +90,7 @@ const ALL := [
 		],
 		# Up the tongue and into the mouth.
 		humps = [[Hump.RAMP, Vector2(-10.2, 24.2), Vector2(0, -1), 1.5, 0.3]],
-		cup_radius = 0.36, cup_speed = 99.0,
+		cup_radius = 0.36, cup_speed = 99.0, cup_high = 0.45, tall = [1], solid = Vector3(-10.2, 20.95, 1.25),
 		path = [Vector2(-12.4, 33.2), Vector2(-12.4, 28.1), Vector2(-10.2, 28.1), Vector2(-10.2, 22.15)],
 	},
 ]
@@ -94,6 +104,18 @@ class Roll:
 	## Where it was when it last got anywhere, and how long ago.
 	var mark := Vector2.INF
 	var idle := 0.0
+	## Off the ground: how high above the lawn, and how fast it goes up. While it
+	## rolls, only the last one counts.
+	var flies := false
+	var high := 0.0
+	var rise := 0.0
+
+	func set_off(from: Vector2, way: Vector2, lift := 0.0, ground := 0.0) -> void:
+		place = from
+		speed = way
+		rise = lift
+		high = ground
+		flies = lift > 0.0
 
 var number := 0
 var par := 0
@@ -104,6 +126,10 @@ var cup := Vector2.ZERO
 var away := Vector2.ZERO
 var cup_radius := CUP
 var cup_speed := CUP_SPEED
+## How far off the ground a ball may be and still go in.
+var cup_high := 0.03
+## Something big and round on top of the lane: x, z and how wide, or nothing.
+var solid := Vector3.ZERO
 var rects: Array[Rect2] = []
 ## Lines of points, and closed ones in the middle of a lane.
 var walls: Array[PackedVector2Array] = []
@@ -119,6 +145,8 @@ var bounds := Rect2()
 var _from := PackedVector2Array()
 var _way := PackedVector2Array()
 var _long := PackedFloat32Array()
+## And how high it is.
+var _tops := PackedFloat32Array()
 
 
 func _init(which: int) -> void:
@@ -133,6 +161,8 @@ func _init(which: int) -> void:
 	path.assign(plan.path)
 	cup_radius = plan.get("cup_radius", CUP)
 	cup_speed = plan.get("cup_speed", CUP_SPEED)
+	cup_high = plan.get("cup_high", cup_high)
+	solid = plan.get("solid", solid)
 	gate = PackedVector2Array(plan.get("gate", []))
 	for rect: Array in plan.rects:
 		rects.append(Rect2(rect[0], rect[1], rect[2], rect[3]))
@@ -143,8 +173,14 @@ func _init(which: int) -> void:
 		walls.append(_points(wall))
 	for block: Array in plan.get("blocks", []):
 		blocks.append(_points(block + [block[0]]))
-	for line: PackedVector2Array in walls + blocks:
+	var lines := walls + blocks
+	for which_line in lines.size():
+		var line := lines[which_line]
+		var top := BLOCK_TOP if which_line >= walls.size() else RAIL_TOP
+		if which_line in plan.get("tall", []) or gate and which_line >= walls.size():
+			top = INF
 		for i in line.size() - 1:
+			_tops.append(top)
 			_from.append(line[i])
 			_way.append(line[i].direction_to(line[i + 1]))
 			_long.append(line[i].distance_to(line[i + 1]))
@@ -216,6 +252,8 @@ static func is_shut(clock: float) -> bool:
 
 ## Moves a ball a little, and says what became of it.
 func roll(ball: Roll, delta: float, clock: float) -> Fate:
+	if ball.flies:
+		return _fly(ball, delta, clock)
 	ball.idle += delta
 	if ball.place.distance_to(ball.mark) > GETS_ANYWHERE:
 		ball.mark = ball.place
@@ -231,7 +269,10 @@ func roll(ball: Roll, delta: float, clock: float) -> Fate:
 		ball.idle = 0.0
 		return Fate.SINKS if ball.place.distance_to(cup) < cup_radius else Fate.STOPS
 	ball.speed *= maxf(slower, 0.0) / maxf(fast, 0.0001)
+	var from := ball.place
 	ball.place += ball.speed * delta
+	if humps and _leaves_ground(ball, from, delta):
+		return Fate.ROLLS
 	if ball.place.distance_to(cup) < cup_radius:
 		if slower < cup_speed:
 			return Fate.SINKS
@@ -243,14 +284,70 @@ func roll(ball: Roll, delta: float, clock: float) -> Fate:
 	return Fate.ROLLS if has_on_it(ball.place) else Fate.LEAVES
 
 
-func _bounce(ball: Roll, from: Vector2, way: Vector2, long: float) -> void:
+## Over the top of a hill the ground can drop away faster than a ball falls.
+func _leaves_ground(ball: Roll, from: Vector2, delta: float) -> bool:
+	if not has_on_it(ball.place):
+		return false
+	var before := height(from)
+	var rise := (height(ball.place) - before) / delta
+	var falls := ball.rise - PULL * delta
+	ball.rise = rise
+	if falls < rise + 0.05:
+		return false
+	ball.flies = true
+	ball.rise = falls
+	ball.high = before + falls * delta
+	return true
+
+
+func _fly(ball: Roll, delta: float, clock: float) -> Fate:
+	ball.idle = 0.0
+	ball.rise -= PULL * delta
+	ball.high += ball.rise * delta
+	ball.speed *= 1.0 - AIR_DRAG * delta
+	ball.place += ball.speed * delta
+	for i in _from.size():
+		_bounce(ball, _from[i], _way[i], _long[i], _tops[i])
+	if gate and is_shut(clock):
+		_bounce(ball, gate[0], gate[0].direction_to(gate[1]), gate[0].distance_to(gate[1]))
+	var is_over := has_on_it(ball.place)
+	var ground := height(ball.place) if is_over else 0.0
+	if solid and (not is_over or ball.high > ground + TUNNEL_TOP):
+		var gap := ball.place - Vector2(solid.x, solid.y)
+		if gap.length() < solid.z + RADIUS:
+			_push_off(ball, gap.normalized(), solid.z + RADIUS - gap.length())
+	if is_over and ball.high < ground + cup_high and ball.place.distance_to(cup) < cup_radius and ball.speed.length() < cup_speed:
+		return Fate.SINKS
+	if ball.high > ground:
+		return Fate.ROLLS
+	if not is_over:
+		return Fate.LEAVES
+	var climb := slope(ball.place).dot(ball.speed) if humps else 0.0
+	var into := climb - ball.rise
+	ball.high = ground
+	ball.rise = climb
+	if into > HOPS_FROM:
+		ball.rise += into * HOP
+		ball.speed *= LANDS
+		ball.knock = maxf(ball.knock, into * 0.6)
+	else:
+		ball.flies = false
+	return Fate.ROLLS
+
+
+func _bounce(ball: Roll, from: Vector2, way: Vector2, long: float, top := INF) -> void:
 	var gap := ball.place - from
 	gap -= way * clampf(gap.dot(way), 0.0, long)
 	var near := gap.length_squared()
 	if near >= RADIUS * RADIUS or near == 0.0:
 		return
-	var out := gap / sqrt(near)
-	ball.place += out * (RADIUS - sqrt(near))
+	if ball.flies and top != INF and ball.high > height(ball.place - gap) + top:
+		return
+	_push_off(ball, gap / sqrt(near), RADIUS - sqrt(near))
+
+
+func _push_off(ball: Roll, out: Vector2, deep: float) -> void:
+	ball.place += out * deep
 	var into := -ball.speed.dot(out)
 	if into > 0.0:
 		ball.speed += out * into * (1.0 + BOUNCE)

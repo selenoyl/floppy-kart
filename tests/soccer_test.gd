@@ -77,8 +77,29 @@ func _test_jumping() -> void:
 	_check("a hop going straight is a jump", highest > 1.0, "%.2f m" % highest)
 	await _wait(0.5)
 	highest = await _hop(kart, 1.0)
-	_check("but not while steering", highest < 0.5, "%.2f m" % highest)
-	kart.steer = 0.0
+	_check("and so is one while steering", highest > 1.0, "%.2f m" % highest)
+	# On the move, flat out, to either side.
+	for side: float in [0.0, 1.0, -1.0]:
+		kart.place_at(Vector3(0, 0.6, 24), 0.0)
+		kart.linear_velocity = Vector3(0, 0, -16)
+		kart.throttle = 1.0
+		await _wait(0.3)
+		var at := kart.global_position
+		var speed := kart.linear_velocity
+		highest = 0.0
+		for i in 32:
+			kart.drift_held = true
+			kart.steer = side
+			await physics_frame
+			highest = maxf(highest, kart.global_position.y - at.y)
+		kart.drift_held = false
+		var straight := at + speed * 32.0 / 60.0
+		var aside := (kart.global_position - straight).x * -1.0
+		_check("jumping at speed, %s" % ["straight on", "to the left", "to the right"][int(side) if side >= 0.0 else 2], highest > 1.0 and (absf(aside) < 0.7 if side == 0.0 else aside * side > 1.0), "%.2f m up, %.2f m aside, %.0f m/s" % [highest, aside, speed.length()])
+		kart.throttle = 0.0
+		kart.steer = 0.0
+		await _wait(0.8)
+	kart.place_at(Vector3(0, 0.6, 20), 0.0)
 	await _wait(1.0)
 	kart.drift_held = true
 	await _wait(0.12)

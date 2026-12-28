@@ -7,3 +7,4 @@
 script = ExtResource("1")
 display_name = "Office Chair"
 body_scene = ExtResource("2")
+wheel_room = PackedFloat32Array(0.11, 0.05, 0.11, 0.11, 0.06, 0.06, 0.03, 0.11, 0.29, 0.13, 0.09, 0.17, 0.1, 0.04, 0.0, 0.04, 0.04, 0.0, 0.0, 0.0, 0.04, 0.18, 0.04, 0.02, 0.09, 0.03)

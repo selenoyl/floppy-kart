@@ -50,6 +50,8 @@ const CLEARANCE := 0.4
 const STILL := 0.06
 const RESTS_AFTER := 1.0
 const MAX_WHEEL_ANGLE := 0.5
+## Length of axle.res.
+const AXLE := 1.24
 const MAX_STEERING_ANGLE := 1.3
 ## Hands go along with this much of that, from a bit above the middle.
 const HANDS_TURN := 0.55
@@ -94,9 +96,14 @@ const TRICKS := 3
 ## Where karts can leap: how much higher than a hop, and what a second press in
 ## the air does.
 const LEAP := 2.75
-const LEAPS_STRAIGHTER_THAN := 0.3
 const DODGE_PUSH := 7.0
 const DODGE_LIFT := 2.2
+## The keys give a leap a direction: this much to the side, and ahead or back.
+const LEAP_ASIDE := 4.2
+const LEAP_AHEAD := 1.2
+## Just off the ground still counts as on it, but not right after a leap.
+const LEAP_LATE := 0.15
+const LEAP_AGAIN := 0.45
 ## Without a driver, karts slow down this much faster, so they are easier to
 ## catch up with.
 const EMPTY_KART_DRAG := 4.0
@@ -251,7 +258,7 @@ static var _stack_glows := {}
 var _spurs := 0.0
 var _boosts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _trick_wish := 0.0
-## Whether a hop while going straight is a real jump here.
+## Whether a hop is a real jump here, which goes where the keys say.
 var can_leap := false
 ## How much harder than usual a crash has to be here to throw the driver out.
 var sturdiness := 1.0
@@ -281,6 +288,7 @@ var team_paint: Material:
 			team_paint = value
 			_paint_team()
 var _has_dodged := false
+var _since_leap := 9.0
 var _air_time := 0.0
 var _sticky_left := 0.0
 var _drift_time := 0.0
@@ -712,6 +720,10 @@ func _grow(new_size: float) -> void:
 	for i in points.size():
 		if points[i].y < 0.0:
 			points[i].y -= maxf(CLEARANCE * (size - 1.0), 0.0)
+	# Wheels that stick out keep walls away too.
+	var wide := clampf(_wheel_room(0) + (Wheels.width(wheels) - Wheels.ORDINARY_WIDTH) / 2.0, 0.0, 0.25)
+	for i in points.size():
+		points[i].x += signf(points[i].x) * wide * size
 	shape.points = points
 	$Shape.shape = shape
 	var things: Array[Node3D] = [$Shape, $SparksLeft, $SparksRight, $Halo]
@@ -730,12 +742,19 @@ func _grow(new_size: float) -> void:
 			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + wheel_radius + stats.legs) * size
 			thing.get_node("Visual").scale = Vector3.ONE * size
 		elif thing.name.begins_with("Wheel"):
+			thing.position.x += signf(thing.position.x) * _wheel_room(0 if thing.position.z < 0.0 else 2) * size
 			var tire := CylinderShape3D.new()
 			tire.radius = (wheel_radius - 0.04) * size
 			tire.height = Wheels.width(wheels) * size
 			thing.shape = tire
 			thing.disabled = stats.has_treads
 	_halo.scale = Vector3.ONE * size
+
+
+## How much further out than usual a wheel sits.
+func _wheel_room(i: int) -> float:
+	var at := wheels + (0 if i < 2 else Wheels.SETS.size() + 1)
+	return stats.wheel_room[at] if at < stats.wheel_room.size() else 0.0
 
 
 ## Where a driver who looks at a point would hold their head, for the turret.
@@ -1054,17 +1073,20 @@ func _update_drift(delta: float) -> void:
 	_drift_was_held = drift_held
 	if just_pressed:
 		wish_for_trick()
-	if just_pressed and wheels_on_ground > 2:
-		var is_leap := can_leap and absf(steer) < LEAPS_STRAIGHTER_THAN
-		apply_central_impulse(up * stats.hop * mass * (LEAP if is_leap else 1.0))
-	elif just_pressed and can_leap and wheels_on_ground == 0 and not _has_dodged and driver:
-		_dodge()
-	elif wheels_on_ground > 2:
+	_since_leap += delta
+	if can_leap and just_pressed:
+		if _since_leap > LEAP_AGAIN and (wheels_on_ground > 1 or _air_time < LEAP_LATE):
+			_leap()
+		elif wheels_on_ground < 2 and not _has_dodged and driver:
+			_dodge()
+	elif just_pressed and wheels_on_ground > 2:
+		apply_central_impulse(up * stats.hop * mass)
+	elif wheels_on_ground > 2 and _since_leap > LEAP_AGAIN:
 		_has_dodged = false
 	if drift_side == 0:
 		# Steering any time while holding the button starts the drift, so a hop
 		# can come first.
-		if drift_held and wheels_on_ground > 2 and absf(steer) > 0.3 and forward_speed() > MIN_DRIFT_SPEED:
+		if drift_held and wheels_on_ground > 2 and absf(steer) > 0.3 and forward_speed() > MIN_DRIFT_SPEED and _since_leap > LEAP_AGAIN:
 			drift_side = 1 if steer > 0.0 else -1
 			slide = DRIFT_KICK * drift_side
 	elif not drift_held:
@@ -1088,13 +1110,24 @@ func _update_drift(delta: float) -> void:
 	show_effects(drift_side != 0 and wheels_on_ground > 0, boost_stack(), boost_level())
 
 
-## Lunges ahead in the air, with a flip.
+## Off the ground or a wall, and a bit to where the driver steers.
+func _leap() -> void:
+	_since_leap = 0.0
+	_has_dodged = false
+	if drift_side:
+		_end_drift()
+	apply_central_impulse((up * stats.hop * LEAP - global_basis.x * steer * LEAP_ASIDE - global_basis.z * throttle * LEAP_AHEAD) * mass)
+
+
+## Lunges ahead in the air, or to where the driver steers, with a flip.
 func _dodge() -> void:
 	_has_dodged = true
 	trick = randi_range(1, TRICKS)
 	trick_time = 0.0
 	_trick_wish = 0.0
 	var ahead := (-global_basis.z).slide(Vector3.UP).normalized()
+	if absf(steer) > 0.3 or throttle < -0.1:
+		ahead = (ahead * signf(throttle) + ahead.cross(Vector3.DOWN) * steer).normalized()
 	apply_central_impulse((ahead * DODGE_PUSH + Vector3.UP * DODGE_LIFT) * mass)
 
 
@@ -1242,6 +1275,9 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 
 
 func _hold_sideways(normal: Vector3, traction: float) -> void:
+	if _since_leap < LEAP_LATE:
+		# On its way up already.
+		return
 	var right := global_basis.x.slide(normal).normalized()
 	var slide := linear_velocity.dot(right)
 	var grip := stats.grip * grip_share * (1.0 + Upgrades.GRIP * _upgrade(Upgrades.Kind.TIRES))
@@ -1439,10 +1475,10 @@ func _move_wheel_visuals(delta: float) -> void:
 		if wheel.is_colliding():
 			drop = wheel.global_position.distance_to(wheel.get_collision_point()) - wheel_radius * size
 		var angle := steer * MAX_WHEEL_ANGLE if i < 2 else 0.0
-		visual.position.y = -drop
+		visual.position = Vector3(_wheel_room(i) * size * (-1.0 if i % 2 == 0 else 1.0), -drop, 0.0)
 		visual.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, _wheel_spin) * Basis.from_scale(Vector3.ONE * size)
 	for i in _axles.size():
 		var left: Vector3 = _wheels[i * 2].position + _wheels[i * 2].get_node("Visual").position
 		var right: Vector3 = _wheels[i * 2 + 1].position + _wheels[i * 2 + 1].get_node("Visual").position
 		var tilt := Basis(Vector3.BACK, atan2(right.y - left.y, right.x - left.x))
-		_axles[i].transform = Transform3D(tilt.scaled(Vector3.ONE * size), (left + right) / 2.0)
+		_axles[i].transform = Transform3D(tilt * Basis.from_scale(Vector3(left.distance_to(right) / AXLE, size, size)), (left + right) / 2.0)

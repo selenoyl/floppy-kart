@@ -7,7 +7,12 @@ extends Node3D
 ## Balls sinking and splashing stay that way for a moment.
 enum Lie { ON_TEE, ON_FELT, IN_CUP, IN_WATER }
 
-const SHOT_SPEED := Vector2(0.7, 8.2)
+const SHOT_SPEED := Vector2(0.7, 11.5)
+## Small shots are easier to get right than they would be otherwise.
+const SHOT_CURVE := 1.35
+## A swing harder than this lifts the ball off the ground, up to this fast.
+const LIFTS_FROM := 0.62
+const MOST_LIFT := 3.1
 const STEPS := 4
 const BALL_BOUNCE := 0.9
 const HANDS_OFF := 14.0
@@ -136,7 +141,16 @@ func ball_of(dummy: Dummy) -> Ball:
 
 
 func world_place(ball: Ball) -> Vector3:
-	return Vector3(ball.place.x, holes[ball.hole].height(ball.place) + GolfCourse.FELT + GolfHole.RADIUS, ball.place.y)
+	var ground := ball.high if ball.flies else holes[ball.hole].height(ball.place)
+	return Vector3(ball.place.x, ground + GolfCourse.FELT + GolfHole.RADIUS, ball.place.y)
+
+
+static func speed_of(charge: float) -> float:
+	return lerpf(SHOT_SPEED.x, SHOT_SPEED.y, pow(charge, SHOT_CURVE))
+
+
+static func lift_of(charge: float) -> float:
+	return MOST_LIFT * maxf(charge - LIFTS_FROM, 0.0) / (1.0 - LIFTS_FROM)
 
 
 static func _flat(way: Vector3) -> Vector2:
@@ -209,7 +223,7 @@ func _physics_process(delta: float) -> void:
 	_until_update -= delta
 	if rolling and _until_update <= 0.0:
 		_until_update = SECONDS_BETWEEN_UPDATES
-		_send(_show_rolling, [clock, PackedByteArray(rolling.map(func(ball: Ball) -> int: return ball.key)), PackedVector2Array(rolling.map(func(ball: Ball) -> Vector2: return ball.place))])
+		_send(_show_rolling, [clock, PackedByteArray(rolling.map(func(ball: Ball) -> int: return ball.key)), PackedVector2Array(rolling.map(func(ball: Ball) -> Vector2: return ball.place)), PackedFloat32Array(rolling.map(func(ball: Ball) -> float: return ball.high if ball.flies else -1.0))])
 
 
 ## Where the ball can be hit from.
@@ -275,6 +289,8 @@ func _tee_up(ball: Ball, hole: int) -> void:
 	ball.lie = Lie.ON_TEE
 	ball.strokes = 0
 	ball.speed = Vector2.ZERO
+	ball.flies = false
+	ball.rise = 0.0
 	ball.place = holes[hole].tee_spot(ball.key % FIRST_GOLFER + (20 if ball.key >= FIRST_GOLFER else 0))
 	ball.before = ball.place
 
@@ -287,7 +303,7 @@ func putt(ball: Ball, way: Vector2, charge: float) -> void:
 	ball.lie = Lie.ON_FELT
 	ball.strokes += 1
 	ball.rolled = 0.0
-	ball.speed = way * lerpf(SHOT_SPEED.x, SHOT_SPEED.y, charge)
+	ball.set_off(ball.place, way * speed_of(charge), lift_of(charge), holes[ball.hole].height(ball.place))
 	_share(ball)
 	_tell(_knock, [world_place(ball), 0.45 + 0.5 * charge])
 
@@ -311,8 +327,10 @@ func _roll(ball: Ball, delta: float) -> void:
 
 ## Balls that have not been hit yet are out of the way.
 func _meet_others(ball: Ball) -> void:
+	if ball.flies:
+		return
 	for other: Ball in balls.values():
-		if other == ball or other.hole != ball.hole or other.lie != Lie.ON_FELT or ball.lie != Lie.ON_FELT:
+		if other == ball or other.hole != ball.hole or other.lie != Lie.ON_FELT or ball.lie != Lie.ON_FELT or other.flies:
 			continue
 		var gap := other.place - ball.place
 		var near := gap.length()
@@ -346,6 +364,8 @@ func _sink(ball: Ball) -> void:
 	var hole := holes[ball.hole]
 	ball.place = hole.cup
 	ball.speed = Vector2.ZERO
+	ball.flies = false
+	ball.rise = 0.0
 	ball.lie = Lie.IN_CUP
 	ball.waits = SUNK_SECONDS
 	ball.card[ball.hole] = mini(ball.strokes, 99)
@@ -371,8 +391,11 @@ func _credit(who: Dummy, what: String) -> void:
 ## Into the pond, or somewhere it shouldn't have got to at all.
 func _lose(ball: Ball) -> void:
 	ball.speed = Vector2.ZERO
-	if ball.hole != Patio.POND_HOLE:
-		ball.place = ball.before
+	ball.flies = false
+	ball.rise = 0.0
+	if ball.hole != Patio.POND_HOLE or not Patio.POND.has_point(ball.place):
+		# Everyone gets to see where it went first.
+		ball.waits = SPLASH_SECONDS
 		_share(ball)
 		return
 	ball.lie = Lie.IN_WATER
@@ -416,6 +439,7 @@ func _feel_bodies() -> void:
 			if ball.speed == Vector2.ZERO:
 				ball.rolled = 0.0
 				ball.before = ball.place
+				ball.rise = 0.0
 			ball.speed = (gap.normalized() * 0.8 + push * 0.6).limit_length(SHOT_SPEED.y)
 			_annoy(ball, dummy)
 
@@ -445,7 +469,7 @@ func _about(ball: Ball) -> Array:
 
 ## Host only: someone has just come in.
 func show_to(id: int) -> void:
-	_show_rolling.rpc_id(id, clock, PackedByteArray(), PackedVector2Array())
+	_show_rolling.rpc_id(id, clock, PackedByteArray(), PackedVector2Array(), PackedFloat32Array())
 	for ball: Ball in balls.values():
 		rpc_id.callv([id, &"_show"] + _about(ball))
 
@@ -463,17 +487,20 @@ func _show(key: int, hole: int, lie: int, place: Vector2, strokes: int, card: Pa
 	ball.card = card
 	# Not to be hit until the host says how it lies.
 	ball.waits = 1.0 if lie in [Lie.IN_CUP, Lie.IN_WATER] else 0.0
+	ball.flies = false
 	ball.speed = Vector2.ZERO
 	_write_board()
 
 
 @rpc("authority", "unreliable_ordered")
-func _show_rolling(host_clock: float, keys: PackedByteArray, places: PackedVector2Array) -> void:
+func _show_rolling(host_clock: float, keys: PackedByteArray, places: PackedVector2Array, highs: PackedFloat32Array) -> void:
 	# A bit at a time, so that the windmill doesn't twitch.
 	clock = host_clock if absf(host_clock - clock) > 0.3 else lerpf(clock, host_clock, 0.1)
 	for i in keys.size():
 		if keys[i] in balls and balls[keys[i]].waits <= 0.0:
 			balls[keys[i]].place = places[i]
+			balls[keys[i]].flies = highs[i] >= 0.0
+			balls[keys[i]].high = highs[i]
 			# Any speed will do.
 			balls[keys[i]].speed = Vector2.ONE
 
@@ -597,12 +624,19 @@ func _show_aim() -> void:
 		return
 	var hole := holes[ball.hole]
 	var way := _flat(me.aim)
-	var far := hole.free_way(ball.place, way, DOT_GAP * (DOTS + 0.5))
-	var count := mini(int(far / DOT_GAP), DOTS)
+	# A hard swing goes up, and over what is low enough.
+	var lift := lift_of(me.fists.charge) if me.fists.mode == Fists.Mode.WINDING else 0.0
+	var fast := speed_of(me.fists.charge)
+	var far := hole.free_way(ball.place, way, DOT_GAP * (DOTS + 0.5)) if lift == 0.0 else INF
+	var count := mini(int(minf(far, 99.0) / DOT_GAP), DOTS)
 	for i in count:
 		var at := ball.place + way * DOT_GAP * (i + 1.0)
 		var up := hole.slope(at)
-		var there := Vector3(at.x, hole.height(at) + GolfCourse.FELT + 0.02, at.y)
+		var ground := hole.height(at) if hole.has_on_it(at) else 0.0
+		var there := Vector3(at.x, ground + GolfCourse.FELT + 0.02, at.y)
+		if lift > 0.0:
+			var after := DOT_GAP * (i + 1.0) / fast
+			there.y = maxf(there.y, hole.height(ball.place) + GolfCourse.FELT + GolfHole.RADIUS + lift * after - GolfHole.PULL * after * after / 2.0)
 		_dots.set_instance_transform(i, Transform3D(Basis.looking_at(Vector3(way.x, up.dot(way), way.y)), there))
 		_dots.set_instance_color(i, Color(1.0, 1.0, 0.95).lerp(hole.color * 1.6, float(i) / DOTS))
 	_dots.visible_instance_count = count

@@ -46,8 +46,8 @@ func _test_holes() -> void:
 		var place: Vector2 = hole.tee
 		var clock := 0.0
 		for shot in 400:
-			ball.place = place
-			ball.speed = Vector2.from_angle(randf() * TAU) * randf_range(0.7, 8.2)
+			var charge := randf()
+			ball.set_off(place, Vector2.from_angle(randf() * TAU) * _golf.speed_of(charge), _golf.lift_of(charge), hole.height(place))
 			var fate := 0
 			var seconds := 0.0
 			while fate == 0 and seconds < 40.0:
@@ -62,8 +62,29 @@ func _test_holes() -> void:
 			else:
 				place = hole.tee
 		var name := "hole %d: " % (hole.number + 1)
-		_check(name + "every ball comes to rest on the felt", ends[0] == 0 and off == 0 and (ends[3] == 0 or hole.number == 3), "%d stop, %d sink, %d leave, longest %.1f s" % [ends[1], ends[2], ends[3], longest])
+		_check(name + "every ball comes to rest on the felt", ends[0] == 0 and off == 0, "%d stop, %d sink, %d leave, longest %.1f s" % [ends[1], ends[2], ends[3], longest])
 		_check(name + "can be done", ends[2] > 0)
+		# Softly, nothing gets over a bumper.
+		var lost := 0
+		for shot in 200:
+			ball.set_off(hole.tee, Vector2.from_angle(randf() * TAU) * _golf.speed_of(randf() * 0.4))
+			var fate := 0
+			while fate == 0:
+				fate = hole.roll(ball, 1.0 / 240.0, clock)
+			lost += int(fate == 3)
+		_check(name + "a soft one stays on it", lost == 0 or hole.number == 3, str(lost))
+	# Over the red block on the second hole, straight for the cup.
+	var second: RefCounted = _golf.holes[1]
+	var flier: RefCounted = hole_type.Roll.new()
+	for charge: float in [0.5, 1.0]:
+		flier.set_off(Vector2(17.2, 27.2), Vector2(1, 0) * _golf.speed_of(charge) * 0.7, _golf.lift_of(charge))
+		var farthest := 0.0
+		var highest := 0.0
+		for i in 120:
+			second.roll(flier, 1.0 / 240.0, 0.0)
+			farthest = maxf(farthest, flier.place.x)
+			highest = maxf(highest, flier.high)
+		_check("a hard one goes over a block" if charge == 1.0 else "a softer one bounces off it", (farthest > 19.0 and highest > 0.3) == (charge == 1.0), "to %.1f, %.2f m up" % [farthest, highest])
 
 
 func _test_door() -> void:
@@ -182,7 +203,7 @@ func _test_putting() -> void:
 		me.place_at(_by(ball, way), atan2(-way.x, -way.y))
 		me.aim = Vector3(way.x, -0.3, way.y).normalized()
 		await _wait(0.4)
-		await _swing(me, 0.385 if i < 4 else 0.92)
+		await _swing(me, 0.6 if i < 4 else 1.15)
 		await _until(func() -> bool: return ball.card[i] > 0, 8.0)
 		_check("sinks it", ball.card[i] > 0, str(ball.card))
 		await _wait(1.5)

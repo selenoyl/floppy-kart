@@ -260,15 +260,14 @@ func _think() -> void:
 		return
 	var hole := _golf.holes[_ball.hole]
 	if _try_steps == 0:
-		_try.place = _ball.place
 		var goal := hole.next_goal(_ball.place)
 		# Straight there first, then a bit of everything.
 		var wide := 0.0 if _tries == 0 else 0.12 if _tries < TRIES / 2 else 0.7
 		_try_way = _ball.place.direction_to(goal).rotated(randf_range(-wide, wide))
 		if _best < 1.0 and _tries >= TRIES / 2:
 			_try_way = _best_way.rotated(randf_range(-0.06, 0.06))
-		_try_charge = clampf(_ball.place.distance_to(goal) * 0.065 + randf_range(0.05, 0.4), 0.0, 1.0)
-		_try.speed = _try_way * lerpf(Golf.SHOT_SPEED.x, Golf.SHOT_SPEED.y, _try_charge)
+		_try_charge = clampf(_ball.place.distance_to(goal) * 0.05 + randf_range(0.08, 0.36), 0.0, 1.0)
+		_try.set_off(_ball.place, _try_way * Golf.speed_of(_try_charge), Golf.lift_of(_try_charge), hole.height(_ball.place))
 	for i in THOUGHTS_AT_ONCE:
 		_try_steps += 1
 		# Nobody can plan for a windmill.

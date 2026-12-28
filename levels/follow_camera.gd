@@ -13,6 +13,10 @@ const STICK_SPEED := 3.0
 const BLEND_SECONDS := 0.55
 const PULL_SPEED := 1.1
 const POOL_PITCH := -0.6
+## Along the lane rather than down on the ball, and how much further back and up.
+const GOLF_PITCH := Vector2(-0.4, -0.2)
+const GOLF_BACK := 1.05
+const GOLF_UP := 0.45
 const LEAN_SECONDS := 0.45
 const LOOK_BACK_SECONDS := 1.6
 ## With a gun, the view goes over the shoulder to where the gun points.
@@ -93,6 +97,7 @@ var _lean := 0.0
 var _aside := Vector2.ZERO
 var _since_look := 0.0
 var _leans_to := Vector3.ZERO
+var _is_golf := false
 ## How far it is over the shoulder, and zoomed in.
 var _armed := 0.0
 var _zoom := 0.0
@@ -288,6 +293,7 @@ func _follow(delta: float) -> void:
 		var is_shooting := PoolTable.is_shooting(target)
 		if is_shooting:
 			_leans_to = target.pool_ball
+			_is_golf = target.item == Item.Kind.CLUB
 		_lean = move_toward(_lean, 1.0 if is_shooting else 0.0, delta / LEAN_SECONDS)
 		var lean := smoothstep(0.0, 1.0, _lean)
 		if target.aboard:
@@ -300,8 +306,10 @@ func _follow(delta: float) -> void:
 			return
 		target.shows_head = true
 		_focus = _walk_focus.lerp(_leans_to, lean)
-		var pitch := lerpf(_pitch, minf(_pitch, POOL_PITCH), lean)
-		offset = Basis.from_euler(Vector3(pitch, yaw, 0)) * Vector3(0, 0, foot_distance * lerpf(1.0, 0.8, lean))
+		var pitch := lerpf(_pitch, clampf(_pitch, GOLF_PITCH.x, GOLF_PITCH.y) if _is_golf else minf(_pitch, POOL_PITCH), lean)
+		if _is_golf:
+			_focus += Vector3.UP * GOLF_UP * lean
+		offset = Basis.from_euler(Vector3(pitch, yaw, 0)) * Vector3(0, 0, foot_distance * lerpf(1.0, GOLF_BACK if _is_golf else 0.8, lean))
 	if not in_kart and _armed > 0.0:
 		_look_over_shoulder(delta)
 		return

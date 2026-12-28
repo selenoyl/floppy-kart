@@ -39,7 +39,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
 | Talk to people nearby, online | Hold V | Hold LB |
-| Soccer: jump, when not steering. Again in the air to dodge | Space | A |
+| Soccer: jump, to where you steer. Again in the air to dodge that way | Space | A |
 | Soccer: watch the ball, or the road | C | Right stick click |
 | Crash Island: first person, or over the shoulder | B | Right stick click |
 | Crouch | Hold C | Hold left stick click |

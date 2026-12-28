@@ -53,6 +53,8 @@ static func model(stats: KartStats) -> Node3D:
 	for corner: String in ["FrontLeft", "FrontRight", "BackLeft", "BackRight"]:
 		var wheel: Node3D = kart.get_node(corner + "/Visual").duplicate()
 		wheel.position = kart.get_node(corner).position + Vector3(0, -0.36, 0)
+		if stats.wheel_room:
+			wheel.position.x += signf(wheel.position.x) * stats.wheel_room[0 if corner.begins_with("Front") else Wheels.SETS.size() + 1]
 		body.add_child(wheel)
 	for end: String in ["AxleFront", "AxleBack"]:
 		var axle: Node3D = kart.get_node(end).duplicate()
