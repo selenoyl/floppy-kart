@@ -25,12 +25,11 @@ func _run() -> void:
 	_golf = _patio.get_node("Golf")
 	await _wait(1.0)
 	_check("three golfers with clubs", _room.golfers.size() == 3 and _room.golfers.all(func(golfer: Node) -> bool: return golfer.item == CLUB))
-	_test_holes()
-	await _test_door()
-	await _test_putting()
-	await _test_bodies()
-	await _test_golfers()
-	await _test_walls()
+	_room.player.get_node("PlayerInput").process_mode = Node.PROCESS_MODE_DISABLED
+	# ONLY=holes, door, putting, bodies, golfers or walls for a part.
+	for part: String in ["holes", "tricks", "door", "putting", "bodies", "golfers", "walls"]:
+		if OS.get_environment("ONLY") in ["", part]:
+			await call("_test_" + part)
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures else 0)
 
@@ -87,9 +86,73 @@ func _test_holes() -> void:
 		_check("a hard one goes over a block" if charge == 1.0 else "a softer one bounces off it", (farthest > 19.0 and highest > 0.3) == (charge == 1.0), "to %.1f, %.2f m up" % [farthest, highest])
 
 
+## One shot from the tee, and how it went: where it ends, how high it got and
+## whether it was in the loop or a pipe.
+func _shoot(number: int, way: Vector2, charge: float, from := Vector2.INF) -> Dictionary:
+	var hole: RefCounted = _golf.holes[number]
+	var ball: RefCounted = load("res://patio/golf_hole.gd").Roll.new()
+	var start: Vector2 = from if from.is_finite() else hole.tee
+	ball.set_off(start, way.normalized() * _golf.speed_of(charge), _golf.lift_of(charge), hole.height(start))
+	var went := {fate = 0, high = 0.0, loop = 0.0, pipe = -1, out = Vector2.INF}
+	var clock := 0.0
+	while went.fate == 0 and clock < 20.0:
+		went.fate = hole.roll(ball, 1.0 / 240.0, clock)
+		clock += 1.0 / 240.0
+		went.high = maxf(went.high, ball.high)
+		if ball.loops:
+			went.loop = maxf(went.loop, ball.turn)
+		if ball.pipe >= 0:
+			went.pipe = ball.pipe
+		elif went.pipe >= 0 and not went.out.is_finite():
+			went.out = ball.place
+	went.at = ball.place
+	return went
+
+
+func _test_tricks() -> void:
+	var short := _shoot(6, Vector2.RIGHT, 0.45)
+	var long := _shoot(6, Vector2.RIGHT, 0.6)
+	var full := _shoot(6, Vector2.RIGHT, 1.0)
+	_check("hole 7: a hard one jumps the karts", long.at.x > -0.6 and full.at.x > -0.6 and long.fate in [1, 2], "%s and %s" % [long, full])
+	_check("and a softer one doesn't", short.at.x < -0.6, str(short))
+	short = _shoot(9, Vector2.LEFT, 0.35)
+	long = _shoot(9, Vector2.LEFT, 0.58)
+	full = _shoot(9, Vector2.LEFT, 1.0)
+	_check("hole 10: round the loop and out on the other lane", long.loop > 6.0 and long.at.x < 14.8 and full.loop > 6.0, "%s and %s" % [long, full])
+	_check("too slow, and it comes back down", short.loop > 0.3 and short.loop < 4.0 and short.at.x > 14.9 and short.fate == 1, str(short))
+	var good := false
+	for tenth in range(20, 62, 2):
+		for turn in range(0, 26, 2):
+			var went := _shoot(10, Vector2.LEFT.rotated(-turn / 100.0), tenth / 100.0)
+			good = good or went.pipe == 2 and went.fate == 2
+	_check("hole 11: the white pipe can be a hole in one", good)
+	for pipe in 3:
+		var hole: RefCounted = _golf.holes[10]
+		var went := _shoot(10, Vector2.LEFT, 0.12, hole.pipes[pipe][0] + Vector2(0.5, 0))
+		_check("pipe %d leads to the lower green" % (pipe + 1), went.pipe == pipe and went.out.distance_to(hole.pipes[pipe][1]) < 0.1 and went.at.x < -4.0, str(went))
+	# A ball in the way of a kart gets pushed.
+	var last: RefCounted = _golf.holes[11]
+	var lying: RefCounted = load("res://patio/golf_hole.gd").Roll.new()
+	lying.set_off(Vector2(0.6, 53.4), Vector2.ZERO)
+	var hits := 0
+	for i in 1200:
+		hits += int(last.nudge(lying, i / 60.0))
+		if lying.speed:
+			last.roll(lying, 1.0 / 60.0, i / 60.0)
+	_check("hole 12: karts push balls out of their way", hits > 0 and last.has_on_it(lying.place), "%d times, to %s" % [hits, lying.place])
+	# How good is a decent player? The best of many first shots.
+	for number in range(6, 12):
+		var best := INF
+		for i in 150:
+			var hole: RefCounted = _golf.holes[number]
+			var went := _shoot(number, hole.away.rotated(randf_range(-0.35, 0.35)), randf_range(0.2, 1.0))
+			if went.fate != 3:
+				best = minf(best, 0.0 if went.fate == 2 else hole.to_go(went.at))
+		_check("hole %d: a good first shot gets close" % (number + 1), best < 3.0, "%.1f m to go" % best)
+
+
 func _test_door() -> void:
 	var me: Node = _room.player
-	me.get_node("PlayerInput").process_mode = Node.PROCESS_MODE_DISABLED
 	me.place_at(Vector3(11, 0.05, 8), PI)
 	await _wait(0.5)
 	var lamps: Node = _room.get_node("Lamps")
@@ -189,7 +252,7 @@ func _test_putting() -> void:
 
 	# Right by the cup of the first hole, then all the others.
 	var purse: int = load("res://coins/wallet.gd").coins
-	for i in 6:
+	for i in 12:
 		_check("on to hole %d" % (i + 1), ball.hole == i, str(ball.hole))
 		var hole: RefCounted = _golf.holes[i]
 		if i == 1:
@@ -203,12 +266,12 @@ func _test_putting() -> void:
 		me.place_at(_by(ball, way), atan2(-way.x, -way.y))
 		me.aim = Vector3(way.x, -0.3, way.y).normalized()
 		await _wait(0.4)
-		await _swing(me, 0.6 if i < 4 else 1.15)
+		await _swing(me, {4: 1.15, 5: 1.0, 11: 1.15}.get(i, 0.6))
 		await _until(func() -> bool: return ball.card[i] > 0, 8.0)
-		_check("sinks it", ball.card[i] > 0, str(ball.card))
+		_check("sinks it", ball.card[i] > 0, "%s, %d strokes, at %s, %.1f high" % [Array(ball.card), ball.strokes, ball.place, ball.high])
 		await _wait(1.5)
 	var paid: int = load("res://coins/wallet.gd").coins - purse
-	_check("and gets paid", paid >= 5 * 6 + 25, str(paid))
+	_check("and gets paid", paid >= 5 * 12 + 25, str(paid))
 	_check("and starts all over", ball.hole == 0 and not 0 in ball.card)
 
 	# Into the pond.
@@ -297,7 +360,7 @@ func _test_walls() -> void:
 	var out := 0
 	var lowest := 0.0
 	for i in 14:
-		me.place_at(Vector3(randf_range(-14, 22), 0.3, randf_range(16, 40)), 0)
+		me.place_at(Vector3(randf_range(-14, 22), 0.3, randf_range(16, 55)), 0)
 		await _wait(0.15)
 		var way := Vector2.from_angle(TAU * i / 14.0)
 		me.go_limp(Vector3(way.x * 45.0, randf_range(4, 22), way.y * 45.0))
@@ -305,7 +368,7 @@ func _test_walls() -> void:
 			await physics_frame
 			var at: Vector3 = me.torso.global_position
 			lowest = minf(lowest, at.y)
-			if at.z > 12.5 and (at.x < -18 or at.x > 26 or at.z > 44) or at.y > 20 or at.y < -3:
+			if at.z > 12.5 and (at.x < -18 or at.x > 26 or at.z > 59.5) or at.y > 20 or at.y < -3:
 				out += 1
 				print("      out at %s" % at)
 				break

@@ -37,12 +37,14 @@ const FIRST_GOLFER := 100
 const GOLFER_NAMES: Array[String] = ["Chip", "Bunker", "Mulligan"]
 const GOLFER_COLORS: Array[Color] = [Color(0.98, 0.98, 0.95), Color(1.0, 0.62, 0.75), Color(0.72, 0.9, 0.3)]
 const MOST_BALLS := 32
-const HOLES := 6
+const HOLES := 12
 const DOTS := 14
 const DOT_GAP := 0.24
 const BOARD_ROWS := 12
-const BOARD_SIZE := Vector2(4.7, 2.2)
-const COLUMNS := 8
+const BOARD_SIZE := Vector2(6.1, 2.2)
+const COLUMNS := HOLES + 2
+## Lower than this is under the ground, and lower still is no height at all.
+const NO_HEIGHT := -9.0
 
 class Ball extends GolfHole.Roll:
 	var key := 0
@@ -53,13 +55,19 @@ class Ball extends GolfHole.Roll:
 	var before := Vector2.ZERO
 	var strokes := 0
 	## Strokes for each hole of this round, 0 where there are none yet.
-	var card := PackedByteArray([0, 0, 0, 0, 0, 0])
+	var card := PackedByteArray()
 	## Until it is somewhere it can be hit again.
 	var waits := 0.0
 	var rolled := 0.0
 	## Only for show.
 	var shown := Vector3.INF
 	var drop := 0.0
+
+	func _init() -> void:
+		card.resize(HOLES)
+
+	func has_done_any() -> bool:
+		return card.count(0) < card.size()
 
 	func is_still() -> bool:
 		return speed == Vector2.ZERO and waits <= 0.0
@@ -73,6 +81,8 @@ var _was_winding := {}
 var _until_update := 0.0
 var _until_look := 0.0
 var _blades: Node3D
+## Every toy kart that drives, as its view, its body, its hole and what it does.
+var _toys := []
 var _batch := MultiMesh.new()
 var _dots := MultiMesh.new()
 var _dots_view := MultiMeshInstance3D.new()
@@ -87,6 +97,7 @@ func _ready() -> void:
 		holes.append(GolfHole.new(i))
 	_blades = GolfCourse.build(self, holes)
 	_blades.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_toys = GolfCourse.build_toys(self, holes)
 	var shape := SphereMesh.new()
 	shape.radius = GolfHole.RADIUS
 	shape.height = GolfHole.RADIUS * 2.0
@@ -96,7 +107,7 @@ func _ready() -> void:
 	_fill_batch(_batch, shape, MOST_BALLS)
 	var view := MultiMeshInstance3D.new()
 	view.multimesh = _batch
-	view.custom_aabb = AABB(Vector3(-14, -1, 20), Vector3(36, 3, 22))
+	view.custom_aabb = AABB(Vector3(-14, -1, 20), Vector3(38, 4, 38))
 	add_child(view)
 	var dot := PlaneMesh.new()
 	dot.size = Vector2(0.05, 0.11)
@@ -183,6 +194,8 @@ func can_putt(dummy: Dummy, ball: Ball) -> bool:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	for toy: Array in _toys:
+		toy[1].position = _toy_spot(toy, clock)
 	if _level.is_show:
 		return
 	if multiplayer.is_server():
@@ -216,6 +229,9 @@ func _physics_process(delta: float) -> void:
 				_put_back(ball)
 		elif ball.speed != Vector2.ZERO:
 			rolling.append(ball)
+		elif ball.lie == Lie.ON_FELT and holes[ball.hole].nudge(ball, clock):
+			ball.rolled = 0.0
+			rolling.append(ball)
 	for i in STEPS:
 		for ball in rolling:
 			if ball.waits <= 0.0 and ball.speed != Vector2.ZERO:
@@ -223,7 +239,7 @@ func _physics_process(delta: float) -> void:
 	_until_update -= delta
 	if rolling and _until_update <= 0.0:
 		_until_update = SECONDS_BETWEEN_UPDATES
-		_send(_show_rolling, [clock, PackedByteArray(rolling.map(func(ball: Ball) -> int: return ball.key)), PackedVector2Array(rolling.map(func(ball: Ball) -> Vector2: return ball.place)), PackedFloat32Array(rolling.map(func(ball: Ball) -> float: return ball.high if ball.flies else -1.0))])
+		_send(_show_rolling, [clock, PackedByteArray(rolling.map(func(ball: Ball) -> int: return ball.key)), PackedVector2Array(rolling.map(func(ball: Ball) -> Vector2: return ball.place)), PackedFloat32Array(rolling.map(func(ball: Ball) -> float: return ball.high if ball.flies else NO_HEIGHT))])
 
 
 ## Where the ball can be hit from.
@@ -289,8 +305,7 @@ func _tee_up(ball: Ball, hole: int) -> void:
 	ball.lie = Lie.ON_TEE
 	ball.strokes = 0
 	ball.speed = Vector2.ZERO
-	ball.flies = false
-	ball.rise = 0.0
+	ball.set_off(ball.place, Vector2.ZERO)
 	ball.place = holes[hole].tee_spot(ball.key % FIRST_GOLFER + (20 if ball.key >= FIRST_GOLFER else 0))
 	ball.before = ball.place
 
@@ -499,7 +514,7 @@ func _show_rolling(host_clock: float, keys: PackedByteArray, places: PackedVecto
 	for i in keys.size():
 		if keys[i] in balls and balls[keys[i]].waits <= 0.0:
 			balls[keys[i]].place = places[i]
-			balls[keys[i]].flies = highs[i] >= 0.0
+			balls[keys[i]].flies = highs[i] > NO_HEIGHT
 			balls[keys[i]].high = highs[i]
 			# Any speed will do.
 			balls[keys[i]].speed = Vector2.ONE
@@ -543,7 +558,7 @@ func _write_board() -> void:
 		return
 	var rows: Array[Ball] = []
 	for ball: Ball in balls.values():
-		if ball.strokes or ball.card != PackedByteArray([0, 0, 0, 0, 0, 0]):
+		if ball.strokes or ball.has_done_any():
 			rows.append(ball)
 	rows.sort_custom(func(a: Ball, b: Ball) -> bool: return _over_par(a) < _over_par(b) if _over_par(a) != _over_par(b) else a.key < b.key)
 	var lines: Array[Array] = [[""]]
@@ -555,15 +570,15 @@ func _write_board() -> void:
 		for i in holes.size():
 			line.append(str(ball.card[i]) if ball.card[i] else str(ball.strokes) + "*" if i == ball.hole and ball.strokes else "")
 		var over := _over_par(ball)
-		line.append("" if ball.card == PackedByteArray([0, 0, 0, 0, 0, 0]) else "%+d" % over if over else "E")
+		line.append("" if not ball.has_done_any() else "%+d" % over if over else "E")
 		lines.append(line)
 	# Small writing only when there are many.
-	var high := BOARD_SIZE.y / maxf(lines.size(), 6.0)
+	var high := BOARD_SIZE.y / maxf(lines.size(), 9.0)
 	for i in COLUMNS:
 		var column := _columns[i]
 		column.text = "\n".join(lines.map(func(line: Array) -> String: return line[i]))
 		column.pixel_size = high / column.font.get_height(column.font_size)
-		var across := -BOARD_SIZE.x / 2.0 if i == 0 else BOARD_SIZE.x * (0.36 + 0.083 * i - 0.5 + (0.0 if i < COLUMNS - 1 else 0.018))
+		var across := -BOARD_SIZE.x / 2.0 if i == 0 else BOARD_SIZE.x * (0.26 + 0.0525 * i - 0.5 + (0.0 if i < COLUMNS - 1 else 0.015))
 		column.position = Vector3(across, BOARD_SIZE.y / 2.0, 0.045)
 
 
@@ -590,6 +605,8 @@ func color_of(ball: Ball) -> Color:
 func _process(delta: float) -> void:
 	var between := (Engine.get_physics_interpolation_fraction() - 1.0) / Engine.physics_ticks_per_second
 	_blades.rotation.x = (clock + between) * GolfHole.BLADE_SPEED
+	for toy: Array in _toys:
+		toy[0].position = _toy_spot(toy, clock + between)
 	var weight := 1.0 - exp(-(60.0 if multiplayer.is_server() else 25.0) * delta)
 	var count := 0
 	for ball: Ball in balls.values():
@@ -613,6 +630,12 @@ func _process(delta: float) -> void:
 		count += 1
 	_batch.visible_instance_count = count
 	_show_aim()
+
+
+func _toy_spot(toy: Array, when: float) -> Vector3:
+	var hole: GolfHole = holes[toy[2]]
+	var there := hole.toy_place(toy[3], when)
+	return Vector3(there.x, hole.height(there) + GolfCourse.FELT if hole.has_on_it(there) else 0.0, there.y)
 
 
 ## Dots along the felt to where the ball goes first, for whoever is about to putt.

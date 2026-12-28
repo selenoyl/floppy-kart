@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _ball == null and multiplayer.is_server():
 		# Spread out, so that there is always somebody to see.
-		_ball = _golf.join(_number, _number * 2)
+		_ball = _golf.join(_number, _number * 4)
 	super(delta)
 	if _foe and is_instance_valid(_foe):
 		_dummy.aim = (_foe.torso.global_position - _dummy.torso.global_position).normalized()
@@ -267,6 +267,9 @@ func _think() -> void:
 		if _best < 1.0 and _tries >= TRIES / 2:
 			_try_way = _best_way.rotated(randf_range(-0.06, 0.06))
 		_try_charge = clampf(_ball.place.distance_to(goal) * 0.05 + randf_range(0.08, 0.36), 0.0, 1.0)
+		if hole.loop and goal == hole.path[1]:
+			# It takes some to get round.
+			_try_charge = randf_range(0.46, 0.68)
 		_try.set_off(_ball.place, _try_way * Golf.speed_of(_try_charge), Golf.lift_of(_try_charge), hole.height(_ball.place))
 	for i in THOUGHTS_AT_ONCE:
 		_try_steps += 1

@@ -16,8 +16,9 @@ const POND := Rect2(0.8, 30.3, 4.6, 7.0)
 const IN_THE_WAY: Array[Vector3] = [
 	Vector3(15.75, 32.3, 1.25), Vector3(-10.2, 20.95, 1.7), Vector3(3.1, 33.8, 4.1), Vector3(15.3, 19.4, 1.1),
 	Vector3(4.4, 24.6, 0.8), Vector3(-14.8, 39.6, 0.8), Vector3(22.6, 37.6, 0.8), Vector3(9.4, 40.4, 0.8), Vector3(-4.6, 29.0, 0.8),
+	Vector3(14.9, 54.5, 1.4), Vector3(-1.1, 47.0, 3.0), Vector3(21.6, 48.6, 1.7), Vector3(-1.7, 21.4, 1.5),
 ]
-const LAWN := AABB(Vector3(-18.0, -2.0, 11.0), Vector3(44.0, 24.0, 34.0))
+const LAWN := AABB(Vector3(-18.0, -2.0, 11.0), Vector3(44.0, 24.0, 49.5))
 const BACK_AT := Vector3(11.0, 0.1, 15.0)
 ## The light changes while the camera goes from here to there.
 const LIGHT_FROM := 10.8

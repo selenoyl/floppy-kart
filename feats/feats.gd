@@ -139,7 +139,7 @@ const ALL := [
 	["overboard", "Bon Voyage", "Get thrown off the track in a fight", "overboards", 1, 50],
 	["mini_1", "Short Game", "Sink a golf ball behind the Break Room", "putts", 1, 25],
 	["mini_ace", "Teacher's Pet", "Get a hole in one behind the Break Room", "aces", 1, 75],
-	["mini_round", "Country Club Member", "Play all 6 holes behind the Break Room", "golf_rounds", 1, 100],
+	["mini_round", "Country Club Member", "Play all 12 holes behind the Break Room", "golf_rounds", 1, 100],
 	["golfer", "Bad Etiquette", "Hit a golfer in the middle of their game", "golfers", 1, 25],
 	["regular", "Regular", "Go to the Break Room 5 times", "visits", 5, 25],
 	["pool_25", "Pool Shark", "Sink 25 balls", "balls_sunk", 25, 100],

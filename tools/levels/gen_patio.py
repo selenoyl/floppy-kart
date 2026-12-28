@@ -22,7 +22,7 @@ def blob(n,r,at,m,sc=(1,1,1),par='.',seg=10,cast=True): s.n(nm(n),'MeshInstance3
 s.n('Solid','StaticBody3D')
 def solid(size,at,rx=0,ry=0,rz=0): s.n(nm('Box'),'CollisionShape3D','Solid',transform=T(*at,rx=rx,ry=ry,rz=rz),shape=s.r('BoxShape3D',size=V(*size)))
 def post(r,h,at): s.n(nm('Post'),'CollisionShape3D','Solid',transform=T(at[0],at[1]+h/2,at[2]),shape=s.r('CylinderShape3D',radius=r,height=h))
-X0,X1,Z0,Z1=-17.0,25.0,12.0,43.0; PX,PZ,PW,PL=.8,30.3,4.6,7.0; top=16.0
+X0,X1,Z0,Z1=-17.0,25.0,12.0,58.5; PX,PZ,PW,PL=.8,30.3,4.6,7.0; top=16.0
 white=s.mat((.82,.79,.7),0,.8); trim=s.mat((.12,.3,.2),0,.6); wood=s.mat((.36,.22,.12),0,.75); roof=s.mat((.2,.19,.23),0,.9); brass=s.mat((.8,.6,.22),.7,.3); stone=s.mat((.46,.42,.38),0,.95); iron=s.mat((.1,.11,.12),.3,.6); dark=s.mat((.04,.04,.05),0,.8)
 # ---- the ground, in pieces around the pond
 gr=shader('grounds')
@@ -100,10 +100,10 @@ look('Mat',(2.4,.02,1.3),(11,.012,13.1),s.mat((.35,.08,.08),0,.95),cast=False)
 for x in(9.25,12.75): look('Bracket',(.06,.06,.2),(x,2.35,12.4),iron,'Club',cast=False); look('Lantern',(.2,.3,.2),(x,2.25,12.55),glowm((1,.7,.32),1.7),'Club',cast=False); look('Cap',(.26,.06,.26),(x,2.43,12.55),iron,'Club',cast=False)
 s.n('PorchLight','OmniLight3D',transform=T(11,2.9,13.9),light_color='Color(1, 0.72, 0.42, 1)',light_energy=1.3,light_specular=.2,omni_range=6.5,light_cull_mask=2)
 # the scoreboard, which golf.gd writes on
-s.n('Board','Node3D',transform=T(5.0,2.2,12.42)); look('Slate',(5.1,2.55,.06),(0,0,0),s.mat((.07,.12,.09),0,.95),'Board',cast=False)
-for y in(-1.3,1.3): look('Edge',(5.3,.1,.1),(0,y,.01),wood,'Board',cast=False)
-for x in(-2.6,2.6): look('Edge',(.1,2.6,.1),(x,0,.01),wood,'Board',cast=False)
-look('Chalk',(4.8,.012,.01),(0,.77,.035),white,'Board',cast=False)
+s.n('Board','Node3D',transform=T(5.0,2.2,12.42)); look('Slate',(6.4,2.55,.06),(0,0,0),s.mat((.07,.12,.09),0,.95),'Board',cast=False)
+for y in(-1.3,1.3): look('Edge',(6.6,.1,.1),(0,y,.01),wood,'Board',cast=False)
+for x in(-3.25,3.25): look('Edge',(.1,2.6,.1),(x,0,.01),wood,'Board',cast=False)
+look('Chalk',(6.1,.012,.01),(0,.85,.035),white,'Board',cast=False)
 # a gutter that has had enough
 tube('Pipe',.05,.05,3.9,(-12.7,2.3,12.42),iron,'Club',seg=7,rz=4,cast=False)
 # ---- the terrace
@@ -168,9 +168,10 @@ def tree(x,z,k,h=1.0,near=False,y=0):
     if near: post(.24*h,2.6*h,(x,0,z))
 for i,(x,z) in enumerate(((4.4,24.6),(-14.8,39.6),(22.6,37.6),(9.4,40.4),(-4.6,29.0))): tree(x,z,i,1.0 if i%2 else 1.15,True)
 hill=[s.mat(c,0,1) for c in((.15,.27,.09),(.18,.3,.1),(.13,.22,.1),(.16,.2,.13))]
-H_=((4,78,46,5,24,0),(-38,70,34,6.5,22,1),(48,74,36,7,24,1),(-6,118,80,15,30,2),(-74,96,50,13,40,3),(82,100,52,14,38,3),(-60,40,30,5,26,0),(70,38,30,5.5,26,0),(-50,10,30,6,24,1),(78,8,30,6,24,1))
+FAR=15.5 # everything beyond the hedge at the back
+H_=((4,78+FAR,46,5,24,0),(-38,70+FAR,34,6.5,22,1),(48,74+FAR,36,7,24,1),(-6,118+FAR,80,15,30,2),(-74,96+FAR,50,13,40,3),(82,100+FAR,52,14,38,3),(-60,40,30,5,26,0),(70,38,30,5.5,26,0),(-50,10,30,6,24,1),(78,8,30,6,24,1))
 for x,z,w,h,d,c in H_: s.n(nm('Hill'),'MeshInstance3D',position=V(x,-1.2,z),scale=V(w,h,d),cast_shadow=0,mesh=mesh('SphereMesh',hill[c],radius=1.0,height=1.0,is_hemisphere='true',radial_segments=28,rings=7))
-look('Meadow',(56,.2,40),(4,-.5,64),hill[1],cast=False); look('Meadow',(40,.2,70),(-38,-.5,30),hill[1],cast=False); look('Meadow',(40,.2,70),(46,-.5,30),hill[1],cast=False)
+look('Meadow',(56,.2,40),(4,-.5,64+FAR),hill[1],cast=False); look('Meadow',(40,.2,70+FAR),(-38,-.5,30+FAR/2),hill[1],cast=False); look('Meadow',(40,.2,70+FAR),(46,-.5,30+FAR/2),hill[1],cast=False)
 def on_hill(x,z):
     y=-.4
     for hx,hz,w,h,d,c in H_:
@@ -178,12 +179,12 @@ def on_hill(x,z):
         if q<1: y=max(y,-1.2+h*sqrt(1-q))
     return y
 for i in range(46):
-    x,z=rn.uniform(-62,70),rn.uniform(47,100)
-    if rn.random()<.3: x,z=rn.choice((rn.uniform(-55,-21),rn.uniform(29,64))),rn.uniform(14,50)
-    if abs(x-(-9-(z-43)*.38+4))<5 and z>46: continue # leaves the sun alone
+    x,z=rn.uniform(-62,70),rn.uniform(47,100)+FAR
+    if rn.random()<.3: x,z=rn.choice((rn.uniform(-55,-21),rn.uniform(29,64))),rn.uniform(14,50+FAR)
+    if abs(x-(-9-(z-43)*.38+4))<5 and z>46+FAR: continue # leaves the sun alone
     tree(x,z,rn.randrange(4),rn.uniform(1.1,1.9),False,on_hill(x,z)-.2)
 # a real golf course, once
-for x,z in((-14,66),(22,70)): y=on_hill(x,z); tube('FarPole',.05,.05,3,(x,y+1.4,z),white,seg=5,cast=False); look('FarFlag',(1.1,.7,.03),(x+.55,y+2.5,z),s.mat((.75,.1,.08),0,.8),cast=False)
+for x,z in((-14,66+FAR),(22,70+FAR)): y=on_hill(x,z); tube('FarPole',.05,.05,3,(x,y+1.4,z),white,seg=5,cast=False); look('FarFlag',(1.1,.7,.03),(x+.55,y+2.5,z),s.mat((.75,.1,.08),0,.8),cast=False)
 s.n('Sky','MeshInstance3D',cast_shadow=0,extra_cull_margin=16000.0,mesh=s.r('SphereMesh',material=shader('dusk'),radius=1.0,height=2.0,radial_segments=24,rings=16))
 s.n('Golf','Node3D',script=s.e('Script','res://patio/golf.gd'))
 s.n('Crickets','AudioStreamPlayer',stream=s.e('AudioStream','res://patio/crickets.wav'),volume_db=-60.0)
