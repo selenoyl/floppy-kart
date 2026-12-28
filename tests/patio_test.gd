@@ -195,6 +195,10 @@ func _test_door() -> void:
 
 func _test_putting() -> void:
 	var me: Node = _room.player
+	# The regulars would play into the balls that lie here, as they may.
+	for golfer: Node in _room.golfers:
+		golfer.get_node("Brain").process_mode = Node.PROCESS_MODE_DISABLED
+		golfer.move_input = Vector3.ZERO
 	_check("no ball without a club", _golf.ball_of(me) == null)
 	me.place_at(Vector3(13.5, 0.05, 20.6), PI)
 	me.takes_items = true
@@ -295,6 +299,8 @@ func _test_putting() -> void:
 	await _wait(0.3)
 	_check("elsewhere the club still hits people", victim.state == LIMP and ball.strokes == 0)
 	victim.get_node("Brain").process_mode = Node.PROCESS_MODE_INHERIT
+	for golfer: Node in _room.golfers:
+		golfer.get_node("Brain").process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _test_bodies() -> void:
