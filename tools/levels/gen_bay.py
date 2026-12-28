@@ -67,10 +67,10 @@ s.n('Net','MeshInstance3D','Lava',cast_shadow=0); sound(s,'Sound','blast','Lava'
 s.n('Wave','Node3D',transform=T(-30,0,0),script=s.e('Script','res://tropics/big_wave.gd'))
 LAMPS=[(64,1),(200,-1)]
 refs('ground = NodePath("../Ground")\nlamps = [%s]'%', '.join(f'NodePath("../WaveSigns/Sign{i}/On{j}")' for i in range(len(LAMPS)) for j in(0,1)),'ground','lamps')
-puff(s,'Spray','Wave',(.95,.99,1),70,.9,.9,2,6,60,(0,-9,-4),emission_shape=3,emission_box_extents=V(48,.4,1))
+puff(s,'Spray','Wave',(.95,.99,1),90,.8,.5,2,6,60,(0,-9,-4),emission_shape=3,emission_box_extents=V(48,.4,1))
 s.n('WaveSigns','Node3D'); red=s.mat((.86,.16,.12),0,.6); cream=s.mat((.97,.93,.82),0,.8); off=s.mat((.25,.03,.02),0,.4); redon=glow((3,.3,.15)); CREAM='Color(1, 0.95, 0.82, 1)'
 for i,(d,sd) in enumerate(LAMPS):
-    (x,y,z),r=on(d,sd*13.2); y=gy(x,z); q=f'WaveSigns/Sign{i}'; s.n(f'Sign{i}','Node3D','WaveSigns',transform=T(x,y,z,ry=r-28*sd)); look('Pole',cylm(.09,.09,4.6,cream,8),T(0,1.9,0),q); plate('Board',(2.9,1.3,.12),(0,3.35,.1),red,q); text('Text','BIG WAVES',T(0,3.35,.17),64,q,CREAM,px=.0085,out=8)
+    (x,y,z),r=on(d,sd*13.2); y=gy(x,z); q=f'WaveSigns/Sign{i}'; s.n(f'Sign{i}','Node3D','WaveSigns',transform=T(x,y,z,ry=r-28*sd)); look('Pole',cylm(.09,.09,4.9,cream,8),T(0,2.0,0),q); plate('Board',(2.9,1.3,.12),(0,3.35,.1),red,q); text('Text','BIG WAVES',T(0,3.35,.17),64,q,CREAM,px=.0085,out=8)
     for j,xx in enumerate((-.95,.95)): look(f'Lamp{j}',cylm(.24,.24,.14,off,14),T(xx,4.35,.05,rx=90),q); look(f'On{j}',cylm(.25,.25,.16,redon,14),T(xx,4.35,.06,rx=90),q,visible='false'); plate(f'Arm{j}',(1.0,.1,.1),(xx/2,4.35,0),cream,q)
 s.n('Crabs','Node3D',script=s.e('Script','res://tropics/crabs.gd'),places='Array[float]([%s])'%', '.join(map(str,(1462.0,1484.0,1508.0,1534.0,276.0)))); refs('road = NodePath("../Road")','road')
 s.n('Geysers','Node3D',script=s.e('Script','res://tropics/geysers.gd'),places=spans([(704,-3.6),(722,3.4),(741,-1.2),(760,4.2),(1000,-3.4)]),stone=stone); refs('road = NodePath("../Road")','road'); puff(s,'Steam','Geysers',(.93,.98,1),16,.8,.55,1.5,3.5,22,(0,1.5,0))

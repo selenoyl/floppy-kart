@@ -208,8 +208,8 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 
 [sub_resource type="SphereMesh" id="s34"]
-radius = 0.45
-height = 0.9
+radius = 0.25
+height = 0.5
 radial_segments = 6
 rings = 3
 material = SubResource("s33")
@@ -241,7 +241,7 @@ albedo_color = Color(3, 0.3, 0.15, 1)
 material = SubResource("s37")
 top_radius = 0.09
 bottom_radius = 0.09
-height = 4.6
+height = 4.9
 radial_segments = 8
 rings = 1
 
@@ -289,7 +289,7 @@ rings = 1
 material = SubResource("s37")
 top_radius = 0.09
 bottom_radius = 0.09
-height = 4.6
+height = 4.9
 radial_segments = 8
 rings = 1
 
@@ -1768,8 +1768,8 @@ lamps = [NodePath("../WaveSigns/Sign0/On0"), NodePath("../WaveSigns/Sign0/On1"),
 [node name="Spray" type="CPUParticles3D" parent="Wave"]
 emitting = false
 cast_shadow = 0
-amount = 70
-lifetime = 0.9
+amount = 90
+lifetime = 0.8
 local_coords = false
 mesh = SubResource("s34")
 direction = Vector3(0, 1, 0)
@@ -1788,7 +1788,7 @@ emission_box_extents = Vector3(48, 0.4, 1)
 transform = Transform3D(0.45961, 0, 0.88812, 0, 1, 0, -0.88812, 0, 0.45961, 55.8747, 1.47588, 147.84)
 
 [node name="Pole" type="MeshInstance3D" parent="WaveSigns/Sign0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 mesh = SubResource("s40")
 
 [node name="Board" type="MeshInstance3D" parent="WaveSigns/Sign0"]
@@ -1835,7 +1835,7 @@ mesh = SubResource("s44")
 transform = Transform3D(-0.15711, 0, 0.98758, 0, 1, 0, -0.98758, 0, -0.15711, -83.106, 1.68857, 162.547)
 
 [node name="Pole" type="MeshInstance3D" parent="WaveSigns/Sign1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 mesh = SubResource("s47")
 
 [node name="Board" type="MeshInstance3D" parent="WaveSigns/Sign1"]

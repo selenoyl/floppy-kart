@@ -472,6 +472,36 @@ def airbag_surf():
     tune.save("airbag_surf")
 
 
+def coconut_concussion():
+    a = ["C", "F", "G7", "C", "C", "F", "G7", "C"]
+    b = ["Am", "F", "C", "G7", "Am", "F", "G7", "G7"]
+    chords = a + a + b + a
+    tune = Tune(118, len(chords), seed=21)
+    for bar, name in enumerate(chords):
+        low = near(chord(name)[0], 40)
+        for beat, note, length in ((0, low, 0.9), (1.5, low + 4 if "m" not in name else low + 3, 0.5), (2, low + 7, 0.9), (3.5, low + 7, 0.4)):
+            tune.play(bass, bar * 4 + beat, note, length, 0.6, echo=0.04)
+        for beat in (0.5, 1.5, 2.5, 3.5):
+            for note in voicing(name, 62):
+                tune.play(nylon, bar * 4 + beat, note, 0.3, 0.2, -0.4)
+        for i in range(16):
+            tune.add(bar * 4 + i / 4, shaker(), 0.15 if i % 4 == 2 else 0.07, 0.4)
+        for beat in ((0, 1.5, 3) if bar % 2 == 0 else (1, 2)):
+            tune.add(bar * 4 + beat, rim(), 0.2, 0.25, 0.3)
+        for beat in (0, 1, 2, 3):
+            tune.add(bar * 4 + beat, kick(), 0.26)
+    rhythms = [[(0, 0.5), (0.5, 0.5), (1.5, 0.5), (2, 0.5), (3, 1)], [(0, 1), (1.5, 0.5), (2, 1), (3, 0.5), (3.5, 0.5)], [(0.5, 0.5), (1, 0.5), (2, 1.5)], [(0, 0.75), (0.75, 0.75), (1.5, 0.5), (2, 2)]]
+    tune_a = melody(tune.luck, a, 4, 0, MAJOR, rhythms, 74)
+    tune_b = melody(tune.luck, b, 4, 0, MAJOR, rhythms, 77)
+    sing(tune, marimba, tune_a, 0, 0.4, 0.15)
+    sing(tune, vibes, tune_a, 32, 0.26, 0.15)
+    sing(tune, marimba, tune_a, 32, 0.34, -0.1)
+    sing(tune, flute, tune_b, 64, 0.34, 0.15)
+    sing(tune, marimba, tune_a, 96, 0.4, 0.15)
+    sing(tune, vibes, tune_a, 96, 0.22, -0.3, up=12)
+    tune.save("coconut_concussion")
+
+
 def brake_failure():
     a = ["A", "A", "D", "E", "A", "A", "D", "E"]
     b = ["Gb" + "m", "D", "A", "E", "Gb" + "m", "D", "E", "E"]
@@ -660,7 +690,7 @@ def clipboard_groove():
     tune.save("clipboard_groove")
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove]
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion]
 
 
 def _make(name):

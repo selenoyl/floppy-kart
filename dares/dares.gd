@@ -47,6 +47,8 @@ const ALL := [
 	["rink", "Knock out 5 people at the roller rink", "rink_hits", 5, 50, Tracks.RINK, false],
 	["fling", "Get flung by the giant branch", "flings", 1, 50, Tracks.TREE, false],
 	["close", "Squeeze past traffic 5 times on Rush Hour", "close_calls", 5, 50, Tracks.HIGHWAY, false],
+	["geyser", "Get launched by a geyser at Whiplash Bay", "geysers", 1, 50, Tracks.BAY, false],
+	["wave", "Get swept away by the big wave at Whiplash Bay", "waves", 1, 50, Tracks.BAY, false],
 ]
 enum { ID, WHAT, COUNTS, GOAL, PAYS, MAP, AT_ONCE }
 

@@ -10,11 +10,11 @@ signal turned_to(which: int)
 
 const PICTURES: Array[Texture2D] = [
 	preload("res://menu/maps/lab.jpg"), preload("res://menu/maps/golf.jpg"), preload("res://menu/maps/west.jpg"),
-	preload("res://menu/maps/army.jpg"), preload("res://menu/maps/mine.jpg"), preload("res://menu/maps/space.jpg"), preload("res://menu/maps/house.jpg"), preload("res://menu/maps/tree.jpg"), preload("res://menu/maps/highway.jpg"), preload("res://menu/maps/soccer.jpg"), preload("res://menu/maps/island.jpg"), preload("res://menu/maps/rink.jpg"), preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
+	preload("res://menu/maps/army.jpg"), preload("res://menu/maps/mine.jpg"), preload("res://menu/maps/space.jpg"), preload("res://menu/maps/house.jpg"), preload("res://menu/maps/tree.jpg"), preload("res://menu/maps/highway.jpg"), preload("res://menu/maps/bay.jpg"), preload("res://menu/maps/soccer.jpg"), preload("res://menu/maps/island.jpg"), preload("res://menu/maps/rink.jpg"), preload("res://menu/maps/test.jpg"), preload("res://menu/maps/room.jpg"),
 ]
 const SCENERY: Array[Texture2D] = [
 	preload("res://menu/maps/lab_scenery.jpg"), preload("res://menu/maps/golf_scenery.jpg"), preload("res://menu/maps/west_scenery.jpg"),
-	preload("res://menu/maps/army_scenery.jpg"), preload("res://menu/maps/mine_scenery.jpg"), preload("res://menu/maps/space_scenery.jpg"), preload("res://menu/maps/house_scenery.jpg"), preload("res://menu/maps/tree_scenery.jpg"), preload("res://menu/maps/highway_scenery.jpg"), preload("res://menu/maps/soccer_scenery.jpg"), preload("res://menu/maps/island_scenery.jpg"), preload("res://menu/maps/rink_scenery.jpg"), preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
+	preload("res://menu/maps/army_scenery.jpg"), preload("res://menu/maps/mine_scenery.jpg"), preload("res://menu/maps/space_scenery.jpg"), preload("res://menu/maps/house_scenery.jpg"), preload("res://menu/maps/tree_scenery.jpg"), preload("res://menu/maps/highway_scenery.jpg"), preload("res://menu/maps/bay_scenery.jpg"), preload("res://menu/maps/soccer_scenery.jpg"), preload("res://menu/maps/island_scenery.jpg"), preload("res://menu/maps/rink_scenery.jpg"), preload("res://menu/maps/test_scenery.jpg"), preload("res://menu/maps/room_scenery.jpg"),
 ]
 const LILITA := preload("res://menu/fonts/lilita_one.woff2")
 const YELLOW := Color(0.98, 0.78, 0.1)

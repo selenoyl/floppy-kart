@@ -25,6 +25,7 @@ const ALSO := {
 	"house": [Kind.BUMPERS, Kind.GLUED],
 	"treehouse": [Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
 	"highway": [Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
+	"tropics": [Kind.ICE, Kind.BUMPERS, Kind.GLUED, Kind.FAST],
 }
 
 

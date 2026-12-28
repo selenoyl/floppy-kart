@@ -14,6 +14,8 @@ const CLEAR_OF_ROAD := 3.0
 ## Whatever is further from the road than this can't be driven into anyway.
 const SOLID_WITHIN := 34.0
 const FLATTEST := 0.8
+## The sea laps at anything lower than this.
+const DRY := 0.35
 
 const BAMBOO := Color(0.86, 0.7, 0.4)
 const DARK_WOOD := Color(0.4, 0.26, 0.15)
@@ -121,6 +123,15 @@ func _beside(along: float, side: float) -> Transform3D:
 	return Transform3D(Basis.looking_at(out.slide(Vector3.UP).normalized()), ground.on(place.origin.x, place.origin.z))
 
 
+## The same, but closer to the road if that would be in the sea.
+func _on_sand(along: float, side: float) -> Transform3D:
+	var place := _beside(along, side)
+	while _ground_under(place, Vector2(4.0, 4.0)).x < DRY and absf(side) > 14.5:
+		side -= signf(side)
+		place = _beside(along, side)
+	return place
+
+
 ## Lowest and highest ground under something this big.
 func _ground_under(place: Transform3D, size: Vector2) -> Vector2:
 	var found := Vector2(INF, -INF)
@@ -139,13 +150,13 @@ func _build_hut(along: float, side: float, title: String) -> void:
 	var deep := 6.0
 	var under := _ground_under(place, Vector2(wide + 1.0, deep + 2.0))
 	place.origin.y = under.y + 0.3
-	_taken.append(Vector3(place.origin.x, 9.0, place.origin.z))
+	_taken.append(Vector3(place.origin.x, 8.0, place.origin.z))
 	var foot := under.y - under.x + 0.7
 	var parts := func(size: Vector3, at: Vector3, color: Color) -> void:
 		_show(BayShapes.box(size), place * Transform3D(Basis.IDENTITY, at), _paint(color))
 	var color := PAINTS[posmod(title.hash(), PAINTS.size())]
 	parts.call(Vector3(wide + 1.0, foot, deep + 2.0), Vector3(0, -foot / 2.0, 0), WOOD)
-	parts.call(Vector3(wide, 3.2, 0.25), Vector3(0, 1.6, -deep / 2.0), BAMBOO)
+	parts.call(Vector3(wide - 0.4, 3.2, 0.25), Vector3(0, 1.6, -deep / 2.0), BAMBOO)
 	for end: float in [-1.0, 1.0]:
 		parts.call(Vector3(0.25, 3.2, deep), Vector3(end * (wide / 2.0 - 0.13), 1.6, 0), BAMBOO.darkened(0.06))
 		parts.call(Vector3(0.34, 3.4, 0.34), Vector3(end * (wide / 2.0 + 0.12), 1.7, deep / 2.0 + 0.3), DARK_WOOD)
@@ -161,8 +172,8 @@ func _build_hut(along: float, side: float, title: String) -> void:
 	for layer: Array in [[0.55, 1.0, 3.0, 1.3, STRAW], [0.06, 0.62, 4.1, 1.5, DARK_STRAW]]:
 		var roof := BayShapes.tube(0.7072 * layer[0], 0.7072 * layer[1], layer[3], 4)
 		_show(roof, place * Transform3D(Basis.from_scale(Vector3(wide + 2.6, 1.0, deep + 3.4)) * Basis(Vector3.UP, PI / 4.0), Vector3(0, layer[2] + layer[3] / 2.0, 0)), _paint(layer[4], 1.0))
-	parts.call(Vector3(wide - 1.6, 1.0, 0.16), Vector3(0, 2.3, deep / 2.0 + 0.62), color)
-	_write(title, place * Transform3D(Basis.IDENTITY, Vector3(0, 2.3, deep / 2.0 + 0.71)), 0.62, wide - 2.2)
+	parts.call(Vector3(wide + 0.5, 1.0, 0.16), Vector3(0, 2.3, deep / 2.0 + 0.54), color)
+	_write(title, place * Transform3D(Basis.IDENTITY, Vector3(0, 2.3, deep / 2.0 + 0.63)), 0.62, wide - 2.2)
 	_block(Vector3(wide + 1.0, 4.6 + foot, deep + 2.0), place.translated_local(Vector3(0, 2.3 - foot / 2.0, 0)))
 
 
@@ -188,7 +199,7 @@ func _build_tiki(along: float, side: float, size: float) -> void:
 	var color := PAINTS[int(along) % PAINTS.size()]
 	var stone := Color(0.5, 0.42, 0.36)
 	var parts: Array = [
-		[BayShapes.box(Vector3(2.0, 4.4, 1.6)), BayShapes.at(0, 1.6, 0), stone],
+		[BayShapes.box(Vector3(2.0, 5.6, 1.6)), BayShapes.at(0, 1.0, 0), stone],
 		[BayShapes.box(Vector3(2.3, 0.5, 1.9)), BayShapes.at(0, 3.55, 0), stone.darkened(0.25)],
 		[BayShapes.box(Vector3(1.7, 0.9, 1.5)), BayShapes.at(0, 4.2, 0), color],
 		[BayShapes.box(Vector3(0.5, 1.4, 0.7)), BayShapes.at(0, 2.35, 0.95), stone.lightened(0.12)],
@@ -260,7 +271,7 @@ func _build_falls() -> void:
 func _build_beach() -> void:
 	for i in 13:
 		# Between the sea and the road, east of the waves, then behind the road.
-		var along: float = [-50.0, -36.0, -22.0, -8.0, 8.0, 22.0, 36.0, 92.0, 108.0, 124.0, 140.0, 156.0, 172.0][i]
+		var along: float = [-50.0, -36.0, -22.0, -8.0, 8.0, 22.0, 36.0, 74.0, 89.0, 109.0, 131.0, 157.0, 172.0][i]
 		_build_parasol(along + _luck.randf_range(-2, 2), -19.0 - 4.0 * (i % 2) if i < 7 else 21.0 + 4.0 * (i % 2), i)
 	for spot: Array in [[-44.0, -16.5], [-41.8, -16.8], [70.0, 17.5], [72.4, 17.2], [74.6, 17.6]]:
 		var place := _beside(spot[0], spot[1])
@@ -274,7 +285,9 @@ func _build_beach() -> void:
 
 
 func _build_parasol(along: float, side: float, number: int) -> void:
-	var place := _beside(along, side)
+	var place := _on_sand(along, side)
+	if _taken.any(func(taken: Vector3) -> bool: return Vector2(taken.x - place.origin.x, taken.z - place.origin.z).length() < taken.y + 1.0):
+		return
 	var color := PAINTS[number % PAINTS.size()]
 	var parts: Array = [BayShapes.stick(Vector3(0, -0.4, 0), Vector3(0, 2.7, 0), 0.05, WHITE)]
 	var top := SurfaceTool.new()
@@ -301,12 +314,12 @@ func _build_parasol(along: float, side: float, number: int) -> void:
 		var flat := Transform3D(Basis(Quaternion(Vector3.UP, up)) * place.basis, ground.on(at.x, at.z))
 		var towel := PAINTS[(number + 2 + int(end)) % PAINTS.size()]
 		_show(BayShapes.box(Vector3(1.05, 0.1, 2.1)), flat, _paint(towel))
-		_show(BayShapes.box(Vector3(1.05, 0.11, 0.2)), flat.translated_local(Vector3(0, 0, 0.7)), _paint(WHITE))
+		_show(BayShapes.box(Vector3(1.11, 0.15, 0.2)), flat.translated_local(Vector3(0, 0, 0.7)), _paint(WHITE))
 	_taken.append(Vector3(place.origin.x, 2.6, place.origin.z))
 
 
 func _build_tower(along: float, side: float) -> void:
-	var place := _beside(along, side)
+	var place := _on_sand(along, side)
 	var parts: Array = []
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:

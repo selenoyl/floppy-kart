@@ -781,7 +781,7 @@ block('PatioOver',(PX1-PX0,H-PH,1),((PX0+PX1)/2,(H+PH)/2,D/2+.5),wall,cast=False
 for q_ in(-1,1): look('PatioPost'+'LR'[q_>0],(.16,PH+.16,1.16),((PX0+PX1)/2+q_*(PX1-PX0)/2,(PH+.16)/2,D/2+.5),trimm)
 look('PatioLintel',(PX1-PX0+.16,.17,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
 # the east wall has an archway to the hall with the race doors, which is as long as it needs to be
-RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)),('HighwayTrack','RUSH HOUR',(1,.45,.12)),('SoccerArena','THE DUMMY DOME',(1,.35,.25)),('IslandBattle','CRASH ISLAND',(1,.8,.35)),('RollerRink','ROLLER RINK',(1,.3,.75)),('StuntBowl','THE STUNT BOWL',(.2,.85,.8)))
+RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)),('HighwayTrack','RUSH HOUR',(1,.45,.12)),('BayTrack','WHIPLASH BAY',(.15,.85,.75)),('SoccerArena','THE DUMMY DOME',(1,.35,.25)),('IslandBattle','CRASH ISLAND',(1,.8,.35)),('RollerRink','ROLLER RINK',(1,.3,.75)),('StuntBowl','THE STUNT BOWL',(.2,.85,.8)))
 DW,DH=3.0,2.6; AW,AH=5.0,3.4; HX,HZ,HH,GAP=W/2+1,3.5,4.0,4.4; PER=(len(RACES)+1)//2; HL=PER*GAP+.4; HM=HX+HL/2
 for sd,q_ in((-1,'N'),(1,'S')):
     l_=D/2-AW/2; m_=sd*(AW/2+l_/2)

@@ -331,6 +331,9 @@ func _gather() -> void:
 	if level is TreehouseTrack:
 		for look in (level as TreehouseTrack).hidden_looks():
 			_things.add_child(look)
+	if level is TropicTrack:
+		for look in (level as TropicTrack).hidden_looks():
+			_things.add_child(look)
 	# There are guns nearly everywhere.
 	for kind: int in Weapon.Shot.values():
 		_things.add_child(ShotLooks.new_shot(kind))
