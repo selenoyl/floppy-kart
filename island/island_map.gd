@@ -7,8 +7,13 @@ const ROOM := 0.75
 const DEEPEST := 0.96
 ## Radians, along the road.
 const ROAD_STEP := 0.045
-## Where every boat goes first, away from the ship and clear of the others.
-const OUT_AT := 186.0
+## How far every boat goes first from the middle of the ship.
+const OUT_BY := 30.0
+const SEA_STEP := 0.16
+const CLEAR_OF_LAND := 24.0
+const LANDS_BESIDE := 0.13
+## How far round the ships are.
+const SHIPS_AT := 1.5
 
 var _grid := AStarGrid2D.new()
 var _rooms: Array = []
@@ -114,15 +119,27 @@ static func road(from: Vector3, which: int) -> PackedVector2Array:
 	return found
 
 
-## Over the sea to the beach closest to that flag.
+## Over the sea to the beach closest to that flag: around the outside of the
+## island, or through the lagoon from in there.
 static func sea_way(from: Vector3, which: int) -> PackedVector2Array:
 	var found := PackedVector2Array()
-	var side := signf(IslandGround.POSTS[which].x)
-	if from.z > OUT_AT:
-		found.append(Vector2(from.x, OUT_AT))
-	if from.z > 70.0:
-		found.append(Vector2(side * 42.0 + from.x * 0.15, 60.0))
-	var by: float = IslandGround.POSTS[which].x * 0.98
-	found.append(IslandGround.spot(by, -IslandGround.half_width(by) - 14.0))
-	found.append(IslandGround.spot(by, -IslandGround.half_width(by) * 0.86))
+	var ship := IslandShip.ship_at(from)
+	if ship >= 0:
+		# First away from it, clear of the other boats.
+		var place := IslandShip.place(ship)
+		var out := place * Vector3((place.affine_inverse() * from).x + 9.0, 0, -OUT_BY)
+		found.append(Vector2(out.x, out.z))
+	var here := IslandGround.round_of(from.x, from.z)
+	var side := 1.0 if here.y > 0.0 else -1.0
+	var by := clampf(here.x, -IslandGround.SPAN, IslandGround.SPAN)
+	# On the side of the ships, clear of the pier and the cliff.
+	var post: float = IslandGround.POSTS[which].x
+	var end := move_toward(post, signf(by) * SHIPS_AT, LANDS_BESIDE)
+	if post and signf(post) != signf(by):
+		end = move_toward(post, signf(post) * SHIPS_AT, LANDS_BESIDE)
+	while absf(end - by) > SEA_STEP:
+		by = move_toward(by, end, SEA_STEP)
+		found.append(IslandGround.spot(by, side * (IslandGround.half_width(by) + CLEAR_OF_LAND)))
+	found.append(IslandGround.spot(end, side * (IslandGround.half_width(end) + 14.0)))
+	found.append(IslandGround.spot(end, side * IslandGround.half_width(end) * 0.86))
 	return found

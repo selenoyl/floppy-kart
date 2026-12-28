@@ -1,12 +1,16 @@
 class_name IslandShip
-## The ship the attackers come from. It lies outside the lagoon with its side to
-## the island, and the landing boats hang along that side.
+## The ships the teams come from, one on either side of the island. Each has its
+## side to the island, and the landing boats hang along that side. All places on
+## it are told from its middle, with the bow towards x and the island towards -z.
 
-const AT := Vector3(0.0, 0.0, 226.0)
+const PLACES: Array[Vector3] = [Vector3(-330.0, 0.0, -72.0), Vector3(330.0, 0.0, -72.0)]
+## How high, and how wide and long it is there.
+const HULL := [[-2.0, 0.88, 0.95], [0.35, 0.93, 0.965], [DECK, 1.0, 1.0]]
+const NUMBERS: Array[String] = ["07", "12"]
 const DECK := 4.4
 const HALF := Vector2(66.0, 12.0)
 ## How many boats hang there, how far apart, and where the middle of the row is.
-const BOATS := 8
+const BOATS := 6
 const APART := 11.2
 const ROW_AT := -4.0
 ## The middle of a boat, from the middle of the ship and from the deck.
@@ -21,26 +25,38 @@ const PLANES_APART := 4.8
 ## There is no rail from here to the bow, for the planes.
 const RUNWAY_FROM := 43.0
 const GRAY := Color(0.5, 0.55, 0.6)
-const LINE := Color(0.62, 0.22, 0.18)
 const PLANKS := Color(0.68, 0.55, 0.38)
 
 
-## Where people stand when they come aboard. The island is towards -z.
-static func start(number: int) -> Vector3:
+static func place(team: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, PI / 2.0 if team else -PI / 2.0), PLACES[team])
+
+
+## Where people stand when they come aboard.
+static func start(team: int, number: int) -> Vector3:
 	var column := number % 10
-	return AT + Vector3((column - 4.5) * 4.6, DECK + 0.1, 0.4 + 1.9 * (number / 10 % 2))
+	return place(team) * Vector3((column - 4.5) * 4.6, DECK + 0.1, 0.4 + 1.9 * (number / 10 % 2))
+
+
+## Whose ship that is on, or -1.
+static func ship_at(at: Vector3) -> int:
+	for team in 2:
+		var here := place(team).affine_inverse() * at
+		if absf(here.x) < HALF.x + 1.0 and here.z < HALF.y + 1.0 and here.z > -BOAT_OUT - 2.0 and here.y > DECK - 1.5:
+			return team
+	return -1
 
 
 static func is_aboard(at: Vector3) -> bool:
-	return absf(at.x - AT.x) < HALF.x + 1.0 and at.z - AT.z < HALF.y + 1.0 and AT.z - at.z < BOAT_OUT + 2.0 and at.y > DECK - 1.5
+	return ship_at(at) >= 0
 
 
-static func build(shell: IslandShell) -> void:
+static func build(shell: IslandShell, team: int) -> void:
 	var gray := shell._paint(GRAY, 0.6)
 	var dark := shell._paint(GRAY.darkened(0.25), 0.6)
 	var light := shell._paint(GRAY.lightened(0.18), 0.6)
-	var here := Transform3D(Basis.IDENTITY, AT)
-	_build_hull(shell, here, gray)
+	var here := place(team)
+	_build_hull(shell, here, gray, shell._paint(SoccerMatch.COLORS[team].darkened(0.25), 0.7))
 	_build_rail(shell, here, dark)
 	for i in BOATS:
 		_build_davit(shell, here.translated_local(Vector3(boat_at(i), DECK, 0)), dark, light)
@@ -72,7 +88,7 @@ static func build(shell: IslandShell) -> void:
 	# Its number, on both sides of the bow.
 	for side: float in [-1.0, 1.0]:
 		var number := Label3D.new()
-		number.text = "43"
+		number.text = NUMBERS[team]
 		number.font = IslandShell.LILITA
 		number.font_size = 256
 		number.pixel_size = 0.011
@@ -81,14 +97,15 @@ static func build(shell: IslandShell) -> void:
 		number.shaded = true
 		number.double_sided = false
 		# The sides lean in towards the water.
-		var tilt := atan2(HALF.y * 0.12, DECK + 2.0)
-		number.transform = here * Transform3D(Basis(Vector3.UP, PI if side < 0.0 else 0.0) * Basis(Vector3.RIGHT, tilt), Vector3(39.0, 2.7, side * (HALF.y * (1.0 - 0.12 * (DECK - 2.7) / (DECK + 2.0)) + 0.03)))
+		var lean := HALF.y * (1.0 - HULL[1][1]) / (DECK - HULL[1][0])
+		var tilt := atan(lean)
+		number.transform = here * Transform3D(Basis(Vector3.UP, PI if side < 0.0 else 0.0) * Basis(Vector3.RIGHT, tilt), Vector3(39.0, 2.7, side * (HALF.y - lean * (DECK - 2.7) + 0.05)))
 		shell.add_child(number)
 	# Two planes, with the whole bow to take off from.
 	for side: float in [-1.0, 1.0]:
 		for i in 7:
 			shell._box(Vector3(2.6, 0.03, 0.22), here.translated_local(Vector3(33.0 + i * 4.0, DECK + 0.015, side * PLANES_APART)), light, false)
-		shell.parking.append([Transform3D(Basis(Vector3.UP, -PI / 2.0), here * Vector3(27.0, DECK + 1.3, side * PLANES_APART)), Level.MOTOR_POOL[4]])
+		shell.parking.append([here * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(27.0, DECK + 1.3, side * PLANES_APART)), Level.MOTOR_POOL[4]])
 	# Anti-air guns at both ends of the bridge, behind steel.
 	for x: float in [18.6, -20.0]:
 		var at := here.translated_local(Vector3(x, DECK, 8.2))
@@ -97,7 +114,7 @@ static func build(shell: IslandShell) -> void:
 			var turn := Basis(Vector3.UP, (i - 1) * 1.15)
 			shell._box(Vector3(3.3, 1.0, 0.14), at * Transform3D(turn, turn * Vector3(0, 0.5, 2.6)), dark)
 	for i in BOATS:
-		shell.parking.append([Transform3D(Basis(Vector3.UP, -PI / 2.0), here * Vector3(boat_at(i), DECK - BOAT_DOWN, -BOAT_OUT)), IslandShell.BOAT])
+		shell.parking.append([here * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(boat_at(i), DECK - BOAT_DOWN, -BOAT_OUT)), IslandShell.BOAT])
 
 
 ## Along the ship.
@@ -118,9 +135,8 @@ static func _outline() -> PackedVector2Array:
 	return found
 
 
-static func _build_hull(shell: IslandShell, here: Transform3D, paint: Material) -> void:
+static func _build_hull(shell: IslandShell, here: Transform3D, paint: Material, line: Material) -> void:
 	var outline := _outline()
-	var bands := [[-2.0, 0.88, 0.95], [0.35, 0.93, 0.965], [DECK, 1.0, 1.0]]
 	for band in 2:
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -128,7 +144,7 @@ static func _build_hull(shell: IslandShell, here: Transform3D, paint: Material) 
 			var a := outline[i]
 			var b := outline[(i + 1) % outline.size()]
 			var corners: Array[Vector3] = []
-			for level: Array in [bands[band], bands[band + 1]]:
+			for level: Array in [HULL[band], HULL[band + 1]]:
 				for point: Vector2 in [a, b]:
 					corners.append(Vector3(point.x * level[2], level[0], point.y * level[1]))
 			var normal := (corners[2] - corners[0]).cross(corners[1] - corners[0]).normalized()
@@ -140,7 +156,7 @@ static func _build_hull(shell: IslandShell, here: Transform3D, paint: Material) 
 			for number: int in order:
 				tool.set_normal(normal)
 				tool.add_vertex(corners[number])
-		shell._show(tool.commit(), here, paint if band == 1 else shell._paint(LINE, 0.7))
+		shell._show(tool.commit(), here, paint if band == 1 else line)
 	var top := SurfaceTool.new()
 	top.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var order := Geometry2D.triangulate_polygon(outline)

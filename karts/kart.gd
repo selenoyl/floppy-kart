@@ -29,7 +29,7 @@ const FLY_PITCH := 1.2
 const STEEPEST := 1.1
 const MOST_BANK := 1.05
 ## Planes turn back out here, and don't get any higher.
-const SKY_ENDS := 285.0
+const SKY_ENDS := 385.0
 const CEILING := 85.0
 ## How far the guns in the wings can point off to the side.
 const WING_GUNS_TURN := 0.13

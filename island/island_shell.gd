@@ -68,7 +68,8 @@ func _init() -> void:
 	add_child(_bodies)
 	_luck.seed = SEED
 	add_child(IslandGround.new())
-	IslandShip.build(self)
+	for team in 2:
+		IslandShip.build(self, team)
 	for i in IslandGround.POSTS.size():
 		var here := site(i)
 		posts.append(here.origin + Vector3.UP * STAND_HEIGHT)

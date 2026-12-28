@@ -66,7 +66,7 @@ func _init(new_post: FlagMatch.Post) -> void:
 
 ## On top of it, for whoever wants to point there.
 static func color_of(raised: float) -> Color:
-	var team := FlagMatch.ATTACKERS if raised < 0.0 else FlagMatch.DEFENDERS
+	var team := FlagMatch.DENTS if raised < 0.0 else FlagMatch.DINGS
 	return WHITE.lerp(SoccerMatch.COLORS[team], clampf(absf(raised) / FULL_COLOR, 0.0, 1.0))
 
 

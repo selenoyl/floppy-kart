@@ -3,6 +3,7 @@ extends SceneTree
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
 
 var _failures := 0
+var _first := []
 var _battle: Node
 
 
@@ -26,7 +27,10 @@ func _run() -> void:
 	await _seconds(0.3)
 	_check("the other team's flag is no place to start", game.player_of(player).back_in == 0.0)
 	game.ask(0, 5, true)
-	await _seconds(4.0)
+	await _seconds(0.3)
+	for there: Object in game.players:
+		_first.append([there.team, IslandShip.ship_at(there.dummy.global_position)])
+	await _seconds(3.7)
 	_check("then the battle starts", game.is_on() and not _battle.get_node("DeployScreen").is_open())
 	var muddy := []
 	for room: Array in _battle.shell.rooms:
@@ -39,8 +43,10 @@ func _run() -> void:
 			if hit and hit.collider.name == "LandBody":
 				muddy.append(at.round())
 	_check("no ground comes through a floor", muddy.is_empty() and not _battle.shell.rooms.is_empty(), "%d rooms %s" % [_battle.shell.rooms.size(), muddy.slice(0, 4)])
-	_check("the attackers on their ship, with a rifle and grenades", IslandShip.is_aboard(player.global_position) and player.item == Item.Kind.RIFLE and _battle.items.has(player, Item.Kind.GRENADE), str(player.global_position))
-	_check("the defenders with all the flags", game.held_by(1) == 5)
+	_check("on their ship, with a rifle and grenades", IslandShip.ship_at(player.global_position) == game.player_of(player).team and player.item == Item.Kind.RIFLE and _battle.items.has(player, Item.Kind.GRENADE), str(player.global_position))
+	_check("everybody starts on the ship of their own team", _first.size() == 10 and _first.all(func(there: Array) -> bool: return there[0] == there[1]), str(_first))
+	_check("nobody has a flag yet", game.held_by(-1) == 5 and game.posts.all(func(post: Object) -> bool: return post.raised == 0.0))
+	_check("nobody is dressed like the other team", _mixed_up(game) == 0, "%d are" % _mixed_up(game))
 	var only := OS.get_environment("ONLY")
 	if only != "watch":
 		_hold_still(game)
@@ -104,7 +110,7 @@ func _rules(player: Node, game: Node) -> void:
 		_check("shooting a %s %s" % ["foe" if pair[1] else "friend", "takes them out" if pair[1] else "does nothing"], pair[0].back_in >= 0.0 == pair[1], "%d hits" % me.hits)
 	_check("which costs a ticket", game.tickets[foe.team] == game.tickets[me.team] - 1, str(game.tickets))
 	await _seconds(5.6)
-	_check("they come back at one of their flags", foe.back_in < 0.0 and game.posts.any(func(post: Object) -> bool: return foe.dummy.global_position.distance_to(post.at) < 16.0))
+	_check("they come back on their ship", foe.back_in < 0.0 and IslandShip.ship_at(foe.dummy.global_position) == foe.team, str(foe.dummy.global_position))
 	await _seconds(2.0)
 	_clear(game, [me, foe])
 	_battle.hurt(foe.dummy, player, 0.6)
@@ -115,6 +121,8 @@ func _rules(player: Node, game: Node) -> void:
 	# A flag.
 	var post: Object = game.posts[3]
 	_clear(game, [me])
+	post.holder = foe.team
+	post.raised = 1.0
 	player.place_at(post.at + Vector3(5, 0.2, 0), 0.0)
 	await _seconds(5.0)
 	_check("standing at a flag brings it down", post.raised < 0.6 and post.holder == 1, "%.2f" % post.raised)
@@ -163,7 +171,7 @@ func _loosest_rope() -> float:
 			if part.is_visible_in_tree() and part.mesh and part.name != "Dry":
 				corners.append_array(part.global_transform * part.mesh.get_faces())
 		for end: float in Davits.ENDS:
-			var at := boat.global_position + Vector3(end, Davits.RIM, 0)
+			var at := boat.global_position + Vector3.UP * Davits.RIM - boat.global_basis.z * end
 			var gap := INF
 			for i in range(0, corners.size(), 3):
 				for share in 11:
@@ -171,6 +179,23 @@ func _loosest_rope() -> float:
 						gap = minf(gap, corners[i + side].lerp(corners[i + (side + 1) % 3], share / 10.0).distance_to(at))
 			worst = maxf(worst, gap)
 	return worst
+
+
+## How many wear red against the reds, or blue against the blues.
+func _mixed_up(game: Node) -> int:
+	var count := 0
+	for there: Object in game.players:
+		for look in 12:
+			# Eyes and mouths may be any color, they are small.
+			there.dummy.look = Outfit.with(Outfit.with(Outfit.random(1.0, look), Outfit.Slot.EYES, 0), Outfit.Slot.MOUTH, 0)
+			for part: String in ["Head", "Torso", "ArmL"]:
+				var mesh: Mesh = there.dummy.get_node("Parts/%s/Skin" % part).mesh
+				for color: Color in mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+					var gap := absf(angle_difference(color.h * TAU, SoccerMatch.COLORS[1 - there.team].h * TAU))
+					if color.s > 0.5 and color.v > 0.3 and gap < 0.25:
+						count += 1
+						break
+	return count
 
 
 ## The beach stays outside.
@@ -208,11 +233,11 @@ func _sea(player: Node, game: Node) -> void:
 	_check("with time to change your mind", player.kart == null and IslandShip.is_aboard(player.global_position) and player.is_on_floor(), str(player.global_position))
 	player.interact()
 	await _seconds(1.6)
-	for i in 600:
+	for i in 380:
 		boat.throttle = 1.0
-		boat.steer = clampf((-boat.global_basis.z).signed_angle_to(Vector3.FORWARD, Vector3.UP) * 2.0, -1.0, 1.0) if not boat.is_hanging() else 0.0
+		boat.steer = clampf((-boat.global_basis.z).signed_angle_to(Vector3.LEFT if me.team else Vector3.RIGHT, Vector3.UP) * 2.0, -1.0, 1.0) if not boat.is_hanging() else 0.0
 		await physics_frame
-	_check("let down and out to sea", player.kart == boat and boat.global_position.z < 140.0 and absf(boat.global_position.y - 0.1) < 0.4 and boat.global_basis.y.y > 0.9, str(boat.global_position))
+	_check("let down and out to sea", player.kart == boat and boat.global_position.distance_to(boat.davit) > 30.0 and absf(boat.global_position.y - 0.1) < 0.4 and boat.global_basis.y.y > 0.9, str(boat.global_position))
 	var lid: Node3D = boat.find_child("Dry", true, false)
 	_check("and dry inside", lid.global_position.y > 0.1 and lid.global_position.y - boat.global_position.y < 0.9, "%.2f" % lid.global_position.y)
 	var out_at: Transform3D = boat.global_transform
@@ -433,7 +458,7 @@ func _rides(player: Node, game: Node) -> void:
 	await _seconds(0.3)
 	_check("and a rocket throws all of them out", boat.everyone().is_empty())
 	await _seconds(6.0)
-	var flak: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.is_fixed)[2]
+	var flak: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.is_fixed and not IslandShip.is_aboard(kart.global_position))[0]
 	var by: Object = game.players.filter(func(there: Object) -> bool: return there.team == 1 and there.back_in < 0.0)[0]
 	_clear(game, [by])
 	var gunner: Node = by.dummy
@@ -468,22 +493,22 @@ func _planes(player: Node, game: Node) -> void:
 		there.dummy.leave_world()
 	_clear(game, [me])
 	var plane: Kart = _battle._planes[0]
-	_check("four planes, two of them on the ship", _battle._planes.size() == 4 and IslandShip.is_aboard(plane.global_position))
-	player.place_at(plane.global_position + Vector3(0, -1.6, 2.6), 0.0)
+	_check("six planes, two on each ship", _battle._planes.size() == 6 and IslandShip.is_aboard(plane.global_position))
+	player.place_at(plane.global_position + plane.global_basis * Vector3(-2.6, -1.6, 0), 0.0)
 	await _seconds(0.3)
 	await _press_get_in(player)
 	_check("people can get in from the deck", player.kart == plane, "%.1f m away" % player.global_position.distance_to(plane.global_position))
 	player.get_in(plane)
 	player.follows_aim = true
-	player.aim = Vector3(-1.0, 0.15, 0.0).normalized()
+	player.aim = (-plane.global_basis.z + Vector3.UP * 0.15).normalized()
 	for i in 60 * 5:
 		plane.throttle = 1.0
 		await physics_frame
 	_check("it takes off", plane.is_aloft and plane.global_position.y > 12.0, "%.0f m up" % plane.global_position.y)
-	player.aim = Vector3(0, 0, -1)
+	player.aim = Vector3(1, 0, 0)
 	await _seconds(3.0)
 	var way := -plane.global_basis.z
-	_check("and goes where its pilot looks", way.dot(Vector3(0, 0, -1)) > 0.97 and absf(plane.global_basis.get_euler().z) < 0.2, str(way))
+	_check("and goes where its pilot looks", way.dot(Vector3(1, 0, 0)) > 0.97 and absf(plane.global_basis.get_euler().z) < 0.2, str(way))
 	var height := plane.global_position.y
 	await _seconds(2.0)
 	_check("without sinking", absf(plane.global_position.y - height) < 3.0, "%.1f" % (plane.global_position.y - height))

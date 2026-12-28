@@ -6,4 +6,4 @@ maps=("$@"); [ $# = 0 ] && maps=(levels/lab_track golf/golf_track west/west_trac
 printf '%s\n' "${maps[@]}" | xargs -P4 -n1 sh -c 'n=$(basename $1); timeout 58 '"$G"' --headless --path . -s tools/check_looks/dump.gd -- res://$1.tscn > $OUT/tris/$n.log 2>&1; timeout 58 python3 tools/check_looks/check.py $OUT/tris $n > $OUT/tris/$n.txt 2>&1; true' _
 for m in "${maps[@]}"; do cat "$OUT/tris/$(basename $m).txt"; done
 # Writing that is buried, sticks out or is flat on something round.
-timeout 100 "$G" --headless --path . -s tests/round_text_check.gd -- $(printf 'res://%s.tscn ' "${maps[@]}" | tr ' ' '\n' | grep -v karts/) 2>/dev/null | grep "CURVED\|STICKSOUT\|FLOATS"; true
+timeout 100 "$G" --headless --path . -s tests/round_text_check.gd -- $(printf 'res://%s.tscn ' "${maps[@]}" | tr ' ' '\n' | grep -v karts/) 2>/dev/null | grep "SUNK\|CURVED\|STICKSOUT\|FLOATS"; true

@@ -1,6 +1,6 @@
 class_name Davits
 extends Node3D
-## The ropes the landing boats hang from beside the ship. They pay out while a
+## The ropes the landing boats hang from beside the ships. They pay out while a
 ## boat is let down (see Kart.is_hanging), and wind back up without it.
 
 ## From the middle of the boat to where the ropes hold it: stern and bow.
@@ -10,13 +10,16 @@ const WOUND_UP := 0.7
 const WINDS := 1.6
 
 var _boats: Array[Kart] = []
+## Where each hangs, facing the bow of the ship.
+var _homes: Array[Transform3D] = []
 var _lengths: Array[float] = []
 var _ropes := MultiMesh.new()
 var _blocks := MultiMesh.new()
 
 
-func _init(boats: Array[Kart]) -> void:
+func _init(boats: Array[Kart], homes: Array[Transform3D]) -> void:
 	_boats = boats
+	_homes = homes
 	_lengths.resize(boats.size())
 	_lengths.fill(WOUND_UP)
 	var rope := CylinderMesh.new()
@@ -49,6 +52,6 @@ func _process(delta: float) -> void:
 		else:
 			_lengths[i] = move_toward(_lengths[i], WOUND_UP, WINDS * delta)
 		for end in ENDS.size():
-			var from := top + Vector3.RIGHT * ENDS[end]
+			var from := top + _homes[i].basis * Vector3.FORWARD * ENDS[end]
 			_ropes.set_instance_transform(i * 2 + end, Transform3D(Basis.from_scale(Vector3(1, _lengths[i], 1)), from + Vector3.DOWN * _lengths[i] / 2.0))
-			_blocks.set_instance_transform(i * 2 + end, Transform3D(Basis.IDENTITY, from + Vector3.DOWN * _lengths[i]))
+			_blocks.set_instance_transform(i * 2 + end, Transform3D(_homes[i].basis * Basis(Vector3.UP, PI / 2.0), from + Vector3.DOWN * _lengths[i]))

@@ -1,10 +1,16 @@
 extends SceneTree
-## Finds writing that floats in front of something round, or sticks out past what it is on.
+## Finds writing that floats in front of something round, sticks out past what it is on, or is sunk into it.
 ## Run: godot --headless --path . -s tests/round_text_check.gd -- res://a.tscn
 var _meshes := []
 func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	var settings: GDScript = load("res://menu/settings.gd"); settings.keeps_changes = false; settings.robots = 0
+	load("res://looks/welder.gd").is_off = true
 	for path in OS.get_cmdline_user_args():
 		var top: Node = load(path).instantiate(); _meshes.clear(); var labels := []
+		# Some maps only build themselves once they are in the game.
+		root.add_child(top); await physics_frame
 		_walk(top, Transform3D.IDENTITY, labels, "")
 		print("== ", path, ": ", labels.size(), " texts")
 		for l in labels: _look(l)
@@ -14,8 +20,9 @@ func _walk(n: Node, at: Transform3D, labels: Array, name_: String) -> void:
 	for c in n.get_children():
 		var t: Transform3D = at * c.transform if c is Node3D else at
 		var p := name_ + "/" + c.name
+		if c is CanvasLayer or c is CharacterBody3D: continue
 		if c is Label3D: labels.append([c, t, p])
-		elif c is MeshInstance3D and c.mesh:
+		elif c is MeshInstance3D and c.mesh and c.is_visible_in_tree():
 			_meshes.append([c.mesh, t, t * c.mesh.get_aabb(), p, null])
 		_walk(c, t, labels, p)
 func _look(l: Array) -> void:
@@ -42,6 +49,7 @@ func _look(l: Array) -> void:
 			if best < reach: depths.append(best)
 			else: off += 1
 	if depths.is_empty(): print("   FREE    ", l[2], " '", label.text.left(30).c_escape(), "'"); return
+	if depths.min() < 0.001: print("   SUNK    ", l[2], " '", label.text.left(30).c_escape(), "' by %.3f" % -depths.min())
 	var spread: float = depths.max() - depths.min()
 	if spread > size.x * 0.05 and spread > 0.03: print("   CURVED  ", l[2], " '", label.text.left(30).c_escape(), "' wide %.2f gaps %.2f to %.2f, off %d/27" % [size.x, depths.min(), depths.max(), off])
 	elif off > 2: print("   STICKSOUT ", l[2], " '", label.text.left(30).c_escape(), "' wide %.2f off %d/27" % [size.x, off])

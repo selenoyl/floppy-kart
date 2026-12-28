@@ -4,8 +4,8 @@ extends CanvasLayer
 ## the start and after every loss.
 
 ## What the picture shows, seen from straight above.
-const SHOWN := Rect2(-250.0, -300.0, 500.0, 560.0)
-const MAP_SIZE := Vector2(446.0, 500.0)
+const SHOWN := Rect2(-372.0, -366.0, 744.0, 556.0)
+const MAP_SIZE := Vector2(647.0, 484.0)
 const SHOWS_AFTER := 1.7
 const DARK := Color(0.07, 0.08, 0.11, 0.92)
 const PICKED := Color(1.0, 0.8, 0.15)
@@ -109,8 +109,8 @@ func _add_spot(where: int) -> void:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(46, 46)
 	button.size = Vector2(46, 46)
-	var at := IslandShip.AT if where == FlagMatch.SHIP else battle.game.posts[where].at
-	button.position = _map.place(at) - button.size / 2.0
+	if where < FlagMatch.SHIP:
+		button.position = _map.place(battle.game.posts[where].at) - button.size / 2.0
 	button.pressed.connect(func() -> void: _pick(where))
 	button.draw.connect(_draw_spot.bind(button, where))
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -129,7 +129,8 @@ func _add_spot(where: int) -> void:
 
 func _draw_spot(button: Button, where: int) -> void:
 	var middle := button.size / 2.0
-	var color := SoccerMatch.COLORS[FlagMatch.ATTACKERS] if where == FlagMatch.SHIP else TeamFlag.color_of(battle.game.posts[where].raised)
+	var mine := battle.game.player_of(battle.player)
+	var color := SoccerMatch.COLORS[mine.team if mine else FlagMatch.DENTS] if where == FlagMatch.SHIP else TeamFlag.color_of(battle.game.posts[where].raised)
 	var is_picked := _where == where and not button.disabled
 	if is_picked:
 		draw_ring(button, middle, 21.0 + sin(Time.get_ticks_msec() * 0.006), PICKED, 4.0)
@@ -234,10 +235,11 @@ func _process(delta: float) -> void:
 		if not starts.is_empty():
 			_where = starts[-1]
 			_has_asked = false
+	_spots[FlagMatch.SHIP].position = _map.place(IslandShip.PLACES[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
 	var left := ceili(mine.back_in)
 	var can := game.can_start(mine.team, _where)
 	_go.disabled = left > 0 or not can or _has_asked and game.phase == FlagMatch.Phase.PLAYING
-	_go.text = "No flags left" if not can else "Deploy in %d" % left if left > 0 else "Deploy"
+	_go.text = "Deploy in %d" % left if left > 0 else "Deploy"
 	var menu: PauseMenu = get_tree().get_first_node_in_group("pause_menu")
 	if menu == null or not menu.visible:
 		# The menu may have just handed the mouse back to the game.

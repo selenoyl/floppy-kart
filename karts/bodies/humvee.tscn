@@ -562,7 +562,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.2, 1.6)
 mesh = SubResource("s54")
 
 [node name="Boast" type="Label3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.03, 1.79)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 1.79)
 text = "MY OTHER KART IS A TANK"
 font = ExtResource("e0")
 font_size = 30

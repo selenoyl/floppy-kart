@@ -168,15 +168,15 @@ func choose_role() -> int:
 
 ## Close to the flag they would want next. The hopeless ones just pick one.
 func choose_start(me: FlagMatch.Player, starts: Array) -> int:
-	_is_raiding = randf() < (RAID_CHANCE if FlagMatch.SHIP in starts else RAID_CHANCE / 3.0) and battle.game.posts.any(func(post: FlagMatch.Post) -> bool: return post.holder == me.team)
-	if _is_raiding and FlagMatch.SHIP in starts:
+	_is_raiding = randf() < RAID_CHANCE and battle.game.posts.any(func(post: FlagMatch.Post) -> bool: return post.holder == me.team)
+	if _is_raiding:
 		return FlagMatch.SHIP
 	if randf() > 0.4 + skill * 0.6:
 		return starts.pick_random()
 	var best: int = starts[0]
 	var most := -INF
 	for where: int in starts:
-		var at := IslandShip.AT if where == FlagMatch.SHIP else battle.game.posts[where].at
+		var at := IslandShip.PLACES[me.team] if where == FlagMatch.SHIP else battle.game.posts[where].at
 		var worth := randf() * 0.25
 		for post in battle.game.posts:
 			worth = maxf(worth, _need(me, post) - at.distance_to(post.at) / 260.0 + randf() * 0.2)

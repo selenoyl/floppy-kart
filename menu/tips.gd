@@ -71,7 +71,7 @@ const ALL: Array[String] = [
 	"On Crash Island, jeeps and boats have room for friends. The first one in the back of a jeep gets the gun.",
 	"On Crash Island, a landing boat is let down when its driver steps on it. Wait for your friends first.",
 	"On Crash Island, sit down at an anti-air gun when you hear the siren. Aim a little ahead of the planes.",
-	"On Crash Island there are planes on the ship and at both ends of the runway. They go where you look.",
+	"On Crash Island there are planes on both ships and at both ends of the runway. They go where you look.",
 	"On Crash Island, planes carry two bombs. Let go of them a little before the target.",
 	"On Crash Island, jump out of a plane whenever you like. There is a parachute in your back.",
 	"On Crash Island, stand by a flag to take it. More friends make it quicker.",

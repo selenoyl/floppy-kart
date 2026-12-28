@@ -220,7 +220,7 @@ whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crate
 
 ## Crash Island
 
-One team comes from a ship, the other holds all five flags at the start. Whoever stands at a flag brings down the
+Each team comes from its own ship, and all five flags are white at the start. Whoever stands at a flag brings down the
 enemy's, and then their own goes up. Every loss costs a ticket, and so does holding fewer flags than the others.
 A team that is out of tickets, with nobody left standing, has lost.
 
@@ -228,7 +228,7 @@ A team that is out of tickets, with nobody left standing, has lost.
 - `island/island_battle.gd` is the level: who is hurt, who swims, and who comes back where.
 - `island/island_ground.gd` is the land itself, told by how far round the horseshoe something is. The sea shader has
   the same shape in it, so change both. `island/island_shell.gd` puts everything on it and `island/island_ship.gd` is
-  the ship. The landing boats hang beside it (`Kart.is_hanging`) from the ropes in `island/davits.gd`, and there is no
+  the ships. The landing boats hang beside them (`Kart.is_hanging`) from the ropes in `island/davits.gd`, and there is no
   way back up.
 - `island/island_brain.gd` thinks for the robots, some a lot better than others (`SKILLS`). They find their way on
   foot, by road and by boat with `island/island_map.gd`.

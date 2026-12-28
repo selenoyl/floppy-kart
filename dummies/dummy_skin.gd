@@ -96,13 +96,14 @@ static func put_on(dummy: Dummy) -> void:
 			part.add_child(skin)
 			skin.owner = dummy
 		var worn: Array = clothes.get(part.name, [])
-		var key := "%s %s %s %s %s %s" % [scene, part.name, color, dummy.is_angry, worn, hair]
+		var is_in_team := dummy.uniform.a > 0.0
+		var key := "%s %s %s %s %s %s %s" % [scene, part.name, color, dummy.is_angry, worn, hair, is_in_team]
 		if key not in _known or scene == "":
-			_known[key] = _sew(pattern[part.name], worn, color, hair, dummy.is_angry)
+			_known[key] = _sew(pattern[part.name], worn, color, hair, dummy.is_angry, is_in_team)
 		skin.mesh = _known[key]
 
 
-static func _sew(pieces: Dictionary, worn: Array, color: Color, hair: Color, is_angry: bool) -> ArrayMesh:
+static func _sew(pieces: Dictionary, worn: Array, color: Color, hair: Color, is_angry: bool, is_in_team: bool) -> ArrayMesh:
 	var pile := Pile.new()
 	var hidden := []
 	for thing: Array in worn:
@@ -120,11 +121,26 @@ static func _sew(pieces: Dictionary, worn: Array, color: Color, hair: Color, is_
 			pile.add(piece)
 	for thing: Array in worn:
 		var cloth := _cloth_of(thing[1], thing[0] == Outfit.Slot.JACKET)
+		var colors := cloth.colors
 		if hair.a > 0.0 and thing[0] in [Outfit.Slot.HAIR, Outfit.Slot.WHISKERS]:
-			pile.add(cloth, _dye(cloth.colors, hair))
-		else:
-			pile.add(cloth)
+			colors = _dye(colors, hair)
+		if is_in_team and thing[0] not in [Outfit.Slot.EYES, Outfit.Slot.MOUTH]:
+			colors = _for_team(colors, color)
+		pile.add(cloth, colors)
 	return pile.to_mesh()
+
+
+## Nobody wears what the other team is known by: anything red or blue is in the
+## color of their own.
+static func _for_team(colors: PackedColorArray, team: Color) -> PackedColorArray:
+	var changed := colors.duplicate()
+	for i in changed.size():
+		var color := changed[i]
+		var is_red := color.h < 0.075 or color.h > 0.9
+		var is_blue := color.h > 0.47 and color.h < 0.74
+		if color.s > 0.22 and color.v > 0.12 and (is_red or is_blue):
+			changed[i] = Color(Color.from_hsv(team.h, color.s, color.v), color.a)
+	return changed
 
 
 ## The mesh's own colors only say what is lighter and what is darker.

@@ -13,7 +13,9 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 39
+const VERSION := 40
+## Of a meter, for places.
+const NEAR_STEPS := 75.0
 ## Anything longer gets cut in two on the way, and arrives late.
 const MOST_BYTES := 1380
 const BYTES_PER_KART := 31
@@ -492,10 +494,10 @@ func id_of(dummy: Dummy) -> int:
 	return 0
 
 
-## To the centimetre, and only up to 320 m from the middle of the level.
+## Only up to 426 m from the middle of the level.
 func _put_near_place(out: StreamPeerBuffer, place: Vector3) -> void:
 	for axis in 3:
-		out.put_16(roundi(clampf(place[axis] * 100.0, -32000.0, 32000.0)))
+		out.put_16(roundi(clampf(place[axis] * NEAR_STEPS, -32000.0, 32000.0)))
 
 
 func _put_small(out: StreamPeerBuffer, value: Vector3) -> void:
@@ -684,7 +686,7 @@ func _dummy_of(id: int) -> Dummy:
 
 
 func _get_near_place(from: StreamPeerBuffer) -> Vector3:
-	return Vector3(from.get_16(), from.get_16(), from.get_16()) / 100.0
+	return Vector3(from.get_16(), from.get_16(), from.get_16()) / NEAR_STEPS
 
 
 func _get_small(from: StreamPeerBuffer) -> Vector3:

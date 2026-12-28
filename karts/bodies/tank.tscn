@@ -711,7 +711,7 @@ cast_shadow = 0
 mesh = SubResource("s63")
 
 [node name="Boast" type="Label3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.13, 1.67)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 1.67)
 text = "STUDENT DRIVER"
 font = ExtResource("e4")
 font_size = 44

@@ -14,12 +14,11 @@ signal heard(news: News, by: Player, victim: Player)
 enum Phase { WAITING, READY, PLAYING, RESULTS }
 enum News { WRECKED, FELL_APART, LOST_AT_SEA, TAKEN, LOST, RAID, LAST_STAND, PLANE_DOWN }
 
-## Those from the ship, and those who hold the island at the start.
-const ATTACKERS := 0
-const DEFENDERS := 1
+const DENTS := 0
+const DINGS := 1
 const NOBODY := -1
 const POST_NAMES: Array[String] = ["Fuel Dock", "Dent Hill", "Skid Strip", "Bumper Huts", "Crash Site"]
-## Instead of the number of a flag.
+## Instead of the number of a flag: their own ship.
 const SHIP := 5
 const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]
 const ROLES: Array = [
@@ -82,8 +81,8 @@ class Post:
 	var at: Vector3
 	## Whose it is, or NOBODY while it changes hands.
 	var holder := NOBODY
-	## How far up a flag is and whose: from -1 for the attackers' at the top, by
-	## way of 0 for a white one at the bottom, to 1 for the defenders'.
+	## How far up a flag is and whose: from -1 for the Dents' at the top, by way
+	## of 0 for a white one at the bottom, to 1 for the Dings'.
 	var raised := 0.0
 	## How many of each team are there.
 	var there: Array[int] = [0, 0]
@@ -116,7 +115,7 @@ func _init(places: Array[Vector3]) -> void:
 
 
 static func sign_of(team: int) -> float:
-	return -1.0 if team == ATTACKERS else 1.0
+	return -1.0 if team == DENTS else 1.0
 
 
 func player_of(dummy: Dummy) -> Player:
@@ -148,7 +147,7 @@ func held_by(team: int) -> int:
 
 ## Whether someone of this team can come back there.
 func can_start(team: int, where: int) -> bool:
-	return team == ATTACKERS if where == SHIP else where >= 0 and posts[where].holder == team
+	return where == SHIP or where >= 0 and posts[where].holder == team
 
 
 ## Where a team can come back, the ship included.
@@ -172,17 +171,9 @@ func left_of(team: int) -> int:
 	return count
 
 
-func _standing(team: int) -> int:
-	var count := 0
-	for player in players:
-		count += int(player.team == team and player.back_in < 0.0)
-	return count
-
-
-## Being out of tickets is not the end, as long as anyone is left. Having nowhere
-## to come back to is, once nobody stands who could take a flag again.
+## Being out of tickets is not the end, as long as anyone is left.
 func _is_wiped_out(team: int) -> bool:
-	return tickets[team] <= 0 and left_of(team) == 0 or _standing(team) == 0 and starts_of(team).is_empty()
+	return tickets[team] <= 0 and left_of(team) == 0
 
 
 func winner() -> int:
@@ -193,11 +184,11 @@ func winner() -> int:
 
 #region Host
 
-## Everything belongs to the defenders at the start.
+## Nobody has any of them at the start.
 func _give_back() -> void:
 	for post in posts:
-		post.holder = DEFENDERS
-		post.raised = sign_of(DEFENDERS)
+		post.holder = NOBODY
+		post.raised = 0.0
 		post.there = [0, 0]
 
 
@@ -319,7 +310,7 @@ func _run_post(post: Post, delta: float) -> void:
 		post.there[team] = _people_at(post, team).size()
 	if post.is_contested():
 		return
-	var team := ATTACKERS if post.there[ATTACKERS] else DEFENDERS if post.there[DEFENDERS] else NOBODY
+	var team := DENTS if post.there[DENTS] else DINGS if post.there[DINGS] else NOBODY
 	if team == NOBODY:
 		# Goes back up by itself, but a white one stays white.
 		if post.holder != NOBODY:
