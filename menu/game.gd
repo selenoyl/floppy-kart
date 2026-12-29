@@ -2,6 +2,8 @@ class_name Game
 extends Node
 ## Switches between the start menu and playing.
 
+const ICON_AFTER := 1.0
+
 var _level: Node
 ## The Break Room, while everyone online is in the lobby.
 var _room: BreakRoom
@@ -47,9 +49,7 @@ func _ready() -> void:
 	add_child(FeatToast.new())
 	add_child(Watchdog.new())
 	add_child(_graphics)
-	if OS.has_feature("windows"):
-		# Some PCs show an empty square on the taskbar without this.
-		DisplayServer.set_icon(preload("res://icon.png").get_image())
+	_show_icon()
 	add_child(_away)
 	_away.left.connect(_on_left)
 	_add_clicks()
@@ -88,6 +88,14 @@ func _ready() -> void:
 	back_to_menu()
 	if CrashPage.is_needed():
 		add_child(CrashPage.new())
+
+
+## Some PCs show an empty square on the taskbar without this. Windows only asks
+## once and takes nothing for an answer if the game is busy loading right then,
+## so it has to be said again later on.
+func _show_icon() -> void:
+	if OS.has_feature("windows"):
+		DisplayServer.set_icon(preload("res://icon.png").get_image())
 
 
 ## Every button in the menus ticks when highlighted and clicks when pressed.
@@ -160,6 +168,8 @@ func back_to_menu(message := "") -> void:
 	Watchdog.place = "start menu"
 	_loading.close()
 	_menu.open(message)
+	if is_drawn:
+		get_tree().create_timer(ICON_AFTER).timeout.connect(_show_icon)
 
 
 ## Alone or as the host.
@@ -430,6 +440,8 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 	if _level is RaceTrack:
 		_level.rule = _last_rule
 		_level.cup = null if with_others else _cup
+	if _level is StuntBowl:
+		_level.has_opening = true
 	if _level is SoccerArena or _level is IslandBattle:
 		_level.rule = _last_rule
 	if _level.has_signal("race_over") and not with_others:

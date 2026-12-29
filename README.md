@@ -34,7 +34,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Flip the nearest kart upright | R | Back |
 | Next kart type | Tab | D-pad right |
 | Tuning sliders | T | |
-| Start the race, skip the tour, or skip to the results | Enter | D-pad up |
+| Start the race, skip the film before it, or skip to the results | Enter | D-pad up |
 | Watch someone else after finishing | A / D | Left stick |
 | Menu | Esc | Start |
 | Show the frame rate | F3 | |
@@ -220,7 +220,8 @@ duplicate one, give it a body scene, and add it to the Garage list on the root n
 
 It has no laps and nothing to win but points. `stunts/stunt_shell.gd` builds it: every road is a
 list of places and which way is up at each, so a new loop or ramp is a few lines. Robots drive
-whatever is in its list of stunts. `tools/levels/gen_stunts.py` puts pads, crates and weapons in it.
+whatever is in its list of stunts. The film at the start is `FLIGHTS` in `stunts/stunt_bowl.gd`, flown
+by `levels/opening_flight.gd`, which any map without a race can use. `tools/levels/gen_stunts.py` puts pads, crates and weapons in it.
 
 ## The Roller Rink
 

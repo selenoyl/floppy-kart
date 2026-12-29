@@ -31,10 +31,67 @@ func _run() -> void:
 	await _drift_about()
 	_test_springs_and_pins()
 	_bowl.free()
+	settings.robots = 19
+	await _test_opening()
 	settings.robots = 5
 	await _test_robots()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures else 0)
+
+
+## The film before setting off. It must not go through anything, and nobody
+## drives before it is over.
+func _test_opening() -> void:
+	_bowl = load("res://stunts/stunt_bowl.tscn").instantiate()
+	_bowl.has_opening = true
+	root.add_child(_bowl)
+	var flight: Camera3D = _bowl.opening
+	_check("the film has the view from the first frame", flight.current and _bowl.is_opening())
+	await physics_frame
+	var space := _bowl.get_world_3d().direct_space_state
+	var ball := PhysicsShapeQueryParameters3D.new()
+	ball.shape = SphereShape3D.new()
+	ball.shape.radius = 0.35
+	ball.collision_mask = 1
+	var stuck := []
+	for i in ceili(flight.seconds() * 30.0):
+		ball.transform.origin = flight.place_at(i / 30.0)[0]
+		if not space.intersect_shape(ball, 1).is_empty():
+			stuck.append("%.1f s" % (i / 30.0))
+	_check("it flies through nothing", stuck.is_empty(), str(stuck))
+	var kart: RigidBody3D = _bowl.player.kart
+	var start := kart.global_position
+	Input.action_press("accelerate")
+	var took := 0
+	while _bowl.is_opening() and took < 1200:
+		await physics_frame
+		took += 1
+	var is_line_full: bool = range(11, 20).all(func(slot: int) -> bool: return _bowl.all_karts()[slot].global_position.distance_to(_bowl.spot(slot)) < 2.0)
+	var is_front_gone: bool = range(1, 10).all(func(slot: int) -> bool: return _bowl.all_karts()[slot].global_position.distance_to(_bowl.spot(slot)) > 2.0)
+	_check("the front row is out driving, the back row waits", is_line_full and is_front_gone)
+	_check("it ends by itself", absf(took / 60.0 - flight.seconds()) < 0.3, "%.1f s" % (took / 60.0))
+	_check("nobody has moved until then", kart.global_position.distance_to(start) < 1.0 and _bowl.player.kart == kart, "%.2f m" % kart.global_position.distance_to(start))
+	for i in 90:
+		await physics_frame
+	Input.action_release("accelerate")
+	_check("then off it goes, with the usual view", kart.global_position.distance_to(start) > 5.0 and _bowl.get_node("FollowCamera").current and _bowl.get_node("HUD").visible and not is_instance_valid(flight))
+	_bowl.free()
+	_bowl = load("res://stunts/stunt_bowl.tscn").instantiate()
+	_bowl.has_opening = true
+	root.add_child(_bowl)
+	for i in 40:
+		await physics_frame
+	var press := InputEventAction.new()
+	press.action = "start_race"
+	press.pressed = true
+	root.push_input(press)
+	for i in 3:
+		await physics_frame
+	_check("Enter skips it", not _bowl.is_opening())
+	for i in 70:
+		await physics_frame
+	_check("and the usual view is back within a second or so", _bowl.get_node("FollowCamera").current)
+	_bowl.free()
 
 
 func _drive_through(called: String, height: float) -> void:

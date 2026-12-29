@@ -33,6 +33,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 	var bowl: Node = _game._level
 	_check("four robots come along", bowl._robots.size() == 4)
 	_check("everyone sits in a kart", me.kart != null and guest.kart != null and me.kart != guest.kart)
+	_check("both see the film first", bowl.is_opening())
+	await _until(func() -> bool: return not bowl.is_opening(), 16.0)
 	me.kart.place_at(Vector3(-30, 0.6, 72), 0.0)
 	guest.kart.place_at(Vector3(-43, 0.6, 68), 0.0)
 	for robot: Array in bowl._robots.values():
@@ -54,8 +56,9 @@ func _host_plays(me: Node, guest: Node) -> void:
 
 
 func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
-	await _until(func() -> bool: return _link.turn == 1, 20.0)
+	await _until(func() -> bool: return _link.turn == 1, 30.0)
 	var bowl: Node = _game._level
+	await _until(func() -> bool: return not bowl.is_opening(), 16.0)
 	var kart: Node = me.kart
 	var stunt: RefCounted = bowl.shell.stunts[0]
 	var next := 0

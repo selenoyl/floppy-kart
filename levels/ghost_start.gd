@@ -21,8 +21,8 @@ func is_on() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	var is_racing := race.phase == Race.Phase.RACING
-	var is_early := is_racing and race.clock < SECONDS
+	var is_racing := _is_running()
+	var is_early := is_racing and _is_early()
 	if is_early and not _was_early:
 		_let_through()
 	_was_early = is_early
@@ -38,12 +38,24 @@ func _physics_process(delta: float) -> void:
 			_ease_apart(pair[0], pair[1], delta)
 
 
+func _is_running() -> bool:
+	return race.phase == Race.Phase.RACING
+
+
+func _is_early() -> bool:
+	return race.clock < SECONDS
+
+
 func _let_through() -> void:
 	var karts := race.racers.map(func(racer: Race.Racer) -> Kart: return racer.dummy.kart).filter(func(kart: Kart) -> bool: return kart != null)
 	for i in karts.size():
 		for j in i:
-			karts[i].add_collision_exception_with(karts[j])
-			_pairs.append([karts[i], karts[j]])
+			_let_pair_through(karts[i], karts[j])
+
+
+func _let_pair_through(one: Kart, other: Kart) -> void:
+	one.add_collision_exception_with(other)
+	_pairs.append([one, other])
 
 
 func _ease_apart(one: Kart, other: Kart, delta: float) -> void:

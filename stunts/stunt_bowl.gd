@@ -19,11 +19,24 @@ const PIN_SECONDS := 9.0
 ## Springs in the floor.
 const SPRINGS: Array[Vector3] = [Vector3(12, 0, -34), Vector3(-12, 0, -34), Vector3(46, 0, 72), Vector3(-46, 0, -76), Vector3(46, 0, -60)]
 
+## Past the loop and the corkscrew, over the buses through the hoop, and down the
+## tower. See OpeningFlight.
+const FLIGHTS := [
+	[2.7, [Vector3(48, 27, 88), Vector3(30, 23, 80), Vector3(8, 18, 70)], [Vector3(8, 2, 0), Vector3(0, 3, -8), Vector3(-8, 4, -16)]],
+	[2.2, [Vector3(-29, 4, 58), Vector3(-29, 5, 38), Vector3(-31, 5, 18)], [Vector3(-40, 7, 34), Vector3(-40, 7, 20), Vector3(-41, 5, -14)]],
+	[2.1, [Vector3(42, 5.5, 44), Vector3(42, 9.4, 26), Vector3(42, 9.2, 13), Vector3(42, 7.6, 0)], [Vector3(42, 9, 13), Vector3(42, 8.6, 0), Vector3(40, 4, -20), Vector3(34, 3, -34)]],
+	[2.4, [Vector3(2, 17, -72), Vector3(0, 14.5, -58), Vector3(0, 7.5, -44), Vector3(0, 6.5, -30), Vector3(0, 7.2, -13)], [Vector3(0, 9, -48), Vector3(0, 6, -34), Vector3(0, 5, -20), Vector3(0, 6.4, 0), Vector3(0, 2, 36)]],
+]
+
+## Set by the game, which shows everyone the place before they set off.
+var has_opening := false
 ## Turn off to have the place without robots.
 @export var has_robots := true
 
 var shell: StuntShell
 var pins: Array[RigidBody3D] = []
+## While it is still there.
+var opening: OpeningFlight
 ## The player's. Not there behind the start menu.
 var score: StuntScore
 
@@ -80,6 +93,18 @@ func _ready() -> void:
 		score.name = "StuntScore"
 		score.level = self
 		add_child(score)
+	if has_opening and not is_show and not flights().is_empty():
+		opening = OpeningFlight.new()
+		opening.name = "OpeningFlight"
+		opening.level = self
+		opening.flights = flights()
+		opening.title = title()
+		opening.subtitle = "Free roam"
+		add_child(opening)
+		var ghosts := GhostOpening.new()
+		ghosts.name = "GhostOpening"
+		ghosts.level = self
+		add_child(ghosts)
 	if multiplayer.is_server():
 		if player.kart == null:
 			player.get_in(_karts[0])
@@ -122,7 +147,40 @@ func jumped(from: Vector3, to: Vector3, seconds: float) -> Array:
 func title() -> String:
 	return "The Stunt Bowl"
 
+
+func flights() -> Array:
+	return FLIGHTS
+
 #endregion
+
+
+## The player waits until the camera is back. The rest are playing already.
+func is_done(dummy: Dummy) -> bool:
+	return dummy == player and is_opening()
+
+
+func is_opening() -> bool:
+	return is_instance_valid(opening) and opening.is_flying
+
+
+## Robots set off during it, except those with somebody in front of them.
+func holds_back(slot: int) -> bool:
+	return is_opening() and (slot >= PLACES_ACROSS or opening.is_waiting())
+
+
+func all_karts() -> Array[Kart]:
+	return _karts + _vehicles
+
+
+## Those that belong to people rather than robots, by where they start.
+func played_karts() -> Array[Kart]:
+	if online == null:
+		return [_karts[0]]
+	var found: Array[Kart] = []
+	for slot: int in online.members.values():
+		if slot < _karts.size():
+			found.append(_karts[slot])
+	return found
 
 
 func first_kart() -> Kart:
@@ -199,6 +257,7 @@ func _add_robot(slot: int) -> void:
 	dummy.look = Showroom.with(Wheels.with(Outfit.random(0.3), Wheels.random()), Showroom.HOMEMADE)
 	dummy.position = spot(slot)
 	add_brain(dummy)
+	dummy.get_node("Brain").slot = slot
 	add_child(dummy, true)
 	_robots[slot] = [sync.add_robot(dummy, slot) if sync else -slot, dummy]
 	if _karts[slot].driver == null:

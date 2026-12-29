@@ -86,6 +86,11 @@ func title() -> String:
 	return "The Roller Rink"
 
 
+## There is a countdown here.
+func flights() -> Array:
+	return []
+
+
 func jumped(from: Vector3, to: Vector3, seconds: float) -> Array:
 	if seconds > StuntScore.LEAST_AIR and absf(from.x - 23.0) < 5.5 and absf(to.x - 23.0) < 7.0 and signf(from.z - 2.0) != signf(to.z - 2.0) and absf(from.z - to.z) > 16.0:
 		return [["Skate jump", 400.0]]

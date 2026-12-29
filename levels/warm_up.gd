@@ -41,6 +41,7 @@ var _spot := SpotLight3D.new()
 
 
 func _ready() -> void:
+	is_looking = true
 	_build_stage()
 	_gather()
 	_draw_signs()
@@ -98,7 +99,6 @@ func _ready() -> void:
 		var there := Camera3D.new()
 		there.fov = RaceCamera.FOV
 		add_child(there)
-		is_looking = true
 		for spot: Vector3 in spots:
 			for way in WAYS:
 				there.global_transform = Transform3D(Basis(Vector3.UP, TAU * way / WAYS), spot)
@@ -110,7 +110,6 @@ func _ready() -> void:
 			before.make_current()
 		there.queue_free()
 		await RenderingServer.frame_post_draw
-		is_looking = false
 	_see_everything(false)
 	# In the real picture, not in a small one on the side. To some graphics cards
 	# those aren't the same.
@@ -127,6 +126,7 @@ func _ready() -> void:
 	if is_instance_valid(before):
 		before.make_current()
 	_signs.hide()
+	is_looking = false
 	await RenderingServer.frame_post_draw
 	done.emit()
 	queue_free()
