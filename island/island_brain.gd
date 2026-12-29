@@ -66,6 +66,8 @@ const WORTH_A_DRIVE := 70.0
 const DRIVE_CHANCE := 0.6
 const GETS_OUT_AT := 18.0
 const SECONDS_STUCK := 0.9
+## From the middle of a bridge that isn't there.
+const STOPS_FOR_HOLES := 27.0
 const THINKS_AGAIN := Vector2(9.0, 16.0)
 const TOSS_RANGE := Vector2(8.0, 19.0)
 const ROCKET_RANGE := Vector2(9.0, 45.0)
@@ -275,6 +277,8 @@ func _find_ride() -> void:
 		return
 	var is_at_sea := IslandShip.is_aboard(_dummy.global_position)
 	if _dummy.kart or not is_at_sea and (randf() > DRIVE_CHANCE or battle.game.posts[_post].at.distance_to(_dummy.global_position) < WORTH_A_DRIVE):
+		return
+	if not is_at_sea and battle.bridge_out(_dummy.global_position, _post):
 		return
 	var best := 90.0 if is_at_sea else DRIVES_FROM
 	_ride = _gun_to_man(battle.game.player_of(_dummy))
@@ -613,6 +617,13 @@ func _drive(_me: FlagMatch.Player, delta: float) -> void:
 	kart.steer = clampf(angle * 2.2, -1.0, 1.0)
 	kart.throttle = lerpf(0.75, 1.0, skill) if absf(angle) < 0.6 else 0.5
 	var is_ashore := is_boat and kart.is_in_sand
+	var out := null if is_boat else battle.bridge_out(kart.global_position, _post)
+	if out and out.to_local(kart.global_position).length() < STOPS_FOR_HOLES:
+		# On foot from here, or rather swimming.
+		kart.throttle = -1.0 if kart.forward_speed() > 1.5 else 0.0
+		if absf(kart.forward_speed()) < 3.0:
+			_get_out()
+		return
 	if _reverse > 0.0:
 		_reverse -= delta
 		kart.throttle = -0.8

@@ -127,6 +127,12 @@ func _host_plays(me: Node, guest: Node) -> void:
 	battle.raid._shoot_down.rpc(1, battle.raid._age)
 	await _wait(0.6)
 	_check("the guest sees the raid, and a plane go down", _link.notes.get("planes", 0) == 4, str(_link.notes.get("planes")))
+	battle.items.explode(battle.bridges[1].to_global(Vector3.UP * IslandBridge.top(0.0)), mate, 1.45)
+	await _wait(0.6)
+	_check("a bridge blows up on both PCs", battle.bridges[1].state == IslandBridge.State.DOWN and _link.notes.get("bridges") == [0, 1], str(_link.notes.get("bridges")))
+	battle.bridges[1].clock = 0.0
+	await _wait(IslandBridge.MENDING_SECONDS + 1.0)
+	_check("and gets mended on both", battle.bridges[1].is_whole() and _link.notes.get("bridges") == [0, 0], str(_link.notes.get("bridges")))
 	game.time_left = 0.1
 	await _until(func() -> bool: return game.phase == FlagMatch.Phase.RESULTS, 5.0)
 	await _wait(0.6)
@@ -165,6 +171,6 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 		var jeep: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.display_name == "Humvee")[0]
 		if mine:
 			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
-					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, stands = me.aboard != null, jeep = jeep.damage_shown, jeep_at = jeep.global_position, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
+					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), bridges = battle.bridges.map(func(bridge: IslandBridge) -> int: return bridge.state if bridge._stumps.visible == (bridge.state == IslandBridge.State.DOWN) else -1), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, stands = me.aboard != null, jeep = jeep.damage_shown, jeep_at = jeep.global_position, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})
 		await _wait(0.1)

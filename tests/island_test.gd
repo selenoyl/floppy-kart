@@ -75,6 +75,8 @@ func _run() -> void:
 		_defenses()
 		await _trenches(player)
 		await _over_the_trench(player)
+	if only in ["", "bridges"]:
+		await _bridges(player, game)
 	if only in ["", "sea"]:
 		await _sea(player, game)
 	if only in ["", "guns"]:
@@ -609,6 +611,174 @@ func _is_clear(at: Vector2) -> bool:
 
 
 ## Boats float, jeeps don't, and people only for a while.
+func _hop_off(player: Node) -> void:
+	player.leave_world()
+	player.place_at(IslandGround.on_round(-0.4, 0.0, 0.1), 0.0)
+
+
+## From one side of a bridge to the other, on wheels. Returns how far along the
+## road it got, from the middle, and how high it was there.
+func _drive_over(player: Node, kart: Kart, bridge: Node3D, from: float, seconds: float) -> Vector2:
+	kart.fix()
+	var start := bridge.to_global(Vector3(0.0, 0.0, from))
+	kart.place_at(IslandGround.on(start.x, start.z, 1.0), bridge.global_rotation.y + (PI if from < 0.0 else 0.0))
+	player.get_in(kart)
+	await _seconds(1.2)
+	var furthest := from
+	for i in int(seconds * 60.0):
+		kart.throttle = 1.0
+		var there := bridge.to_local(kart.global_position)
+		# Back to the middle of the road, a bit further on.
+		var way := bridge.to_global(Vector3(0, there.y, there.z - signf(from) * 9.0)) - kart.global_position
+		kart.steer = clampf((-kart.global_basis.z).slide(Vector3.UP).signed_angle_to(way.slide(Vector3.UP), Vector3.UP) * 2.2, -1.0, 1.0)
+		await physics_frame
+		if player.kart != kart:
+			# Went for a swim.
+			break
+		if OS.has_environment("SHOW") and i % 12 == 0:
+			print("  ", bridge.to_local(kart.global_position), " ", kart.linear_velocity.length(), " wheels ", kart.wheels_on_ground)
+		furthest = minf(furthest, there.z) if from > 0.0 else maxf(furthest, there.z)
+		if absf(furthest) > 17.0 and signf(furthest) != signf(from):
+			break
+	var high := kart.global_position.y
+	_hop_off(player)
+	kart.throttle = 0.0
+	_battle._park(_battle._karts.find(kart))
+	return Vector2(furthest, high)
+
+
+## Along the way robots would take. Returns the seconds that took, and how close
+## to the middle of the road and how low they were over the water.
+func _walk_over(player: Node, from: Vector3, to: Vector3) -> Vector3:
+	player.place_at(from, 0.0)
+	await _seconds(0.3)
+	var way: PackedVector2Array = _battle.map.way(player.global_position, to)
+	var next := 0
+	var most_aside := 0.0
+	var lowest := INF
+	for i in 60 * 40:
+		var here := Vector2(player.global_position.x, player.global_position.z)
+		while next < way.size() and way[next].distance_to(here) < 1.3:
+			next += 1
+		if next == way.size():
+			player.move_input = Vector3.ZERO
+			return Vector3(i / 60.0, most_aside, lowest)
+		var gap := (way[next] - here).normalized()
+		player.move_input = Vector3(gap.x, 0, gap.y)
+		await physics_frame
+		var there := IslandGround.cut_gap(player.global_position.x, player.global_position.z)
+		if absf(there.x) < 3.0:
+			most_aside = maxf(most_aside, absf(there.y))
+			lowest = minf(lowest, player.global_position.y)
+	player.move_input = Vector3.ZERO
+	if OS.has_environment("SHOW"):
+		print("  stuck at ", IslandGround.cut_gap(player.global_position.x, player.global_position.z), player.global_position, " next ", next, " of ", way)
+	return Vector3(INF, most_aside, lowest)
+
+
+## Over them, under them, and what happens when one is blown up.
+func _bridges(player: Node, game: Node) -> void:
+	_clear(game, [game.player_of(player)])
+	var jeep: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats == Level.MOTOR_POOL[0])[0]
+	var tank: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats == Level.MOTOR_POOL[1])[0]
+	var boat: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
+	for bridge in _battle.bridges:
+		var name_of := "east" if bridge.side > 0.0 else "west"
+		var worst := INF
+		for i in 60:
+			for x: float in [-3.0, 0.0, 3.0]:
+				var at: Vector3 = bridge.to_global(Vector3(x, 0, lerpf(-12.8, 12.8, i / 59.0)))
+				worst = minf(worst, IslandBridge.deck_at(at.x, at.z) - IslandGround.height(at.x, at.z))
+		_check("no ground comes through the %s bridge" % name_of, worst > 0.0, "%.2f" % worst)
+		for ride: Array in [[jeep, 26.0], [tank, -26.0]]:
+			var got := await _drive_over(player, ride[0], bridge, ride[1], 7.0)
+			_check("a %s drives over the %s bridge" % [ride[0].stats.display_name, name_of], absf(got.x) > 16.0 and signf(got.x) != signf(ride[1]) and got.y > 1.5, str(got))
+		# On foot, and under it.
+		var here: Vector3 = bridge.to_global(Vector3(1.0, 0, 19.0))
+		var beyond: Vector3 = bridge.to_global(Vector3(-1.0, 0, -19.0))
+		here = IslandGround.on(here.x, here.z, 0.1)
+		beyond = IslandGround.on(beyond.x, beyond.z)
+		var walk := await _walk_over(player, here, beyond)
+		_check("robots know the way over it", walk.x < 12.0 and walk.y < 2.4 and walk.z > 3.0, "%.1f s, %.1f m aside, %.1f m up" % [walk.x, walk.y, walk.z])
+		for seat in 2:
+			var from: Vector3 = bridge.to_global(Vector3(-20.0, 0.3, 0.0))
+			boat.place_at(from, bridge.global_rotation.y - PI / 2.0)
+			player.get_in(boat, seat)
+			await _seconds(0.5)
+			var highest := 0.0
+			for i in 60 * 5:
+				boat.throttle = 0.8
+				if seat:
+					boat.linear_velocity = -boat.global_basis.z * 8.0
+				await physics_frame
+				highest = maxf(highest, player._parts["Head"].global_position.y + 0.2)
+				if bridge.to_local(boat.global_position).x > 14.0:
+					break
+			_check("a boat fits under it, with someone %s" % ["at the wheel", "at the gun"][seat], bridge.to_local(boat.global_position).x > 13.0 and highest < IslandBridge.top(2.0) - 0.45, "%s, %.2f m high" % [bridge.to_local(boat.global_position), highest])
+			_hop_off(player)
+			boat.throttle = 0.0
+		_battle._park(_battle._karts.find(boat))
+		# From under it.
+		here = bridge.to_global(Vector3(0.5, -0.4, 3.0))
+		var swim := await _walk_over(player, here, beyond)
+		_check("who fell in gets out again", swim.x < 25.0, "%.1f s" % swim.x)
+		# Bang.
+		_battle.items.explode(bridge.to_global(Vector3(0, IslandBridge.top(9.0), 14.0)), null, 1.25)
+		_check("a shell next to it is not enough", bridge.is_whole())
+		_battle.items.explode(bridge.to_global(Vector3(1.0, IslandBridge.top(0.0) + 0.2, 1.0)), null, 1.25)
+		await _seconds(0.5)
+		_check("but one on top takes out the middle", bridge.state == 1 and not bridge._frame.visible and bridge._stumps.visible)
+		var got := await _drive_over(player, jeep, bridge, 26.0, 7.0)
+		_check("nothing drives over that", got.x > -9.0, str(got))
+		here = bridge.to_global(Vector3(1.0, 0, 19.0))
+		walk = await _walk_over(player, IslandGround.on(here.x, here.z, 0.1), beyond)
+		_check("robots swim instead", walk.x < 30.0 and walk.z < 1.0, "%.1f s, %.1f m aside, %.1f m up" % [walk.x, walk.y, walk.z])
+		# And from the edge of the hole.
+		here = bridge.to_global(Vector3(1.0, IslandBridge.top(5.2) + 0.2, 5.2))
+		walk = await _walk_over(player, here, beyond)
+		_check("or jump in from what is left", walk.x < 30.0, "%.1f s" % walk.x)
+		var robot: Object = game.players.filter(func(there: Object) -> bool: return there.dummy.has_node("Brain"))[0]
+		var brain: Node = robot.dummy.get_node("Brain")
+		var start: Vector3 = bridge.to_global(Vector3(0, 0, 45.0))
+		jeep.fix()
+		jeep.place_at(IslandGround.on(start.x, start.z, 1.0), bridge.global_rotation.y)
+		robot.dummy.get_in(jeep)
+		brain._post = 1 if bridge.side < 0.0 else 4
+		brain._until_rethink = 99.0
+		brain.process_mode = Node.PROCESS_MODE_INHERIT
+		if bridge.to_local(game.posts[brain._post].at).z > 0.0:
+			brain._post = 0 if bridge.side < 0.0 else 3
+		brain._road.clear()
+		var has_got_out := -1.0
+		for i in 60 * 12:
+			brain._until_rethink = 99.0
+			await physics_frame
+			if robot.dummy.kart == null:
+				has_got_out = i / 60.0
+				break
+		_check("a robot stops its jeep before the hole", has_got_out > 0.0 and absf(bridge.to_local(jeep.global_position).z) > 12.0, "after %.1f s at %s" % [has_got_out, bridge.to_local(jeep.global_position)])
+		for i in 60 * 25:
+			brain._until_rethink = 99.0
+			await physics_frame
+			if bridge.to_local(robot.dummy.global_position).z < -14.0:
+				break
+		_check("and goes on without it", bridge.to_local(robot.dummy.global_position).z < -14.0, str(bridge.to_local(robot.dummy.global_position)))
+		brain.process_mode = Node.PROCESS_MODE_DISABLED
+		robot.dummy.move_input = Vector3.ZERO
+		robot.dummy.place_at(IslandGround.on_round(-0.5, 0.0, 0.1), 0.0)
+		_battle._park(_battle._karts.find(jeep))
+		# Nobody gets a plank through them.
+		bridge.clock = minf(bridge.clock, 0.2)
+		player.place_at(bridge.to_global(Vector3(0, IslandBridge.top(4.8) + 0.1, 4.8)), 0.0)
+		await _seconds(1.0)
+		_check("it waits for whoever stands there", bridge.state == 1)
+		player.place_at(here + Vector3.UP * 0.1 + (here - beyond).slide(Vector3.UP).normalized() * 14.0, 0.0)
+		await _seconds(5.0)
+		_check("and is as good as new after a while", bridge.is_whole() and bridge._frame.visible and not bridge._stumps.visible and bridge._planks.all(func(part: Node3D) -> bool: return part.visible))
+		got = await _drive_over(player, jeep, bridge, -26.0, 7.0)
+		_check("and holds a jeep again", got.x > 16.0 and got.y > 1.5, str(got))
+
+
 func _sea(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	await _seconds(1.5)
@@ -1322,8 +1492,13 @@ func _watch(game: Node) -> void:
 	var worst := 0
 	var last := {}
 	var started := Time.get_ticks_msec()
+	var downs := 0
+	var crossed := {}
+	var sides := {}
 	for i in seconds:
 		await _seconds(1.0)
+		for bridge in _battle.bridges:
+			downs += int(bridge.state == 1 and bridge.clock > 39.0)
 		if game.phase != 2:
 			break
 		for there: Object in game.players:
@@ -1331,6 +1506,13 @@ func _watch(game: Node) -> void:
 			if not at.is_finite():
 				_check("nobody flies off", false)
 			drives += int(there.dummy.state == 2)
+			var gap := IslandGround.cut_gap(at.x, at.z)
+			if absf(gap.y) < 45.0 and absf(gap.x) < 30.0 and there.back_in < 0.0:
+				if there in sides and signf(sides[there]) != signf(gap.x):
+					crossed[there] = crossed.get(there, 0) + 1
+				sides[there] = gap.x
+			else:
+				sides.erase(there)
 			var still: bool = there.back_in < 0.0 and at.distance_to(last.get(there, Vector3.INF)) < 0.25
 			stuck[there] = stuck.get(there, 0) + 1 if still else 0
 			if stuck[there] > worst:
@@ -1345,6 +1527,7 @@ func _watch(game: Node) -> void:
 		hits += there.hits
 		losses += there.losses
 		captures += there.captures
+	print("  bridges blown up %d times, crossed %d times" % [downs, crossed.values().reduce(func(sum: int, more: int) -> int: return sum + more, 0)])
 	print("  %d s: flags %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.posts.map(func(post: Object) -> int: return post.holder), game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
 	_check("robots fight", hits > 2, str(hits))
 	_check("and go for the flags", captures > 0, str(captures))

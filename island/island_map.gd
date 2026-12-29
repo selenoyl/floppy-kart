@@ -5,6 +5,10 @@ class_name IslandMap
 const CELL := 2.0
 const ROOM := 0.75
 const DEEPEST := 0.96
+## Swimming through a channel takes longer than walking over the bridge, so that
+## is only for those who are far away from it, or when it is gone.
+const SWIM_WEIGHT := 5.0
+const DECK_HALF := 2.1
 ## Radians, along the road.
 const ROAD_STEP := 0.045
 ## How far every boat goes first from the middle of the ship.
@@ -28,10 +32,28 @@ func _init(shell: IslandShell) -> void:
 	_grid.update()
 	for x in range(_grid.region.position.x, _grid.region.end.x):
 		for z in range(_grid.region.position.y, _grid.region.end.y):
-			if IslandGround.shore(x * CELL, z * CELL) > DEEPEST:
+			if IslandGround.coast(x * CELL, z * CELL) > DEEPEST:
 				_grid.set_point_solid(Vector2i(x, z))
+			elif IslandGround.channel(x * CELL, z * CELL) > DEEPEST and IslandBridge.deck_at(x * CELL, z * CELL) == -INF:
+				_grid.set_point_weight_scale(Vector2i(x, z), SWIM_WEIGHT)
 	for thing: Array in shell.blocked:
 		_block(thing)
+
+
+## Over it while it is there, and otherwise around what is left of it.
+func set_bridge(bridge: IslandBridge) -> void:
+	var middle := Vector2(bridge.position.x, bridge.position.z)
+	var reach := Vector2.ONE * (IslandBridge.HALF + 2.0)
+	var from := Vector2i(((middle - reach) / CELL).floor())
+	var to := Vector2i(((middle + reach) / CELL).ceil())
+	for x in range(from.x, to.x + 1):
+		for z in range(from.y, to.y + 1):
+			var there := IslandGround.cut_gap(x * CELL, z * CELL)
+			if absf(there.y) > DECK_HALF or absf(there.x) > IslandBridge.HALF:
+				continue
+			var is_gone := not bridge.is_whole()
+			_grid.set_point_solid(Vector2i(x, z), is_gone and absf(there.x) > IslandBridge.GAP - 1.0)
+			_grid.set_point_weight_scale(Vector2i(x, z), SWIM_WEIGHT if is_gone else 1.0)
 
 
 ## Everything within reach of something in the way.
@@ -84,7 +106,13 @@ static func ashore(x: float, z: float) -> Vector3:
 	var there := IslandGround.round_of(x, z)
 	var by := clampf(there.x, -IslandGround.SPAN, IslandGround.SPAN)
 	var half := IslandGround.half_width(by) * 0.8
-	return IslandGround.on_round(by, clampf(there.y, -half, half))
+	var at := IslandGround.on_round(by, clampf(there.y, -half, half))
+	if IslandGround.channel(at.x, at.z) > 0.8:
+		# On this side of the channel.
+		var gap := IslandGround.cut_gap(at.x, at.z)
+		var bank := IslandGround.beside_cut(at.x, Vector2(13.0 if gap.x > 0.0 else -13.0, gap.y))
+		return IslandGround.on(bank.x, bank.y)
+	return at
 
 
 ## Points on the ground from one place to the other, without the first.
@@ -114,7 +142,13 @@ func way(from: Vector3, to: Vector3) -> PackedVector2Array:
 		var last := line[at] + (line[at] - line[1 if at == 0 else at - 1]).normalized() * 1.6
 		out.append(last)
 		from = Vector3(last.x, from.y, last.y)
-	if IslandGround.shore(from.x, from.z) > DEEPEST:
+	var cut := IslandGround.cut_gap(from.x, from.z)
+	if from.y < 1.2 and absf(cut.x) < IslandBridge.HALF and absf(cut.y) < IslandBridge.HALF_WIDTH + 1.6:
+		# Out from under the bridge first.
+		var clear := IslandGround.beside_cut(from.x, Vector2(clampf(cut.x, -3.0, 3.0), 6.5 if cut.y > 0.0 else -6.5))
+		out.append(clear)
+		from = Vector3(clear.x, from.y, clear.y)
+	if IslandGround.coast(from.x, from.z) > DEEPEST:
 		# Out swimming.
 		from = ashore(from.x, from.z)
 		out.append(Vector2(from.x, from.z))

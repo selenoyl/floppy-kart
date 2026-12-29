@@ -1056,6 +1056,7 @@ func _run_soda(soda: Thing, delta: float) -> void:
 ## Throws karts and people away from a point.
 func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) -> void:
 	happen(what, at)
+	get_tree().call_group("bang_sensitive", "feel_bang", at, power, by)
 	var drivers := []
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var push := _bang_push(at, kart.global_position) * power

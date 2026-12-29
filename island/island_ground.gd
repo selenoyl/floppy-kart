@@ -21,14 +21,17 @@ const ROAD_HALF := 3.4
 const POSTS: Array[Vector2] = [Vector2(-1.95, 14.0), Vector2(-0.96, 8.0), Vector2(0.0, -13.0), Vector2(0.96, -14.0), Vector2(1.95, 14.0)]
 const POST_ROOM := 27.0
 const RUNWAY := Vector2(0.0, 19.0)
+## Water goes right through the land this far round on both sides, and the road
+## goes over it on a bridge. See IslandBridge.
+const CUT := 1.46
 const RUNWAY_HALF := Vector2(56.0, 7.5)
 ## Each hill as where it is, how high, how wide on top and at the foot.
 const BUNKER_HILL := Vector2(-0.96, 20.0)
 static var HILLS: Array = [
 	[spot(BUNKER_HILL.x, BUNKER_HILL.y), 6.0, 15.0, 39.0],
-	[spot(-1.5, 17.0), 3.6, 3.0, 15.0], [spot(-1.42, -17.0), 2.4, 2.0, 12.0], [spot(-0.5, -18.0), 3.2, 3.0, 16.0],
-	[spot(0.5, 18.0), 3.6, 3.0, 16.0], [spot(0.47, -19.0), 2.4, 2.0, 13.0], [spot(1.42, 18.0), 3.4, 3.0, 15.0],
-	[spot(1.5, -16.0), 2.4, 2.0, 12.0],
+	[spot(-1.62, 17.0), 3.6, 3.0, 15.0], [spot(-1.29, -17.0), 2.4, 2.0, 12.0], [spot(-0.5, -18.0), 3.2, 3.0, 16.0],
+	[spot(0.5, 18.0), 3.6, 3.0, 16.0], [spot(0.47, -19.0), 2.4, 2.0, 13.0], [spot(1.29, 18.0), 3.4, 3.0, 15.0],
+	[spot(1.63, -16.0), 2.4, 2.0, 12.0],
 ]
 
 
@@ -69,8 +72,36 @@ static func half_width(round_by: float) -> float:
 	return 40.0 + 7.0 * cos(round_by * 6.5) + 9.0 * exp(-round_by * round_by * 9.0) + 1.6 * sin(round_by * 23.0) + 1.1 * sin(round_by * 41.0 + 1.0)
 
 
-## 1 where the land ends, less inland and more out at sea.
+## Across the closest channel, where 0 is the middle of it and more is further
+## round, and how far out from the road.
+static func cut_gap(x: float, z: float) -> Vector2:
+	var by := CUT if x > 0.0 else -CUT
+	var gap := Vector2(x, z) - CENTER
+	return Vector2(gap.dot(Vector2(cos(by), sin(by))), gap.dot(Vector2(sin(by), -cos(by))) - RADIUS)
+
+
+## The other way around, on the side of `x`.
+static func beside_cut(x: float, there: Vector2) -> Vector2:
+	var by := CUT if x > 0.0 else -CUT
+	return CENTER + Vector2(cos(by), sin(by)) * there.x + Vector2(sin(by), -cos(by)) * (RADIUS + there.y)
+
+
+## The same as shore, for the closest channel alone.
+static func channel(x: float, z: float) -> float:
+	return 1.18 - 0.034 * absf(cut_gap(x, z).x)
+
+
+## 1 where the land ends, less inland and more out at sea. Knows the channels.
 static func shore(x: float, z: float) -> float:
+	var out := coast(x, z)
+	var into := channel(x, z)
+	# With rounded corners where one meets the other.
+	var share := clampf(0.5 + (into - out) / 0.24, 0.0, 1.0)
+	return lerpf(out, into, share) + 0.12 * share * (1.0 - share)
+
+
+## The same without the channels.
+static func coast(x: float, z: float) -> float:
 	var gap := Vector2(x, z) - CENTER
 	var round_by := clampf(atan2(gap.x, -gap.y), -SPAN, SPAN)
 	return (gap - Vector2(sin(round_by), -cos(round_by)) * RADIUS).length() / half_width(round_by)
@@ -78,6 +109,9 @@ static func shore(x: float, z: float) -> float:
 
 ## Straight to the closest water.
 static func way_to_water(x: float, z: float) -> Vector3:
+	if channel(x, z) > coast(x, z):
+		var into := beside_cut(x, Vector2(0.0, cut_gap(x, z).y)) - Vector2(x, z)
+		return Vector3(into.x, 0.0, into.y).normalized() if into.length() > 0.5 else Vector3.ZERO
 	var gap := Vector2(x, z) - CENTER
 	var round_by := clampf(atan2(gap.x, -gap.y), -SPAN, SPAN)
 	var way := (gap - Vector2(sin(round_by), -cos(round_by)) * RADIUS).normalized()
@@ -101,7 +135,7 @@ static func height(x: float, z: float) -> float:
 	for i in POSTS.size():
 		if i != 1:
 			is_wild *= smoothstep(POST_ROOM, POST_ROOM + 9.0, here.distance_to(spot(POSTS[i].x, POSTS[i].y)))
-	is_wild *= smoothstep(0.0, 9.0, runway_gap(x, z))
+	is_wild *= smoothstep(0.0, 9.0, runway_gap(x, z)) * smoothstep(15.0, 27.0, absf(cut_gap(x, z).x))
 	found += inland * is_wild * (0.45 * sin(x * 0.11 + 0.5) * cos(z * 0.09) + 0.25 * sin(x * 0.23 + z * 0.17))
 	for hill: Array in HILLS:
 		var far := here.distance_to(hill[0])
@@ -380,7 +414,7 @@ func _piece(heights: PackedFloat32Array, columns: int, rows: int, first_column: 
 		normals.append(Vector3(left - right, STEP * 2.0, up - down).normalized())
 		# Red is road, green is how trodden the ground around a flag is, and blue
 		# is what planes land on.
-		var road := 1.0 - smoothstep(ROAD_HALF - 1.2, ROAD_HALF + 1.2, road_gap(x, z))
+		var road := (1.0 - smoothstep(ROAD_HALF - 1.2, ROAD_HALF + 1.2, road_gap(x, z))) * smoothstep(10.5, 12.5, absf(cut_gap(x, z).x))
 		var trodden := 0.0
 		for post in POSTS:
 			trodden = maxf(trodden, 1.0 - smoothstep(8.0, 17.0, Vector2(x, z).distance_to(spot(post.x, post.y))))
@@ -426,6 +460,7 @@ func _build_sea() -> void:
 	paint.set_shader_parameter("center", CENTER)
 	paint.set_shader_parameter("radius", RADIUS)
 	paint.set_shader_parameter("span", SPAN)
+	paint.set_shader_parameter("cut", CUT)
 	var sea := MeshInstance3D.new()
 	sea.name = "Sea"
 	sea.mesh = PlaneMesh.new()

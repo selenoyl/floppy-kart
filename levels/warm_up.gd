@@ -347,6 +347,8 @@ func _gather() -> void:
 		smoke.mesh = ShotLooks.cloud()
 		smoke.preprocess = 0.5
 		_things.add_child(smoke)
+		for look in (level as IslandBattle).bridges[0].hidden_looks():
+			_things.add_child(look)
 	if level is ArmyTrack:
 		var ring := MeshInstance3D.new()
 		ring.mesh = PlaneMesh.new()

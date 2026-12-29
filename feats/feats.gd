@@ -122,6 +122,7 @@ const ALL := [
 	["flag_guard_10", "Not On My Watch", "Take out 10 enemies at a flag you hold", "flag_defenses", 10, 100],
 	["island_hits_100", "Recall Notice", "Take out 100 enemies on Crash Island", "island_hits", 100, 200],
 	["planes_5", "Clear Skies", "Shoot down 5 planes on Crash Island", "planes_downed", 5, 100],
+	["bridges_5", "Bridge Club", "Blow up 5 bridges on Crash Island", "bridges_downed", 5, 100],
 	["raid_5", "Friends in High Places", "Call in 5 air raids", "air_raids", 5, 100],
 	["rink_1", "Ice Breaker", "Finish a match at the roller rink", "rink_matches", 1, 100],
 	["rink_win_10", "Disco Never Died", "Win 10 matches at the roller rink", "rink_wins", 10, 150],

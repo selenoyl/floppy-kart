@@ -7,6 +7,7 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec2 center = vec2(0.0, -60.0);
 uniform float radius = 165.0;
 uniform float span = 2.18;
+uniform float cut = 1.46;
 
 varying vec3 at;
 
@@ -18,7 +19,11 @@ float shore(vec2 place) {
 	vec2 gap = place - center;
 	float by = clamp(atan(gap.x, -gap.y), -span, span);
 	float half_width = 40.0 + 7.0 * cos(by * 6.5) + 9.0 * exp(-by * by * 9.0) + 1.6 * sin(by * 23.0) + 1.1 * sin(by * 41.0 + 1.0);
-	return length(gap - vec2(sin(by), -cos(by)) * radius) / half_width;
+	// The channels, one on each side.
+	float channel = 1.18 - 0.034 * abs(abs(gap.x) * cos(cut) + gap.y * sin(cut));
+	float coast = length(gap - vec2(sin(by), -cos(by)) * radius) / half_width;
+	float share = clamp(0.5 + (channel - coast) / 0.24, 0.0, 1.0);
+	return mix(coast, channel, share) + 0.12 * share * (1.0 - share);
 }
 
 void fragment() {

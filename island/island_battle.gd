@@ -44,6 +44,7 @@ var game: FlagMatch
 var raid: AirRaid
 var shell: IslandShell
 var map: IslandMap
+var bridges: Array[IslandBridge] = []
 
 var _karts: Array[Kart] = []
 var _homes: Array[Transform3D] = []
@@ -76,6 +77,11 @@ func _enter_tree() -> void:
 	shell = IslandShell.new()
 	add_child(shell)
 	move_child(shell, 0)
+	for side: float in [-1.0, 1.0]:
+		var bridge := IslandBridge.new(shell, side)
+		bridge.battle = self
+		bridges.append(bridge)
+		add_child(bridge)
 	map = IslandMap.new(shell)
 	for i in shell.parking.size():
 		var kart: Kart = KART.instantiate()
@@ -203,6 +209,17 @@ func _paint_of(team: int) -> StandardMaterial3D:
 	return _team_paints[team]
 
 
+## The one that is out on the road from there to that flag, or null.
+func bridge_out(from: Vector3, which: int) -> IslandBridge:
+	var here := IslandGround.round_of(from.x, from.z).x
+	var there: float = IslandGround.POSTS[which].x
+	for bridge in bridges:
+		var at := IslandGround.CUT * bridge.side
+		if not bridge.is_whole() and (here < at) != (there < at):
+			return bridge
+	return null
+
+
 func weld_cell() -> float:
 	return 92.0
 
@@ -240,7 +257,9 @@ func coin_spots() -> Array:
 	var found := []
 	for i in 46:
 		var by := lerpf(-1.98, 1.98, i / 45.0)
-		found.append([IslandGround.on_round(by, sin(i * 0.9) * 2.0, 0.9), Coins.GOLD if i % 6 == 3 else Coins.SILVER])
+		var at := IslandGround.on_round(by, sin(i * 0.9) * 2.0, 0.9)
+		at.y = maxf(at.y, IslandBridge.deck_at(at.x, at.z) + 0.9)
+		found.append([at, Coins.GOLD if i % 6 == 3 else Coins.SILVER])
 	return found
 
 
@@ -518,6 +537,8 @@ func _start_match() -> void:
 	_fill_teams()
 	items.clear()
 	raid.stop()
+	for bridge in bridges:
+		bridge.mend()
 	_gone.clear()
 	for i in _karts.size():
 		if _karts[i].driver:

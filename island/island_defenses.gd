@@ -12,7 +12,7 @@ const THICK := 0.2
 const TOOTH := Vector3(1.2, 1.05, 0.32)
 const TEETH_APART := 1.95
 ## Rows of teeth that run out into the water, as how far round and on which side.
-const JETTIES: Array[Vector2] = [Vector2(-1.42, -1.0), Vector2(0.8, -1.0), Vector2(1.42, -1.0), Vector2(-0.52, 1.0), Vector2(0.78, 1.0)]
+const JETTIES: Array[Vector2] = [Vector2(-1.27, -1.0), Vector2(0.8, -1.0), Vector2(1.27, -1.0), Vector2(-0.52, 1.0), Vector2(0.78, 1.0)]
 ## How far beyond the beach those go. Boats keep further out.
 const JETTY_REACH := 13.0
 ## Boats come ashore here, and what comes out of them walks on inland.
@@ -48,8 +48,10 @@ static func scatter(shell: IslandShell) -> void:
 	shell._scatter(46, 1.3, Vector2(0.86, 1.01), func(at: Vector3) -> void: _trap(shell, at), Vector2(-INF, 5.0))
 
 
-## Where boats with robots come ashore.
+## Where boats with robots come ashore, and where they go through the island.
 static func is_lane(place: Vector2) -> bool:
+	if IslandGround.channel(place.x, place.y) > 0.76:
+		return true
 	var there := IslandGround.round_of(place.x, place.y)
 	for i in IslandGround.POSTS.size():
 		for side: float in [-1.0, 1.0]:

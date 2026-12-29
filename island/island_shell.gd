@@ -266,7 +266,13 @@ func _bags(at: Vector3, yaw: float, length: float, rows := 3) -> void:
 			_show(bag, place, _paint(BAG.darkened(0.07 * ((i * 7 + row * 3) % 3))))
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(length, rows * 0.3 + 0.6, 0.5)
-	_solid(shape, _place(IslandGround.on(at.x, at.z, rows * 0.15 - 0.25), yaw))
+	# Up and down with the ground there, as the bags are.
+	var half := Vector3(cos(yaw), 0, -sin(yaw)) * length / 2.0
+	var low := IslandGround.on(at.x - half.x, at.z - half.z)
+	var high := IslandGround.on(at.x + half.x, at.z + half.z)
+	var along := (high - low).normalized()
+	var out := along.cross(Vector3.UP).normalized()
+	_solid(shape, Transform3D(Basis(along, out.cross(along), out), (low + high) / 2.0 + Vector3.UP * (rows * 0.15 - 0.25)))
 	_block(at, Vector2(length / 2.0, 0.3), yaw)
 
 
@@ -606,13 +612,16 @@ func _build_cover() -> void:
 	for i in IslandGround.POSTS.size() - 1:
 		for share: float in [0.36, 0.64]:
 			var by: float = lerpf(IslandGround.POSTS[i].x, IslandGround.POSTS[i + 1].x, share)
+			if absf(absf(by) - IslandGround.CUT) < 0.16:
+				# Clear of the channel.
+				by += 0.03 * signf(absf(by) - IslandGround.CUT) * signf(by)
 			var side := 1.0 if share < 0.5 else -1.0
 			for spot: Vector2 in [Vector2(0.0, 8.0), Vector2(0.035, -9.0), Vector2(-0.05, 19.0), Vector2(0.06, -21.0)]:
 				var at := IslandGround.on_round(by + spot.x, spot.y * side)
 				_bags(at, IslandGround.along(by) + _luck.randf_range(-0.4, 0.4), 3.5 + 0.7 * (_luck.randi() % 2))
 			_crate(IslandGround.on_round(by - 0.03, -6.6 * side), IslandGround.along(by) + 0.3)
 			_crate(IslandGround.on_round(by - 0.037, -7.6 * side), IslandGround.along(by) + 0.9, 1.0)
-		_barrel(IslandGround.on_round(lerpf(IslandGround.POSTS[i].x, IslandGround.POSTS[i + 1].x, 0.5), 6.4, 0.02))
+		_barrel(IslandGround.on_round(lerpf(IslandGround.POSTS[i].x, IslandGround.POSTS[i + 1].x, 0.5 if i in [1, 2] else 0.36), 5.4, 0.02))
 
 #endregion
 #region Plants and rocks
