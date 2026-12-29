@@ -245,6 +245,57 @@ func _run_ashore(boat: Node) -> void:
 	_check("no sand comes through its floor", boat.is_in_sand and worst < 0.0, "%.2f" % worst)
 
 
+## Boats stop on the beach, whatever their driver wants, and get off it again.
+func _stays_at_the_beach(boat: Node) -> void:
+	var furthest := 0.0
+	var creep := 0.0
+	var are_afloat := true
+	for by: float in [0.6, -1.1, 1.7]:
+		for side: float in [-1.0, 1.0]:
+			var from := IslandGround.on_round(by, side * (IslandGround.half_width(by) + 12.0))
+			var way := (IslandGround.on_round(by, 0.0) - from).slide(Vector3.UP).normalized()
+			boat.place_at(Vector3(from.x, 0.2, from.z), atan2(-way.x, -way.z))
+			var aground := Vector3.INF
+			for i in 60 * 5:
+				boat.throttle = 1.0
+				boat.steer = sin(i * 0.05)
+				await physics_frame
+				if aground == Vector3.INF and boat.is_in_sand:
+					aground = boat.global_position
+				if i == 60 * 3:
+					from = boat.global_position
+			furthest = maxf(furthest, aground.distance_to(boat.global_position))
+			creep = maxf(creep, from.distance_to(boat.global_position))
+			boat.steer = 0.0
+			for i in 60 * 4:
+				boat.throttle = -1.0
+				await physics_frame
+			are_afloat = are_afloat and not boat.is_in_sand
+			boat.throttle = 0.0
+	_check("boats go no further than the beach", furthest < 9.0 and creep < 0.5, "%.1f m of sand, then %.2f m" % [furthest, creep])
+	_check("and can back out again", are_afloat)
+
+
+## The view over the gun of a jeep or a boat: in the gunner's eyes, never under
+## water, and with the gun on what is in the middle.
+func _over_the_gun(player: Node, kart: Kart, what: String) -> void:
+	var camera: Camera3D = _battle.get_node("FollowCamera")
+	player.follows_aim = true
+	var furthest := 0.0
+	var worst := 0.0
+	var is_dry := true
+	for look: Vector2 in [Vector2(0, 0), Vector2(0, 0.9), Vector2(2.0, 0.6), Vector2(-2.6, 0.95), Vector2(0.6, -0.15)]:
+		for i in 80:
+			camera._aside = look
+			player.aim = -camera.global_basis.z
+			await physics_frame
+		furthest = maxf(furthest, camera.global_position.distance_to(player._parts["Head"].global_position))
+		is_dry = is_dry and camera.global_position.y > 1.2
+		worst = maxf(worst, rad_to_deg(kart.way_of_gun().angle_to(Aiming.target(player) - kart.muzzle())))
+	_check("the gunner of a %s looks out of their own eyes" % what, furthest < 0.6 and not player.shows_head and is_dry, "%.2f m from the head" % furthest)
+	_check("and the %s shoots at what is in the middle" % what, worst < 1.5, "%.1f degrees off" % worst)
+
+
 ## Changing places, the gun, and walking around in it while it moves.
 func _about_the_boat(player: Node, boat: Node) -> void:
 	player.swap_seat()
@@ -374,6 +425,12 @@ func _sea(player: Node, game: Node) -> void:
 	var out_at: Transform3D = boat.global_transform
 	await _about_the_boat(player, boat)
 	await _run_ashore(boat)
+	var ashore: Transform3D = boat.global_transform
+	var was_at: int = player.spot
+	player.get_in(boat)
+	await _stays_at_the_beach(boat)
+	player.get_in(boat, was_at)
+	boat.place_at(ashore.origin, ashore.basis.get_euler().y)
 	await _over_the_door(player, boat)
 	player.place_at(boat.global_position + Vector3.UP * 5.0, 0.0)
 	player.get_in(boat)
@@ -580,6 +637,7 @@ func _rides(player: Node, game: Node) -> void:
 	await _press_get_in(foe)
 	_check("foes don't get a lift", foe.kart == null)
 	_clear(game, [me, game.player_of(mate)])
+	await _over_the_gun(player, jeep, "jeep")
 	var from := jeep.global_position
 	for i in 90:
 		jeep.throttle = 1.0
@@ -596,6 +654,26 @@ func _rides(player: Node, game: Node) -> void:
 	await _seconds(1.2)
 	_check("and then gets out", player.kart == null and jeep.everyone().is_empty())
 	var boat: Kart = karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
+	player.get_in(boat, 1)
+	boat.place_at(Vector3(0, 0.3, 150), 0.0)
+	await _over_the_gun(player, boat, "boat")
+	player.get_in(boat, 2)
+	var camera: Camera3D = _battle.get_node("FollowCamera")
+	var shots: int = _battle.items._shots_left(player)
+	player.swing_held = true
+	await _seconds(0.5)
+	player.swing_held = false
+	_check("passengers have their guns away", player.has_gun_away() and not player.is_aiming() and _battle.items._shots_left(player) == shots, "%d of %d shots left" % [_battle.items._shots_left(player), shots])
+	var driest := INF
+	for up in 12:
+		for i in 20:
+			camera._aside = Vector2(up * 0.55, 0.65)
+			await physics_frame
+			driest = minf(driest, camera.global_position.y if i > 10 else INF)
+	_check("passengers who look up don't see the bottom of the sea", driest > 0.3, "%.2f m above it" % driest)
+	player.climb_out()
+	await _seconds(0.5)
+	boat.place_at(boat.davit, PI / 2.0)
 	var crew: Array = game.players.filter(func(there: Object) -> bool: return there.team == me.team).slice(0, 4)
 	for i in crew.size():
 		crew[i].dummy.get_in(boat, i)
@@ -652,10 +730,17 @@ func _planes(player: Node, game: Node) -> void:
 	player.get_in(plane)
 	player.follows_aim = true
 	player.aim = (-plane.global_basis.z + Vector3.UP * 0.15).normalized()
-	for i in 60 * 5:
+	var deck := plane.global_position
+	var run := 0.0
+	var lowest := INF
+	for i in 60 * 7:
 		plane.throttle = 1.0
 		await physics_frame
+		if plane.wheels_on_ground > 1:
+			run = plane.global_position.distance_to(deck)
+		lowest = minf(lowest, plane.global_position.y - deck.y)
 	_check("it takes off", plane.is_aloft and plane.global_position.y > 12.0, "%.0f m up" % plane.global_position.y)
+	_check("after a good run, but before the end of the deck", run > 18.0 and run < 34.0 and lowest > -0.4, "%.0f m, dips %.2f m" % [run, -lowest])
 	player.aim = Vector3(1, 0, 0)
 	await _seconds(3.0)
 	var way := -plane.global_basis.z
@@ -663,10 +748,13 @@ func _planes(player: Node, game: Node) -> void:
 	var height := plane.global_position.y
 	await _seconds(2.0)
 	_check("without sinking", absf(plane.global_position.y - height) < 3.0, "%.1f" % (plane.global_position.y - height))
-	_check("with its wheels still down", plane._gear.visible and not plane.wheels_up)
+	_check("with its wheels still down", plane._gear.get_node("L/Tire").global_position.y < plane.global_position.y - 0.4 and not plane.wheels_up)
 	_battle.press(player, PlayerInput.WHEELS)
-	await _seconds(1.0)
-	_check("until its pilot pulls them up", plane.wheels_up and not plane._gear.visible)
+	await _seconds(0.8)
+	_check("until its pilot pulls them up, which takes a moment", plane.wheels_up and plane.is_folding())
+	await _seconds(1.1)
+	var tucked: bool = ["L", "R"].all(func(leg: String) -> bool: return absf(plane.to_local(plane._gear.get_node(leg + "/Tire").global_position).y / plane.size) < 0.08)
+	_check("and leaves them inside the wings", tucked and not plane.is_folding(), str(plane.to_local(plane._gear.get_node("L/Tire").global_position)))
 	plane.steer = 1.0
 	var least := 1.0
 	for i in 60:
@@ -1000,7 +1088,7 @@ func _parked() -> void:
 		return IslandShip.is_aboard(plane.global_position) and (plane.team_paint == null or plane.team_paint.albedo_color != SoccerMatch.COLORS[IslandShip.team_at(plane.global_position)]))
 	_check("planes have the color of their ship", wrong.is_empty(), str(wrong))
 	for plane: Kart in _battle._planes:
-		var tire: Vector3 = plane._body.find_child("TireL", true, false).global_position
+		var tire: Vector3 = plane._gear.get_node("L/Tire").global_position
 		var bottom := tire.y - 0.27 * plane.stats.size
 		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(tire, tire + Vector3.DOWN * 3.0, 1))
 		_check("a plane stands on its wheels", hit and absf(bottom - hit.position.y) < 0.05, "%.2f m above" % (bottom - hit.position.y if hit else 9.0))

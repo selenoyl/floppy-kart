@@ -9,6 +9,9 @@ const SHOULDER := Vector3(0.62, 0.72, 0.0)
 const DRIVER := Vector3(0.0, 1.5, 0.0)
 ## The eyes of whoever sits at a gun that is bolted down, from its turret.
 const GUNNER := Vector3(0.0, 1.22, 0.78)
+## The eyes of whoever stands at the gun of a jeep or a boat, from where that gun
+## turns up and down.
+const STANDING_GUNNER := Vector3(0.0, 0.36, 0.74)
 ## Seen from behind a plane, from its middle.
 const PILOT := Vector3(0.0, 2.7, 0.0)
 const KART_FOCUS := 0.4
@@ -23,8 +26,15 @@ static func flat(dummy: Dummy) -> Basis:
 	return Basis(Vector3.UP, atan2(-dummy.aim.x, -dummy.aim.z))
 
 
+## Whether someone looks along a gun on something they don't drive.
+static func is_at_gun(dummy: Dummy) -> bool:
+	return dummy.kart != null and (dummy.kart.stats.is_fixed or dummy.spot > 0 and dummy.kart.gunner() == dummy)
+
+
 ## A point the line of sight goes through, close to the dummy.
 static func eye(dummy: Dummy) -> Vector3:
+	if is_at_gun(dummy) and not dummy.kart.stats.is_fixed:
+		return dummy.kart.gunner_eye(dummy.kart.turret.global_position, dummy.aim)
 	if dummy.kart and dummy.kart.stats.is_fixed:
 		return dummy.kart.turret.global_transform * GUNNER
 	if dummy.kart and dummy.kart.stats.flies:

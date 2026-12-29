@@ -1216,12 +1216,12 @@ func hand_at(side: String) -> Vector3:
 	return _parts["Forearm" + side].global_transform * Vector3(0, -0.16, 0)
 
 
-## At the wheel of something that takes both hands, or at a gun that is bolted
-## down. The one of their own is out of sight, and can't be fired.
+## At the wheel of something that takes both hands, at a gun that is bolted down,
+## or along for the ride. The one of their own is out of sight, and can't be fired.
 func has_gun_away() -> bool:
 	if state == State.ON_FOOT:
 		return is_climbing
-	return state == State.DRIVING and (kart.gunner() == self or spot == 0 and kart.keeps_hands_on_wheel)
+	return state == State.DRIVING and (spot > 0 or kart.gunner() == self or kart.keeps_hands_on_wheel)
 
 
 ## The middle of the right hand, as drawn.
@@ -1708,7 +1708,10 @@ func _seat() -> Transform3D:
 			# Behind the gun, but not on top of the driver.
 			var back := around.basis.z * kart.stats.gunner_walks
 			around.origin = Vector3(back.x, 0.0, maxf(back.z, back.z * 0.65))
-		return (deck_of(kart) if kart.boat else kart.global_transform).translated_local(kart.stats.riders[spot - 1]) * around
+		var place := (deck_of(kart) if kart.boat else kart.global_transform).translated_local(kart.stats.riders[spot - 1])
+		if sits_on_back():
+			return place * Transform3D(Basis(Vector3.UP, PI), Vector3(0, SEATED_HIP_HEIGHT - HIP_HEIGHT, 0))
+		return place * around
 	if kart.stats.is_fixed:
 		return kart.turret.global_transform.translated_local(kart.stats.seat - Vector3(0, HIP_HEIGHT - SEATED_HIP_HEIGHT, 0))
 	var seat := kart.global_transform.translated_local(
@@ -2142,16 +2145,41 @@ func _driving_angles() -> Dictionary:
 	return angles
 
 
-## Standing up, with a gun ready, or both hands on the one on top.
+## Whether this is a passenger with their legs dangling off the back.
+func sits_on_back() -> bool:
+	return spot > 0 and spot == kart.stats.back_rider
+
+
+## How far they look to the side, and how much they turn that way: not at all
+## when they look over the front, which is right behind them.
+func _look_from_back() -> Vector2:
+	var aside := wrapf(_facing - PI, -PI, PI)
+	return Vector2(aside, 1.0 - smoothstep(2.1, 2.9, absf(aside)))
+
+
+func _perched_angles() -> Dictionary:
+	var look := _look_from_back()
+	var turn := clampf(look.x, -0.9, 0.9) * look.y
+	var swing := sin(_sway * 1.7) * 0.07
+	return {
+		"Torso": Vector3(0.05 + _lean.x, turn, _lean.y),
+		"Head": Vector3(_lean.x * 0.5 + look_wanted.x * 0.6 * look.y, clampf(look.x - turn, -0.9, 0.9) * look.y, _lean.y),
+		"ArmL": Vector3(0.6, 0, -0.5), "ForearmL": Vector3(0.6, 0, 0),
+		"ArmR": Vector3(0.6, 0, 0.3), "ForearmR": Vector3(0.6, 0, 0),
+		"ThighL": Vector3(1.42, 0.05, 0), "ShinL": Vector3(-1.32 + swing, 0, 0),
+		"ThighR": Vector3(1.42, -0.05, 0), "ShinR": Vector3(-1.32 - swing, 0, 0),
+	}
+
+
+## Standing up, or with both hands on the gun on top.
 func _riding_angles() -> Dictionary:
+	if sits_on_back():
+		return _perched_angles()
 	var angles := _standing_angles()
 	angles["Head"] = Vector3(look_wanted.x * 0.6, 0, 0)
 	if kart.gunner() == self:
 		angles["ArmL"] = Vector3(1.5 + look_wanted.x * 0.5, 0, 0.2)
 		angles["ArmR"] = Vector3(1.5 + look_wanted.x * 0.5, 0, -0.2)
-	elif Weapon.is_gun(item):
-		angles["ArmR"] = Vector3(1.5 + look_wanted.x, 0, 0.15)
-		angles["ForearmR"] = Vector3(0.1, 0, 0)
 	return angles
 
 

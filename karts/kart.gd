@@ -42,8 +42,14 @@ const WING_GUNS_TURN := 0.13
 const PLANE_CRASH := 9.0
 const BELLY_CRASH := 5.0
 const TIPPED_CRASH := 2.5
-const GEAR_SECONDS := 0.8
-const GEAR_LIFT := 0.6
+const GEAR_SECONDS := 1.7
+## Which part of that time each leg of a plane takes, and how it swings away. One
+## after the other, as the pump has only so much to give.
+const GEAR_LEGS := {
+	"L": [0.0, 0.78, Vector3(0.0, 0.0, -PI / 2.0)],
+	"R": [0.2, 1.0, Vector3(0.0, 0.0, PI / 2.0)],
+	"Tail": [0.08, 0.66, Vector3(PI / 2.0, 0.0, 0.0)],
+}
 ## Between the ground and the body of a kart, more or less.
 const CLEARANCE := 0.4
 ## Slower than this for this long, and an empty kart goes to sleep.
@@ -136,6 +142,7 @@ const SLIP_GRIP := 0.12
 ## In sand, karts without a boost are held to this share of their top speed.
 const SAND_SPEED := 0.42
 const SAND_BRAKING := 16.0
+const PARKED := 1.5
 ## Turrets tell where they point in the driver's look, which only goes so far.
 const TURRET_LOOK := 1.25 / PI
 const MOST_BARREL_DOWN := -0.34
@@ -311,6 +318,8 @@ var _body_shapes: Array[Node] = []
 var _wheel_spin := 0.0
 ## Set by the level every step.
 var is_in_sand := false
+## Where the water is, for a boat that has run aground. Boats only go that way.
+var way_to_water := Vector3.ZERO
 var _rested := 0.0
 
 ## 1 for a kart, and more for bigger things.
@@ -468,6 +477,18 @@ func toggle_wheels() -> void:
 		wheels_up = not wheels_up
 
 
+func _fold_gear() -> void:
+	for leg: String in GEAR_LEGS:
+		var how: Array = GEAR_LEGS[leg]
+		var share := smoothstep(how[0], how[1], _gear_up)
+		(_gear.get_node(leg) as Node3D).rotation = how[2] * share
+
+
+## Whether its legs are on the move, for the sound.
+func is_folding() -> bool:
+	return _gear != null and _gear_up != float(wheels_up)
+
+
 ## What the other PCs should know about its wheels, in 4 bits.
 func wheels_to_share() -> int:
 	return int(wheels_up) if stats.flies else damage() if can_blow_up else wheels_off
@@ -581,7 +602,9 @@ func hands_of(who: Dummy) -> Array[Vector3]:
 		var wide := _handles.size.x / 2.0 - HANDLE_ENDS
 		return [barrel.global_transform * Vector3(-wide, middle.y, middle.z), barrel.global_transform * Vector3(wide, middle.y, middle.z)]
 	if who != driver:
-		return []
+		if not who.sits_on_back():
+			return []
+		return [global_transform * stats.back_holds[0], global_transform * stats.back_holds[1]]
 	if _rim == 0.0:
 		# A stick, with one hand above the other.
 		if not _steering.visible:
@@ -673,7 +696,7 @@ func _apply_stats() -> void:
 			shape.queue_free()
 	_body = stats.body_scene.instantiate()
 	_measure_grips()
-	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear", "Ramp"])
+	Welder.weld_alike(_body, ["Steering", "Turret", "Turret/Barrel", "Team", "Propeller", "Gear", "Gear/L", "Gear/R", "Gear/Tail", "Ramp"])
 	add_child(_body)
 	_paint_team()
 	boat = _body as LandingBoat
@@ -759,8 +782,17 @@ func _wheel_room(i: int) -> float:
 
 ## Where a driver who looks at a point would hold their head, for the turret.
 func look_for(point: Vector3) -> Vector2:
-	var way := global_basis.inverse() * (point - barrel.global_position)
+	# Not the kart itself: a boat rocks on the waves, and its gun with it.
+	var way := turret.get_parent_node_3d().global_basis.inverse() * (point - barrel.global_position)
 	return Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), MOST_BARREL_DOWN, stats.barrel_up), atan2(-way.x, -way.z) * TURRET_LOOK)
+
+
+## The eyes of a standing gunner who looks that way, with the turret there.
+func gunner_eye(turret_at: Vector3, way: Vector3) -> Vector3:
+	var flat := way.slide(up)
+	if flat.length() < 0.01:
+		flat = -turret.global_basis.z
+	return turret_at + Basis.looking_at(flat.normalized(), up) * (_barrel_at + Aiming.STANDING_GUNNER)
 
 
 func muzzle() -> Vector3:
@@ -806,10 +838,9 @@ func _physics_process(delta: float) -> void:
 	var wanted := Wheels.on(driver.look) if driver and stats.size == 1.0 and not stats.has_treads else wheels
 	if wanted != wheels:
 		_change_wheels(wanted)
-	if _gear:
-		_gear_up = move_toward(_gear_up, 1.0 if wheels_up else 0.0, delta / GEAR_SECONDS)
-		_gear.position.y = GEAR_LIFT * _gear_up
-		_gear.visible = _gear_up < 1.0
+	if _gear and _gear_up != float(wheels_up):
+		_gear_up = move_toward(_gear_up, float(wheels_up), delta / GEAR_SECONDS)
+		_fold_gear()
 	if _propeller and driver:
 		_propeller.rotate_z(-(12.0 + 26.0 * clampf(linear_velocity.length() / stats.top_speed, 0.0, 1.0)) * delta)
 	if is_puppet:
@@ -1260,7 +1291,16 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 	elif throttle < 0.0:
 		target = stats.reverse_speed * throttle
 		rate = stats.braking if speed > 0.5 else acceleration
-	if is_in_sand and boost_left <= 0.0:
+	var is_parked := driver == null and stats.gun and not stats.floats and absf(speed) < PARKED
+	if is_parked:
+		rate = stats.braking
+	if is_in_sand and stats.floats:
+		# Grinds to a stop, and can only be backed out again.
+		target *= SAND_SPEED if forward.dot(way_to_water) * target > 0.0 else 0.0
+		is_parked = target == 0.0 and absf(speed) < PARKED
+		if absf(speed) > absf(target):
+			rate = SAND_BRAKING
+	elif is_in_sand and boost_left <= 0.0:
 		target *= SAND_SPEED
 		if absf(speed) > absf(target):
 			rate = SAND_BRAKING
@@ -1269,6 +1309,9 @@ func _drive(normal: Vector3, traction: float, delta: float) -> void:
 		target *= 1.0 - SPEED_PER_WHEEL_OFF * wheels_lost()
 	var change := move_toward(speed, target, rate * delta) - speed
 	var push := forward * change / delta
+	if is_parked:
+		# Or it would creep down the hill.
+		push -= get_gravity().slide(normal)
 	if _is_against_wall() and push.dot(_wall_normal) < 0.0:
 		push = push.slide(_wall_normal)
 	apply_force(push * mass * traction, _lean_point())

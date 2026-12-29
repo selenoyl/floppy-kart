@@ -9,6 +9,10 @@ const STEEL := Color(0.45, 0.47, 0.5)
 const BAND := Color(0.95, 0.8, 0.2)
 ## The ground, from the middle of the thing.
 const LOW := -0.86
+## How high the legs under the wings are fixed: so that a folded wheel fits
+## between the top and the bottom of the wing.
+const HINGE := -0.065
+const HOLE := Color(0.03, 0.03, 0.035)
 ## Round slices of the body, from the nose to the tail: where, how high its
 ## middle is, and how wide it is.
 const BODY := [[-2.5, 0.28, 0.5], [-2.35, 0.28, 0.6], [-1.6, 0.28, 0.63], [-0.6, 0.27, 0.62], [0.5, 0.28, 0.56], [1.7, 0.34, 0.4], [2.9, 0.42, 0.24], [3.7, 0.48, 0.1]]
@@ -49,14 +53,26 @@ func _initialize() -> void:
 	var gear := _group("Gear", _gun, Vector3.ZERO)
 	for side: float in [-1.0, 1.0]:
 		var name := "L" if side < 0.0 else "R"
+		# Each leg swings outward about its top. Its wheel ends up inside the wing,
+		# and the covers on the inner side of the leg close the hole. See Kart.
 		var x := side * 1.25
-		_tube("Leg" + name, 0.05, 0.05, 0.62, Transform3D(Basis.IDENTITY, Vector3(x, -0.36, -0.95)), STEEL, gear)
-		_tube("Tire" + name, 0.27, 0.27, 0.16, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(x + side * 0.14, LOW + 0.27, -0.95)), DARK, gear)
-		_tube("Hub" + name, 0.12, 0.12, 0.2, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(x + side * 0.14, LOW + 0.27, -0.95)), STEEL, gear)
+		var leg := _group(name, gear, Vector3(x, HINGE, -0.95))
+		var axle := LOW + 0.27 - HINGE
+		var lying := Basis(Vector3.BACK, PI / 2.0)
+		_tube("Leg", 0.03, 0.03, 0.03 - axle + 0.03, Transform3D(Basis.IDENTITY, Vector3(side * -0.02, axle / 2.0, 0)), STEEL, leg)
+		_tube("Tire", 0.27, 0.27, 0.1, Transform3D(lying, Vector3(side * 0.07, axle, 0)), DARK, leg)
+		_tube("Hub", 0.12, 0.12, 0.106, Transform3D(lying, Vector3(side * 0.07, axle, 0)), STEEL, leg)
+		_box("Cover", Vector3(0.022, 0.26, 0.2), Transform3D(Basis.IDENTITY, Vector3(side * -0.062, -0.13, 0)), GREEN, leg)
+		_tube("Lid", 0.29, 0.29, 0.022, Transform3D(lying, Vector3(side * -0.062, axle, 0)), GREEN, leg)
+		# The hole in the wing. Black, so nobody sees that it isn't one.
+		_tube("Well" + name, 0.255, 0.255, 0.006, Transform3D(Basis.IDENTITY, Vector3(x - side * axle, -0.102, -0.95)), HOLE)
+		_box("Slot" + name, Vector3(0.26, 0.005, 0.17), Transform3D(Basis.IDENTITY, Vector3(x + side * 0.13, -0.102, -0.95)), HOLE)
 		_tube("Gun" + name, 0.045, 0.045, 0.8, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(side * 1.9, 0.02, -1.5)), DARK)
 		_tube("Bomb" + name, 0.13, 0.13, 0.7, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(side * 0.75, -0.24, -0.5)), DARK)
-	_tube("TailLeg", 0.04, 0.04, 0.95, Transform3D(Basis(Vector3.RIGHT, 0.0), Vector3(0, -0.12, 2.9)), STEEL, gear)
-	_tube("TailTire", 0.14, 0.14, 0.1, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0, LOW + 0.14, 2.9)), DARK, gear)
+	# Swings forward, into the body.
+	var tail := _group("Tail", gear, Vector3(0, 0.22, 2.9))
+	_tube("Leg", 0.04, 0.04, 0.84, Transform3D(Basis.IDENTITY, Vector3(0, -0.4, 0)), STEEL, tail)
+	_tube("Tire", 0.14, 0.14, 0.1, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0, LOW + 0.14 - 0.22, 0)), DARK, tail)
 	var blades := _group("Propeller", _gun, Vector3(0, 0.28, -2.74))
 	_tube("Spinner", 0.02, 0.2, 0.4, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -0.05)), STEEL, blades)
 	for i in 3:

@@ -659,6 +659,7 @@ func _physics_process(delta: float) -> void:
 		if kart.stats.floats:
 			# Runs aground on a beach.
 			kart.is_in_sand = kart.is_on_ground() and kart.global_position.z < 180.0 and IslandGround.height(kart.global_position.x, kart.global_position.z) > -0.5
+			kart.way_to_water = IslandGround.way_to_water(kart.global_position.x, kart.global_position.z)
 	if not multiplayer.is_server():
 		return
 	if _starts_in >= 0.0:

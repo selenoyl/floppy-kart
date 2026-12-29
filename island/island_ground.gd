@@ -60,6 +60,14 @@ static func shore(x: float, z: float) -> float:
 	return (gap - Vector2(sin(round_by), -cos(round_by)) * RADIUS).length() / half_width(round_by)
 
 
+## Straight to the closest water.
+static func way_to_water(x: float, z: float) -> Vector3:
+	var gap := Vector2(x, z) - CENTER
+	var round_by := clampf(atan2(gap.x, -gap.y), -SPAN, SPAN)
+	var way := (gap - Vector2(sin(round_by), -cos(round_by)) * RADIUS).normalized()
+	return Vector3(way.x, 0.0, way.y)
+
+
 ## How high the ground is. The sea is at 0.
 static func height(x: float, z: float) -> float:
 	var out := shore(x, z)

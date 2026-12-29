@@ -251,9 +251,12 @@ A team that is out of tickets, with nobody left standing, has lost.
   `tests/island_test.gd` checks the rest: ropes that hold on, boats that stay dry inside, and heads that are on.
 - `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
-  passengers, and the first of them has the gun.
+  passengers, and the first of them has the gun and looks along it (`Aiming.is_at_gun`). `back_rider` is the one who
+  sits on the back edge with a hand on the roll bar.
+- Boats only go as far as the beach (`Kart.way_to_water`), and can be backed off it again.
 - The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
-  from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute.
+  from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute. The legs swing into the wings one after the
+  other, as told by `Kart.GEAR_LEGS`.
 - Everything there with wheels, a rudder or a barrel can be shot to bits (`Kart.can_blow_up`): it smokes, burns for a
   few seconds and blows up, and there is another one 20 seconds later. Crews can get out in time.
 - Ladders are lists of a foot, a way and a height (`Dummy.ladders`), and whoever walks into one climbs it.

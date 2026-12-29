@@ -43,23 +43,24 @@ func _run() -> void:
 				_check(name + " has both hands on it", maxf(left, right) < HAND_GAP, "%.2f and %.2f m off" % [left, right])
 			else:
 				_check(name + " is a passenger", spot > 0, "nothing to hold")
-			var gap := _gap_below(kart, who, spot)
-			_check(name + (" sits on the seat" if spot == 0 else " stands on the floor"), gap > SOFT.get(file.get_basename(), FROM_SEAT.x) and gap < FROM_SEAT.y, "%.2f m above" % gap)
+			var sits: bool = spot == 0 or spot == stats.back_rider
+			var gap := _gap_below(kart, who, sits)
+			_check(name + (" sits on the seat" if sits else " stands on the floor"), gap > SOFT.get(file.get_basename(), FROM_SEAT.x) and gap < FROM_SEAT.y, "%.2f m above" % gap)
 	print("%d failure(s)" % _failures)
 	quit(_failures)
 
 
 ## From the bottom of the thighs, or the feet, down to whatever is below.
-func _gap_below(kart: Node, who: Node, spot: int) -> float:
+func _gap_below(kart: Node, who: Node, sits: bool) -> float:
 	var lowest := INF
 	var middle := Vector3.ZERO
-	var parts := ["ThighL", "ThighR"] if spot == 0 else ["ShinL", "ShinR"]
+	var parts := ["ThighL", "ThighR"] if sits else ["ShinL", "ShinR"]
 	for part: String in parts:
 		for shape: CollisionShape3D in who._parts[part].find_children("*", "CollisionShape3D", true, false):
 			var at: Transform3D = kart.global_transform.affine_inverse() * shape.global_transform
 			var capsule: CapsuleShape3D = shape.shape as CapsuleShape3D
 			if capsule:
-				var end := at * Vector3(0, capsule.height / 2.0 - capsule.radius, 0) if spot == 0 else at * Vector3(0, -capsule.height / 2.0 + capsule.radius, 0)
+				var end := at * Vector3(0, capsule.height / 2.0 - capsule.radius, 0) if sits else at * Vector3(0, -capsule.height / 2.0 + capsule.radius, 0)
 				lowest = minf(lowest, end.y - capsule.radius)
 				middle += end / 2.0
 	var best := -INF

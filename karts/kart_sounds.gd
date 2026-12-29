@@ -10,6 +10,9 @@ var _last_velocity := Vector3.ZERO
 var _last_place := Vector3.ZERO
 var _until_crash := 0.0
 var _boosts := 0
+var _was_folding := false
+## The pump that moves the legs of a plane, and the clunk when they lock.
+var _pump: AudioStreamPlayer3D
 
 @onready var _kart: Kart = get_parent()
 @onready var _engine: AudioStreamPlayer3D = $Engine
@@ -37,7 +40,25 @@ func _physics_process(delta: float) -> void:
 		_boost.pitch_scale = 0.75 + 0.25 * _kart.boosts_shown
 		_boost.play()
 	_boosts = _kart.boosts_shown
+	if _kart.stats.flies:
+		_listen_for_gear()
 	_listen_for_crash(delta)
+
+
+func _listen_for_gear() -> void:
+	var is_folding := _kart.is_folding()
+	if is_folding and not _was_folding:
+		if _pump == null:
+			_pump = AudioStreamPlayer3D.new()
+			_pump.stream = preload("res://sounds/gear.wav")
+			_pump.unit_size = _boost.unit_size
+			_pump.max_distance = _boost.max_distance
+			_pump.bus = _boost.bus
+			_pump.volume_db = -9.0
+			add_child(_pump)
+		_pump.pitch_scale = 1.0 if _kart.wheels_up else 0.88
+		_pump.play()
+	_was_folding = is_folding
 
 
 ## Fades a looping sound in or out.

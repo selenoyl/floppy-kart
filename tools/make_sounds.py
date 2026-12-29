@@ -232,3 +232,7 @@ save("cannon", fade_out(noise(1.4, 25, 1800), 6) * 1.6 + fade_out(tone(1.4, 105,
 save("boom", fade_out(noise(1.7, 25, 1500), 4) * 1.8 + fade_out(tone(1.7, 85, 25), 4) * 1.2 + 0.5 * fade_out(noise(1.7, 1200, 6000), 14), 0.98)
 save("incoming", tone(1.5, 1900, 520) * np.clip(times(1.5) * 2, 0, 1) * (0.8 + 0.2 * np.sin(2 * np.pi * 9 * times(1.5))), 0.4)
 save("treads", sum(np.pad(fade_out(noise(0.1, 300, 2600) + 0.5 * tone(0.1, 480), 40), (int(RATE * i * 0.1), int(RATE * 0.7) - int(RATE * i * 0.1))) for i in range(8)) + 0.5 * noise(0.8, 40, 300), 0.6, loop=True)
+t = times(1.75)
+whine = np.sin(2 * np.pi * np.cumsum(150 + 95 * np.clip(t * 5, 0, 1) - 22 * np.clip((t - 1.2) * 3, 0, 1)) / RATE)
+running = np.clip(t * 12, 0, 1) * np.clip((1.62 - t) * 18, 0, 1)
+save("gear", (0.5 * np.tanh(2.2 * whine) * (0.8 + 0.2 * np.sin(2 * np.pi * 23 * t)) + 0.3 * noise(1.75, 500, 2600)) * running + sum(np.pad(fade_out(noise(0.14, 90, 2400), 40) * 1.5 + fade_out(tone(0.14, 210, 90), 30) * 1.2, (int(RATE * d), len(t) - int(RATE * 0.14) - int(RATE * d))) for d in (1.3, 1.6)), 0.6)

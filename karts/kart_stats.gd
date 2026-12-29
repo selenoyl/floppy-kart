@@ -21,6 +21,11 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 ## Where passengers stand, from the middle of the kart. Where there is a gun on
 ## top, the first one mans it.
 @export var riders: Array[Vector3] = []
+## The passenger who sits on the back edge with their back to the driver, counted
+## from 1. Their place in riders is what they sit on, not what they stand on.
+@export var back_rider := 0
+## What they hold on to, with their left and right hand.
+@export var back_holds: Array[Vector3] = []
 ## Stands this much higher than a kart, before it is made bigger.
 @export var legs := 0.0
 ## How much further out every set of wheels sits to stay clear of the body, for
