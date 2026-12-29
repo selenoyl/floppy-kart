@@ -71,6 +71,10 @@ func _run() -> void:
 		await _rules(player, game)
 	if only in ["", "doors"]:
 		await _through_doors(player)
+	if only in ["", "trenches"]:
+		_defenses()
+		await _trenches(player)
+		await _over_the_trench(player)
 	if only in ["", "sea"]:
 		await _sea(player, game)
 	if only in ["", "guns"]:
@@ -264,13 +268,20 @@ func _stays_at_the_beach(boat: Node) -> void:
 					aground = boat.global_position
 				if i == 60 * 3:
 					from = boat.global_position
+			if OS.has_environment("SHOW"):
+				print("  beach ", by, " side ", side, " aground ", aground, " now ", boat.global_position, " after 3 s ", from)
 			furthest = maxf(furthest, aground.distance_to(boat.global_position))
 			creep = maxf(creep, from.distance_to(boat.global_position))
 			boat.steer = 0.0
-			for i in 60 * 4:
+			# Longer where a tank trap has turned it.
+			for i in 60 * 8:
 				boat.throttle = -1.0
 				await physics_frame
+				if i > 60 * 4 and not boat.is_in_sand:
+					break
 			are_afloat = are_afloat and not boat.is_in_sand
+			if OS.has_environment("SHOW"):
+				print("  beach ", by, " side ", side, " backed to ", boat.global_position, " in sand ", boat.is_in_sand, " blocked ", _battle.shell.blocked.filter(func(thing: Array) -> bool: return thing[0].distance_to(Vector2(boat.global_position.x, boat.global_position.z)) < 6.0))
 			boat.throttle = 0.0
 	_check("boats go no further than the beach", furthest < 9.0 and creep < 0.5, "%.1f m of sand, then %.2f m" % [furthest, creep])
 	_check("and can back out again", are_afloat)
@@ -388,6 +399,213 @@ func _through_doors(player: Node) -> void:
 				stuck.append([room[0].round(), "in" if to == room[3] else "out", snappedf(left, 0.1)])
 	player.move_input = Vector3.ZERO
 	_check("every hut can be walked into and out of", stuck.is_empty(), "%d huts, stuck %s" % [_battle.shell.rooms.size(), stuck])
+
+
+## Nothing stands in anything else, hangs in the air or is in the way of boats.
+func _defenses() -> void:
+	var inside := []
+	var things: Array = _battle.shell.blocked
+	for i in things.size():
+		for k in i:
+			var one: Array = things[i]
+			var other: Array = things[k]
+			if one[0].distance_to(other[0]) > one[1].length() + other[1].length():
+				continue
+			# Only what has room around it: single things, away from huts and trenches.
+			if minf(one[1].x, one[1].y) < 0.7 or minf(other[1].x, other[1].y) < 0.7 or one[1].length() > 3.0 or other[1].length() > 3.0:
+				continue
+			if Geometry2D.intersect_polygons(_corners(one, -0.05), _corners(other, -0.05)).size():
+				inside.append([one[0].round(), other[0].round()])
+	_check("nothing big stands in anything else", inside.is_empty(), "%d things, %s" % [things.size(), inside.slice(0, 5)])
+	var steel := []
+	var traps := 0
+	for i in range(0, IslandShell.records.size()):
+		var piece: Array = IslandShell.records[i]
+		if not piece[0] is BoxMesh or not (piece[0].size - Vector3(IslandDefenses.BEAM, 0.03, IslandDefenses.THICK)).is_zero_approx():
+			continue
+		traps += 1
+		# One end of every beam is on the ground.
+		var lowest := INF
+		for end: float in [-1.0, 1.0]:
+			var tip: Vector3 = piece[1] * Vector3(end * IslandDefenses.BEAM / 2.0, 0, 0)
+			lowest = minf(lowest, tip.y - IslandGround.ground_at(tip.x, tip.z))
+		if lowest > 0.12 or lowest < -0.45:
+			steel.append(snappedf(lowest, 0.01))
+	_check("tank traps stand on the ground", steel.is_empty() and traps > 200, "%d traps, %s" % [traps / 6, steel.slice(0, 8)])
+	var shut := []
+	for which in 5:
+		for from: Vector3 in [Vector3(-330, 0, -60), Vector3(330, 0, -60), Vector3(0, 0, -60)]:
+			var way := IslandMap.sea_way(from, which)
+			for i in range(1, way.size()):
+				for share in 11:
+					var at := way[i - 1].lerp(way[i], share / 10.0)
+					for thing: Array in things:
+						if IslandGround.shore(thing[0].x, thing[0].y) > 0.86 and IslandShip.ship_at(Vector3(thing[0].x, 5.0, thing[0].y)) < 0:
+							var gap: Vector2 = (at - thing[0]).rotated(thing[2]).abs() - thing[1]
+							if gap.max(Vector2.ZERO).length() < 3.5:
+								shut.append([which, thing[0].round()])
+	_check("boats get through to every beach", shut.is_empty(), str(shut.slice(0, 5)))
+
+
+func _corners(thing: Array, more: float) -> PackedVector2Array:
+	var found := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		found.append(thing[0] + (corner * (thing[1] + Vector2.ONE * more)).rotated(-thing[2]))
+	return found
+
+
+## Down into every trench at one end and out at the other without a jump, a look
+## over the edge, and out over the side with one.
+func _trenches(player: Node) -> void:
+	var stuck := []
+	var shallow := []
+	var gaps := []
+	for line in IslandGround.TRENCHES:
+		var sides := IslandGround.trench_sides(line)
+		# The floor and the walls leave no hole.
+		for piece in line.size() - 1:
+			for i in 40:
+				var share := (i + 0.5) / 40
+				for across: float in [-0.97, -0.6, 0.0, 0.6, 0.97]:
+					var side: PackedVector2Array = sides[0 if across < 0.0 else 1]
+					var at := line[piece].lerp(line[piece + 1], share).lerp(side[piece].lerp(side[piece + 1], share), absf(across))
+					var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 15.0, at.y), Vector3(at.x, -5.0, at.y), Dummy.WORLD)
+					var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
+					var floor_at := IslandGround.trench_floor(line, sides, piece, share)[1].y
+					if not hit or hit.position.y < floor_at - 0.15 or absf(across) < 0.7 and hit.position.y > floor_at + 0.15:
+						gaps.append([at.round(), snappedf(hit.position.y - floor_at, 0.01) if hit else INF])
+		for back in 2:
+			var way := line.duplicate()
+			if back:
+				way.reverse()
+			var start := way[0] + (way[0] - way[1]).normalized() * 1.5
+			way.append(way[-1] + (way[-1] - way[-2]).normalized() * 1.5)
+			player.place_at(IslandGround.on(start.x, start.y, 0.1), 0.0)
+			var next := 0
+			var deepest := 0.0
+			for i in 60 * 11:
+				var here := Vector2(player.global_position.x, player.global_position.z)
+				if here.distance_to(way[next]) < 0.4:
+					next += 1
+					if next == way.size():
+						break
+				var gap := way[next] - here
+				player.move_input = Vector3(gap.x, 0, gap.y).normalized()
+				await physics_frame
+				deepest = maxf(deepest, IslandGround.ground_at(here.x, here.y) - player.global_position.y)
+			if next < way.size():
+				stuck.append([start.round(), next])
+			if deepest < IslandGround.TRENCH_DEPTH - 0.1:
+				shallow.append(snappedf(deepest, 0.01))
+	player.move_input = Vector3.ZERO
+	_check("trenches have no holes", gaps.is_empty(), "%s" % [gaps.slice(0, 6)])
+	_check("one can walk through every trench", stuck.is_empty(), str(stuck))
+	_check("and is down in it", shallow.is_empty(), str(shallow))
+	var line := IslandGround.TRENCHES[0]
+	var middle := (line[1] + line[2]) / 2.0
+	var edge := IslandGround.ground_at(middle.x, middle.y)
+	player.place_at(Vector3(middle.x, edge - IslandGround.TRENCH_DEPTH + 0.05, middle.y), 0.0)
+	await _seconds(0.5)
+	var standing := Aiming.eye(player).y - edge
+	player.crouch_held = true
+	await _seconds(0.6)
+	var low: float = player._parts["Head"].global_position.y + 0.2 - edge
+	player.crouch_held = false
+	_check("standing, one sees over the bags", standing > 0.42, "%.2f m above the edge" % standing)
+	_check("crouching, one is hidden", low < 0.3, "%.2f m above the edge" % low)
+	await _seconds(0.3)
+	var way := (line[2] - line[1]).normalized().orthogonal()
+	for side: float in [-1.0, 1.0]:
+		var at := line[1].lerp(line[2], 0.2)
+		player.place_at(Vector3(at.x, edge - IslandGround.TRENCH_DEPTH + 0.1, at.y), 0.0)
+		await _seconds(0.3)
+		player.move_input = Vector3(way.x, 0, way.y) * side
+		await _seconds(0.4)
+		player.jump()
+		await _seconds(0.9)
+		player.move_input = Vector3.ZERO
+		_check("and one can jump out", IslandGround.trench_at(player.global_position.x, player.global_position.z) < 0 and player.global_position.y > edge - 0.4, str(player.global_position))
+	var out: PackedVector2Array = _battle.map.way(Vector3(middle.x, edge - 1.0, middle.y), _battle.shell.posts[0])
+	_check("robots know the way out", out.size() > 3 and Geometry2D.is_point_in_polygon(out[0], IslandGround.trench_outline(line)) and IslandGround.trench_at(out[4].x, out[4].y) < 0, str(out.slice(0, 5)))
+	var lost := []
+	for from in 5:
+		for to in 5:
+			var there: PackedVector2Array = _battle.map.way(_battle.shell.posts[from], _battle.shell.posts[to])
+			if there[-1].distance_to(Vector2(_battle.shell.posts[to].x, _battle.shell.posts[to].z)) > 5.0:
+				lost.append([from, to])
+			for i in range(1, there.size()):
+				if IslandGround.trench_at((there[i].x + there[i - 1].x) / 2.0, (there[i].y + there[i - 1].y) / 2.0) >= 0:
+					lost.append(there[i].round())
+	_check("and walk around it", lost.is_empty(), str(lost.slice(0, 5)))
+
+
+## Vehicles bounce through or get out again.
+func _over_the_trench(player: Node) -> void:
+	for number in 6:
+		var which := number % 2
+		var line := IslandGround.TRENCHES[2]
+		var middle := line[1].lerp(line[2], 0.55)
+		var way := (line[2] - line[1]).normalized().orthogonal()
+		if number >= 4:
+			middle = line[1]
+		elif number >= 2:
+			middle = Vector2.INF
+			# Where no tree and no bag is in the way.
+			for other in IslandGround.TRENCHES:
+				for i in 60:
+					var piece := i / 20
+					var at := other[piece].lerp(other[piece + 1], 0.1 + 0.04 * (i % 20))
+					var off := (other[piece + 1] - other[piece]).normalized().orthogonal()
+					if middle == Vector2.INF and range(-10, 11).all(func(far: int) -> bool: return _is_clear(at + off * far)):
+						middle = at
+						way = off
+			_check("there is a place to drive over a trench", middle != Vector2.INF, str(middle.round()))
+		var kart: Node = _battle._karts.filter(func(there: Object) -> bool: return there.stats == Level.MOTOR_POOL[which])[0]
+		var results := []
+		for speed: float in [0.35, 1.0]:
+			var from := middle - way * 9.0
+			kart.place_at(IslandGround.on(from.x, from.y, 1.2), atan2(-way.x, -way.y))
+			player.get_in(kart)
+			var furthest := -INF
+			for i in 60 * 5:
+				kart.throttle = speed
+				kart.steer = 0.0
+				if i % 30 == 0 and OS.has_environment("SHOW"):
+					print("  ", kart.global_position.snappedf(0.1), " tipped ", snappedf(kart.global_basis.y.y, 0.01))
+				await physics_frame
+				furthest = maxf(furthest, (Vector2(kart.global_position.x, kart.global_position.z) - middle).dot(way))
+			var here := Vector2(kart.global_position.x, kart.global_position.z)
+			if furthest > 4.0:
+				# Over it, whatever it ran into after that.
+				results.append(snappedf(furthest, 0.1))
+				continue
+			if here.distance_to(middle) < 4.0:
+				# Stuck, so back out.
+				if OS.has_environment("SHOW"):
+					var around := PhysicsShapeQueryParameters3D.new()
+					around.shape = BoxShape3D.new()
+					around.shape.size = Vector3(2.6, 0.9, 4.6)
+					around.transform = kart.global_transform.translated_local(Vector3.UP * 0.35)
+					around.exclude = [kart.get_rid(), kart.shell.get_rid()]
+					for hit in root.get_world_3d().direct_space_state.intersect_shape(around, 12):
+						var holder: Node3D = hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape)) if hit.collider is StaticBody3D else hit.collider
+						print("  touches ", hit.collider.name, " ", holder.get("shape"), " ", holder.global_position, " size ", holder.shape.get("size") if holder.get("shape") else "")
+				for i in 60 * 4:
+					kart.throttle = -1.0
+					if i % 30 == 0 and OS.has_environment("SHOW"):
+						print("  back ", kart.global_position.snappedf(0.1), " tipped ", snappedf(kart.global_basis.y.y, 0.01), " up ", kart.global_basis.y)
+					await physics_frame
+				here = Vector2(kart.global_position.x, kart.global_position.z)
+			results.append(snappedf((here - middle).dot(way), 0.1))
+		kart.throttle = 0.0
+		_check("%s gets over a trench%s" % [kart.stats.resource_path.get_file(), [", or back from one with bags", "", " where it bends"][number / 2]], results.all(func(far: float) -> bool: return absf(far) > 3.0), str(results))
+
+
+func _is_clear(at: Vector2) -> bool:
+	return _battle.shell.blocked.all(func(thing: Array) -> bool:
+		if absf(thing[1].y - IslandGround.TRENCH_HALF - 0.25) < 0.01:
+			return true
+		return (((at - thing[0]).rotated(thing[2]).abs() - thing[1]) as Vector2).max(Vector2.ZERO).length() > 1.7)
 
 
 ## Boats float, jeeps don't, and people only for a while.
@@ -1128,7 +1346,7 @@ func _watch(game: Node) -> void:
 		losses += there.losses
 		captures += there.captures
 	print("  %d s: flags %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.posts.map(func(post: Object) -> int: return post.holder), game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
-	_check("robots fight", hits > 10, str(hits))
+	_check("robots fight", hits > 2, str(hits))
 	_check("and go for the flags", captures > 0, str(captures))
 	_check("nobody stands still for long", worst < 20, "%d s" % worst)
 

@@ -74,8 +74,8 @@ var _board_cards: Array[MeshInstance3D] = []
 var _stacks: Array[MeshInstance3D] = []
 var _bets: Array[MeshInstance3D] = []
 var _labels: Array[Label3D] = []
-var _pot := MeshInstance3D.new()
-var _pot_label := Label3D.new()
+var _pot: MeshInstance3D
+var _pot_label: Label3D
 var _button := MeshInstance3D.new()
 var _click := AudioStreamPlayer3D.new()
 ## Where the player stands or sits, with a camera, for the page.

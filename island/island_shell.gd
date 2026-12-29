@@ -13,12 +13,12 @@ const BUNKER := Vector3(9.0, 2.5, 6.5)
 const WAY_OUT := 13.0
 const BUNKER_WALL := 0.5
 const RAMP_LENGTH := 7.5
-const PALMS := 190
+const PALMS := 170
 const ROCKS := 30
-const BUSHES := 90
+const BUSHES := 78
 ## Taller than people, so that nobody sees all the way across the island.
-const THICKETS := 230
-const TREES := 105
+const THICKETS := 195
+const TREES := 90
 ## Only what looks for people notices it: bullets and people go through.
 const LEAVES := 128
 const SEED := 1943
@@ -87,6 +87,8 @@ func _init() -> void:
 		_solid(stand, _place(here.origin + Vector3.UP * (STAND_HEIGHT - 0.4) / 2.0))
 		[_build_dock, _build_hill, _build_airstrip, _build_village, _build_crash][i].call(here)
 	_build_cover()
+	IslandDefenses.build(self)
+	IslandDefenses.scatter(self)
 	_grow_things()
 
 
@@ -395,6 +397,7 @@ func _build_pier(here: Transform3D, x: float, from: float) -> void:
 	var middle := here * Vector3(x, 0, from - length / 2.0)
 	middle.y = top - 0.1
 	_box(Vector3(3.4, 0.2, length), _place(middle, _yaw(here)), _wood())
+	_block(middle, Vector2(1.8, length / 2.0 + 2.6), _yaw(here))
 	for side: float in [-1.55, 1.55]:
 		for i in int((length - 0.6) / 4.5) + 1:
 			var at := here * Vector3(x + side, 0, from - 0.6 - i * 4.5)
@@ -414,8 +417,6 @@ func _build_hill(here: Transform3D) -> void:
 	_build_bunker(at, _yaw(here))
 	_bags(_near(here, -8.0, 1.5), _yaw(here, 0.9), 4.2)
 	_bags(_near(here, 8.5, 2.0), _yaw(here, -0.9), 4.2)
-	_bags(_near(here, 0.0, -24.0), _yaw(here), 4.9)
-	_bags(_near(here, -10.0, -18.0), _yaw(here, -0.8), 3.5)
 	_crate(_near(here, -6.4, -5.0), _yaw(here, 0.2))
 	_barrel(_near(here, -9.0, -8.0, 0.02))
 	_park(here, -14.0, 3.0, PI / 2.0, Level.MOTOR_POOL[0])
@@ -640,12 +641,16 @@ func _is_free(place: Vector2, room: float) -> bool:
 	return true
 
 
-func _scatter(count: int, room: float, edges: Vector2, grow: Callable) -> void:
+## Between those edges, see IslandGround.shore, and no further out on the tips.
+func _scatter(count: int, room: float, edges: Vector2, grow: Callable, past := Vector2(-INF, 0.0)) -> void:
 	var left := count
 	for attempt in count * 30:
 		var place := IslandGround.spot(_luck.randf_range(-IslandGround.SPAN - 0.2, IslandGround.SPAN + 0.2), _luck.randf_range(-50.0, 50.0))
 		var out := IslandGround.shore(place.x, place.y)
 		if out < edges.x or out > edges.y or not _is_free(place, room):
+			continue
+		var beyond := IslandGround.past_tip(place.x, place.y)
+		if beyond < past.x or beyond > past.y or out > 0.8 and IslandDefenses.is_lane(place):
 			continue
 		grow.call(IslandGround.on(place.x, place.y))
 		left -= 1
@@ -661,7 +666,7 @@ func _grow_things() -> void:
 	paint.vertex_color_use_as_albedo = true
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	paint.roughness = 0.85
-	_scatter(ROCKS, 1.5, Vector2(0.1, 0.93), _grow_rock)
+	_scatter(ROCKS, 1.5, Vector2(0.1, 0.93), _grow_rock, Vector2(-INF, INF))
 	var grow := func(at: Vector3) -> void:
 		var turn := _luck.randf() * TAU
 		_show(palms[_luck.randi() % 3], Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * _luck.randf_range(0.9, 1.2)), at + Vector3.DOWN * 0.15), paint)
@@ -670,7 +675,7 @@ func _grow_things() -> void:
 		trunk.height = 3.0
 		_solid(trunk, _place(at + Vector3.UP * 1.4 + Basis(Vector3.UP, turn) * Vector3(0.12, 0, 0)))
 		_block(at, Vector2.ONE * 0.25)
-	_scatter(PALMS, 0.9, Vector2(0.1, 0.925), grow)
+	_scatter(PALMS, 0.9, Vector2(0.1, 0.925), grow, Vector2(-INF, 9.0))
 	_scatter(BUSHES, 0.6, Vector2(0.1, 0.82), _grow_bush)
 	_leaves = StaticBody3D.new()
 	_leaves.name = "Leaves"
@@ -736,12 +741,16 @@ func _grow_tree(at: Vector3, mesh: Mesh, paint: Material) -> void:
 func _grow_thicket(at: Vector3, mesh: Mesh, paint: Material) -> void:
 	var size := _luck.randf_range(0.85, 1.25)
 	var turn := _luck.randf() * TAU
-	# Lies along the slope, so that no side of it hangs in the air.
-	var up := (IslandGround.on(at.x, at.z + 1.0) - IslandGround.on(at.x, at.z - 1.0)).cross(IslandGround.on(at.x + 1.0, at.z) - IslandGround.on(at.x - 1.0, at.z)).normalized()
-	var lean := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, turn)
-	_show(mesh, Transform3D(lean.scaled(Vector3.ONE * size), at), paint)
+	var leaning := lean(at) * Basis(Vector3.UP, turn)
+	_show(mesh, Transform3D(leaning.scaled(Vector3.ONE * size), at), paint)
 	for x: float in [-0.95, 0.0, 0.95]:
-		_hide(0.85 * size, at + lean * Vector3(x, 0.75, 0) * size)
+		_hide(0.85 * size, at + leaning * Vector3(x, 0.75, 0) * size)
+
+
+## Along the slope there, so that no side of what stands on it hangs in the air.
+static func lean(at: Vector3) -> Basis:
+	var up := (IslandGround.on(at.x, at.z + 1.0) - IslandGround.on(at.x, at.z - 1.0)).cross(IslandGround.on(at.x + 1.0, at.z) - IslandGround.on(at.x - 1.0, at.z)).normalized()
+	return Basis(Quaternion(Vector3.UP, up))
 
 
 ## Adds a rough ball of leaves, darker below.

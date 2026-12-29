@@ -20,3 +20,5 @@ cp ~/.local/share/godot/export_templates/4.8.stable/linux_release.x86_64 "$work/
 chmod +x "$work/game"
 cd "$work"
 HOME=$work/home timeout 90 ./game --headless --fixed-fps 60 2>&1 | grep -v "at exit\|cleanup\|clear (" | tail -n +3
+# 139 is a crash, even when it is only while closing.
+echo "closed with ${PIPESTATUS[0]}"

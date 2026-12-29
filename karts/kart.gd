@@ -687,9 +687,9 @@ func _apply_stats() -> void:
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = stats.is_fixed
 	_grow(stats.size)
-	collision_mask = Dummy.WORLD | Dummy.KARTS | (Dummy.WATER if stats.floats else 0)
+	collision_mask = Dummy.WORLD | Dummy.KARTS | (Dummy.WATER | Dummy.HULLS if stats.floats else 0)
 	for wheel in _wheels:
-		wheel.collision_mask = Dummy.WORLD | (Dummy.WATER if stats.floats else 0)
+		wheel.collision_mask = Dummy.WORLD | Dummy.DITCHES | (Dummy.WATER if stats.floats else 0)
 	if _body:
 		_body.queue_free()
 		for shape in _body_shapes:

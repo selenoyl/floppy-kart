@@ -74,6 +74,10 @@ const KART_SHELLS := 16
 const PROPS := 32
 ## The sea, which only boats notice.
 const WATER := 64
+## Only wheels notice it, see IslandGround.
+const DITCHES := 256
+## Only boats notice it: straight sides on things that they would slide up on.
+const HULLS := 512
 ## Where the feet are when afloat, and how fast that is.
 const AFLOAT := -0.95
 const SWIM_SPEED := 0.6

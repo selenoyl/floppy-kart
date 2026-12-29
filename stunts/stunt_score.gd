@@ -52,6 +52,10 @@ var _box := VBoxContainer.new()
 
 func _ready() -> void:
 	layer = 2
+	add_child(_box)
+	for label: Label in [_sum, _line]:
+		_box.add_child(label)
+	_box.hide()
 	if is_silent:
 		return
 	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -59,7 +63,6 @@ func _ready() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_box.offset_bottom = -96.0
 	_box.add_theme_constant_override("separation", -4)
-	add_child(_box)
 	for part: Array in [[_sum, 46, 12], [_line, 24, 8]]:
 		var label: Label = part[0]
 		label.add_theme_font_override("font", LILITA)
@@ -67,8 +70,6 @@ func _ready() -> void:
 		label.add_theme_color_override("font_outline_color", Color(0.07, 0.08, 0.11))
 		label.add_theme_constant_override("outline_size", part[2])
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_box.add_child(label)
-	_box.hide()
 	_show_best()
 
 

@@ -98,6 +98,22 @@ func way(from: Vector3, to: Vector3) -> PackedVector2Array:
 			# By the door, not through the wall.
 			out.append_array([room[3], room[4]])
 			from = Vector3(room[4].x, from.y, room[4].y)
+	var trench := IslandGround.trench_at(from.x, from.z)
+	if trench >= 0 and from.y < IslandGround.height(from.x, from.z) - 0.4:
+		# Along it to the closer end, then out.
+		var line := IslandGround.TRENCHES[trench]
+		var here := Vector2(from.x, from.z)
+		var at := 0
+		for i in line.size():
+			if here.distance_to(line[i]) < here.distance_to(line[at]):
+				at = i
+		while at > 0 and at < line.size() - 1:
+			out.append(line[at])
+			at += -1 if at < line.size() / 2 else 1
+		out.append(line[at])
+		var last := line[at] + (line[at] - line[1 if at == 0 else at - 1]).normalized() * 1.6
+		out.append(last)
+		from = Vector3(last.x, from.y, last.y)
 	if IslandGround.shore(from.x, from.z) > DEEPEST:
 		# Out swimming.
 		from = ashore(from.x, from.z)

@@ -194,7 +194,7 @@ skin=s.mat((.93,.67,.52)); red=s.mat((.82,.1,.08),0,.6); blue=s.mat((.12,.25,.62
 def gnome(i,x,z,ry,k_=1.0):
     g=f'Gnome{i}'; s.n(g,'Node3D','Clutter',transform=T(x,GY,z,ry=ry)); g='Clutter/'+g
     for sx in(-1,1): look(f'Boot{sx+1}',box_mesh((2.2,1.6,3.4),boot),T(sx*1.5,.8,.6),g); look(f'Arm{sx+1}',s.r('CapsuleMesh',material=blue,radius=.9,height=5.0,radial_segments=12,rings=4),T(sx*3.3,5.8,.6,rx=-25,rz=sx*22),g); look(f'Hand{sx+1}',ballm(1,skin,12),T(sx*4.0,3.9,1.7),g); look(f'Eye{sx+1}',ballm(.28,eye,8),T(sx*.85,11.1,2.35),g)
-    look('Body',cylm(2.2,3.7,7,blue,18),T(0,4.8,0),g); look('Belt',cylm(3.3,3.4,.9,rubber,18),T(0,4,0),g); look('Head',ballm(2.6,skin,18),T(0,10.4,0),g); look('Nose',ballm(.75,skin,10),T(0,10.4,2.7),g)
+    look('Coat',cylm(2.2,3.7,7,blue,18),T(0,4.8,0),g); look('Belt',cylm(3.3,3.4,.9,rubber,18),T(0,4,0),g); look('Head',ballm(2.6,skin,18),T(0,10.4,0),g); look('Nose',ballm(.75,skin,10),T(0,10.4,2.7),g)
     look('Beard',cylm(2.2,.1,6,beard,12),T(0,7.4,1.5,rx=14),g); look('Hat',cylm(.1,3.0,7.5,red,18),T(0,15.6,-.2,rx=-7),g); solid_cyl(g,(0,7,0),3.6,14)
 petals=[s.mat(c_,0,.8) for c_ in((.95,.3,.35),(.98,.75,.15),(.6,.35,.85),(.98,.98,.95),(.98,.5,.15))]; stem=s.mat((.16,.42,.1),0,.8); mid=s.mat((.95,.7,.1),0,.9)
 petm=[ballm(1,p_,10) for p_ in petals]; stemm=cylm(.32,.42,1,stem,8); midm=ballm(1.5,mid,14); leafm=ballm(1,stem,8)

@@ -253,6 +253,9 @@ A team that is out of tickets, with nobody left standing, has lost.
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
   passengers, and the first of them has the gun and looks along it (`Aiming.is_at_gun`). `back_rider` is the one who
   sits on the back edge with a hand on the roll bar.
+- `island/island_defenses.gd` is the trenches, tank traps, concrete teeth and the small bunkers at the tips. A trench is
+  cut out of the ground itself (`IslandGround.TRENCHES`), so nothing can come up through its floor. Wheels roll over it
+  on a shallow dip that only they notice (`Dummy.DITCHES`), and robots walk around it.
 - Boats only go as far as the beach (`Kart.way_to_water`), and can be backed off it again.
 - The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
   from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute. The legs swing into the wings one after the
@@ -268,6 +271,7 @@ A team that is out of tickets, with nobody left standing, has lost.
 
     godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, sea, guns, rides, planes, ladders, wrecks or watch for a part
     godot --headless --path . -s tests/online_island_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/leftover_check.gd -- res://breakroom/break_room.tscn  # nodes nobody frees
 
 ## No freezes
 

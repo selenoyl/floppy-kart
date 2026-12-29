@@ -5230,7 +5230,7 @@ mesh = SubResource("s241")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 11.1, 2.35)
 mesh = SubResource("s242")
 
-[node name="Body" type="MeshInstance3D" parent="Clutter/Gnome0"]
+[node name="Coat" type="MeshInstance3D" parent="Clutter/Gnome0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 mesh = SubResource("s243")
 
@@ -5295,7 +5295,7 @@ mesh = SubResource("s254")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 11.1, 2.35)
 mesh = SubResource("s255")
 
-[node name="Body" type="MeshInstance3D" parent="Clutter/Gnome1"]
+[node name="Coat" type="MeshInstance3D" parent="Clutter/Gnome1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 mesh = SubResource("s256")
 
@@ -5360,7 +5360,7 @@ mesh = SubResource("s267")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 11.1, 2.35)
 mesh = SubResource("s268")
 
-[node name="Body" type="MeshInstance3D" parent="Clutter/Gnome2"]
+[node name="Coat" type="MeshInstance3D" parent="Clutter/Gnome2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 mesh = SubResource("s269")
 
@@ -5425,7 +5425,7 @@ mesh = SubResource("s280")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 11.1, 2.35)
 mesh = SubResource("s281")
 
-[node name="Body" type="MeshInstance3D" parent="Clutter/Gnome3"]
+[node name="Coat" type="MeshInstance3D" parent="Clutter/Gnome3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 mesh = SubResource("s282")
 
@@ -5490,7 +5490,7 @@ mesh = SubResource("s293")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 11.1, 2.35)
 mesh = SubResource("s294")
 
-[node name="Body" type="MeshInstance3D" parent="Clutter/Gnome4"]
+[node name="Coat" type="MeshInstance3D" parent="Clutter/Gnome4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
 mesh = SubResource("s295")
 
