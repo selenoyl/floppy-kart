@@ -684,6 +684,8 @@ func _bridges(player: Node, game: Node) -> void:
 	var boat: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)[0]
 	for bridge in _battle.bridges:
 		var name_of := "east" if bridge.side > 0.0 else "west"
+		if OS.get_environment("SIDE") not in ["", name_of]:
+			continue
 		var worst := INF
 		for i in 60:
 			for x: float in [-3.0, 0.0, 3.0]:
@@ -728,6 +730,7 @@ func _bridges(player: Node, game: Node) -> void:
 		_battle.items.explode(bridge.to_global(Vector3(1.0, IslandBridge.top(0.0) + 0.2, 1.0)), null, 1.25)
 		await _seconds(0.5)
 		_check("but one on top takes out the middle", bridge.state == 1 and not bridge._frame.visible and bridge._stumps.visible)
+		_check("for five minutes", absf(bridge.clock - 300.0) < 1.0, "%.1f s left" % bridge.clock)
 		var got := await _drive_over(player, jeep, bridge, 26.0, 7.0)
 		_check("nothing drives over that", got.x > -9.0, str(got))
 		here = bridge.to_global(Vector3(1.0, 0, 19.0))
@@ -1498,7 +1501,7 @@ func _watch(game: Node) -> void:
 	for i in seconds:
 		await _seconds(1.0)
 		for bridge in _battle.bridges:
-			downs += int(bridge.state == 1 and bridge.clock > 39.0)
+			downs += int(bridge.state == 1 and bridge.clock > IslandBridge.DOWN_SECONDS - 1.0)
 		if game.phase != 2:
 			break
 		for there: Object in game.players:
