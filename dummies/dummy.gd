@@ -172,7 +172,6 @@ var uniform := Color.TRANSPARENT:
 			if is_node_ready():
 				DummySkin.put_on(self)
 
-## Not when looking out of it.
 ## Putting a new magazine in.
 var is_loading := false
 ## Aiming on another PC.
@@ -191,12 +190,14 @@ const LOWER_ARM := 0.3
 
 @onready var item_view: Node3D = get_node_or_null("Parts/Torso/ItemView")
 
-var shows_head := true:
+## Not for whoever looks out of its eyes: they only see their arms. See ViewArms.
+var shows_body := true:
 	set(value):
-		if value != shows_head:
-			shows_head = value
-			# Its shadow stays.
-			_parts["Head"].get_node(DummySkin.NODE).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if value else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		if value != shows_body:
+			shows_body = value
+			for part: Node3D in _parts.values():
+				# Its shadow stays.
+				part.get_node(DummySkin.NODE).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if value else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 ## How much hitting this dummy slows a kart down.
 @export var hit_cost := 38.0
@@ -802,6 +803,24 @@ func _climb_ladder(wanted: Vector3) -> Vector3:
 	return speed.limit_length(3.0) + Vector3.UP * (LADDER_SPEED * signf(push) if absf(push) > 0.12 else 0.0)
 
 
+## Away from the rungs, or nothing for whoever is not on any.
+func off_ladder() -> Vector3:
+	return _ladder[1] if is_climbing and _ladder else Vector3.ZERO
+
+
+## Where the hands are on it for someone with their eyes this high up.
+func hands_on_ladder(eyes: float) -> Dictionary:
+	if _ladder.is_empty():
+		return {}
+	var out: Vector3 = _ladder[1]
+	var rungs: Vector3 = (_ladder[0] as Vector3) + out * 0.08
+	var hands := {}
+	for side: float in [-1.0, 1.0]:
+		var up := minf(eyes - 0.2 + 0.14 * side * sin(global_position.y * 5.5), rungs.y + _ladder[2] - 0.05)
+		hands["L" if side < 0.0 else "R"] = Vector3(rungs.x, up, rungs.z) - out.cross(Vector3.UP) * 0.15 * side
+	return hands
+
+
 ## Hand over hand, and one foot after the other.
 func _climbing_angles() -> Dictionary:
 	var angles := _falling_angles()
@@ -1229,8 +1248,8 @@ func has_gun_away() -> bool:
 
 
 ## The middle of the right hand, as drawn.
-func hand_drawn_at() -> Vector3:
-	return _parts["ForearmR"].get_global_transform_interpolated() * Vector3(0, -0.16, 0)
+func hand_drawn_at(side := "R") -> Vector3:
+	return _parts["Forearm" + side].get_global_transform_interpolated() * Vector3(0, -0.16, 0)
 
 
 ## Where the face is, as drawn.

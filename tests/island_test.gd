@@ -1,7 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
-## One part at a time, with ONLY=rules, doors, sea, guns, rides, spots, ladders, wrecks, gunners, landings or planes: "guns" ends the battle.
+## One part at a time, with ONLY=rules, eyes, doors, sea, guns, rides, spots, ladders, wrecks, gunners, landings or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -69,6 +69,8 @@ func _run() -> void:
 		_hold_still(game)
 	if only in ["", "rules"]:
 		await _rules(player, game)
+	if only in ["", "eyes"]:
+		await _eyes(player, game)
 	if only in ["", "doors"]:
 		await _through_doors(player)
 	if only in ["", "trenches"]:
@@ -289,6 +291,78 @@ func _stays_at_the_beach(boat: Node) -> void:
 	_check("and can back out again", are_afloat)
 
 
+## What is wrong with what someone sees of themselves: nothing but arms, which
+## come from below the view and never show where they end.
+func _seen_of_self(player: Node) -> Array:
+	var camera: Camera3D = _battle.get_node("FollowCamera")
+	var faults := []
+	for part: Node in player.get_node("Parts").get_children():
+		if part.get_node("Skin").cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			faults.append(part.name)
+	for side: String in ["L", "R"]:
+		var arm: MeshInstance3D = player.item_view._arms.arm(side)
+		if not arm.is_visible_in_tree():
+			continue
+		var was_out := false
+		var end: float = arm.get_aabb().end.y
+		for i in 60:
+			var is_in := camera.is_position_in_frustum(arm.global_transform * Vector3(0, lerpf(0.0, end, i / 59.0), 0))
+			if is_in and was_out or is_in and i == 59:
+				faults.append("arm %s ends in view" % side)
+				break
+			was_out = not is_in
+	return faults
+
+
+## Out of their own eyes, on foot: no body, and both hands on the gun, however
+## they look.
+func _eyes(player: Node, game: Node) -> void:
+	var camera: Camera3D = _battle.get_node("FollowCamera")
+	var view: Node = player.item_view
+	_clear(game, [game.player_of(player)])
+	player.place_at(IslandGround.on_round(0.45, 0.0, 0.1), 0.0)
+	await _seconds(4.0)
+	var faults := []
+	var loose := []
+	var lost := []
+	for kind: Item.Kind in [Item.Kind.RIFLE, Item.Kind.MACHINE_GUN, Item.Kind.SNIPER, Item.Kind.BAZOOKA, Item.Kind.GRENADE, Item.Kind.DYNAMITE]:
+		player.item = kind
+		for look: float in [0.0, -1.4, -0.7, 0.7, 1.1]:
+			for aims in [false, true]:
+				player.grab_held = aims
+				for i in 30:
+					camera._pitch = look
+					player.grab_held = aims
+					await physics_frame
+				var name: String = Item.Kind.keys()[kind]
+				for fault: String in _seen_of_self(player):
+					faults.append([name, look, aims, fault])
+				if view.is_scoped:
+					continue
+				var gun: Node3D = view.get_node("Hold")
+				if not camera.is_position_in_frustum(view.tip()):
+					lost.append([name, look, aims])
+				for side: String in ["L", "R"] if Weapon.is_long(kind) else ["R"]:
+					var arm: MeshInstance3D = view._arms.arm(side)
+					var hand: Vector3 = arm.global_transform * Vector3(0, -0.14, 0)
+					var grip: Vector3 = gun.global_transform * (Weapon.GRIPS[kind] if side == "L" else Weapon.HANDLES[kind])
+					if not arm.is_visible_in_tree() or hand.distance_to(grip) > 0.1:
+						loose.append([name, look, aims, side, snappedf(hand.distance_to(grip), 0.01)])
+	player.grab_held = false
+	_check("nobody sees their own body, or where their arms end", faults.is_empty(), str(faults.slice(0, 6)))
+	_check("both hands are on the gun", loose.is_empty(), str(loose.slice(0, 6)))
+	_check("which never drops out of view", lost.is_empty(), str(lost.slice(0, 6)))
+	FollowCamera.uses_eyes = false
+	await _seconds(0.5)
+	var is_whole: bool = player.shows_body and not view._arms.visible
+	for part: Node in player.get_node("Parts").get_children():
+		is_whole = is_whole and part.get_node("Skin").cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_check("from behind there is a whole body", is_whole)
+	FollowCamera.uses_eyes = true
+	player.item = Item.Kind.RIFLE
+	await _seconds(0.5)
+
+
 ## The view over the gun of a jeep or a boat: in the gunner's eyes, never under
 ## water, and with the gun on what is in the middle.
 func _over_the_gun(player: Node, kart: Kart, what: String) -> void:
@@ -297,6 +371,7 @@ func _over_the_gun(player: Node, kart: Kart, what: String) -> void:
 	var furthest := 0.0
 	var worst := 0.0
 	var is_dry := true
+	var faults := []
 	for look: Vector2 in [Vector2(0, 0), Vector2(0, 0.9), Vector2(2.0, 0.6), Vector2(-2.6, 0.95), Vector2(0.6, -0.15)]:
 		for i in 80:
 			camera._aside = look
@@ -304,8 +379,10 @@ func _over_the_gun(player: Node, kart: Kart, what: String) -> void:
 			await physics_frame
 		furthest = maxf(furthest, camera.global_position.distance_to(player._parts["Head"].global_position))
 		is_dry = is_dry and camera.global_position.y > 1.2
+		faults.append_array(_seen_of_self(player))
 		worst = maxf(worst, rad_to_deg(kart.way_of_gun().angle_to(Aiming.target(player) - kart.muzzle())))
-	_check("the gunner of a %s looks out of their own eyes" % what, furthest < 0.6 and not player.shows_head and is_dry, "%.2f m from the head" % furthest)
+	_check("the gunner of a %s looks out of their own eyes" % what, furthest < 0.6 and not player.shows_body and is_dry, "%.2f m from the head" % furthest)
+	_check("and sees only their arms", faults.is_empty(), str(faults.slice(0, 5)))
 	_check("and the %s shoots at what is in the middle" % what, worst < 1.5, "%.1f degrees off" % worst)
 
 
@@ -900,7 +977,7 @@ func _heads(player: Node) -> void:
 	camera.make_current()
 	for i in 3:
 		await process_frame
-	_check("your head is on for every other camera", player.shows_head)
+	_check("your head is on for every other camera", player.shows_body)
 	camera.free()
 	before.make_current()
 

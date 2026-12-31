@@ -72,6 +72,8 @@ static var uses_eyes := true
 const EYES := Vector3(0.0, 0.26, -0.14)
 ## Added to the usual view from in there.
 const EYES_WIDER := 11.0
+## Further from the rungs, or a ladder is all there is to see.
+const LADDER_BACK := 0.3
 ## The sea people see is this much above what holds the boats up.
 const SEA_ABOVE := 0.7
 
@@ -91,6 +93,7 @@ var _boosts := 0
 var _rush := 0.0
 var _base_fov := 70.0
 var _pitch := -0.3
+var _off_ladder := Vector3.ZERO
 var _focus := Vector3.ZERO
 var _walk_focus := Vector3.ZERO
 ## How far it leans over the pool table, and to where.
@@ -204,7 +207,8 @@ func _look_with_stick(delta: float) -> void:
 func _process(delta: float) -> void:
 	_follow(delta)
 	if not current:
-		target.shows_head = true
+		target.shows_body = true
+	target.item_view.eye = global_transform
 
 
 func _follow(delta: float) -> void:
@@ -232,14 +236,14 @@ func _follow(delta: float) -> void:
 	var look_ahead := Vector3.ZERO
 	var look := Basis.IDENTITY
 	if target.kart and target.kart.stats.flies:
-		target.shows_head = true
+		target.shows_body = true
 		_up = Vector3.UP
 		_look_with_stick(delta)
 		_rush = lerpf(_rush, 0.0, weight)
 		wide = clampf((target.kart.forward_speed() - Kart.LIFT_SPEED) / (target.kart.stats.top_speed - Kart.LIFT_SPEED), 0.0, 1.0)
 		_focus = _target_point()
 	elif target.kart:
-		target.shows_head = true
+		target.shows_body = true
 		var forward := -target.kart.get_global_transform_interpolated().basis.z
 		# Pointing straight up or down has no heading, so keep the last one.
 		if watched:
@@ -311,7 +315,7 @@ func _follow(delta: float) -> void:
 		if is_first_person():
 			_look_out_of_eyes(delta)
 			return
-		target.shows_head = true
+		target.shows_body = true
 		_focus = _walk_focus.lerp(_leans_to, lean)
 		var pitch := lerpf(_pitch, clampf(_pitch, GOLF_PITCH.x, GOLF_PITCH.y) if _is_golf else minf(_pitch, POOL_PITCH), lean)
 		if _is_golf:
@@ -325,7 +329,7 @@ func _follow(delta: float) -> void:
 	if at_gun:
 		# Right over the gun. From further back, whoever looks up at a plane would
 		# have the camera in the ground or under water.
-		target.shows_head = _blend < 0.7
+		target.shows_body = _blend < 0.7
 		var turret := target.kart.turret.get_global_transform_interpolated()
 		if target.kart.stats.is_fixed:
 			global_transform = Transform3D(Basis.from_euler(Vector3(_aside.y, yaw + _aside.x, 0.0)), turret * Aiming.GUNNER)
@@ -378,9 +382,12 @@ func _go_there(delta: float) -> void:
 
 
 func _look_out_of_eyes(delta: float) -> void:
-	target.shows_head = _blend < 0.8
+	target.shows_body = _blend < 0.8
 	var close := smoothstep(0.0, 1.0, _zoom)
 	var eyes := _walk_focus + Basis(Vector3.UP, yaw) * EYES
+	_off_ladder = _off_ladder.lerp(target.off_ladder() * LADDER_BACK, 1.0 - exp(-9.0 * delta))
+	if _off_ladder.length() > 0.01:
+		eyes = clear_of_walls(eyes, eyes + _off_ladder)
 	global_transform = Transform3D(Basis.from_euler(Vector3(_pitch, yaw, 0.0)), eyes)
 	_focus = _walk_focus
 	_base_fov = lerpf(_base_fov, normal_fov + EYES_WIDER, 1.0 - exp(-follow_speed * delta))
@@ -391,7 +398,6 @@ func _look_out_of_eyes(delta: float) -> void:
 	if _blend < 1.0:
 		_blend = minf(_blend + delta / BLEND_SECONDS, 1.0)
 		global_transform = _blend_from.interpolate_with(global_transform, smoothstep(0.0, 1.0, _blend))
-	target.item_view.eye = global_transform
 	_shake_about(delta)
 
 

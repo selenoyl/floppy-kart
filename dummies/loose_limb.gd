@@ -28,6 +28,8 @@ static func throw(dummy: Dummy, parts: Array, speed: Vector3) -> void:
 			if mesh is MeshInstance3D and mesh.visible:
 				var copy: MeshInstance3D = mesh.duplicate(0)
 				copy.position += down
+				# It may come off someone who only sees its shadow.
+				copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				limb._looks.add_child(copy)
 	var shape := CollisionShape3D.new()
 	shape.shape = CapsuleShape3D.new()

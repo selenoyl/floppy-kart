@@ -34,16 +34,34 @@ const OFF_BY := 0.2
 const BACK_FROM := 0.42
 const BACK_BY := 0.62
 const KICK_FADES := 11.0
-## Of a gun that isn't up to the eyes, from where the hand would have it.
-const ASIDE := Vector3(0.085, 0.0, 0.0)
-## Small things are held up where they can be seen.
-const IN_HAND := Vector3(0.04, 0.2, -0.16)
+## Where the hand is for whoever looks out of their own eyes, seen from there. To
+## the right, out of the middle of the view, and turned in a little.
+const HELD := Vector3(0.2, -0.345, -0.52)
+## A pipe that thick would fill half the view.
+const HELD_BIG := {Item.Kind.BAZOOKA: Vector3(0.27, -0.43, -0.66)}
+const HELD_TURN := Vector3(0.02, 0.035, 0.0)
+## Small things are held up where they can be seen, with the hand right under them.
+const HELD_SMALL := Vector3(0.24, -0.24, -0.54)
+const UNDER := {Item.Kind.GRENADE: Vector3(0, -0.1, 0.02)}
+## The hand that puts in a new magazine gets it from down there.
+const POCKET := Vector3(-0.2, -0.6, -0.3)
+const THROWN := Vector3(-0.06, -0.5, -0.12)
+## How far steps shake it, and how much it lags behind a turn of the head.
+const STEP_SHAKE := Vector2(0.009, 0.012)
+const LAGS := 0.35
+const MOST_LAG := 0.07
 
 ## Set by the camera when it looks out of these eyes: from where, and how much
 ## the gun is in front of them. The scope of a sniper takes over completely.
 var eye := Transform3D.IDENTITY
 var is_at_eye := 0.0
 var is_scoped := false
+
+var _arms: ViewArms
+var _steps := 0.0
+var _walks := 0.0
+var _lag := Vector2.ZERO
+var _looked := Vector2.ZERO
 
 var _shown := Item.Kind.NONE
 var _loads: Array[Node3D] = []
@@ -115,11 +133,11 @@ func _process(delta: float) -> void:
 			# Sticks out along the arm, so that it goes where the swing goes.
 			facing = _dummy.forearm_drawn_at().basis.orthonormalized() * Basis(Vector3.RIGHT, -PI / 2.0 + 0.6)
 		var grip: Vector3 = Weapon.HANDLES[kind] if Weapon.is_gun(kind) else GRIPS[kind]
-		if Weapon.is_gun(kind):
-			facing *= _load(kind, delta)
+		var turned := _load(kind, delta) if Weapon.is_gun(kind) else Basis.IDENTITY
+		facing *= turned
 		$Hold.global_transform = Transform3D(facing, hand - facing * grip * _scale(kind))
 		if Weapon.is_gun(kind):
-			_aim_and_kick(kind, delta)
+			_aim_and_kick(kind, turned, delta)
 		if kind == Item.Kind.CLUB:
 			_point_putter(hand, delta)
 		elif kind == Item.Kind.CUE:
@@ -132,6 +150,7 @@ func _process(delta: float) -> void:
 			$Hold.global_transform = _dummy.torso.get_global_transform_interpolated() * Transform3D(Basis.IDENTITY, BACK)
 			$Flames.global_transform = $Hold.global_transform.translated_local(Vector3.DOWN * 0.3)
 			$Smoke.global_transform = $Flames.global_transform
+	_show_arms(kind)
 	$Cream.visible = _dummy.is_pied
 	if _dummy.is_pied:
 		$Cream.global_transform = _dummy.face_drawn_at()
@@ -180,16 +199,11 @@ func _click(pitch: float) -> void:
 
 
 ## Lifts the gun until its sights are in front of the eye, and lets shots push it.
-func _aim_and_kick(kind: Item.Kind, delta: float) -> void:
+func _aim_and_kick(kind: Item.Kind, turned: Basis, delta: float) -> void:
 	$Hold.visible = not is_scoped and not _dummy.has_gun_away()
-	if _dummy.looks_out and _loading > 0.0:
-		# Up where it can be seen.
-		var up := smoothstep(0.0, 0.14, _loading) * (1.0 - smoothstep(0.82, 1.0, _loading))
-		$Hold.global_position += eye.basis * Vector3(-0.12, 0.13, -0.05) * up
 	var close := smoothstep(0.0, 1.0, is_at_eye) if Weapon.SIGHTS.has(kind) else 0.0
-	if _dummy.looks_out:
-		# A bit to the side, out of the middle of the view.
-		$Hold.global_position += eye.basis * (ASIDE if Weapon.SIGHTS.has(kind) else IN_HAND)
+	if _is_looking_out():
+		$Hold.global_transform = eye * _in_view(kind, turned, delta)
 	if close > 0.0:
 		$Hold.global_transform = $Hold.global_transform.interpolate_with(Weapon.at_eye(kind, eye), close)
 	_kick *= exp(-KICK_FADES * delta)
@@ -198,6 +212,69 @@ func _aim_and_kick(kind: Item.Kind, delta: float) -> void:
 		var hard := _kick * (1.0 if kind in Weapon.AUTOMATIC else 2.6)
 		var hold: Transform3D = $Hold.global_transform
 		$Hold.global_transform = hold.translated_local(Vector3.BACK * 0.035 * hard) * Transform3D(Basis(Vector3.RIGHT, hard * lerpf(0.07, 0.012, close)), Vector3.ZERO)
+
+
+## On foot and out of their own eyes. Everything they hold is then where they
+## see it best, and no longer in the hand of a body nobody sees.
+func _is_looking_out() -> bool:
+	return _dummy.looks_out and not _dummy.shows_body
+
+
+## Where a gun is, seen from the eyes. It moves along with every step, and is a
+## bit late when they turn.
+func _in_view(kind: Item.Kind, turned: Basis, delta: float) -> Transform3D:
+	var looks := eye.basis.get_euler()
+	var turn := Vector2(angle_difference(_looked.x, looks.x), angle_difference(_looked.y, looks.y))
+	_looked = Vector2(looks.x, looks.y)
+	_lag = ((_lag - turn * LAGS) * exp(-12.0 * delta)).limit_length(MOST_LAG)
+	var speed := Vector2(_dummy.velocity.x, _dummy.velocity.z).length() if _dummy.is_on_floor() else 0.0
+	_walks = lerpf(_walks, clampf(speed / Dummy.RUN_SPEED, 0.0, 1.0), 1.0 - exp(-8.0 * delta))
+	_steps = wrapf(_steps + speed * delta * 2.1, 0.0, TAU)
+	var at: Vector3 = HELD_BIG.get(kind, HELD) if Weapon.SIGHTS.has(kind) else HELD_SMALL
+	at += Vector3(sin(_steps) * STEP_SHAKE.x, -absf(cos(_steps)) * STEP_SHAKE.y, 0.0) * _walks
+	if _loading > 0.0 and not Weapon.SIGHTS.has(kind):
+		# It has been thrown. The hand goes down for another one.
+		at += THROWN * sin(_loading * PI)
+		turned = Basis.IDENTITY
+		$Hold.visible = _loading > 0.5
+	elif _loading > 0.0:
+		# Up where it can be seen.
+		at += Vector3(-0.08, 0.11, -0.04) * smoothstep(0.0, 0.14, _loading) * (1.0 - smoothstep(0.82, 1.0, _loading))
+	var way := Basis.from_euler(HELD_TURN + Vector3(_lag.x, _lag.y, 0.0)) * turned
+	return Transform3D(way, at - way * (Weapon.HANDLES[kind] as Vector3))
+
+
+## The arms of someone who sees nothing else of themselves.
+func _show_arms(kind: Item.Kind) -> void:
+	if _dummy.shows_body:
+		if _arms:
+			_arms.visible = false
+		return
+	if _arms == null:
+		_arms = ViewArms.new(_dummy)
+		add_child(_arms)
+	_arms.visible = true
+	_arms.reach(eye, _hands_in_view(kind))
+
+
+func _hands_in_view(kind: Item.Kind) -> Dictionary:
+	if _dummy.looks_out and Weapon.is_gun(kind) and not _dummy.has_gun_away():
+		if is_scoped:
+			return {}
+		var gun: Transform3D = $Hold.global_transform
+		var hands := {"R": gun * (UNDER.get(kind, Weapon.HANDLES[kind]) as Vector3)}
+		if Weapon.is_long(kind):
+			var away := sin(clampf(_loading / BACK_BY, 0.0, 1.0) * PI)
+			hands["L"] = (gun * (Weapon.GRIPS[kind] as Vector3)).lerp(eye * POCKET, away)
+		return hands
+	if _dummy.is_climbing:
+		return _dummy.hands_on_ladder(eye.origin.y)
+	# Whatever the hands are busy with: a punch, or a gun that is bolted down.
+	if _dummy.kart or _dummy.fists.mode != Fists.Mode.IDLE or _dummy.held or _dummy.is_holding or _dummy.grab_held:
+		return {"L": _dummy.hand_drawn_at("L"), "R": _dummy.hand_drawn_at("R")}
+	if _dummy.has_item_in_hand():
+		return {"R": _dummy.hand_drawn_at("R")}
+	return {}
 
 
 ## A cue slides through the hand, over the edge of the table, and its tip stays
