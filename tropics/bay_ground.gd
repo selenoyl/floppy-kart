@@ -104,15 +104,15 @@ func _piece(first_column: int, first_row: int) -> ArrayMesh:
 		for column in range(first_column, last_column + 1):
 			var i := row * columns + column
 			spots.append(Vector3(column * step + from.x, heights[i], row * step + from.y))
-			var left := heights[i - 1] if column > 0 else heights[i]
-			var right := heights[i + 1] if column < columns - 1 else heights[i]
-			var up := heights[i - columns] if row > 0 else heights[i]
-			var down := heights[i + columns] if row < rows - 1 else heights[i]
+			var left := heights[i - 1] if column > 0 else _beyond(column - 1, row, heights[i])
+			var right := heights[i + 1] if column < columns - 1 else _beyond(column + 1, row, heights[i])
+			var up := heights[i - columns] if row > 0 else _beyond(column, row - 1, heights[i])
+			var down := heights[i + columns] if row < rows - 1 else _beyond(column, row + 1, heights[i])
 			normals.append(Vector3(left - right, step * 2.0, up - down).normalized())
 	for row in last_row - first_row:
 		for column in last_column - first_column:
 			var a := row * wide + column
-			if maxf(maxf(spots[a].y, spots[a + 1].y), maxf(spots[a + wide].y, spots[a + wide + 1].y)) < deepest:
+			if maxf(maxf(spots[a].y, spots[a + 1].y), maxf(spots[a + wide].y, spots[a + wide + 1].y)) < deepest or _is_left_out(spots[a]):
 				continue
 			order.append_array([a, a + 1, a + wide, a + 1, a + wide + 1, a + wide])
 	if order.is_empty():
@@ -125,6 +125,16 @@ func _piece(first_column: int, first_row: int) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+## How high whatever is next to the edge is there.
+func _beyond(_column: int, _row: int, edge: float) -> float:
+	return edge
+
+
+## Whether the square with this first corner isn't there.
+func _is_left_out(_corner: Vector3) -> bool:
+	return false
 
 
 func _build_sea() -> void:

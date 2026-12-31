@@ -16,6 +16,9 @@ const COLD := Color(1.3, 1.6, 2.0)
 const BOULDERS := 170
 const LAMPS_EVERY := 33.0
 const LAMP_SIDE := 11.9
+## Further out, where nobody races.
+const FAR_BOULDERS := 170
+const FAR_ROOM := 210.0
 
 ## Middle and size of each dome.
 const DOMES: Array[Vector3] = [Vector3(20, 13, 209), Vector3(-3, 7.5, 205), Vector3(41, 6.5, 203)]
@@ -31,7 +34,7 @@ func _ready() -> void:
 	add_child(_solid)
 	_build_base()
 	_build_pad(Vector2(-45, 208), 13.0)
-	_build_lander(Vector2(-45, 208), 1.5)
+	_build_lander(Vector2(-45, 208), 1.5, 0.3)
 	_build_lander(Vector2(-20, 128), 0.8)
 	_build_flag(Vector2(-12, 131))
 	_build_dish(Vector2(-88, 199), 6.0, 40.0)
@@ -41,6 +44,7 @@ func _ready() -> void:
 	_build_buggy(Vector2(-25, 187), -70.0)
 	_build_buggy(Vector2(4, 128), 200.0)
 	_build_rocket(Vector2(72, -38))
+	_build_far_things()
 	_build_lamps()
 	_taken.append(Vector3(70, 13, 20))
 	_grow()
@@ -140,10 +144,9 @@ func _build_pad(at: Vector2, size: float) -> void:
 
 
 ## Four legs, a lot of gold foil, and a face that didn't mean to be one.
-func _build_lander(at: Vector2, size: float) -> void:
+func _build_lander(at: Vector2, size: float, raised := 0.0) -> void:
 	var place := _standing(at, 180.0 if at.y > 167.0 else 0.0)
-	if size > 1.0:
-		place.origin.y += 0.3
+	place.origin.y += raised
 	place.basis = place.basis.scaled(Vector3.ONE * size)
 	var parts: Array = [
 		[BayShapes.tube(2.6, 2.6, 1.9, 8), BayShapes.at(0, 2.7, 0, Vector3(0, 22.5, 0)), FOIL],
@@ -274,6 +277,17 @@ func _build_buggy(at: Vector2, turn: float) -> void:
 	_block(Vector3(2.5, 1.7, 3.8), place.translated_local(Vector3(0, 0.95, 0)))
 	_taken.append(Vector3(at.x, 3.0, at.y))
 
+## For whoever goes for a drive. Each has flat ground under it: see moonshape.py.
+func _build_far_things() -> void:
+	_build_lander(Vector2(50, 306), 1.1)
+	_build_flag(Vector2(57, 299))
+	_build_buggy(Vector2(391, 40), 60.0)
+	_build_flag(Vector2(396, 45))
+	_build_dish(Vector2(-300, 365), 8.0, 160.0)
+	_build_lander(Vector2(-351, -271), 1.3)
+	_build_buggy(Vector2(-342, -262), -30.0)
+	_build_dish(Vector2(243, -352), 7.0, -20.0)
+
 #endregion
 #region Rocket
 
@@ -363,7 +377,22 @@ func _grow() -> void:
 	var stone := ShaderMaterial.new()
 	stone.shader = preload("res://moon/ground.gdshader")
 	stone.set_shader_parameter("noise", preload("res://levels/noise.png"))
-	_plant("Boulders", [BayShapes.ball(1.0, 7), BayShapes.ball(1.0, 6)], stone, _spots(BOULDERS, 1.7, Vector2(-14.0, 60.0), 95.0), 0.95, 0.0, 1.2)
+	var stones := [BayShapes.ball(1.0, 7), BayShapes.ball(1.0, 6)]
+	_plant("Boulders", stones, stone, _spots(BOULDERS, 1.7, Vector2(-14.0, 60.0), 95.0), 0.95, 0.0, 1.2)
+	_plant("FarBoulders", stones, stone, _far_spots(), 0.95, 0.0, 2.2)
+
+
+func _far_spots() -> Array[Vector3]:
+	var land := Rect2(ground.from, Vector2(ground.columns - 1, ground.rows - 1) * ground.step)
+	var found: Array[Vector3] = []
+	while found.size() < FAR_BOULDERS:
+		var at := Vector2(_luck.randf_range(-1.0, 1.0), _luck.randf_range(-1.0, 1.0)) * (land.size / 2.0 + Vector2.ONE * FAR_ROOM) + land.get_center()
+		if land.grow(4.0).has_point(at) or ground.up_at(at.x, at.y).y < FLATTEST:
+			continue
+		if not _taken.any(func(taken: Vector3) -> bool: return Vector2(taken.x, taken.z).distance_to(at) < taken.y + 4.0):
+			_taken.append(Vector3(at.x, 4.0, at.y))
+			found.append(ground.on(at.x, at.y))
+	return found
 
 
 func _is_in_the_way(along: float, middle: Vector3, at: Vector2) -> bool:

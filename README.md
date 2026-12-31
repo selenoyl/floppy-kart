@@ -247,7 +247,7 @@ A team that is out of tickets, with nobody left standing, has lost.
 - `island/island_brain.gd` thinks for the robots, some a lot better than others (`SKILLS`). They find their way on
   foot, by road and by boat with `island/island_map.gd`.
 - `tools/check_looks/run.sh` looks at every map and every vehicle before each version: things that flicker, float, have
-  holes or stick into the road, and ground that comes up through a floor. `known.txt` lists what is meant to be so.
+  holes or stick into the road, ground that comes up through a floor, and land that can't be seen from above. `known.txt` lists what is meant to be so.
   `tests/island_test.gd` checks the rest: ropes that hold on, boats that stay dry inside, and heads that are on.
 - `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
@@ -397,7 +397,8 @@ Everything in it is in `moon/`.
 - **The mice** (`mice.gd`) run across the cheese mine (`cheese_mine.gd`).
 - **The golfer** (`moon_golfer.gd`) hits balls onto the road.
 - **The fondue jump** can be made in every kart, also the slowest and without a run-up. `tests/moon_test.gd` checks that.
-- The fondue throws people and karts back onto the road. So does the far side of the moon, for whoever drives off it.
+- **There is a lot of moon** beside the road, at least 270 m of it all around (`moon_outskirts.gd`): craters, dunes, a few things to find, and a rim of hills at the end. All of it can be driven on.
+- The fondue throws people and karts back onto the road. So does the far side of the moon, for whoever drives off over the hills.
 - A malfunction here is an ABDUCTION: nine more saucers fly round the track.
 - `tools/levels/moonshape.py` has the shape of the land, and `gen_moon.py` makes the level from it.
 

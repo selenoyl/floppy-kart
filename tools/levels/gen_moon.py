@@ -53,7 +53,9 @@ s.n('Road','Path3D',curve=cv,script=rs,road_material=shader('moon/road',**road_)
 xs,zs,GH=ts.grid()
 def gy(x,z): return float(ts.ground(x,z))
 line=[(x,ts.FONDUE,float(ts.rift_z(x))) for x in [ts.RIFT_FROM-ts.RIFT_HALF-3+i*4.0 for i in range(int((ts.RIFT_TO-ts.RIFT_FROM+2*ts.RIFT_HALF+6)/4)+1)]]
-s.n('Ground','Node3D',script=s.e('Script','res://moon/moon_ground.gd'),heights='PackedFloat32Array(%s)'%', '.join(f'{v:.2f}' for v in GH.ravel()),columns=len(xs),step=ts.STEP,**{'from':v2(ts.X0,ts.Z0)},peak=v2(9999,9999),paint=land,lava_line='PackedVector3Array(%s)'%', '.join(f'{v:.5g}' for p in line for v in p),lava_half=ts.RIFT_HALF+3)
+s.n('Ground','Node3D',script=s.e('Script','res://moon/moon_ground.gd'),heights='PackedFloat32Array(%s)'%', '.join(f'{round(float(v),4):g}' for v in GH.ravel()),columns=len(xs),step=ts.STEP,**{'from':v2(ts.X0,ts.Z0)},peak=v2(9999,9999),paint=land,lava_line='PackedVector3Array(%s)'%', '.join(f'{v:.5g}' for p in line for v in p),lava_half=ts.RIFT_HALF+3)
+xs,zs,FH=ts.far_grid()
+s.n('Outskirts','Node3D','Ground',script=s.e('Script','res://moon/moon_outskirts.gd'),heights='PackedFloat32Array(%s)'%', '.join(f'{v:.2f}' for v in FH.ravel()),columns=len(xs),step=ts.FAR_STEP,**{'from':v2(xs[0],zs[0])},paint=land,hole=f'Rect2({ts.X0}, {ts.Z0}, {ts.X1-ts.X0}, {ts.Z1-ts.Z0})')
 # what throws people back out: the crack, and the far side of the moon
 nets=s.e('Script','res://tropics/sea_net.gd')
 s.n('Edge','Area3D',transform=T(0,-75,0),collision_layer=0,collision_mask=14,script=nets); refs('road = NodePath("../Road")','road'); s.n('Shape','CollisionShape3D','Edge',shape=s.r('BoxShape3D',size=V(3000,30,3000))); s.n('Net','MeshInstance3D','Edge',visible='false'); sound(s,'Sound','boing','Edge',far=2000,size=700)

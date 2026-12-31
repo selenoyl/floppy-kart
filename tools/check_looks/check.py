@@ -6,6 +6,7 @@ FLOATING  a part that touches nothing
 HOLE      a thing with a missing side that isn't pressed against anything
 IN ROAD   something sticking into the road or the air right above it
 GROUND    land or water that comes up through a floor
+INSIDE OUT land that can only be seen from below, so that it looks as if the world ends there
 
 python3 check.py folder map [map ...]   known.txt lists what is meant to be so.
 """
@@ -304,12 +305,25 @@ def ground(tri, part, names):
     return out
 
 
+def inside_out(tri, part, names, two):
+    n = np.cross(tri[:, 2] - tri[:, 0], tri[:, 1] - tri[:, 0]); area = np.linalg.norm(n, axis=1) + 1e-12; up = n[:, 1] / area; out = []
+    count = len(names); lo = np.full((count, 3), np.inf); hi = -lo; np.minimum.at(lo, part, tri.min(1)); np.maximum.at(hi, part, tri.max(1)); size = hi - lo
+    down = np.bincount(part, area * (up < -.3), count) / np.maximum(np.bincount(part, area, count), 1e-9); seen = up > .1
+    for p in np.nonzero((np.minimum(size[:, 0], size[:, 2]) > WIDE) & (down > .5) & ~two)[0]:
+        mid = tri[(part == p) & (up < -.3)].mean(1); mid = mid[np.linspace(0, len(mid) - 1, min(len(mid), 60)).astype(int)]; lost = 0
+        for q in mid:
+            # A ceiling has a floor below it, or a roof on top.
+            y = heights(tri[seen & (tri[:, :, 1].min(1) > q[1] - 100)], q[None, 0], q[None, 2])[0]; lost += not np.isfinite(y)
+        if lost > .5 * len(mid): out.append(('INSIDE OUT', names[p], 'size %.0f %.0f %.0f' % tuple(size[p]), mid[0]))
+    return out
+
+
 bad = 0
 for name in sys.argv[2:]:
     info = json.load(open(f'{folder}/{name}.json')); tri = np.fromfile(f'{folder}/{name}.bin', np.float32).reshape(-1, 3, 3).astype(np.float64)
     part = np.repeat(np.arange(len(info['counts'])), info['counts']); names = [x[0] for x in info['names']]; color = np.unique([x[1] for x in info['names']], return_inverse=True)[1]; clear = np.array([bool(x[2]) for x in info['names']]); two = np.array([bool(x[3]) for x in info['names']])
     
-    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color, [x[1] for x in info['names']]) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + in_road(tri[see], part[see], info['roads'], names) + ground(tri, part, names)
+    comp, v = pieces(tri, part); see = ~clear[part]; faults = flicker(tri[see], part[see], names, color, [x[1] for x in info['names']]) + floating(tri, part, comp, names) + holes(tri, part, comp, v, names, two | clear) + inside_out(tri[see], part[see], names, two) + in_road(tri[see], part[see], info['roads'], names) + ground(tri, part, names)
     shown = {}
     for kind, who, what, at in faults:
         key = f'{name} {kind} {tidy(who)}'

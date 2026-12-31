@@ -44,14 +44,11 @@ func _add_bank(side: float, _outer: float, _top: float, in_openings: bool) -> vo
 		return
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var corners := func(i: int) -> Array[Vector3]:
-		var out: Array[Vector3] = [_slices[i] * Vector3(side * (edge - 0.02), kerb_height - 0.01, 0.0), _slices[i] * Vector3(side * (edge + VERGE), -VERGE_DROP, 0.0), _slices[i] * Vector3(side * (edge - 0.02), -VERGE_DROP, 0.0)]
-		return out
 	var had_any := false
 	for i in _slices.size() - 1:
 		var has_any := not _is_in_gap(i) and not is_on_pier(_distances[i])
 		if has_any != had_any:
-			var cut: Array[Vector3] = corners.call(i)
+			var cut := _corners_of_verge(i, side)
 			# Where the verge stops, seen from outside of it.
 			if (side > 0.0) == has_any:
 				_add_corner(tool, [cut[0], cut[1], cut[2]])
@@ -60,14 +57,28 @@ func _add_bank(side: float, _outer: float, _top: float, in_openings: bool) -> vo
 		had_any = has_any
 		if not has_any:
 			continue
-		var near: Array[Vector3] = corners.call(i)
-		var far: Array[Vector3] = corners.call(i + 1)
+		var near := _corners_of_verge(i, side)
+		var far := _corners_of_verge(i + 1, side)
 		for part: Array in [[0, 1], [1, 2]]:
 			var strip: Array[Vector3] = [near[part[0]], far[part[0]], far[part[1]], near[part[1]]]
 			if side < 0.0:
 				strip = [near[part[1]], far[part[1]], far[part[0]], near[part[0]]]
 			_add_piece(tool, i, strip)
 	_finish_strip(tool, bank_material, _body)
+
+
+## At the sidewalk, out on the ground, and below the sidewalk.
+func _corners_of_verge(slice: int, side: float) -> Array[Vector3]:
+	var size := _size_of_verge(slice, side)
+	var corners: Array[Vector3] = []
+	for corner: Vector2 in [Vector2(-0.02, kerb_height - 0.01), Vector2(size.x, -size.y), Vector2(-0.02, -size.y)]:
+		corners.append(_slices[slice] * Vector3(side * (edge + corner.x), corner.y, 0.0))
+	return corners
+
+
+## How wide it is, and how far down it goes.
+func _size_of_verge(_slice: int, _side: float) -> Vector2:
+	return Vector2(VERGE, VERGE_DROP)
 
 
 func _add_corner(tool: SurfaceTool, corners: Array[Vector3]) -> void:

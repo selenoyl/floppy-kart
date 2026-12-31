@@ -1,6 +1,7 @@
 extends "res://tests/kart_test.gd"
 ## Lunar Impact: the low gravity, the jump over the fondue, the saucers, the
-## mice, the golfer, driving off the edge of the moon, and the abduction.
+## mice, the golfer, going for a drive far off the road, driving off the edge of
+## the moon, and the abduction.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/moon_test.gd
 
 const RACING := 2
@@ -35,6 +36,7 @@ func _run() -> void:
 	await _test_saucer()
 	await _test_mouse()
 	await _test_golfer()
+	await _test_wide_land()
 	await _test_edge()
 	await _test_abduction()
 	_box.free()
@@ -167,19 +169,45 @@ func _test_golfer() -> void:
 	_check("golf balls come down on the road", hits == 1)
 
 
+## Nobody should get to the end of the moon by just missing a bend.
+func _test_wide_land() -> void:
+	var land: MoonOutskirts = _box.get_node("Ground/Outskirts")
+	var all := Rect2(land.from, Vector2(land.columns - 1, land.rows - 1) * land.step)
+	var narrowest := INF
+	for distance in range(0, int(_road.length), 10):
+		var at: Vector3 = _road.place_on(distance).origin
+		narrowest = minf(narrowest, minf(minf(at.x - all.position.x, all.end.x - at.x), minf(at.z - all.position.y, all.end.y - at.z)))
+	_check("there are %d m of moon beside the road at least" % narrowest, narrowest > 250.0)
+	# Off to the left at the start, and back up out of the biggest craters.
+	for drive: Array in [["left at the start", Vector2(58, 188), PI, 100.0], ["left of the first bend", Vector2(-125, 178), PI * 0.7, 100.0],
+		["a crater", Vector2(-60, 372), PI, 62.0], ["another one", Vector2(330, -170), 0.6, 66.0], ["and another", Vector2(-372, -150), -1.0, 62.0]]:
+		await _put(20.0, 0.0)
+		var from := Vector3(drive[1].x, _box.get_node("Ground").height(drive[1].x, drive[1].y) + 0.7, drive[1].y)
+		_kart.place_at(from, drive[2])
+		var lowest := INF
+		for i in 540:
+			_kart.throttle = 1.0
+			await physics_frame
+			lowest = minf(lowest, _kart.global_position.y - _box.get_node("Ground").height(_kart.global_position.x, _kart.global_position.z))
+			if _player.kart != _kart or from.distance_to(_kart.global_position) > drive[3]:
+				break
+		var went := from.distance_to(_kart.global_position)
+		_check("a kart drives off from %s (%.0f m, %.1f m over the ground at least)" % [drive[0], went, lowest], went > drive[3] and lowest > -0.3)
+
+
 func _test_edge() -> void:
 	var ground: Node = _box.get_node("Ground")
-	for spot: Vector2 in [Vector2(-250, 60), Vector2(0, -225), Vector2(250, 240)]:
+	for spot: Vector2 in [Vector2(-250, 60), Vector2(0, -225), Vector2(250, 240), Vector2(-240, 240)]:
 		var space: PhysicsDirectSpaceState3D = _box.get_world_3d().direct_space_state
 		var gaps := 0
 		for i in 60:
-			var at := spot * (0.9 + i * 0.02)
+			var at := spot * (0.9 + i * 0.035)
 			var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 90, at.y), Vector3(at.x, -90, at.y), 1)
 			gaps += 1 if space.intersect_ray(ray).is_empty() else 0
 		_check("the moon goes on past its edge at %s (%d gaps)" % [spot, gaps], gaps == 0)
 	_check("and the ground is where it should be", absf(ground.height(-20.0, 128.0) - 6.0) < 6.0)
 	await _put(100.0, 0.0)
-	_kart.place_at(Vector3(-900, -40, 200), 0.0)
+	_kart.place_at(Vector3(-1000, -45, 200), 0.0)
 	await _wait(16.0)
 	var at: Vector3 = _kart.global_position
 	_check("whoever drives off the moon comes back (%s)" % at.round(), at.distance_to(_road.place_on(_road.distance_along(at)).origin) < 30.0)

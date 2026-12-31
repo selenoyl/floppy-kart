@@ -1,66 +1,29 @@
 class_name MoonGround
 extends BayGround
-## The moon as far as you can see: the part that is raced on, hills around it
-## that sink away behind the horizon, and a crack full of melted cheese.
+## The part of the moon that is raced on, with a crack full of melted cheese.
+## What is around it is in the outskirts.
 
-const RINGS: Array[float] = [1.0, 1.12, 1.28, 1.5, 1.8, 2.2, 2.7, 3.3]
-const SIDES := 96
-const SINKS := 95.0
-
-
-func _build_sea() -> void:
-	var luck := RandomNumberGenerator.new()
-	luck.seed = 9
-	var middle := from + Vector2(columns - 1, rows - 1) * step / 2.0
-	var half := Vector2(columns - 1, rows - 1) * step / 2.0
-	var spots: Array[PackedVector3Array] = []
-	for ring in RINGS.size():
-		var line := PackedVector3Array()
-		var out := (RINGS[ring] - 1.0) / (RINGS[-1] - 1.0)
-		for i in SIDES:
-			# Around the edge of the square, and rounder further out.
-			var way := Vector2.from_angle(i * TAU / SIDES)
-			var square := way / maxf(absf(way.x), absf(way.y))
-			var at := middle + square.lerp(way * 1.2, smoothstep(0.0, 0.5, out)) * half * RINGS[ring]
-			var high := 0.0
-			if ring > 0:
-				high = luck.randf_range(-3.0, 16.0) * smoothstep(0.0, 0.12, out) * (1.0 - out) - SINKS * out * out
-			line.append(Vector3(at.x, high, at.y))
-		spots.append(line)
-	# A little under the edge of the rest, so there is no gap.
-	var inner := PackedVector3Array()
-	for spot in spots[0]:
-		inner.append(Vector3(middle.x, 0.0, middle.y) + (spot - Vector3(middle.x, 0.0, middle.y)) * 0.985 + Vector3.DOWN * 0.5)
-	spots.push_front(inner)
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(0)
-	for ring in spots.size() - 1:
-		for i in SIDES:
-			var a := spots[ring][i]
-			var b := spots[ring][(i + 1) % SIDES]
-			var c := spots[ring + 1][(i + 1) % SIDES]
-			var d := spots[ring + 1][i]
-			for corner: Vector3 in [a, b, c, a, c, d]:
-				tool.add_vertex(corner)
-	tool.index()
-	tool.generate_normals()
-	var hills := MeshInstance3D.new()
-	hills.name = "Hills"
-	hills.mesh = tool.commit()
-	hills.material_override = paint
-	hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(hills)
-	var shape := CollisionShape3D.new()
-	shape.shape = hills.mesh.create_trimesh_shape()
-	shape.shape.backface_collision = true
-	$LandBody.add_child(shape)
+var outskirts: MoonOutskirts
 
 
 func _enter_tree() -> void:
 	super()
+	outskirts = $Outskirts
 	deepest = -900.0
 	lava.shader = preload("res://moon/fondue.gdshader")
+
+
+func height(x: float, z: float) -> float:
+	var on_it := x >= from.x and z >= from.y and x <= from.x + (columns - 1) * step and z <= from.y + (rows - 1) * step
+	return super(x, z) if on_it else outskirts.height(x, z)
+
+
+func _beyond(column: int, row: int, _edge: float) -> float:
+	return outskirts.height(from.x + column * step, from.y + row * step)
+
+
+func _build_sea() -> void:
+	pass
 
 
 func _build_lava() -> void:
