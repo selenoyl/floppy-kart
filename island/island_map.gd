@@ -117,6 +117,25 @@ static func ashore(x: float, z: float) -> Vector3:
 
 ## Points on the ground from one place to the other, without the first.
 func way(from: Vector3, to: Vector3) -> PackedVector2Array:
+	var down := IslandGround.trench_at(to.x, to.z)
+	if down < 0:
+		return _way_over_land(from, to)
+	# Into a trench by the closer end, and along it.
+	var line := IslandGround.TRENCHES[down]
+	var here := Vector2(from.x, from.z)
+	var there := Vector2(to.x, to.z)
+	if IslandGround.trench_at(from.x, from.z) == down and from.y < IslandGround.height(from.x, from.z) - 0.4:
+		return IslandTrenches.along(line, here, there)
+	var is_end := IslandTrenches.is_end_closer(line, here, there)
+	var mouth := IslandTrenches.mouth(line, is_end)
+	var out := _way_over_land(from, IslandGround.on(mouth.x, mouth.y))
+	var tip := line[-1] if is_end else line[0]
+	out.append_array([mouth, tip])
+	out.append_array(IslandTrenches.along(line, tip, there))
+	return out
+
+
+func _way_over_land(from: Vector3, to: Vector3) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if IslandShip.is_aboard(from):
 		return [Vector2(to.x, to.z)]
@@ -139,7 +158,7 @@ func way(from: Vector3, to: Vector3) -> PackedVector2Array:
 			out.append(line[at])
 			at += -1 if at < line.size() / 2 else 1
 		out.append(line[at])
-		var last := line[at] + (line[at] - line[1 if at == 0 else at - 1]).normalized() * 1.6
+		var last := IslandTrenches.mouth(line, at > 0)
 		out.append(last)
 		from = Vector3(last.x, from.y, last.y)
 	var cut := IslandGround.cut_gap(from.x, from.z)

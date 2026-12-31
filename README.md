@@ -255,14 +255,18 @@ A team that is out of tickets, with nobody left standing, has lost.
   sits on the back edge with a hand on the roll bar.
 - `island/island_defenses.gd` is the trenches, tank traps, concrete teeth and the small bunkers at the tips. A trench is
   cut out of the ground itself (`IslandGround.TRENCHES`), so nothing can come up through its floor. Wheels roll over it
-  on a shallow dip that only they notice (`Dummy.DITCHES`), and robots walk around it.
+  on a shallow dip that only they notice (`Dummy.DITCHES`), and robots walk around it, unless they want in:
+  `island/island_trenches.gd` has the places in them where one sees who comes up from the beach. Robots hold a flag
+  from there or dive in when a fight starts close by, and duck between bursts. A shot that would only hit the wall in
+  front starts at the eyes instead (`Items._is_wall_ahead`), for players too.
 - Out of your own eyes (`FollowCamera.is_first_person`, and at the gun of a jeep, a boat or an anti-air gun) your body
   is out of sight (`Dummy.shows_body`), except for its shadow. `items/view_arms.gd` draws arms instead, from the hands
   to below the view, and `ItemView` holds the gun in front of the eyes (`HELD`).
 - `island/island_bridge.gd` is the two bridges, over the channels at `IslandGround.CUT`. Anything that blows up near one
   wears it down (`Items.explode` tells the group `bang_sensitive`), and then its middle is gone for 5 minutes. The host
   decides and tells everyone. While a bridge is out, robots swim (`IslandMap.set_bridge`) and leave their jeep in front of
-  the hole (`IslandBattle.bridge_out`). The sea shader has to know the same channels as `IslandGround.shore`.
+  the hole (`IslandBattle.bridge_out`). `island/bridge_job.gd` is a robot that blows one up, with dynamite and an
+  ambush or with rockets, and `BridgeJob.worth` says when that helps its team. Tanks and planes ask it too. The sea shader has to know the same channels as `IslandGround.shore`.
 - Boats only go as far as the beach (`Kart.way_to_water`), and can be backed off it again.
 - The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
   from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute. The legs swing into the wings one after the
@@ -276,7 +280,7 @@ A team that is out of tickets, with nobody left standing, has lost.
   to sit to stay clear of every body. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks or watch for a part, SIDE=east or west for one bridge
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, dugouts, demolition or watch for a part, SIDE=east or west for one bridge
     godot --headless --path . -s tests/online_island_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/leftover_check.gd -- res://breakroom/break_room.tscn  # nodes nobody frees
 

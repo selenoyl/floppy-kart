@@ -73,6 +73,29 @@ const TOSS_RANGE := Vector2(8.0, 19.0)
 const ROCKET_RANGE := Vector2(9.0, 45.0)
 ## Below this much health, the clever ones look for cover.
 const HIDES_BELOW := 0.4
+## Whoever holds a flag may do so from the closest trench, so many of them at
+## each flag and for so long.
+const DIGS_IN := Vector2(0.45, 0.8)
+const DUG_IN_AT_ONCE := 2
+const DIGS_IN_FOR := Vector2(22.0, 45.0)
+const TRENCH_OF_FLAG := 56.0
+## In a fight, a trench this close is better than none.
+const DIVES_IN_FROM := 17.0
+const DIVES_IN_FOR := Vector2(9.0, 17.0)
+## If it's not there by then, something is in the way.
+const SECONDS_TO_GET_IN := 24.0
+const DIVES_IN := Vector2(0.12, 0.6)
+## Down behind the bags and up again, with nobody there.
+const DUCKS_FOR := Vector2(1.2, 2.6)
+const PEEKS_FOR := Vector2(3.5, 8.0)
+const WATCHES_THE_SEA := 0.8
+## Who goes for a bridge from how far, and how often they think of it, each time
+## they make up their mind.
+const BLOWS_BRIDGES := 0.3
+const BRIDGE_FROM := 95.0
+const THINKS_OF_BRIDGES := 0.2
+const SHELLS_FROM := 75.0
+const BOMBS_BRIDGES := 0.3
 
 var battle: IslandBattle
 ## See SKILLS.
@@ -124,6 +147,20 @@ var _roll_left := 0.0
 var _wobbles := randf() * TAU
 var _clock := 0.0
 
+## Its place in a trench, and how much longer it stays there.
+var dugout: IslandTrenches.Spot
+var _digs_left := 0.0
+var _digs_since := 0.0
+## Whether that is to hold a flag, and whether it has thought of that already.
+var _is_on_guard := false
+var _has_considered := false
+## Down for this long, or up for this long if it is less than 0.
+var _ducks := 0.0
+## See BridgeJob.
+var job: BridgeJob
+## The bridge a tank is aiming at.
+var _shells: IslandBridge
+
 @onready var _dummy: Dummy = get_parent()
 
 
@@ -137,6 +174,7 @@ func _physics_process(delta: float) -> void:
 	_dummy.swing_held = false
 	_dummy.grab_held = false
 	_dummy.follows_aim = false
+	_dummy.crouch_held = false
 	var game := battle.game
 	var me := game.player_of(_dummy)
 	if me == null or not game.is_on() or me.back_in >= 0.0:
@@ -162,8 +200,18 @@ func _physics_process(delta: float) -> void:
 				_until_plan = SECONDS_BETWEEN_PLANS
 				_plan(me)
 			_walk(me, delta)
-			_shoot(delta)
+			if _dummy.item != Item.Kind.NONE and not Weapon.is_gun(_dummy.item):
+				# Found on the way. It has no idea what to do with it.
+				battle.items.swap(_dummy)
+			if job and not job.run(delta):
+				job = null
+				_goal = Vector3.INF
+			if job == null:
+				_shoot(delta)
+				_keep_down(me, delta)
 		Dummy.State.DRIVING:
+			_leave_trench()
+			job = null
 			if _dummy.kart.is_burning():
 				_fire_for += delta
 				if _fire_for > lerpf(3.0, 0.4, skill):
@@ -196,6 +244,9 @@ func _set_out(me: FlagMatch.Player) -> void:
 	_road.clear()
 	_post = -1
 	_until_rethink = 0.0
+	_leave_trench()
+	job = null
+	_shells = null
 
 
 #region Where to go
@@ -246,6 +297,8 @@ func _need(me: FlagMatch.Player, post: FlagMatch.Post) -> float:
 
 
 func _choose_post(me: FlagMatch.Player) -> void:
+	if dugout and _is_on_guard or job:
+		return
 	var game := battle.game
 	var going: Array[int] = [0, 0, 0, 0, 0]
 	for there in game.players:
@@ -266,6 +319,7 @@ func _choose_post(me: FlagMatch.Player) -> void:
 			most = worth
 			best = post.which
 	if best != _post:
+		_has_considered = false
 		_post = best
 		_road.clear()
 		_find_ride()
@@ -407,6 +461,10 @@ func _choose_leg(me: FlagMatch.Player, here: Vector3) -> void:
 		_leg = Vector3(randf_range(-150.0, 150.0), randf_range(FLIES_AT.x, FLIES_AT.y), randf_range(-150.0, 150.0))
 	else:
 		_leg = wanted.pick_random().at
+		if randf() < BOMBS_BRIDGES:
+			for bridge in battle.bridges:
+				if BridgeJob.worth(battle, me.team, bridge) >= BridgeJob.WORTH_IT:
+					_leg = bridge.global_position
 	if _is_bombing and _leg.distance_to(here) < 90.0:
 		_fly_off(here, -_dummy.kart.global_basis.z)
 
@@ -513,7 +571,7 @@ func _jump_off() -> void:
 
 func _plan(me: FlagMatch.Player) -> void:
 	var here := _dummy.global_position
-	if _ride == null:
+	if _ride == null and job == null:
 		_ride = _gun_to_man(me)
 	if skill >= CALLS_RAIDS and battle.raid.is_ready() and here.distance_to(battle.shell.radio_at) < RADIO_IN_REACH and battle.game.posts.any(func(any: FlagMatch.Post) -> bool: return any.holder == 1 - me.team):
 		battle.raid.call_in(_dummy)
@@ -530,8 +588,15 @@ func _plan(me: FlagMatch.Player) -> void:
 		# No boat, no war.
 		_find_ride()
 		return
+	if job:
+		_go_to(job.goal)
+		return
+	if _think_of_bridge(me):
+		return
 	var post := battle.game.posts[_post]
 	var is_quiet := post.holder == me.team and post.there[1 - me.team] == 0 and here.distance_to(post.at) < AT_POST * 1.5
+	if _use_trench(me, post, is_quiet):
+		return
 	_guarded_for = _guarded_for + SECONDS_BETWEEN_PLANS if is_quiet else maxf(_guarded_for - SECONDS_BETWEEN_PLANS * 0.4, 0.0)
 	if post.holder == me.team and post.there[1 - me.team] == 0 and absf(post.raised) == 1.0 and here.distance_to(post.at) < AT_POST and _until_rethink > 3.0 and skill > 0.4:
 		# Done here, so where next.
@@ -559,7 +624,7 @@ func _go_to(place: Vector3) -> void:
 
 func _walk(_me: FlagMatch.Player, delta: float) -> void:
 	var here := Vector2(_dummy.global_position.x, _dummy.global_position.z)
-	while _next < _way.size() and _way[_next].distance_to(here) < FAR_ENOUGH:
+	while _next < _way.size() and _way[_next].distance_to(here) < (0.6 if dugout else FAR_ENOUGH):
 		_next += 1
 	var way := Vector2.ZERO
 	if _next < _way.size():
@@ -568,8 +633,12 @@ func _walk(_me: FlagMatch.Player, delta: float) -> void:
 		var left := Vector2(_goal.x, _goal.z) - here
 		if left.length() > 0.7:
 			way = left.normalized()
+	if _is_dug_in():
+		# Right there, and no further.
+		var left := Vector2(dugout.at.x, dugout.at.z) - here
+		way = left / 0.6 if left.length() > 0.25 else Vector2.ZERO
 	# In a fight they hold their ground, but not when there is a flag to take.
-	if _foe and _seen_for < HOLDS_FOR and _post >= 0 and not _dummy.is_afloat():
+	elif _foe and dugout == null and job == null and _seen_for < HOLDS_FOR and _post >= 0 and not _dummy.is_afloat():
 		var gap := _foe.global_position - _dummy.global_position
 		if gap.length() < HOLDS_AT.y:
 			_strafe -= delta
@@ -670,6 +739,122 @@ func _get_out() -> void:
 	_dummy.climb_out()
 
 #endregion
+#region Trenches and bridges
+
+func _is_dug_in() -> bool:
+	return dugout != null and Vector2(dugout.at.x, dugout.at.z).distance_to(Vector2(_dummy.global_position.x, _dummy.global_position.z)) < 0.9 and _dummy.global_position.y < dugout.at.y + 0.6
+
+
+func _leave_trench() -> void:
+	dugout = null
+	_is_on_guard = false
+	_digs_since = 0.0
+	_ducks = 0.0
+
+
+## Goes to one, stays in it, or leaves it. Returns whether that is all for now.
+func _use_trench(me: FlagMatch.Player, post: FlagMatch.Post, is_quiet: bool) -> bool:
+	if dugout:
+		_digs_since += SECONDS_BETWEEN_PLANS
+		if _is_dug_in():
+			_digs_left -= SECONDS_BETWEEN_PLANS
+		elif _digs_since > SECONDS_TO_GET_IN:
+			_digs_left = 0.0
+		var is_needed := post.holder != me.team or post.there[1 - me.team] > 0 and _foe == null
+		if _digs_left <= 0.0 or (is_needed and _is_on_guard) or not _is_on_guard and _unseen_for > 7.0 and me.health >= HIDES_BELOW:
+			_leave_trench()
+			_until_rethink = minf(_until_rethink, 0.5)
+			return false
+		_go_to(dugout.at)
+		return true
+	if is_quiet and absf(post.raised) == 1.0 and not _has_considered:
+		# This one is safe. Keeping it that way is worth something too.
+		_has_considered = true
+		if randf() < lerpf(DIGS_IN.x, DIGS_IN.y, skill) and _dug_in_at(me, _post) < DUG_IN_AT_ONCE:
+			dugout = battle.trenches.free_near(battle, _dummy, TRENCH_OF_FLAG, _post)
+			_digs_left = randf_range(DIGS_IN_FOR.x, DIGS_IN_FOR.y)
+			_is_on_guard = dugout != null
+	elif _foe and _dummy.global_position.distance_to(post.at) > AT_POST:
+		var is_hurt := me.health < HIDES_BELOW
+		if is_hurt and skill > 0.3 or randf() < lerpf(DIVES_IN.x, DIVES_IN.y, skill):
+			dugout = battle.trenches.free_near(battle, _dummy, DIVES_IN_FROM, -1, _foe.global_position)
+			_digs_left = randf_range(DIVES_IN_FOR.x, DIVES_IN_FOR.y)
+	if dugout:
+		_go_to(dugout.at)
+	return dugout != null
+
+
+## How many on its team hold that flag from the trench.
+func _dug_in_at(me: FlagMatch.Player, which: int) -> int:
+	return battle.game.players.filter(func(there: FlagMatch.Player) -> bool:
+		var brain: IslandBrain = there.dummy.get_node_or_null("Brain") if is_instance_valid(there.dummy) else null
+		return brain and brain != self and there.team == me.team and there.back_in < 0.0 and brain._is_on_guard and brain._post == which).size()
+
+
+## In a trench: down behind the bags while there is nothing to shoot with or at,
+## and up again for a look.
+func _keep_down(me: FlagMatch.Player, delta: float) -> void:
+	if not _is_dug_in():
+		return
+	_ducks -= delta
+	if _foe == null and _unseen_for > FORGETS_AFTER and _ducks < -randf_range(PEEKS_FOR.x, PEEKS_FOR.y):
+		_ducks = randf_range(DUCKS_FOR.x, DUCKS_FOR.y)
+	var is_hurt := me.health < HIDES_BELOW and me.since_hurt < 6.0
+	_dummy.crouch_held = _ducks > 0.0 or _dummy.is_loading and skill > 0.2 or is_hurt and skill > 0.4
+
+
+## Once in a while, someone who has what it takes and is close enough.
+func _think_of_bridge(me: FlagMatch.Player) -> bool:
+	# Only once done here, or on the way past it.
+	if skill < BLOWS_BRIDGES or dugout or _foe or randf() > THINKS_OF_BRIDGES:
+		return false
+	var has_dynamite := _dummy.item == Item.Kind.DYNAMITE or battle.items.has(_dummy, Item.Kind.DYNAMITE)
+	if not has_dynamite and not (_dummy.item == Item.Kind.BAZOOKA or battle.items.has(_dummy, Item.Kind.BAZOOKA)):
+		return false
+	for bridge in battle.bridges:
+		if bridge.global_position.distance_to(_dummy.global_position) < BRIDGE_FROM and not _is_seen_to(me, bridge) and BridgeJob.worth(battle, me.team, bridge) >= (BridgeJob.WORTH_A_TRAP if has_dynamite else BridgeJob.WORTH_IT):
+			job = BridgeJob.new(self, me, bridge, has_dynamite)
+			_go_to(job.goal)
+			return true
+	return false
+
+
+## Whether somebody on its team is at it already.
+func _is_seen_to(me: FlagMatch.Player, bridge: IslandBridge) -> bool:
+	return battle.game.players.any(func(there: FlagMatch.Player) -> bool:
+		var brain: IslandBrain = there.dummy.get_node_or_null("Brain") if is_instance_valid(there.dummy) else null
+		return brain and brain != self and there.team == me.team and brain.job != null and brain.job.bridge == bridge)
+
+
+## A tank with nobody to shoot at has a look at the bridges. Returns whether it
+## is aiming at one.
+func _shell_bridge(delta: float) -> bool:
+	var tank := _dummy.kart
+	if tank == null or tank.stats.gun != KartStats.Gun.CANNON or tank.gunner() != _dummy:
+		return false
+	var me := battle.game.player_of(_dummy)
+	if _shells == null:
+		if skill < BLOWS_BRIDGES or randf() > delta * 0.25:
+			return false
+		for bridge in battle.bridges:
+			if _is_worth_a_shell(me, bridge, BridgeJob.WORTH_IT):
+				_shells = bridge
+	elif not _is_worth_a_shell(me, _shells, 0.01):
+		_shells = null
+	if _shells == null:
+		return false
+	var gap := BridgeJob.middle(_shells) - Aiming.eye(_dummy)
+	_dummy.follows_aim = true
+	_dummy.aim = gap.normalized()
+	_dummy.swing_held = tank.way_of_gun().dot((BridgeJob.middle(_shells) - tank.muzzle()).normalized()) > 0.996
+	return true
+
+
+func _is_worth_a_shell(me: FlagMatch.Player, bridge: IslandBridge, least: float) -> bool:
+	var far := bridge.global_position.distance_to(_dummy.global_position)
+	return far > Items.BANG_RANGE * 2.0 and far < SHELLS_FROM and battle.bridge_between(_dummy.global_position, _post) != bridge and BridgeJob.worth(battle, me.team, bridge) >= least and BridgeJob.is_in_sight(bridge, _dummy.kart.muzzle())
+
+#endregion
 #region Shooting
 
 func _look_for_foes(me: FlagMatch.Player) -> void:
@@ -748,13 +933,15 @@ func _shoot(delta: float) -> void:
 	if (_foe == null or not is_instance_valid(_foe)) and not is_gunner:
 		battle.items.top_up(_dummy)
 	if _foe == null or not is_instance_valid(_foe) or not is_gunner and not Weapon.is_gun(_dummy.item):
-		_look_about(delta)
+		if not is_gunner or not _shell_bridge(delta):
+			_look_about(delta)
 		return
+	_shells = null
 	_seen_for += delta
 	_until_burst -= delta
 	_dummy.follows_aim = true
 	var gap := Aiming.middle_of(_foe) - Aiming.eye(_dummy)
-	if not is_gunner and _use_special(gap.length(), delta):
+	if not is_gunner and (_use_special(gap.length(), delta) or not Weapon.is_gun(_dummy.item)):
 		return
 	var kind: Weapon.Shot = (Weapon.Shot.FLAK if _dummy.kart.stats.is_fixed else Weapon.Shot.BULLET) if is_gunner else Weapon.SHOT_OF[_dummy.item]
 	var seconds := gap.length() / Weapon.SPEED[kind]
@@ -797,6 +984,8 @@ func _look_about(delta: float) -> void:
 		return
 	if is_driving:
 		_dummy.aim = ahead.rotated(Vector3.UP, sin(_clock * 0.8 + _wobbles) * 1.4)
+	elif _is_dug_in():
+		_dummy.aim = dugout.out.rotated(Vector3.UP, sin(_clock * 0.5 + _wobbles) * WATCHES_THE_SEA)
 	else:
 		# The body comes along, so this goes all the way round.
 		_dummy.aim = ahead.rotated(Vector3.UP, LOOKS_ABOUT * (1.0 if sin(_clock * 0.35 + _wobbles) > 0.0 else -1.0))
@@ -846,5 +1035,7 @@ func _pause() -> void:
 	var error: Vector2 = ERROR[0].lerp(ERROR[1], skill)
 	var off := lerpf(error.x, error.y, clampf(_seen_for / lerpf(SETTLES_IN[0], SETTLES_IN[1], skill), 0.0, 1.0))
 	_miss = Vector2(randf_range(-1, 1), randf_range(-0.5, 0.5)) * off
+	if _is_dug_in() and randf() < lerpf(0.25, 0.9, skill):
+		_ducks = _until_burst
 
 #endregion

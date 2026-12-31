@@ -101,6 +101,8 @@ const BULLET_SHOVE := 0.35
 const BULLET_RATTLE := 0.45
 const SLUG_SPEED := 13.0
 const SLUG_REACH := 0.95
+const EYE_TO_SIGHTS := 0.17
+const COVER_WITHIN := 8.0
 const ROCKET_POWER := 1.0
 const SHELL_POWER := 1.25
 const GRENADE_POWER := 1.15
@@ -1603,8 +1605,17 @@ func _shoot(dummy: Dummy) -> void:
 		from = dummy.global_position + Vector3.UP * 0.95 + ahead * 0.35 + ahead.cross(Vector3.UP).normalized() * 0.3
 		if aims_well and _level.has_magazines:
 			# From in front of the eyes.
-			from = dummy.global_position + Vector3.UP * 1.4 + ahead * 0.35
+			from = dummy.global_position + Vector3.UP * (Aiming.eye(dummy).y - dummy.global_position.y - EYE_TO_SIGHTS) + ahead * 0.35
 	var way := _way_to_shoot(dummy, from, kind)
+	var reach := minf(Aiming.target(dummy).distance_to(from) - 0.6, COVER_WITHIN) if dummy.follows_aim and dummy.kart == null and _level.has_magazines else 0.0
+	if reach > 0.5 and _is_wall_ahead(from, way * reach):
+		# Over what they can see over: out of a trench, or past sandbags.
+		var ahead := way_of(dummy)
+		var higher := Vector3(dummy.global_position.x, Aiming.eye(dummy).y, dummy.global_position.z) + ahead * 0.2
+		var over := _way_to_shoot(dummy, higher, kind)
+		if not _is_wall_ahead(higher + Vector3.UP * 0.1, over * reach):
+			from = higher
+			way = over
 	from += way * (0.75 if dummy.kart else 0.4)
 	if kind == Weapon.Shot.BULLET:
 		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6) * (0.6 if dummy.is_crouching() else 1.0) * Weapon.SPRAYS.get(dummy.item, 1.0))
@@ -1618,6 +1629,13 @@ func _shoot(dummy: Dummy) -> void:
 	_fire(dummy, from, way, kind)
 	if kind == Weapon.Shot.NUTS:
 		_blast(dummy, from, way)
+
+
+## Whether a shot from there would only hit what the shooter hides behind.
+func _is_wall_ahead(from: Vector3, way: Vector3) -> bool:
+	# With some room for those that go astray.
+	from.y -= 0.1
+	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way, Dummy.WORLD)).is_empty()
 
 
 func _has_charge_out(dummy: Dummy) -> bool:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
-## One part at a time, with ONLY=rules, eyes, doors, sea, guns, rides, spots, ladders, wrecks, gunners, landings or planes: "guns" ends the battle.
+## One part at a time, with ONLY=rules, eyes, doors, sea, guns, rides, spots, ladders, wrecks, gunners, dugouts, demolition, landings or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -89,6 +89,10 @@ func _run() -> void:
 		await _wrecks(player, game)
 	if only in ["", "gunners"]:
 		await _gunners(player, game)
+	if only in ["", "dugouts"]:
+		await _dugouts(player, game)
+	if only in ["", "demolition"]:
+		await _demolition(player, game)
 	if only in ["", "ladders"]:
 		_walk_throughs()
 		await _ladders(player)
@@ -592,6 +596,7 @@ func _trenches(player: Node) -> void:
 	player.crouch_held = false
 	_check("standing, one sees over the bags", standing > 0.42, "%.2f m above the edge" % standing)
 	_check("crouching, one is hidden", low < 0.3, "%.2f m above the edge" % low)
+	await _shoot_out(player)
 	await _seconds(0.3)
 	var way := (line[2] - line[1]).normalized().orthogonal()
 	for side: float in [-1.0, 1.0]:
@@ -616,6 +621,49 @@ func _trenches(player: Node) -> void:
 				if IslandGround.trench_at((there[i].x + there[i - 1].x) / 2.0, (there[i].y + there[i - 1].y) / 2.0) >= 0:
 					lost.append(there[i].round())
 	_check("and walk around it", lost.is_empty(), str(lost.slice(0, 5)))
+
+
+## Where one can see over the bags, bullets go over them too.
+func _shoot_out(player: Node) -> void:
+	var items: Items = _battle.items
+	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
+	var blocked := []
+	var seen := 0
+	var blind := 0
+	for spot: Object in _battle.trenches.spots:
+		for aims: bool in [false, true]:
+			player.place_at(spot.at + Vector3.UP * 0.05, 0.0)
+			player.follows_aim = true
+			player.grab_held = aims
+			await _seconds(0.3)
+			var sees := false
+			for far: float in [12.0, 10.0, 8.0, 6.5]:
+				var at: Vector3 = spot.at + spot.out * far
+				at = IslandGround.on(at.x, at.z, 0.9)
+				if root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(spot.at.x, Aiming.eye(player).y, spot.at.z), at, Dummy.WORLD)).is_empty():
+					sees = true
+					player.aim = (at - Aiming.eye(player)).normalized()
+					break
+			if not sees:
+				blind += int(aims)
+				continue
+			seen += int(aims)
+			items._shots.clear()
+			items._reloads.erase(player)
+			items.fill(player)
+			items.use(player)
+			var flown := 0.0
+			var start: Vector3 = items._shots[0].node.global_position if not items._shots.is_empty() else Vector3.INF
+			for i in 8:
+				if items._shots.is_empty():
+					break
+				flown = start.distance_to(items._shots[0].node.global_position)
+				await physics_frame
+			if flown < 6.0:
+				blocked.append([spot.trench, _battle.trenches.spots.find(spot), aims, snappedf(flown, 0.1)])
+	player.grab_held = false
+	_check("one sees who comes up from every place", blind == 0, "from %d, not from %d" % [seen, blind])
+	_check("and shoots over the bags, aiming or not", blocked.size() <= seen / 8, "%d not: %s" % [blocked.size(), blocked.slice(0, 8)])
 
 
 ## Vehicles bounce through or get out again.
@@ -1457,6 +1505,265 @@ func _gunners(player: Node, game: Node) -> void:
 	_check("a robot at an anti-air gun makes up its mind", changes <= 3 and seconds > 5.0, "%d times in or out, %.0f s on it" % [changes, seconds])
 
 
+func _wake(who: Object, skill := 0.95) -> Node:
+	var brain: Node = who.dummy.get_node("Brain")
+	brain.skill = skill
+	brain._was_out = false
+	brain._ride = null
+	brain._until_rethink = 99.0
+	brain.process_mode = Node.PROCESS_MODE_INHERIT
+	return brain
+
+
+func _put_to_sleep(who: Object) -> void:
+	var brain: Node = who.dummy.get_node("Brain")
+	brain.process_mode = Node.PROCESS_MODE_DISABLED
+	brain._leave_trench()
+	brain.job = null
+	who.dummy.move_input = Vector3.ZERO
+	who.dummy.crouch_held = false
+	who.dummy.swing_held = false
+
+
+func _give(game: Node, which: int, team: int) -> void:
+	game.posts[which].holder = team
+	game.posts[which].raised = 0.0 if team < 0 else -1.0 if team == 0 else 1.0
+
+
+## Whether someone fits through from one point to the next.
+func _is_open(way: PackedVector2Array) -> String:
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = SphereShape3D.new()
+	body.shape.radius = 0.32
+	body.collision_mask = Dummy.WORLD
+	for i in way.size() - 1:
+		for step in ceili(way[i].distance_to(way[i + 1]) / 0.3):
+			var at := way[i].move_toward(way[i + 1], step * 0.3)
+			body.transform.origin = IslandGround.on(at.x, at.y, 0.95)
+			for hit in root.get_world_3d().direct_space_state.intersect_shape(body):
+				if hit.collider.name != "LandBody":
+					return "%s at %s" % [hit.collider.name, at]
+	return ""
+
+
+## Robots in the trenches.
+func _dugouts(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var shut := []
+	for line in IslandGround.TRENCHES:
+		for is_end: bool in [false, true]:
+			var mouth := IslandTrenches.mouth(line, is_end)
+			for i in 12:
+				var from := mouth + Vector2.from_angle(TAU * i / 12.0) * 9.0
+				if IslandGround.trench_at(from.x, from.y) >= 0 or not _battle.map.is_free(IslandGround.on(from.x, from.y)):
+					continue
+				var way: PackedVector2Array = _battle.map.way(IslandGround.on(from.x, from.y, 0.1), IslandGround.on(line[-1 if is_end else 0].x, line[-1 if is_end else 0].y))
+				var found := _is_open(way.slice(0, way.size() - 2))
+				if found:
+					shut.append([mouth.round(), i, found])
+	for which in 5:
+		for i in 14:
+			var turn := TAU * i / 14.0
+			var from: Vector3 = _battle.map.free_near(game.posts[which].at + Vector3(cos(turn), 0, sin(turn)) * 7.0)
+			var line := IslandGround.TRENCHES[which]
+			var way: PackedVector2Array = _battle.map.way(from + Vector3.UP * 0.1, IslandGround.on(line[i % 2 * -1].x, line[i % 2 * -1].y))
+			var found := _is_open(way.slice(0, way.size() - 2))
+			if found:
+				shut.append([which, i, found])
+	_check("nothing stands in front of a trench", shut.is_empty(), "%d: %s" % [shut.size(), shut.slice(0, 6)])
+	var foes: Array = game.players.filter(func(there: Object) -> bool: return there.team != me.team)
+	for which in 5:
+		_give(game, which, foes[0].team)
+	await _seconds(3.0)
+	_clear(game, [])
+	await _seconds(0.5)
+	# To every place in every one of them.
+	var spots: Array = _battle.trenches.spots.duplicate()
+	seed(5)
+	spots.shuffle()
+	var lost := []
+	var slowest := 0.0
+	while not spots.is_empty():
+		var batch := {}
+		for foe: Object in foes:
+			if spots.is_empty():
+				break
+			var spot: Object = spots.pop_back()
+			var at: Vector3 = _battle.map.free_near(game.posts[spot.trench].at + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
+			foe.dummy.place_at(at + Vector3.UP * 0.1, 0.0)
+			var brain := _wake(foe)
+			brain._post = spot.trench
+			brain._goal = Vector3.INF
+			brain.dugout = spot
+			brain._is_on_guard = true
+			brain._digs_left = 99.0
+			batch[brain] = spot
+		var after := 0.0
+		while after < 20.0 and batch.keys().any(func(brain: Node) -> bool: return not brain._is_dug_in()):
+			await _seconds(0.25)
+			after += 0.25
+		slowest = maxf(slowest, after)
+		for brain: Node in batch:
+			if not brain._is_dug_in():
+				print("  ", brain.dugout, " state ", brain._dummy.state, " way ", brain._way.slice(brain._next, brain._next + 4), brain._foe)
+				lost.append([batch[brain].trench, batch[brain].at.round(), brain._dummy.global_position.round()])
+			_put_to_sleep(game.player_of(brain._dummy))
+	_check("robots get to every place in the trenches", lost.is_empty() and _battle.trenches.spots.size() > 18, "%d, the last after %.1f s, %s" % [_battle.trenches.spots.size(), slowest, lost.slice(0, 5)])
+	# By themselves.
+	_clear(game, [])
+	var foe: Object = foes[0]
+	var brain := _wake(foe)
+	var post: Object = game.posts[0]
+	foe.dummy.place_at(_battle.map.free_near(post.at + Vector3(3, 0, 3)) + Vector3.UP * 0.1, 0.0)
+	brain._goal = Vector3.INF
+	brain._post = 0
+	var after := 0.0
+	while not brain._is_dug_in() and after < 50.0:
+		brain._until_rethink = 99.0
+		if brain.dugout == null:
+			brain._has_considered = false
+		await _seconds(0.25)
+		after += 0.25
+	_check("who holds a flag gets into the trench by it", brain._is_dug_in() and brain.dugout.trench == 0, "after %.0f s" % after)
+	brain._digs_left = 999.0
+	var low := 0
+	var seaward := 0
+	for i in 80:
+		await _seconds(0.25)
+		low += int(foe.dummy.is_crouching())
+		seaward += int(foe.dummy.aim.dot(brain.dugout.out) > 0.5)
+	_check("watches the sea from there, and ducks at times", low > 4 and low < 60 and seaward > 60, "down %d %%, looks out %d %%" % [low * 100 / 80, seaward * 100 / 80])
+	# Somebody lands, and it has just found something.
+	_battle.items._pocket(foe.dummy)
+	foe.dummy.item = Item.Kind.JETPACK
+	var beach: Vector3 = brain.dugout.at + brain.dugout.out * 11.5
+	player.place_at(IslandGround.on(beach.x, beach.z, 0.1), 0.0)
+	me.health = 1.0
+	var hits := 0
+	var strays := 0.0
+	var ducked := 0
+	var fought := 0
+	for i in 60 * 20:
+		if me.health < 1.0:
+			hits += 1
+			me.health = 1.0
+		foe.health = 1.0
+		if me.back_in >= 0.0 or player.state == Dummy.State.LIMP:
+			# In the head, or blown away.
+			hits += 4
+			break
+		await physics_frame
+		if brain._foe == null:
+			continue
+		fought += 1
+		ducked += int(foe.dummy.is_crouching())
+		strays = maxf(strays, Vector2(brain.dugout.at.x, brain.dugout.at.z).distance_to(Vector2(foe.dummy.global_position.x, foe.dummy.global_position.z)) if brain.dugout else INF)
+	_check("fights from there", hits > 3 and strays < 1.0, "%d hits, %.2f m from its place" % [hits, strays])
+	await _until_back(me)
+	_check("up to shoot, down to load and wait", fought < 400 or ducked > fought * 0.1 and ducked < fought * 0.8, "down %d %% of the fight" % (ducked * 100.0 / maxi(fought, 1)))
+	_clear(game, [foe])
+	_give(game, 0, -1)
+	after = 0.0
+	while foe.dummy.global_position.distance_to(post.at) > 9.0 and after < 40.0:
+		brain._until_rethink = 99.0
+		await _seconds(0.25)
+		after += 0.25
+	_check("and comes back when the flag is lost", after < 30.0 and brain.dugout == null, "after %.1f s" % after)
+	_put_to_sleep(foe)
+
+
+## Robots and bridges.
+func _demolition(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var foes: Array = game.players.filter(func(there: Object) -> bool: return there.team != me.team)
+	var foe: Object = foes[0]
+	var mate: Object = foes[1]
+	var bridge: Object = _battle.bridges[0]
+	_clear(game, [])
+	for which in 5:
+		_give(game, which, foe.team)
+	_give(game, 1, me.team)
+	# The end of it on the side of the flag at the tip.
+	var end := signf(bridge.to_local(game.posts[0].at).z)
+	var deck: Vector3 = bridge.to_global(Vector3(0, IslandBridge.top(1.0) + 0.1, 1.0))
+	_check("a bridge between two flags is worth it", BridgeJob.worth(_battle, foe.team, bridge) >= BridgeJob.WORTH_IT, "%.2f" % BridgeJob.worth(_battle, foe.team, bridge))
+	_check("not one between their own", BridgeJob.worth(_battle, foe.team, _battle.bridges[1]) < BridgeJob.WORTH_IT)
+	for with_dynamite in [true, false]:
+		var kinds := [Item.Kind.SNIPER, Item.Kind.DYNAMITE] if with_dynamite else [Item.Kind.MACHINE_GUN, Item.Kind.BAZOOKA]
+		var name_of := "dynamite" if with_dynamite else "rockets"
+		_battle.items.stock(foe.dummy, kinds)
+		var start: Vector3 = bridge.to_global(Vector3(3.0, 0, 45.0 * end))
+		foe.dummy.place_at(_battle.map.free_near(start) + Vector3.UP * 0.1, 0.0)
+		foe.health = 1.0
+		var brain := _wake(foe)
+		brain._goal = Vector3.INF
+		brain._post = 0
+		var after := 0.0
+		while brain.job == null and after < 30.0:
+			brain._until_rethink = 99.0
+			brain._has_considered = true
+			await _seconds(0.25)
+			after += 0.25
+		_check("a robot with %s goes for it" % name_of, brain.job != null and brain.job.bridge == bridge, "after %.1f s" % after)
+		if brain.job == null:
+			continue
+		if with_dynamite:
+			brain.job._hopes = 999.0
+			after = 0.0
+			while (brain.job.stage != BridgeJob.Stage.WAIT or foe.dummy.global_position.distance_to(brain.job.goal) > 2.0) and after < 40.0:
+				await _seconds(0.25)
+				after += 0.25
+				if brain.job == null:
+					break
+			_check("puts it down and gets out of the way", brain.job != null and _battle.items.is_charge_near(foe.dummy, BridgeJob.middle(bridge)) and foe.dummy.global_position.distance_to(BridgeJob.middle(bridge)) > Items.BANG_RANGE + 2.0, "after %.1f s, %.1f m away" % [after, foe.dummy.global_position.distance_to(BridgeJob.middle(bridge))])
+			await _seconds(2.0)
+			_check("and waits, down low", bridge.is_whole() and foe.dummy.is_crouching())
+			brain.job._clock = 0.0
+			mate.dummy.place_at(deck, 0.0)
+			player.place_at(deck + Vector3(0.8, 0, 0.8), 0.0)
+			me.health = 1.0
+			await _seconds(2.0)
+			_check("not with a friend on it", bridge.is_whole())
+			_clear(game, [foe, me])
+			after = 0.0
+			while bridge.is_whole() and after < 5.0:
+				await _seconds(0.1)
+				after += 0.1
+			_check("but with somebody else on it", not bridge.is_whole() and after < 2.0, "after %.1f s" % after)
+			await _seconds(0.5)
+			_check("who doesn't like that", me.back_in >= 0.0 or me.health < 0.5, "%.2f" % me.health)
+		else:
+			after = 0.0
+			while bridge.is_whole() and after < 40.0:
+				await _seconds(0.25)
+				after += 0.25
+			_check("and shoots it down", not bridge.is_whole(), "after %.1f s, from %.0f m away" % [after, foe.dummy.global_position.distance_to(BridgeJob.middle(bridge))])
+		_check("without blowing itself up", foe.back_in < 0.0 and foe.health == 1.0, "%.2f" % foe.health)
+		await _seconds(1.0)
+		_check("and then goes on with the battle", brain.job == null)
+		_put_to_sleep(foe)
+		_clear(game, [])
+		bridge.clock = minf(bridge.clock, 0.2)
+		await _seconds(5.0)
+		_check("there it is again", bridge.is_whole())
+	# With a tank.
+	var tank: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats == Level.MOTOR_POOL[1])[0]
+	var stand: Vector3 = bridge.to_global(Vector3(0, 0, 42.0 * end))
+	tank.place_at(IslandGround.on(stand.x, stand.z, 1.0), bridge.global_rotation.y + (0.0 if end > 0.0 else PI))
+	foe.dummy.get_in(tank)
+	var brain := _wake(foe)
+	brain._post = 0
+	var after := 0.0
+	while bridge.is_whole() and after < 40.0:
+		brain._until_rethink = 99.0
+		brain._post = 0
+		tank.throttle = 0.0
+		await physics_frame
+		after += 1.0 / 60.0
+	_check("a tank does it from further away", not bridge.is_whole(), "after %.1f s, from %.0f m" % [after, tank.global_position.distance_to(bridge.global_position)])
+	_put_to_sleep(foe)
+
+
 ## Who sees whom, crouching, and picking guns by number.
 func _spotting(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
@@ -1575,10 +1882,19 @@ func _watch(game: Node) -> void:
 	var downs := 0
 	var crossed := {}
 	var sides := {}
+	var dug_in := 0
+	var ducked := 0
+	var jobs := {}
+	var good := 0
+	var near := 0
 	for i in seconds:
 		await _seconds(1.0)
 		for bridge in _battle.bridges:
 			downs += int(bridge.state == 1 and bridge.clock > IslandBridge.DOWN_SECONDS - 1.0)
+			for team in 2:
+				if BridgeJob.worth(_battle, team, bridge) >= BridgeJob.WORTH_IT:
+					good += 1
+					near += int(game.players.any(func(there: Object) -> bool: return there.team == team and there.role > 0 and there.back_in < 0.0 and there.dummy.kart == null and there.dummy.global_position.distance_to(bridge.global_position) < IslandBrain.BRIDGE_FROM))
 		if game.phase != 2:
 			break
 		for there: Object in game.players:
@@ -1586,6 +1902,12 @@ func _watch(game: Node) -> void:
 			if not at.is_finite():
 				_check("nobody flies off", false)
 			drives += int(there.dummy.state == 2)
+			var brain: Node = there.dummy.get_node("Brain")
+			var is_dug_in: bool = brain._is_dug_in()
+			dug_in += int(is_dug_in)
+			ducked += int(is_dug_in and there.dummy.is_crouching())
+			if brain.job:
+				jobs[brain.job] = "%s %s" % [there.dummy.name, brain.job.Stage.find_key(brain.job.stage)]
 			var gap := IslandGround.cut_gap(at.x, at.z)
 			if absf(gap.y) < 45.0 and absf(gap.x) < 30.0 and there.back_in < 0.0:
 				if there in sides and signf(sides[there]) != signf(gap.x):
@@ -1593,7 +1915,7 @@ func _watch(game: Node) -> void:
 				sides[there] = gap.x
 			else:
 				sides.erase(there)
-			var still: bool = there.back_in < 0.0 and at.distance_to(last.get(there, Vector3.INF)) < 0.25
+			var still: bool = there.back_in < 0.0 and not is_dug_in and (brain.job == null or brain.job.stage != 1) and at.distance_to(last.get(there, Vector3.INF)) < 0.25
 			stuck[there] = stuck.get(there, 0) + 1 if still else 0
 			if stuck[there] > worst:
 				worst = stuck[there]
@@ -1607,6 +1929,8 @@ func _watch(game: Node) -> void:
 		hits += there.hits
 		losses += there.losses
 		captures += there.captures
+	print("  %d s in trenches, %d of them ducked, went for a bridge: %s" % [dug_in, ducked, jobs.values()])
+	print("  a bridge was worth it for %d s, with someone close to it for %d s" % [good, near])
 	print("  bridges blown up %d times, crossed %d times" % [downs, crossed.values().reduce(func(sum: int, more: int) -> int: return sum + more, 0)])
 	print("  %d s: flags %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.posts.map(func(post: Object) -> int: return post.holder), game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
 	_check("robots fight", hits > 2, str(hits))

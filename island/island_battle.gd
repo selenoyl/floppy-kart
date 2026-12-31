@@ -44,6 +44,7 @@ var game: FlagMatch
 var raid: AirRaid
 var shell: IslandShell
 var map: IslandMap
+var trenches := IslandTrenches.new()
 var bridges: Array[IslandBridge] = []
 
 var _karts: Array[Kart] = []
@@ -218,6 +219,18 @@ func bridge_out(from: Vector3, which: int) -> IslandBridge:
 		if not bridge.is_whole() and (here < at) != (there < at):
 			return bridge
 	return null
+
+
+## The first bridge on the road from there to that flag, or null.
+func bridge_between(from: Vector3, which: int) -> IslandBridge:
+	var here := IslandGround.round_of(from.x, from.z).x
+	var there: float = IslandGround.POSTS[which].x if which >= 0 else here
+	var found: IslandBridge = null
+	for bridge in bridges:
+		var at := IslandGround.CUT * bridge.side
+		if (here < at) != (there < at) and (found == null or absf(here - at) < absf(here - IslandGround.CUT * found.side)):
+			found = bridge
+	return found
 
 
 func weld_cell() -> float:
