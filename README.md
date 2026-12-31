@@ -261,7 +261,8 @@ A team that is out of tickets, with nobody left standing, has lost.
   front starts at the eyes instead (`Items._is_wall_ahead`), for players too.
 - Out of your own eyes (`FollowCamera.is_first_person`, and at the gun of a jeep, a boat or an anti-air gun) your body
   is out of sight (`Dummy.shows_body`), except for its shadow. `items/view_arms.gd` draws arms instead, from the hands
-  to below the view, and `ItemView` holds the gun in front of the eyes (`HELD`).
+  to below the view, and `ItemView` holds the gun in front of the eyes (`HELD`)
+  and hides a jetpack on their own back.
 - `island/island_bridge.gd` is the two bridges, over the channels at `IslandGround.CUT`. Anything that blows up near one
   wears it down (`Items.explode` tells the group `bang_sensitive`), and then its middle is gone for 5 minutes. The host
   decides and tells everyone. While a bridge is out, robots swim (`IslandMap.set_bridge`) and leave their jeep in front of

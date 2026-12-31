@@ -303,6 +303,14 @@ func _seen_of_self(player: Node) -> Array:
 	for part: Node in player.get_node("Parts").get_children():
 		if part.get_node("Skin").cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			faults.append(part.name)
+	# Nor anything they wear or have on their back.
+	var view: Node = player.item_view
+	for thing: GeometryInstance3D in player.find_children("*", "GeometryInstance3D", true, false):
+		if thing is CPUParticles3D or not thing.is_visible_in_tree() or thing.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or view._arms.is_ancestor_of(thing):
+			continue
+		if view.get_node("Hold").is_ancestor_of(thing) and Weapon.is_gun(player.item):
+			continue
+		faults.append(str(player.get_path_to(thing)))
 	for side: String in ["L", "R"]:
 		var arm: MeshInstance3D = player.item_view._arms.arm(side)
 		if not arm.is_visible_in_tree():
@@ -353,6 +361,28 @@ func _eyes(player: Node, game: Node) -> void:
 					if not arm.is_visible_in_tree() or hand.distance_to(grip) > 0.1:
 						loose.append([name, look, aims, side, snappedf(hand.distance_to(grip), 0.01)])
 	player.grab_held = false
+	# With a jetpack on the back, before and while it burns.
+	player.item = Item.Kind.JETPACK
+	for burns: bool in [false, true]:
+		if burns:
+			_battle.items.use(player)
+		for look: float in [0.0, -1.4, 0.9]:
+			for i in 20:
+				camera._pitch = look
+				await physics_frame
+			if burns != player.is_jetting:
+				faults.append("no jetpack")
+			for fault: String in _seen_of_self(player):
+				faults.append(["JETPACK", look, burns, fault])
+	var pack: Array = view.get_node("Hold").find_children("*", "GeometryInstance3D", true, false)
+	FollowCamera.uses_eyes = false
+	await _seconds(0.5)
+	_check("everyone else sees a jetpack", player.is_jetting and not pack.is_empty() and pack.all(func(part: GeometryInstance3D) -> bool: return part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON))
+	FollowCamera.uses_eyes = true
+	player.is_jetting = false
+	player.item = Item.Kind.RIFLE
+	player.place_at(IslandGround.on_round(0.45, 0.0, 0.1), 0.0)
+	await _seconds(1.0)
 	_check("nobody sees their own body, or where their arms end", faults.is_empty(), str(faults.slice(0, 6)))
 	_check("both hands are on the gun", loose.is_empty(), str(loose.slice(0, 6)))
 	_check("which never drops out of view", lost.is_empty(), str(lost.slice(0, 6)))

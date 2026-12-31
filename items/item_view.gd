@@ -64,6 +64,8 @@ var _lag := Vector2.ZERO
 var _looked := Vector2.ZERO
 
 var _shown := Item.Kind.NONE
+## Nobody sees what is on their own back, only its shadow.
+var _is_unseen := false
 var _loads: Array[Node3D] = []
 var _loads_at: Array[Vector3] = []
 var _loading := 0.0
@@ -96,6 +98,7 @@ func _process(delta: float) -> void:
 		kind = Item.Kind.JETPACK
 	if kind != _shown:
 		_shown = kind
+		_is_unseen = false
 		for old in $Hold.get_children():
 			old.queue_free()
 		_loads.clear()
@@ -150,6 +153,7 @@ func _process(delta: float) -> void:
 			$Hold.global_transform = _dummy.torso.get_global_transform_interpolated() * Transform3D(Basis.IDENTITY, BACK)
 			$Flames.global_transform = $Hold.global_transform.translated_local(Vector3.DOWN * 0.3)
 			$Smoke.global_transform = $Flames.global_transform
+			_hide_pack(not _dummy.shows_body)
 	_show_arms(kind)
 	$Cream.visible = _dummy.is_pied
 	if _dummy.is_pied:
@@ -162,6 +166,14 @@ func _process(delta: float) -> void:
 		$Pop.pitch_scale = 1.0
 		$Pop.stream = preload("res://sounds/shield.wav") if _was_wrapped else preload("res://sounds/pop.wav")
 		$Pop.play()
+
+
+func _hide_pack(is_unseen: bool) -> void:
+	if is_unseen == _is_unseen:
+		return
+	_is_unseen = is_unseen
+	for part: GeometryInstance3D in $Hold.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if is_unseen else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 ## Turns the gun aside for a new magazine. Returns by how much.
