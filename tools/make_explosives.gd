@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds items/grenade.tscn and items/dynamite.tscn.
+## Builds items/grenade.tscn, items/dynamite.tscn and items/mine.tscn.
 ## Run: godot --headless --path . -s tools/make_explosives.gd
 
 var _thing: Node3D
@@ -38,6 +38,19 @@ func _initialize() -> void:
 	_ball("Lamp", 0.018, 0.036, Transform3D(Basis.IDENTITY, Vector3(0.028, 0.155, -0.03)), Color(1.0, 0.25, 0.15))
 	_tube("Aerial", 0.007, 0.16, Transform3D(Basis.IDENTITY, Vector3(-0.036, 0.22, 0.04)), Color(0.75, 0.76, 0.78))
 	_finish("dynamite")
+	_start("Mine")
+	var olive := Color(0.27, 0.32, 0.19)
+	_tube("Body", 0.165, 0.062, Transform3D(Basis.IDENTITY, Vector3.ZERO), olive)
+	_tube("Rim", 0.176, 0.022, Transform3D(Basis.IDENTITY, Vector3(0, -0.012, 0)), olive.darkened(0.25))
+	_tube("Plate", 0.11, 0.022, Transform3D(Basis.IDENTITY, Vector3(0, 0.041, 0)), olive.lightened(0.08))
+	_tube("Fuse", 0.045, 0.024, Transform3D(Basis.IDENTITY, Vector3(0, 0.062, 0)), olive.darkened(0.35))
+	for i in 3:
+		_tube("Prong%d" % i, 0.006, 0.05, Transform3D(Basis.IDENTITY, Vector3(cos(TAU * i / 3.0) * 0.025, 0.096, sin(TAU * i / 3.0) * 0.025)), Color(0.7, 0.7, 0.68))
+	# What it is carried by.
+	for side: float in [-1.0, 1.0]:
+		_box("Post%d" % int(side), Vector3(0.02, 0.02, 0.05), Transform3D(Basis.IDENTITY, Vector3(side * 0.05, 0.0, 0.185)), Color(0.5, 0.5, 0.48))
+	_box("Handle", Vector3(0.12, 0.022, 0.022), Transform3D(Basis.IDENTITY, Vector3(0, 0.0, 0.218)), Color(0.5, 0.5, 0.48))
+	_finish("mine")
 	quit()
 
 

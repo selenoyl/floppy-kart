@@ -46,6 +46,17 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _until(func() -> bool: return _link.notes.get("item", 0) == Item.Kind.DYNAMITE, 4.0)
 	await _wait(0.4)
 	_check("the other weapon shows up on the guest's screen, with its ammo", _link.notes.get("ammo", 0) == 2, str(_link.notes.get("ammo", 0)))
+	guest.place_at(IslandGround.on_round(0.5, 0.0, 0.1), 0.0)
+	await _wait(0.6)
+	battle.items.pick(guest, 2)
+	battle.items.use(guest)
+	await _wait(0.5)
+	_check("a mine the guest buries is there on both PCs, with their flag", battle.mines.all.size() == 1 and _link.notes.get("mines") == [1, 1], str(_link.notes.get("mines")))
+	guest.place_at(IslandGround.on_round(0.7, 0.0, 0.1), 0.0)
+	if battle.mines.all:
+		battle.mines._go_off(battle.mines.all[0], null)
+	await _wait(0.5)
+	_check("and gone from both", battle.mines.all.is_empty() and _link.notes.get("mines") == [0, 0], str(_link.notes.get("mines")))
 	var post := game.posts[1]
 	if post.holder == them.team:
 		post.holder = mine.team
@@ -172,5 +183,6 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 		if mine:
 			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
 					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), bridges = battle.bridges.map(func(bridge: IslandBridge) -> int: return bridge.state if bridge._stumps.visible == (bridge.state == IslandBridge.State.DOWN) else -1), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, stands = me.aboard != null, jeep = jeep.damage_shown, jeep_at = jeep.global_position, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
+					mines = [battle.mines.all.size(), battle.mines.all.filter(func(there: Object) -> bool: return there.node.get_node("Flag").visible).size()],
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})
 		await _wait(0.1)

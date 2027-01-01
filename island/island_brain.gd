@@ -96,6 +96,12 @@ const BRIDGE_FROM := 95.0
 const THINKS_OF_BRIDGES := 0.2
 const SHELLS_FROM := 75.0
 const BOMBS_BRIDGES := 0.3
+## The sly ones bury a mine now and then, by a flag of theirs or in the road.
+const BURIES := 0.25
+const BURIES_EVERY := Vector2(25.0, 70.0)
+const BURIES_FOR := 2.2
+const MINES_APART := 11.0
+const MINES_BY_FLAG := Vector2(4.0, 24.0)
 
 var battle: IslandBattle
 ## See SKILLS.
@@ -158,6 +164,9 @@ var _has_considered := false
 var _ducks := 0.0
 ## See BridgeJob.
 var job: BridgeJob
+## Until it thinks of burying a mine, and how much longer it is at it.
+var _until_mine := randf_range(8.0, 50.0)
+var _buries_left := 0.0
 ## The bridge a tank is aiming at.
 var _shells: IslandBridge
 
@@ -202,11 +211,11 @@ func _physics_process(delta: float) -> void:
 			_walk(me, delta)
 			if _dummy.item != Item.Kind.NONE and not Weapon.is_gun(_dummy.item):
 				# Found on the way. It has no idea what to do with it.
-				battle.items.swap(_dummy)
+				_take_gun()
 			if job and not job.run(delta):
 				job = null
 				_goal = Vector3.INF
-			if job == null:
+			if job == null and not _bury(me, delta):
 				_shoot(delta)
 				_keep_down(me, delta)
 		Dummy.State.DRIVING:
@@ -247,6 +256,12 @@ func _set_out(me: FlagMatch.Player) -> void:
 	_leave_trench()
 	job = null
 	_shells = null
+	_buries_left = 0.0
+
+
+## Back to what it came with.
+func _take_gun() -> void:
+	battle.items.switch_to(_dummy, FlagMatch.ROLES[battle.game.player_of(_dummy).role][0])
 
 
 #region Where to go
@@ -824,6 +839,46 @@ func _is_seen_to(me: FlagMatch.Player, bridge: IslandBridge) -> bool:
 		return brain and brain != self and there.team == me.team and brain.job != null and brain.job.bridge == bridge)
 
 
+## Stops for a moment to bury a mine, where the others are likely to come by.
+## Returns whether it is busy with that.
+func _bury(me: FlagMatch.Player, delta: float) -> bool:
+	_until_mine -= delta
+	if _buries_left <= 0.0:
+		if _dummy.item == Item.Kind.MINE:
+			_take_gun()
+		if _until_mine > 0.0 or skill < BURIES or _foe or _unseen_for < 5.0 or _is_dug_in():
+			return false
+		_until_mine = 1.5
+		if not battle.items.has(_dummy, Item.Kind.MINE) or not _is_good_for_mine(me) or not battle.mines.place_for(_dummy).is_finite():
+			return false
+		_buries_left = BURIES_FOR
+	_buries_left -= delta
+	_dummy.move_input = Vector3.ZERO
+	_dummy.crouch_held = true
+	_dummy.follows_aim = true
+	_dummy.aim = (-_dummy.global_basis.z * 0.7 + Vector3.DOWN).normalized()
+	if _foe:
+		_buries_left = 0.0
+	elif battle.items.switch_to(_dummy, Item.Kind.MINE) and _buries_left < BURIES_FOR - 0.9:
+		var here := battle.mines.all.size()
+		battle.items.use(_dummy)
+		if battle.mines.all.size() > here or _buries_left < 0.4:
+			_buries_left = 0.0
+			_until_mine = randf_range(BURIES_EVERY.x, BURIES_EVERY.y) * lerpf(1.5, 0.8, skill)
+	return true
+
+
+func _is_good_for_mine(me: FlagMatch.Player) -> bool:
+	var at := _dummy.global_position
+	if battle.mines.near(at, me.team, MINES_APART) > 0:
+		return false
+	for post in battle.game.posts:
+		var far := Vector2(at.x - post.at.x, at.z - post.at.z).length()
+		if far < MINES_BY_FLAG.y:
+			return post.holder == me.team and far > MINES_BY_FLAG.x
+	return IslandGround.road_gap(at.x, at.z) < 2.5
+
+
 ## A tank with nobody to shoot at has a look at the bridges. Returns whether it
 ## is aiming at one.
 func _shell_bridge(delta: float) -> bool:
@@ -1000,8 +1055,8 @@ func _use_special(far: float, delta: float) -> bool:
 	_until_special -= delta
 	if special == Item.Kind.NONE or _until_special > 0.0 or far < reach.x or far > reach.y:
 		# Back to the other one.
-		if _dummy.item == special and special != Item.Kind.NONE and _special_for <= 0.0:
-			battle.items.swap(_dummy)
+		if (_dummy.item == special or _dummy.item == Item.Kind.MINE) and special != Item.Kind.NONE and _special_for <= 0.0:
+			_take_gun()
 		_special_for -= delta
 		return false
 	if not battle.items.switch_to(_dummy, special):

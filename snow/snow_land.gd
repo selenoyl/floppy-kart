@@ -144,6 +144,12 @@ func lake_share(x: float, z: float) -> float:
 	return ((Vector2(x, z) - center) / LAKE).length()
 
 
+func cover(x: float, z: float) -> Color:
+	if is_ice(x, z):
+		return Color(0.52, 0.74, 0.84)
+	return Color(0.64, 0.635, 0.655) if is_trodden(x, z) else Color(0.88, 0.92, 0.98)
+
+
 func is_ice(x: float, z: float) -> bool:
 	return lake_share(x, z) < 1.0
 

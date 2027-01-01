@@ -169,7 +169,7 @@ def tree(x,z,k,h=1.0,near=False,y=0):
 for i,(x,z) in enumerate(((4.4,24.6),(-14.8,39.6),(22.6,37.6),(9.4,40.4),(-4.6,29.0))): tree(x,z,i,1.0 if i%2 else 1.15,True)
 hill=[s.mat(c,0,1) for c in((.15,.27,.09),(.18,.3,.1),(.13,.22,.1),(.16,.2,.13))]
 FAR=15.5 # everything beyond the hedge at the back
-H_=((4,78+FAR,46,5,24,0),(-38,70+FAR,34,6.5,22,1),(48,74+FAR,36,7,24,1),(-6,118+FAR,80,15,30,2),(-74,96+FAR,50,13,40,3),(82,100+FAR,52,14,38,3),(-60,40,30,5,26,0),(70,38,30,5.5,26,0),(-50,10,30,6,24,1),(78,8,30,6,24,1))
+H_=((4,78+FAR,46,5,24,0),(-38,70+FAR,34,6.5,22,1),(48,74+FAR,36,7,24,1),(-6,118+FAR,80,15,30,2),(-74,96+FAR,50,13,40,3),(82,100+FAR,52,14,38,3),(-60,40,30,5,26,0),(70,38,30,5.5,26,0),(-50,10,30,6,24,1),(96,8,30,6,24,1)) # the hall with the race doors gets longer now and then
 for x,z,w,h,d,c in H_: s.n(nm('Hill'),'MeshInstance3D',position=V(x,-1.2,z),scale=V(w,h,d),cast_shadow=0,mesh=mesh('SphereMesh',hill[c],radius=1.0,height=1.0,is_hemisphere='true',radial_segments=28,rings=7))
 look('Meadow',(56,.2,40),(4,-.5,64+FAR),hill[1],cast=False); look('Meadow',(40,.2,70+FAR),(-38,-.5,30+FAR/2),hill[1],cast=False); look('Meadow',(40,.2,70+FAR),(46,-.5,30+FAR/2),hill[1],cast=False)
 def on_hill(x,z):

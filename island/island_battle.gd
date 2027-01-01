@@ -46,6 +46,7 @@ var shell: IslandShell
 var map: IslandMap
 var trenches: IslandTrenches
 var bridges: Array[IslandBridge] = []
+var mines: Mines
 
 var _karts: Array[Kart] = []
 var _homes: Array[Transform3D] = []
@@ -115,6 +116,9 @@ func _enter_tree() -> void:
 	raid.name = "Raid"
 	raid.battle = self
 	add_child(raid)
+	mines = Mines.new()
+	mines.battle = self
+	add_child(mines)
 
 
 #region What another map does differently, see SnowBattle
@@ -184,6 +188,14 @@ func hit_sky(from: Vector3, to: Vector3, kind: Weapon.Shot, by: Dummy) -> Vector
 				items.hit_plane(plane, kind, by)
 			return near
 	return Vector3.INF
+
+
+func bury_mine(dummy: Dummy) -> bool:
+	return mines.bury(dummy)
+
+
+func hit_mine(from: Vector3, to: Vector3, by: Dummy) -> Vector3:
+	return mines.hit(from, to, by)
 
 
 ## Where everything is that flies for the others, and how fast it goes.
@@ -260,7 +272,7 @@ func weld_cell() -> float:
 
 
 func loose_parts() -> Array[Node3D]:
-	return [shell.radio_lamp, raid]
+	return [shell.radio_lamp, raid, mines]
 
 
 func spot(slot: int) -> Vector3:
@@ -572,6 +584,7 @@ func _start_match() -> void:
 	_fill_teams()
 	items.clear()
 	raid.stop()
+	mines.clear()
 	for bridge in bridges:
 		bridge.mend()
 	_gone.clear()

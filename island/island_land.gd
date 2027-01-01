@@ -193,6 +193,18 @@ func past_tip(x: float, z: float) -> float:
 	return (Vector2(x, z) - spot(span * side, 0.0)).dot(Vector2(cos(span) * side, sin(span)))
 
 
+## On the road, or right around a flag.
+func is_trodden(x: float, z: float) -> bool:
+	return road_gap(x, z) < 3.0 or posts.any(func(post: Vector2) -> bool: return Vector2(x, z).distance_to(spot(post.x, post.y)) < 12.0)
+
+
+## The color of the ground there, for what lies over something buried.
+func cover(x: float, z: float) -> Color:
+	if is_trodden(x, z):
+		return Color(0.77, 0.6, 0.35)
+	return Color(0.94, 0.82, 0.57) if height(x, z) < 1.6 else Color(0.42, 0.65, 0.16)
+
+
 ## How far from the middle of the road.
 func road_gap(x: float, z: float) -> float:
 	var there := round_of(x, z)

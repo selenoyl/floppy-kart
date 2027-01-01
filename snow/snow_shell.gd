@@ -385,15 +385,16 @@ func _build_saw(at: Vector3, yaw: float) -> void:
 
 func _build_lake(here: Transform3D) -> void:
 	_build_trawler(_near(here, 16.0, -9.0), _yaw(here, 0.5))
-	for spot: Array in [[-11.0, -8.0, 2.6, RED], [-15.5, 6.0, -1.9, Color(0.2, 0.42, 0.62)], [13.0, 9.0, 0.8, Color(0.92, 0.7, 0.18)], [-4.0, 15.5, -0.3, Color(0.25, 0.5, 0.33)]]:
+	for spot: Array in [[-11.0, -8.0, 2.6, RED], [-15.5, 6.0, -1.9, Color(0.2, 0.42, 0.62)], [13.0, 9.0, 0.8, Color(0.92, 0.7, 0.18)], [-9.5, 16.5, -0.3, Color(0.25, 0.5, 0.33)]]:
 		_shack(_near(here, spot[0], spot[1]), _yaw(here, spot[2]), spot[3])
-	for spot: Vector3 in [Vector3(0.0, -7.5, 0.0), Vector3(-7.0, 2.5, 1.3), Vector3(6.0, 6.0, -0.6), Vector3(-23.0, -5.0, 1.3), Vector3(27.0, 5.0, 1.5), Vector3(5.0, 19.0, 0.1), Vector3(-25.0, 13.0, 0.5), Vector3(37.0, -8.0, 1.2), Vector3(-38.0, 2.0, 1.7)]:
+	# Whoever comes off the ski jump has nothing but the flag ahead.
+	for spot: Vector3 in [Vector3(7.5, -16.0, -0.3), Vector3(-7.5, 2.5, 1.3), Vector3(9.5, 6.0, -0.6), Vector3(-23.0, -5.0, 1.3), Vector3(27.0, 5.0, 1.5), Vector3(12.5, 20.5, 0.1), Vector3(-25.0, 13.0, 0.5), Vector3(37.0, -8.0, 1.2), Vector3(-38.0, 2.0, 1.7)]:
 		_snow_wall(_near(here, spot.x, spot.y), _yaw(here, spot.z), 4.3)
-	for spot: Vector3 in [Vector3(4.6, -3.6, 0.2), Vector3(-5.2, -4.4, 0.6), Vector3(21.0, 14.5, 0.9), Vector3(-29.0, 1.0, 0.1), Vector3(9.0, 15.0, 0.4)]:
+	for spot: Vector3 in [Vector3(6.6, -3.6, 0.2), Vector3(-6.8, -4.4, 0.6), Vector3(21.0, 14.5, 0.9), Vector3(-29.0, 1.0, 0.1), Vector3(9.0, 15.0, 0.4)]:
 		_ice_blocks(_near(here, spot.x, spot.y), _yaw(here, spot.z))
-	_crate(_near(here, 8.0, -1.2), _yaw(here, 0.4))
+	_crate(_near(here, 9.4, -1.4), _yaw(here, 0.4))
 	_barrel(_near(here, -8.4, -11.4, 0.02))
-	_snowman(_near(here, -3.5, 7.4), _yaw(here, 2.9), Color(0.2, 0.42, 0.62))
+	_snowman(_near(here, -6.5, 9.0), _yaw(here, 2.9), Color(0.2, 0.42, 0.62))
 	var runway := IslandGround.land.runway
 	for side: float in [-1.0, 1.0]:
 		parking.append([_place(IslandGround.on(runway.x + side * 47.0, runway.y + side * 3.2, 1.6), side * PI / 2.0), Level.MOTOR_POOL[4]])
@@ -467,8 +468,12 @@ func _build_trawler(at: Vector3, yaw: float) -> void:
 				add.call(hull, band, Vector3(side, 0, 0.0))
 		add.call(hull, [Vector3(-rib.y * 0.6, -1.2, rib.x * 0.92), Vector3(-next.y * 0.6, -1.2, next.x * 0.92), Vector3(next.y * 0.6, -1.2, next.x * 0.92), Vector3(rib.y * 0.6, -1.2, rib.x * 0.92)], Vector3.DOWN)
 		add.call(deck, [Vector3(-rib.y, rib.z - 0.02, rib.x), Vector3(-next.y, next.z - 0.02, next.x), Vector3(next.y, next.z - 0.02, next.x), Vector3(rib.y, rib.z - 0.02, rib.x)], Vector3.UP)
-	var stern := ribs[0]
-	add.call(hull, [Vector3(-stern.y, stern.z, stern.x), Vector3(stern.y, stern.z, stern.x), Vector3(stern.y * 0.6, -1.2, stern.x * 0.92), Vector3(-stern.y * 0.6, -1.2, stern.x * 0.92)], Vector3.BACK)
+	for end: Vector3 in [ribs[0], ribs[-1]]:
+		for band: Vector2 in [Vector2(0.0, 0.6), Vector2(0.6, 1.0)]:
+			var corners := []
+			for corner: Vector2 in [Vector2(-1, band.y), Vector2(1, band.y), Vector2(1, band.x), Vector2(-1, band.x)]:
+				corners.append(Vector3(corner.x * end.y * lerpf(0.6, 1.0, corner.y), lerpf(-1.2, end.z, corner.y), end.x * lerpf(0.92, 1.0, corner.y)))
+			add.call(hull, corners, Vector3.BACK * signf(end.x))
 	_show(hull.commit(), here, _painted_by_corner())
 	_show(deck.commit(), here, _wood())
 	var shape := ConvexPolygonShape3D.new()
@@ -663,10 +668,10 @@ func _build_train(here: Transform3D) -> void:
 func _bogie(here: Transform3D, long: float) -> void:
 	for x: float in [-long / 2.0 + 0.9, long / 2.0 - 0.9]:
 		_tube(0.07, 1.45, here * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0.45, 0)), _paint(STEEL), -1.0, 8)
-		_box(Vector3(0.9, 0.5, 1.1), here.translated_local(Vector3(x, 0.62, 0)), _paint(STEEL.darkened(0.2)), false)
+		_box(Vector3(0.9, 0.46, 1.1), here.translated_local(Vector3(x, 0.65, 0)), _paint(STEEL.darkened(0.2)), false)
 		for side: float in [-1.0, 1.0]:
 			_tube(0.44, 0.13, here * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0.45, side * 0.75)), _paint(STEEL.darkened(0.3), 0.5), -1.0, 16)
-			_tube(0.16, 0.18, here * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0.45, side * 0.77)), _paint(RED), -1.0, 10)
+			_tube(0.16, 0.14, here * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(x, 0.45, side * 0.79)), _paint(RED), -1.0, 10)
 	# What holds it to the next one.
 	_box(Vector3(long + 1.1, 0.16, 0.24), here.translated_local(Vector3(0, 0.72, 0)), _paint(STEEL.darkened(0.2)), false)
 

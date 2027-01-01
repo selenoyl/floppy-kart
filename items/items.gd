@@ -624,10 +624,11 @@ func _run_pockets(dummy: Dummy, delta: float) -> void:
 
 
 func _is_time_for_more(dummy: Dummy, kind: Item.Kind, delta: float) -> bool:
-	_until_one_more[dummy] = _until_one_more.get(dummy, Weapon.COMES_BACK[kind]) - delta
-	if _until_one_more[dummy] > 0.0:
+	var which := [dummy, kind]
+	_until_one_more[which] = _until_one_more.get(which, Weapon.COMES_BACK[kind]) - delta
+	if _until_one_more[which] > 0.0:
 		return false
-	_until_one_more.erase(dummy)
+	_until_one_more.erase(which)
 	return true
 
 
@@ -1601,6 +1602,10 @@ func _shoot(dummy: Dummy) -> void:
 	if dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] or dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
 	_reloads[dummy] = Weapon.RELOAD[dummy.item]
+	if dummy.item == Item.Kind.MINE:
+		if dummy.kart == null and _level.bury_mine(dummy):
+			_take_shot(dummy)
+		return
 	var kind: Weapon.Shot = Weapon.SHOT_OF[dummy.item]
 	if kind == Weapon.Shot.CHARGE and _set_off(dummy):
 		return
@@ -1627,16 +1632,22 @@ func _shoot(dummy: Dummy) -> void:
 	from += way * (0.75 if dummy.kart else 0.4)
 	if kind == Weapon.Shot.BULLET:
 		way = _astray(way, SPREAD * (0.35 if aims_well else 1.6) * (0.6 if dummy.is_crouching() else 1.0) * Weapon.SPRAYS.get(dummy.item, 1.0))
-	if not _level.has_endless_ammo:
-		_ammo[dummy] = _shots_left(dummy) - (0 if _pockets.has(dummy) and dummy.item in Weapon.ENDLESS else 1)
-		if _level.has_magazines:
-			_magazine_of(dummy).shots -= 1
-		_tell_ammo(dummy)
-		if _ammo[dummy] <= 0 and not _pockets.has(dummy):
-			dummy.item = Item.Kind.NONE
+	_take_shot(dummy)
 	_fire(dummy, from, way, kind)
 	if kind == Weapon.Shot.NUTS:
 		_blast(dummy, from, way)
+
+
+## One less in the gun.
+func _take_shot(dummy: Dummy) -> void:
+	if _level.has_endless_ammo:
+		return
+	_ammo[dummy] = _shots_left(dummy) - (0 if _pockets.has(dummy) and dummy.item in Weapon.ENDLESS else 1)
+	if _level.has_magazines:
+		_magazine_of(dummy).shots -= 1
+	_tell_ammo(dummy)
+	if _ammo[dummy] <= 0 and not _pockets.has(dummy):
+		dummy.item = Item.Kind.NONE
 
 
 ## Whether a shot from there would only hit what the shooter hides behind.
@@ -2168,6 +2179,13 @@ func _fly(shot: Shot, delta: float) -> void:
 			_light(charge, by, 0.0)
 			if by:
 				tell_hit(by)
+		_end_shot(shot)
+		return
+	var mine := _level.hit_mine(from, hit.position if hit else ray.to, shot.by if is_instance_valid(shot.by) else null) if is_new else Vector3.INF
+	if mine != Vector3.INF:
+		add_child(ShotLooks.puff(mine, Vector3.UP))
+		if is_host and is_instance_valid(shot.by):
+			tell_hit(shot.by)
 		_end_shot(shot)
 		return
 	if is_military and not hit:

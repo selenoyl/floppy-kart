@@ -21,7 +21,7 @@ const NOBODY := -1
 const SHIP := 5
 const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]
 const ROLES: Array = [
-	[Item.Kind.RIFLE, Item.Kind.GRENADE], [Item.Kind.MACHINE_GUN, Item.Kind.BAZOOKA], [Item.Kind.SNIPER, Item.Kind.DYNAMITE],
+	[Item.Kind.RIFLE, Item.Kind.GRENADE, Item.Kind.MINE], [Item.Kind.MACHINE_GUN, Item.Kind.BAZOOKA, Item.Kind.MINE], [Item.Kind.SNIPER, Item.Kind.DYNAMITE, Item.Kind.MINE],
 ]
 
 const READY_SECONDS := 20.0

@@ -6,6 +6,9 @@ extends IslandBattle
 const ON_ICE := 0.3
 ## How fast one has to be at the end of the ski jump for it to count.
 const FLIES_FROM := 12.0
+## How much more it takes to be thrown out around there.
+const SOFT_LANDING := 2.4
+const LANDS_WITHIN := Vector2(16.0, 32.0)
 
 
 func _init() -> void:
@@ -36,8 +39,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		var at := kart.global_position
 		# Tracks bite into it.
-		var is_on_ice := kart.barrel == null and at.y < SnowLand.ICE + 1.6 and IslandGround.land.is_ice(at.x, at.z)
+		var is_on_ice := not kart.stats.has_treads and at.y < SnowLand.ICE + 1.6 and IslandGround.land.is_ice(at.x, at.z)
 		kart.grip_share = ON_ICE if is_on_ice else 1.0
+		# The ski jump is there to be jumped off, so nobody falls out at the end.
+		kart.sturdiness = SOFT_LANDING if absf(at.x) < LANDS_WITHIN.x and absf(at.z - SnowShell.JUMP[-1].x) < LANDS_WITHIN.y else 1.0
 	_watch_the_jump()
 
 

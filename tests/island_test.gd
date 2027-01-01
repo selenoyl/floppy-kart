@@ -1,7 +1,7 @@
 extends SceneTree
 ## A battle on Crash Island with robots, and the rules one at a time.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/island_test.gd
-## One part at a time, with ONLY=rules, eyes, doors, sea, guns, rides, spots, ladders, wrecks, gunners, dugouts, demolition, landings or planes: "guns" ends the battle.
+## One part at a time, with ONLY=rules, eyes, doors, sea, guns, rides, spots, ladders, wrecks, mines, ski (Cold Snap), gunners, dugouts, demolition, landings or planes: "guns" ends the battle.
 
 var _failures := 0
 var _first := []
@@ -87,6 +87,10 @@ func _run() -> void:
 		await _rides(player, game)
 	if only in ["", "wrecks"]:
 		await _wrecks(player, game)
+	if only in ["", "mines"]:
+		await _mines(player, game)
+	if only in ["", "ski"] and IslandGround.land is SnowLand:
+		await _ski(player)
 	if only in ["", "gunners"]:
 		await _gunners(player, game)
 	if only in ["", "dugouts"]:
@@ -1271,6 +1275,12 @@ func _rides(player: Node, game: Node) -> void:
 	var raid: Node = _battle.raid
 	var caller: Object = game.players.filter(func(there: Object) -> bool: return there.team == 0 and there.back_in < 0.0)[0]
 	raid.reload = 0.0
+	# To where the gun is.
+	var closest := 0
+	for post: Object in game.posts:
+		if post.at.distance_to(at) < game.posts[closest].at.distance_to(at):
+			closest = post.which
+	_give(game, closest, 1)
 	raid.call_in(caller.dummy)
 	_check("a raid comes for the other team", raid.against == 1 and _battle.flying_against(1).size() == 5 and _battle.flying_against(0).is_empty())
 	var brain: Node = gunner.get_node("Brain")
@@ -1280,10 +1290,10 @@ func _rides(player: Node, game: Node) -> void:
 	for i in 60 * 13:
 		await physics_frame
 		# A bomb could blow it up, which is another test.
-		flak.can_blow_up = false
+		_battle._safe[gunner] = 1.0
 		if raid._left > 0.0:
 			fewest = mini(fewest, _battle.flying_against(1).size())
-	_check("a sharp gunner gets one or more", fewest < 5, "%d left" % fewest)
+	_check("a sharp gunner gets one or more", fewest < 5, "%d left, from %s, sees %s, aims %s" % [fewest, flak.global_position.round(), brain._foe, gunner.aim])
 	_check("and the gun stays where it is", flak.global_position.distance_to(at) < 0.01, "%.2f m, %d dents, driver %s" % [flak.global_position.distance_to(at), flak.dents, flak.driver])
 	flak.can_blow_up = true
 	await _seconds(16.0)
@@ -1600,6 +1610,191 @@ func _wrecks(player: Node, game: Node) -> void:
 		await _seconds(1.0)
 		_check("%s burns, blows up and comes back" % name, has_fire and is_gone and not kart.is_burning() and kart._flames == null and kart.dents == 0.0 and kart.global_position.distance_to(_battle._homes[which].origin) < 2.0, "fire %s, gone %s, %.1f m from home" % [has_fire, is_gone, kart.global_position.distance_to(_battle._homes[which].origin)])
 	print("  ", hits)
+
+
+## Landmines: who buries them, who sees them, and who flies.
+func _mines(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var mines: Node = _battle.mines
+	var items: Node = _battle.items
+	await _until_back(me)
+	var others: Array = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)
+	var friend: Object = game.players.filter(func(there: Object) -> bool: return there.team == me.team and there != me and there.back_in < 0.0)[0]
+	var foe: Object = others[0]
+	_clear(game, [me])
+	var road := IslandGround.on_round(0.5, 0.0, 0.1)
+	player.place_at(road, 0.0)
+	await _seconds(1.0)
+	_check("everyone carries mines", items.has(player, Item.Kind.MINE))
+	items.pick(player, 2)
+	_check("3 takes them out", player.item == Item.Kind.MINE, str(player.item))
+	items.use(player)
+	await _seconds(0.3)
+	_check("one goes into the ground", mines.all.size() == 1 and mines.all[0].team == me.team and mines.all[0].by == player, str(mines.all.size()))
+	if mines.all.is_empty():
+		return
+	var mine: Object = mines.all[0]
+	_check("lying on it", absf(mine.at.y - IslandGround.on(mine.at.x, mine.at.z).y) < 0.12 and mine.node.global_basis.y.y > 0.9, "%.2f m off" % (mine.at.y - IslandGround.on(mine.at.x, mine.at.z).y))
+	_check("with a flag for the team", mine.node.get_node("Flag").visible)
+	await _seconds(2.5)
+	_check("one is left", player.item == Item.Kind.MINE and items.my_ammo == 1 and items.my_loaded == 1, "%d %d" % [items.my_ammo, items.my_loaded])
+	items.use(player)
+	_check("not one on top of another", mines.all.size() == 1)
+	friend.dummy.place_at(mine.at + Vector3.UP * 0.1, 0.0)
+	await _seconds(1.0)
+	_check("friends are safe", mine in mines.all)
+	friend.dummy.place_at(road + Vector3(14, 0.3, 0), 0.0)
+	player.place_at(road + Vector3(-12, 0.3, 0), 0.0)
+	_battle._safe[foe.dummy] = 0.0
+	foe.dummy.place_at(mine.at + Vector3(1.2, 0.1, 0), 0.0)
+	await _seconds(0.5)
+	_check("next to it, nothing happens", mine in mines.all and mine.fuse < 0.0)
+	var hits: int = me.hits
+	foe.dummy.place_at(mine.at + Vector3(0.3, 0.1, 0), 0.0)
+	await physics_frame
+	await physics_frame
+	var clicked: bool = mine.fuse >= 0.0
+	await _seconds(0.4)
+	_check("whoever steps on it is done for", clicked and mines.all.is_empty() and foe.back_in >= 0.0 and me.hits == hits + 1, "clicked %s, health %.2f, hits %d" % [clicked, foe.health, me.hits - hits])
+	# What drives.
+	for stats: KartStats in [Level.MOTOR_POOL[0], Level.MOTOR_POOL[1]]:
+		await _seconds(6.0)
+		var who: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+		var ride: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats == stats and kart.driver == null and not kart.is_burning())[0]
+		player.place_at(road, 0.0)
+		await _seconds(0.3)
+		items.stock(player, [Item.Kind.MINE])
+		items.use(player)
+		await _seconds(1.2)
+		mine = mines.all[0] if mines.all else null
+		if mine == null:
+			_check("another one for the %s" % stats.display_name, false)
+			return
+		player.place_at(road + Vector3(-12, 0.3, 0), 0.0)
+		who.dummy.get_in(ride)
+		# Long enough to have settled in.
+		await _seconds(3.0)
+		_battle._safe[who.dummy] = 0.0
+		ride.place_at(mine.at + Vector3(0, 0.6, 5.5), 0.0)
+		await _seconds(0.9)
+		var ground: float = ride.global_position.y
+		var high := ground
+		for i in 150:
+			if mine in mines.all:
+				ride.linear_velocity = Vector3(0, ride.linear_velocity.y, -9.0)
+			await physics_frame
+			high = maxf(high, ride.global_position.y)
+		_check("the %s flies" % stats.display_name, mine not in mines.all and high - ground > (2.5 if stats.armor < 0.5 else 0.3), "%.1f m up, dents %.2f, burning %s, driver %s" % [high - ground, ride.dents, ride.is_burning(), ride.driver != null])
+		if stats == Level.MOTOR_POOL[0]:
+			_check("and burns", ride.is_burning() or _battle._gone.has(_battle._karts.find(ride)))
+			_check("its driver doesn't stay in it", ride.driver == null)
+	# Shot, and set off by something else.
+	player.place_at(road, 0.0)
+	await _seconds(0.5)
+	for how: String in ["a bullet", "a bang"]:
+		player.place_at(road, 0.0)
+		await _seconds(0.5)
+		items.stock(player, [Item.Kind.MINE])
+		items.use(player)
+		await _seconds(0.3)
+		player.place_at(road + Vector3(-14, 0.3, 0), 0.0)
+		await _seconds(0.3)
+		mine = mines.all[0]
+		if how == "a bullet":
+			var from: Vector3 = mine.at + Vector3(0, 6, 4)
+			items._fire(friend.dummy, from, (mine.at + Vector3(1.0, 0, 0) - from).normalized(), Weapon.Shot.BULLET)
+			await _seconds(0.3)
+			_check("a near miss leaves a mine alone", mine in mines.all)
+			items._fire(friend.dummy, from, (mine.at - from).normalized(), Weapon.Shot.BULLET)
+		else:
+			items.explode(mine.at + Vector3(2.5, 0.3, 0), friend.dummy, 0.2, Items.Event.KABOOM)
+		await _seconds(0.5)
+		_check("%s sets a mine off" % how, mine not in mines.all)
+	# Not through a deck or a floor, and no more than so many each.
+	player.place_at(IslandShip.start(me.team, 3), 0.0)
+	await _seconds(1.0)
+	_check("not on a ship", not mines.place_for(player).is_finite())
+	for i in 5:
+		player.place_at(IslandGround.on_round(0.5 + i * 0.05, 0.0, 0.1), 0.0)
+		await _seconds(0.4)
+		mines.bury(player)
+	_check("the oldest goes when there are too many", mines.all.size() == 3, str(mines.all.size()))
+	mines.clear()
+	# A robot on its own, next to a flag of its team.
+	friend.dummy.place_at(_battle.map.free_near(game.posts[1].at + Vector3(13, 0, 0)) + Vector3.UP * 0.2, 0.0)
+	game.posts[1].holder = friend.team
+	game.posts[1].raised = -1.0 if friend.team == 0 else 1.0
+	items.stock(friend.dummy, FlagMatch.ROLES[friend.role])
+	for there: Object in game.players:
+		if there.team != friend.team and there.back_in < 0.0:
+			there.dummy.place_at(IslandShip.start(there.team, there.slot), 0.0)
+	var brain := _wake(friend)
+	brain._post = 1
+	brain._until_mine = 1.0
+	brain._unseen_for = INF
+	for i in 60 * 22:
+		await physics_frame
+		if i % 120 == 0 and mines.all.is_empty():
+			print("  ", friend.dummy.global_position.round(), " foe ", brain._foe, " digs ", brain.dugout != null, " good ", brain._is_good_for_mine(friend), " place ", mines.place_for(friend.dummy).is_finite(), " until %.1f left %.1f" % [brain._until_mine, brain._buries_left], " kart ", friend.dummy.kart)
+		if mines.all.size() > 0 and i % 60 == 0 and friend.dummy.item == FlagMatch.ROLES[friend.role][0]:
+			break
+	_check("a robot buries one by its flag", mines.all.size() > 0 and mines.all[0].by == friend.dummy)
+	_check("and takes its gun again", friend.dummy.item == FlagMatch.ROLES[friend.role][0], str(friend.dummy.item))
+
+
+## Cold Snap: straight down the mountain and off the end, and then on the ice.
+func _ski(player: Node) -> void:
+	var me: Object = _battle.game.player_of(player)
+	await _until_back(me)
+	var jeep: Kart = _battle._karts.filter(func(kart: Kart) -> bool: return kart.stats == Level.MOTOR_POOL[0] and kart.driver == null)[0]
+	player.place_at(jeep.global_position + Vector3(2.4, 0.3, 0), 0.0)
+	player.get_in(jeep)
+	await _seconds(3.5)
+	_check("in a jeep", player.kart == jeep, str(player.state))
+	var feats: GDScript = load("res://feats/feats.gd")
+	for aside: float in [0.0, 2.0]:
+		_battle._safe[player] = 99.0
+		var before: int = feats.counts.get("ski_jumps", 0)
+		jeep.place_at(IslandGround.on(aside, IslandGround.land.center.y + 104.0, 0.7), 0.0)
+		var lowest := INF
+		var fastest := 0.0
+		var in_air := 0.0
+		var longest := 0.0
+		for i in 60 * 11:
+			jeep.throttle = 1.0
+			var had: bool = player.kart == jeep
+			var was := jeep.linear_velocity
+			await physics_frame
+			if had and player.kart != jeep:
+				print("  lost the driver at %s, from %s to %s, state %d" % [jeep.global_position, was, jeep.linear_velocity, player.state])
+			fastest = maxf(fastest, jeep.linear_velocity.length())
+			lowest = minf(lowest, jeep.global_basis.y.y)
+			in_air = 0.0 if jeep.is_on_ground() else in_air + 1.0 / 60.0
+			longest = maxf(longest, in_air)
+			if jeep.global_position.z < IslandGround.land.center.y - 35.0:
+				break
+		_check("a jeep flies off the ski jump, %.0f m from the middle" % aside, longest > 0.6 and player.kart == jeep and feats.counts.get("ski_jumps", 0) == before + 1, "%.1f s in the air, %.0f m/s, leaned to %.2f, ends at %s, driver %s, counted %d" % [longest, fastest, lowest, jeep.global_position.round(), player.kart != null, feats.counts.get("ski_jumps", 0) - before])
+		_check("and is not too damaged to go on", jeep.dents < 0.7 and not jeep.is_burning(), "%.2f" % jeep.dents)
+	# The same turn on ice and on the road.
+	var turned := []
+	for at: Vector3 in [IslandGround.on(-40.0, IslandGround.land.runway.y, 0.6), IslandGround.on_round(-0.3, 0.0, 0.6)]:
+		if player.kart != jeep:
+			await _until_back(me)
+			player.get_in(jeep)
+			await _seconds(0.5)
+		_battle._safe[player] = 99.0
+		jeep.place_at(at, -PI / 2.0)
+		var most := 0.0
+		for i in 150:
+			jeep.throttle = 1.0
+			jeep.steer = 0.0 if i < 90 else 1.0
+			await physics_frame
+			if i > 90:
+				most = maxf(most, rad_to_deg((-jeep.global_basis.z).slide(Vector3.UP).angle_to(jeep.linear_velocity.slide(Vector3.UP))))
+		turned.append(most)
+		jeep.steer = 0.0
+		jeep.throttle = 0.0
+	_check("it slides on the lake", turned[0] > turned[1] * 1.5, "up to %.0f degrees sideways on ice, %.0f on the road" % turned)
 
 
 ## Whether robots stay at an anti-air gun, or go and do something else.
@@ -2064,6 +2259,7 @@ func _watch(game: Node) -> void:
 		captures += there.captures
 	print("  %d s in trenches, %d of them ducked, went for a bridge: %s" % [dug_in, ducked, jobs.values()])
 	print("  a bridge was worth it for %d s, with someone close to it for %d s" % [good, near])
+	print("  buried %d mines, %d still there, %d vehicles hit one" % [_battle.mines._next_id, _battle.mines.all.size(), load("res://feats/feats.gd").counts.get("mined_rides", 0)])
 	print("  bridges blown up %d times, crossed %d times" % [downs, crossed.values().reduce(func(sum: int, more: int) -> int: return sum + more, 0)])
 	print("  %d s: flags %s, tickets %s, hits %d, losses %d, captures %d, seconds driven %d, %.1f ms a step" % [seconds, game.posts.map(func(post: Object) -> int: return post.holder), game.tickets, hits, losses, captures, drives, (Time.get_ticks_msec() - started) / (seconds * 60.0)])
 	_check("robots fight", hits > 2, str(hits))

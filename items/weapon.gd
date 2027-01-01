@@ -11,8 +11,8 @@ const WIDER := {Item.Kind.CLUB: 0.3, Item.Kind.CHICKEN: 0.15, Item.Kind.LID: 0.2
 const DRIVE := Vector2(11.0, 8.0)
 const DRIVE_CHARGED := Vector2(13.0, 5.0)
 ## Shots in a gun out on a track. In the Break Room they never run out.
-const AMMO := {Item.Kind.BLUNDERBUSS: 4, Item.Kind.TENNIS: 45, Item.Kind.RIFLE: 60, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 8, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2, Item.Kind.MACHINE_GUN: 100}
-const RELOAD := {Item.Kind.BLUNDERBUSS: 0.9, Item.Kind.TENNIS: 0.14, Item.Kind.RIFLE: 0.11, Item.Kind.BAZOOKA: 1.3, Item.Kind.SNIPER: 1.3, Item.Kind.GRENADE: 0.7, Item.Kind.DYNAMITE: 0.6, Item.Kind.MACHINE_GUN: 0.1}
+const AMMO := {Item.Kind.BLUNDERBUSS: 4, Item.Kind.TENNIS: 45, Item.Kind.RIFLE: 60, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 8, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2, Item.Kind.MACHINE_GUN: 100, Item.Kind.MINE: 2}
+const RELOAD := {Item.Kind.BLUNDERBUSS: 0.9, Item.Kind.TENNIS: 0.14, Item.Kind.RIFLE: 0.11, Item.Kind.BAZOOKA: 1.3, Item.Kind.SNIPER: 1.3, Item.Kind.GRENADE: 0.7, Item.Kind.DYNAMITE: 0.6, Item.Kind.MACHINE_GUN: 0.1, Item.Kind.MINE: 0.8}
 ## These go on shooting for as long as the button is held.
 const AUTOMATIC: Array[Item.Kind] = [Item.Kind.TENNIS, Item.Kind.RIFLE, Item.Kind.MACHINE_GUN]
 ## How much wider these spray than a rifle.
@@ -24,13 +24,13 @@ const ZOOMED_FOV := {Item.Kind.BLUNDERBUSS: 54.0, Item.Kind.TENNIS: 50.0, Item.K
 
 ## Where the level has magazines (see Level): shots in one, how many there are
 ## all together, and how long putting in a new one takes.
-const MAGAZINE := {Item.Kind.BLUNDERBUSS: 2, Item.Kind.TENNIS: 30, Item.Kind.RIFLE: 30, Item.Kind.BAZOOKA: 1, Item.Kind.SNIPER: 5, Item.Kind.GRENADE: 1, Item.Kind.DYNAMITE: 1, Item.Kind.MACHINE_GUN: 100}
-const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFLE: 150, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 20, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2, Item.Kind.MACHINE_GUN: 200}
-const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4, Item.Kind.GRENADE: 0.8, Item.Kind.DYNAMITE: 1.2, Item.Kind.MACHINE_GUN: 3.8}
+const MAGAZINE := {Item.Kind.BLUNDERBUSS: 2, Item.Kind.TENNIS: 30, Item.Kind.RIFLE: 30, Item.Kind.BAZOOKA: 1, Item.Kind.SNIPER: 5, Item.Kind.GRENADE: 1, Item.Kind.DYNAMITE: 1, Item.Kind.MACHINE_GUN: 100, Item.Kind.MINE: 1}
+const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFLE: 150, Item.Kind.BAZOOKA: 5, Item.Kind.SNIPER: 20, Item.Kind.GRENADE: 3, Item.Kind.DYNAMITE: 2, Item.Kind.MACHINE_GUN: 200, Item.Kind.MINE: 2}
+const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4, Item.Kind.GRENADE: 0.8, Item.Kind.DYNAMITE: 1.2, Item.Kind.MACHINE_GUN: 3.8, Item.Kind.MINE: 1.2}
 ## Where people have pockets: these never run out, and the others come back one
 ## at a time, after this many seconds.
 const ENDLESS: Array[Item.Kind] = [Item.Kind.RIFLE, Item.Kind.BLUNDERBUSS, Item.Kind.SNIPER, Item.Kind.MACHINE_GUN]
-const COMES_BACK := {Item.Kind.BAZOOKA: 14.0, Item.Kind.GRENADE: 12.0, Item.Kind.DYNAMITE: 16.0}
+const COMES_BACK := {Item.Kind.BAZOOKA: 14.0, Item.Kind.GRENADE: 12.0, Item.Kind.DYNAMITE: 16.0, Item.Kind.MINE: 25.0}
 ## What comes off a gun when it is loaded, and from where it goes back on.
 const LOADS := {
 	Item.Kind.RIFLE: ["Magazine"], Item.Kind.BAZOOKA: ["Rocket", "Nose"],
@@ -46,7 +46,7 @@ const HANDLES := {
 	Item.Kind.BLUNDERBUSS: Vector3(0, -0.12, 0.25), Item.Kind.TENNIS: Vector3(0, -0.14, 0.2),
 	Item.Kind.RIFLE: Vector3(0, -0.13, 0.12), Item.Kind.BAZOOKA: Vector3(0, -0.16, 0.05), Item.Kind.SNIPER: Vector3(0, -0.12, 0.2),
 	Item.Kind.GRENADE: Vector3(0, -0.02, 0.06), Item.Kind.DYNAMITE: Vector3(0, -0.04, 0.1),
-	Item.Kind.MACHINE_GUN: Vector3(0, -0.14, 0.18),
+	Item.Kind.MACHINE_GUN: Vector3(0, -0.14, 0.18), Item.Kind.MINE: Vector3(0, -0.03, 0.12),
 }
 const GRIPS := {Item.Kind.RIFLE: Vector3(0, -0.1, -0.22), Item.Kind.BAZOOKA: Vector3(0, -0.14, -0.28), Item.Kind.SNIPER: Vector3(0, -0.08, -0.22), Item.Kind.MACHINE_GUN: Vector3(0, -0.085, -0.38)}
 ## Where the eye goes to look down the sights, and how far the view then closes in.
@@ -61,7 +61,8 @@ const SHOULDERED := Vector3(0.1, -0.05, 0.0)
 
 enum Shot { NUTS, BALL, BULLET, ROCKET, SLUG, SHELL, GRENADE, CHARGE, FLAK, BOMB }
 
-const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG, Item.Kind.GRENADE: Shot.GRENADE, Item.Kind.DYNAMITE: Shot.CHARGE, Item.Kind.MACHINE_GUN: Shot.BULLET}
+## A mine isn't thrown but buried, see Mines. Robots aim with it as with dynamite.
+const SHOT_OF := {Item.Kind.BLUNDERBUSS: Shot.NUTS, Item.Kind.TENNIS: Shot.BALL, Item.Kind.RIFLE: Shot.BULLET, Item.Kind.BAZOOKA: Shot.ROCKET, Item.Kind.SNIPER: Shot.SLUG, Item.Kind.GRENADE: Shot.GRENADE, Item.Kind.DYNAMITE: Shot.CHARGE, Item.Kind.MACHINE_GUN: Shot.BULLET, Item.Kind.MINE: Shot.CHARGE}
 ## Tossed, and they lie about before they go off: a grenade by itself, and
 ## dynamite when whoever threw it says so.
 const TOSSED: Array[Shot] = [Shot.GRENADE, Shot.CHARGE]

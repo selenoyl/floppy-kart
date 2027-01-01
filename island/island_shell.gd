@@ -274,7 +274,9 @@ func _bags(at: Vector3, yaw: float, length: float, rows := 3) -> void:
 		for i in count - row % 2:
 			var along := (i - (count - 1 - row % 2) / 2.0) * 0.7
 			var ground := IslandGround.on(at.x + cos(yaw) * along, at.z - sin(yaw) * along)
-			var place := Transform3D(Basis(Vector3.UP, yaw + _luck.randf_range(-0.06, 0.06)) * Basis(Vector3.BACK, PI / 2.0).scaled(Vector3(1.0, 1.0, 1.35)), ground + Vector3.UP * (0.14 + row * 0.3))
+			# Lying the way the ground slopes.
+			var further := IslandGround.on(ground.x + cos(yaw) * 0.35, ground.z - sin(yaw) * 0.35)
+			var place := Transform3D(Basis(Vector3.UP, yaw + _luck.randf_range(-0.06, 0.06)) * Basis(Vector3.BACK, PI / 2.0 + atan2(further.y - ground.y, 0.35)).scaled(Vector3(1.0, 1.0, 1.35)), ground + Vector3.UP * (0.14 + row * 0.3))
 			_show(bag, place, _bag_paint(i, rows - 1 - row, row))
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(length, rows * 0.3 + 0.6, 0.5)

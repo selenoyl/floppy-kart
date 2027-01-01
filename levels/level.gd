@@ -231,6 +231,17 @@ func hit_sky(_from: Vector3, _to: Vector3, _kind: Weapon.Shot, _by: Dummy) -> Ve
 	return Vector3.INF
 
 
+## Buries a landmine in front of someone, where there is ground for it. Returns
+## whether it did.
+func bury_mine(_dummy: Dummy) -> bool:
+	return false
+
+
+## Whether a shot meets a landmine on its way, and where. It goes off.
+func hit_mine(_from: Vector3, _to: Vector3, _by: Dummy) -> Vector3:
+	return Vector3.INF
+
+
 ## The kart the player starts in when alone.
 func first_kart() -> Kart:
 	return $Kart

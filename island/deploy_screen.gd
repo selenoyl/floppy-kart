@@ -11,6 +11,7 @@ const PAPER := Color(1.0, 0.96, 0.86)
 const NAMES := {
 	Item.Kind.RIFLE: "Rifle", Item.Kind.GRENADE: "Grenades", Item.Kind.MACHINE_GUN: "Machine gun",
 	Item.Kind.BAZOOKA: "Bazooka", Item.Kind.SNIPER: "Sniper rifle", Item.Kind.DYNAMITE: "Dynamite",
+	Item.Kind.MINE: "Landmines",
 }
 
 var battle: IslandBattle
@@ -87,7 +88,7 @@ func _ready() -> void:
 	right.add_child(_title)
 	for which in FlagMatch.ROLES.size():
 		_add_card(right, which)
-	_go.custom_minimum_size = Vector2(430, 66)
+	_go.custom_minimum_size = Vector2(470, 66)
 	_go.add_theme_font_override("font", SoccerText.LILITA)
 	_go.add_theme_font_size_override("font_size", 34)
 	_go.pressed.connect(_deploy)
@@ -150,7 +151,7 @@ func draw_ring(on: Control, middle: Vector2, radius: float, color: Color, width:
 
 func _add_card(to: Control, which: int) -> void:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(430, 104)
+	card.custom_minimum_size = Vector2(470, 104)
 	card.pressed.connect(func() -> void:
 		role = which
 		_dress_cards())
@@ -159,8 +160,8 @@ func _add_card(to: Control, which: int) -> void:
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 20.0
-	row.offset_right = -14.0
-	row.add_theme_constant_override("separation", 10)
+	row.offset_right = -12.0
+	row.add_theme_constant_override("separation", 4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
 	var name := Label.new()
@@ -174,7 +175,7 @@ func _add_card(to: Control, which: int) -> void:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", -4)
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
-		box.custom_minimum_size.x = 112.0
+		box.custom_minimum_size.x = 102.0
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(box)
 		var icon := TextureRect.new()
