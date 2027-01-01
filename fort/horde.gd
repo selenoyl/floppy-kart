@@ -118,6 +118,8 @@ var queue: Array[Kind] = []
 var strength := 1.0
 ## And of all the others.
 var toughness := 1.0
+## How much harder they are on boards and oil.
+var fury := 1.0
 ## How fast they follow each other.
 var hurry := 1.0
 ## Which lanes they come down, as numbers of gates.
@@ -406,16 +408,16 @@ func _swing(one: Attacker, what: At, way: Vector2) -> void:
 func _strike(one: Attacker) -> void:
 	if one.kind == Kind.BOMBER:
 		if one.aims_at == At.GATE:
-			battle.fight.hit_gate(one.gate, HITS_GATES[one.kind])
+			battle.fight.hit_gate(one.gate, HITS_GATES[one.kind] * fury)
 		elif one.aims_at == At.OIL:
-			battle.fight.drain(DRINKS[one.kind])
+			battle.fight.drain(DRINKS[one.kind] * fury)
 		_scrap(one, null, Vector2.ZERO)
 		return
 	match one.aims_at:
 		At.GATE:
-			battle.fight.hit_gate(one.gate, HITS_GATES[one.kind])
+			battle.fight.hit_gate(one.gate, HITS_GATES[one.kind] * fury)
 		At.OIL:
-			battle.fight.drain(DRINKS[one.kind])
+			battle.fight.drain(DRINKS[one.kind] * fury)
 		At.PERSON:
 			if not is_instance_valid(one.foe):
 				return

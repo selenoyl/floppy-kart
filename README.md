@@ -164,6 +164,7 @@ Ace and the Breacher. A gun with everything bought for it turns to gold, and eve
 (`Dummy.kit`). `breakroom/armory_page.gd` is the page, and `items/gilding.gd` makes the gold.
 
 `outfits/outfit.gd` lists the clothes and prices, and `tools/make_outfits.gd` makes them.
+`tools/fit_hair.gd` checks that no hair comes through any hat.
 `karts/upgrades.gd` has the upgrades. `karts/wheels.gd` has the wheels, and `tools/make_wheels.gd` builds them.
 
 ## Achievements

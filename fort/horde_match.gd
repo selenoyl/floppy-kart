@@ -146,7 +146,13 @@ func _send(which: int) -> void:
 	if which == 1:
 		force.lanes.assign([0])
 	force.strength = 0.45 + 0.25 * defenders()
-	force.toughness = 1.0 + 0.06 * (which - 1)
+	# They get tougher along with what can be bought against them.
+	force.toughness = 1.0 + 0.06 * (which - 1) + 0.1 * maxi(which - 3, 0)
+	# No more than so many fit in the yard, so against a full crew each of them
+	# counts for more.
+	var crew := maxf(defenders() - 2.0, 0.0)
+	force.toughness *= 1.0 + 0.08 * crew
+	force.fury = (1.0 + 0.2 * crew) * (1.0 + 0.08 * maxi(which - 3, 0))
 	force.hurry = 0.45 + 0.45 * defenders() + 0.08 * which
 	force.queue.assign(_plan(which))
 	left = force.left()
@@ -176,7 +182,7 @@ func _plan(which: int) -> Array:
 			add.call(kinds.GIANT, 1)
 		5:
 			add.call(kinds.MECH, 1)
-	var crowd := roundi(defenders() / 3.0)
+	var crowd := roundi(defenders() / 2.2)
 	if which > 5 and which % 2 == 0 or is_last:
 		add.call(kinds.GIANT, which / 6 + crowd)
 	if which > 5 and which % 2 == 1 or is_last:
