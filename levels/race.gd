@@ -79,7 +79,8 @@ func _physics_process(delta: float) -> void:
 			clock += delta
 			if multiplayer.is_server():
 				_follow_racers()
-	if starts_in >= 0.0:
+	# Not behind the loading screen, or that would be all there is to see of the tour.
+	if starts_in >= 0.0 and not LoadingScreen.is_open():
 		starts_in = maxf(starts_in - delta, 0.0)
 		if starts_in == 0.0 and multiplayer.is_server():
 			starts_in = -1.0

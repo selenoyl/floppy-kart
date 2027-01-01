@@ -941,6 +941,7 @@ func _sea(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	await _seconds(1.5)
 	var boat: Node = _battle._karts.filter(func(kart: Object) -> bool: return kart.stats.floats and kart.driver == null)[0]
+	await _stays_behind()
 	_check("boats hang beside the ship", boat.is_hanging() and boat.global_position.distance_to(boat.davit) < 0.1, str(boat.global_position))
 	player.place_at(boat.deck_spot, 0.0)
 	await _seconds(0.3)
@@ -1096,6 +1097,26 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	items.use(player)
 	await _seconds(0.3)
 	_check("then goes off", items._shots.is_empty())
+	# Somebody else's bullet does it too, but only one that hits, and so does a bang.
+	for how: String in ["a bullet", "a bang"]:
+		await _seconds(1.0)
+		items.stock(player, [Item.Kind.SNIPER, Item.Kind.DYNAMITE])
+		items.swap(player)
+		player.aim = Vector3(1, 0.1, 0.0)
+		items.use(player)
+		await _seconds(3.0)
+		var stick: Object = items._shots.filter(func(shot: Object) -> bool: return shot.kind == Weapon.Shot.CHARGE)[0]
+		var there: Vector3 = stick.node.global_position
+		var from := there + Vector3(0, 7, 3)
+		if how == "a bullet":
+			items._fire(foe.dummy, from, (there + Vector3(0.9, 0, 0) - from).normalized(), Weapon.Shot.BULLET)
+			await _seconds(0.3)
+			_check("a near miss leaves dynamite alone", stick in items._shots)
+			items._fire(foe.dummy, from, (there - from).normalized(), Weapon.Shot.BULLET)
+		else:
+			items.explode(there + Vector3(3, 0.5, 0), foe.dummy, 0.3, Items.Event.KABOOM)
+		await _seconds(0.4)
+		_check("%s sets dynamite off" % how, stick not in items._shots and stick.is_lit and stick.by == foe.dummy)
 	await _seconds(6.0)
 	items.stock(player, [Item.Kind.RIFLE, Item.Kind.GRENADE])
 	await _seconds(0.1)
@@ -1294,13 +1315,20 @@ func _planes(player: Node, game: Node) -> void:
 	var height := plane.global_position.y
 	await _seconds(2.0)
 	_check("without sinking", absf(plane.global_position.y - height) < 3.0, "%.1f" % (plane.global_position.y - height))
-	_check("with its wheels still down", plane._gear.get_node("L/Tire").global_position.y < plane.global_position.y - 0.4 and not plane.wheels_up)
+	var tucked: bool = ["L", "R"].all(func(leg: String) -> bool: return absf(plane.to_local(plane._gear.get_node(leg + "/Tire").global_position).y / plane.size) < 0.08)
+	_check("its wheels have gone into the wings by themselves", plane.wheels_up and tucked and not plane.is_folding(), str(plane.to_local(plane._gear.get_node("L/Tire").global_position)))
 	_battle.press(player, PlayerInput.WHEELS)
 	await _seconds(0.8)
-	_check("until its pilot pulls them up, which takes a moment", plane.wheels_up and plane.is_folding())
-	await _seconds(1.1)
-	var tucked: bool = ["L", "R"].all(func(leg: String) -> bool: return absf(plane.to_local(plane._gear.get_node(leg + "/Tire").global_position).y / plane.size) < 0.08)
-	_check("and leaves them inside the wings", tucked and not plane.is_folding(), str(plane.to_local(plane._gear.get_node("L/Tire").global_position)))
+	_check("its pilot can let them down, which takes a moment", not plane.wheels_up and plane.is_folding())
+	await _seconds(3.0)
+	_check("and then they stay down", plane._gear.get_node("L/Tire").global_position.y < plane.global_position.y - 0.4 and not plane.wheels_up)
+	plane._will_tuck = true
+	plane._leaving_for = 0.0
+	await _seconds(Kart.TUCKS_AFTER + 0.3)
+	_battle.press(player, PlayerInput.WHEELS)
+	await _seconds(2.0)
+	_check("pressing it right when they go up by themselves changes nothing", plane.wheels_up and not plane.is_folding())
+	await _wing_guns(player, plane)
 	plane.steer = 1.0
 	var least := 1.0
 	for i in 60:
@@ -1357,6 +1385,72 @@ func _planes(player: Node, game: Node) -> void:
 	_check("a plane that has had enough burns", plane.is_burning() and player.kart == plane)
 	await _seconds(Kart.BURN_SECONDS + 0.3)
 	_check("enough of it brings a plane and its pilot down", _battle._gone.has(_battle._karts.find(plane)) and player.kart == null and me.back_in >= 0.0, "%s %s" % [_battle._gone, me.health])
+
+
+## What is put back where it came from leaves everyone who touches it alone.
+func _stays_behind() -> void:
+	var people: Array = _battle.game.players.filter(func(there: Object) -> bool: return there.dummy.has_node("Brain") and there.back_in < 0.0).slice(0, 6)
+	var rides: Array = _battle._karts.filter(func(kart: Kart) -> bool: return kart.driver == null and not kart.stats.flies and not kart.stats.is_fixed).slice(0, 3)
+	var fastest := 0.0
+	var modes: Array = people.map(func(there: Object) -> int: return there.dummy.get_node("Brain").process_mode)
+	for round in 6:
+		for i in people.size():
+			var dummy: Node = people[i].dummy
+			dummy.get_node("Brain").process_mode = Node.PROCESS_MODE_DISABLED
+			_battle._safe[dummy] = 20.0
+			var ride: Kart = rides[i % 3]
+			var at := Vector3(-40.0 + (i % 3) * 30.0, 0.0, 335.0)
+			ride.place_at(at + Vector3.UP * 0.3, 0.0)
+			# In the water right against it, or on top of it.
+			dummy.place_at(at + (Vector3(ride.half_size().x + 0.1, -0.9, 0.0) if i < 3 else Vector3(0.0, 2.0, 0.0)), 0.0)
+			if (round + i) % 2:
+				dummy.go_limp(Vector3(-6.0 if i < 3 else 0.0, 0.0, 0.0))
+		await _seconds(0.1 + round * 0.1)
+		for i in 3:
+			_battle._park(_battle._karts.find(rides[i]))
+		for i in 30:
+			await physics_frame
+			for there: Object in people:
+				fastest = maxf(fastest, maxf(there.dummy.velocity.length(), there.dummy.torso.linear_velocity.length()))
+	for i in people.size():
+		var there: Object = people[i]
+		_battle._rescue_dummy(there.dummy)
+		_battle._safe[there.dummy] = 0.0
+		there.dummy.get_node("Brain").process_mode = modes[i]
+	_check("nobody is dragged along when a ride goes back where it came from", fastest < 25.0, "%.0f m/s" % fastest)
+
+
+## The cursor, the circle and the bullets, flying straight ahead, up and down.
+func _wing_guns(player: Node, plane: Kart) -> void:
+	var items: Node = _battle.items
+	for climb: float in [0.0, 0.25, -0.25]:
+		# Planes turn back by themselves at the end of the map.
+		plane.global_position = Vector3(-200, 90, 0)
+		player.aim = Vector3(1, climb, 0).normalized()
+		await _seconds(1.5)
+		var eye: Vector3 = Aiming.eye(player)
+		var circle: Vector3 = items.turret_lands_at(plane)
+		var off := rad_to_deg((circle - eye).angle_to(player.aim))
+		_check("the circle is on the cursor", off < 0.25, "%.2f degrees at %.0f m" % [off, circle.distance_to(eye)])
+		var bullets := []
+		var paths := {}
+		player.swing_held = true
+		for i in 150:
+			await physics_frame
+			player.swing_held = i < 40
+			for shot: Object in items._shots:
+				if shot.by == player and shot not in bullets and i < 40:
+					bullets.append(shot)
+					paths[shot] = [circle + plane.global_position - eye + Vector3.UP * Aiming.PILOT.y, INF]
+				if shot in paths:
+					paths[shot][1] = minf(paths[shot][1], shot.node.global_position.distance_to(paths[shot][0]))
+		var apart := 0.0
+		for shot: Object in bullets:
+			apart += paths[shot][1] / bullets.size()
+		_check("and that is where the bullets go", bullets.size() > 4 and apart < 3.2, "%d bullets, %.1f m off" % [bullets.size(), apart])
+	plane.global_position = Vector3(-200, 60, 0)
+	player.aim = Vector3(1, 0, 0)
+	await _seconds(1.0)
 
 
 ## Whatever is big enough to bump into has to be solid.

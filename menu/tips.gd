@@ -75,7 +75,7 @@ const ALL: Array[String] = [
 	"On Crash Island, sit down at an anti-air gun when you hear the siren. Aim a little ahead of the planes.",
 	"On Crash Island there are planes on both ships and at both ends of the runway. They go where you look.",
 	"On Crash Island, planes carry two bombs. Let go of them a little before the target.",
-	"On Crash Island, press G to pull a plane's wheels in, and again to land. Come down slow and flat.",
+	"On Crash Island, a plane's wheels fold up by themselves. Press G to put them down, and land slow and flat.",
 	"On Crash Island, A and D roll a plane right over. That shakes people off.",
 	"On Crash Island, robots have to see you first. Hold C to crouch, and keep to the bushes.",
 	"On Crash Island, jump out of a plane whenever you like. There is a parachute in your back.",

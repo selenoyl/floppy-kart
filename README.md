@@ -248,6 +248,7 @@ A team that is out of tickets, with nobody left standing, has lost.
   foot, by road and by boat with `island/island_map.gd`.
 - `tools/check_looks/run.sh` looks at every map and every vehicle before each version: things that flicker, float, have
   holes or stick into the road, ground that comes up through a floor, and land that can't be seen from above. `known.txt` lists what is meant to be so.
+  `tools/check_scenes.py`, run by it too, finds settings in scenes that Godot drops without a word.
   `tests/island_test.gd` checks the rest: ropes that hold on, boats that stay dry inside, and heads that are on.
 - `island/air_raid.gd` is the raid and the planes in it that can be shot down. The anti-air guns are karts that are
   bolted down (`karts/stats/flak.tres`, made by `tools/make_flak.gd`). `riders` in a kart's stats are its places for
@@ -271,14 +272,15 @@ A team that is out of tickets, with nobody left standing, has lost.
 - Boats only go as far as the beach (`Kart.way_to_water`), and can be backed off it again.
 - The planes are karts too, with `flies` in their stats (`Kart._fly`). They go where their pilot looks. Their body comes
   from `tools/make_plane.gd`, and `dummies/chute.gd` is the parachute. The legs swing into the wings one after the
-  other, as told by `Kart.GEAR_LEGS`.
+  other, as told by `Kart.GEAR_LEGS`, by themselves a moment after takeoff or with G. The wing guns aim at where the
+  cursor points, `Aiming.GUNS_MEET` metres ahead.
 - Everything there with wheels, a rudder or a barrel can be shot to bits (`Kart.can_blow_up`): it smokes, burns for a
   few seconds and blows up, and there is another one 20 seconds later. Crews can get out in time.
 - Ladders are lists of a foot, a way and a height (`Dummy.ladders`), and whoever walks into one climbs it.
 - `island/deploy_screen.gd` is where people choose. Make its picture again with `tools/make_island_map.gd` after
   changing the island.
 - After changing a kart's body or a set of wheels, run `tools/fit_wheels.gd`, which finds out how far out every set has
-  to sit to stay clear of every body. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
+  to sit to stay clear of every body, and how much smaller it has to be not to stick way out. Add `-- check` to only look. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
 
     godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, dugouts, demolition or watch for a part, SIDE=east or west for one bridge

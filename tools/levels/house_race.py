@@ -122,7 +122,7 @@ person('people/subject_zero',K['hole']+48,5.6)
 def fl(*q_): return ', '.join(V(a,b,c) for a,b,c in q_)
 tail=G_[G_.index("s.n('Karts','Node3D')"):G_.index("s.save('levels/lab_track.tscn')")]; exec(tail)
 FL=[*[(LEN-60,24,30),(20,14,22),(60,2,0),(160,2,0)],*[(JF-46,8,9),(JF-6,13,12),(JF+30,-14,0),(JT+10,0,0)],*[(K['bridge1']-34,7,-16),(K['bridge']-6,8,-22),(K['bridge'],0,0),(K['down1'],4,4)]]
-s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "The Big House"\ncamera = NodePath("../RaceCamera")').replace('type="Node3D"]\nscript = '+sc,'type="Node3D"]\nflights_from = PackedVector3Array(%s)\nscript = %s'%(', '.join(f'{v:.2f}' for f_ in FL for v in f_),sc)) for q_ in s.nodes]
+s.nodes=[q_.replace('camera = NodePath("../RaceCamera")','track_name = "The Big House"\ncamera = NodePath("../RaceCamera")').replace('type="Node3D"]\nscript = '+sc,'type="Node3D"]\nscript = %s\nflights_from = PackedVector3Array(%s)'%(sc,', '.join(f'{v:.2f}' for f_ in FL for v in f_))) for q_ in s.nodes]
 s.ext=[q_.replace('res://sounds/meow','res://house/meow').replace('res://sounds/vacuum','res://house/vacuum') for q_ in s.ext]
 AO.filter(ImageFilter.GaussianBlur(5)).save('house/house_shade.png'); s.save('house/house_track.tscn')
 #endregion

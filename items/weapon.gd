@@ -100,6 +100,11 @@ const BANG_ON_RIDES := 1.4
 const SMALL: Array[Shot] = [Shot.BULLET, Shot.FLAK]
 
 
+## What a gun that is bolted onto something shoots.
+static func shot_of_big(gun: KartStats.Gun) -> Shot:
+	return Shot.SHELL if gun == KartStats.Gun.CANNON else Shot.FLAK if gun == KartStats.Gun.FLAK else Shot.BULLET
+
+
 ## How far below a straight line a shot is after that long.
 static func fallen(kind: Shot, seconds: float) -> float:
 	var falling := maxf(seconds - FALLS_AFTER.get(kind, 0.0), 0.0)

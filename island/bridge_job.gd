@@ -163,6 +163,9 @@ func _wait(is_pressed: bool) -> bool:
 	_dummy.follows_aim = true
 	_dummy.aim = (middle(bridge) - _dummy.torso.global_position).normalized()
 	_dummy.crouch_held = is_there
+	if not items.has_charge_out(_dummy):
+		# Somebody shot it.
+		return false
 	if not items.switch_to(_dummy, Item.Kind.DYNAMITE):
 		return _dummy.item == Item.Kind.DYNAMITE or items.has(_dummy, Item.Kind.DYNAMITE) or _clock < 3.0
 	var gain := worth(_brain.battle, _me.team, bridge)

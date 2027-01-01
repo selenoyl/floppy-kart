@@ -43,6 +43,10 @@ const PLANE_CRASH := 9.0
 const BELLY_CRASH := 5.0
 const TIPPED_CRASH := 2.5
 const GEAR_SECONDS := 1.7
+## Moved further than this at once, it was put there rather than going there.
+const JUMPS_FROM := 4.0
+## Seconds after takeoff until the wheels go up by themselves.
+const TUCKS_AFTER := 1.2
 ## Which part of that time each leg of a plane takes, and how it swings away. One
 ## after the other, as the pump has only so much to give.
 const GEAR_LEGS := {
@@ -279,6 +283,10 @@ var _is_wrecking := false
 var _propeller: Node3D
 ## A plane's, which go up into the wings.
 var wheels_up := false
+## Whether the next takeoff pulls them up, and whether it was the last to do so.
+var _will_tuck := false
+var _has_tucked := false
+var _leaving_for := 0.0
 var _gear: Node3D
 var _smoke: CPUParticles3D
 ## How bad things are for a plane, from 0 to 3.
@@ -360,7 +368,14 @@ func forward_speed() -> float:
 ## Puts the kart upright and still at a position, facing along yaw.
 func place_at(point: Vector3, yaw: float) -> void:
 	sleeping = false
-	global_transform = Transform3D(Basis(Vector3.UP, yaw), point)
+	if point.distance_to(global_position) > JUMPS_FROM:
+		for who: Dummy in get_tree().get_nodes_in_group("dummies"):
+			# Whoever holds on to it or stands in it stays behind.
+			if who.hanging_on == self:
+				who.let_go()
+			if who.aboard == self:
+				who.aboard = null
+	_jump_to(Transform3D(Basis(Vector3.UP, yaw), point))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_end_drift()
@@ -368,10 +383,23 @@ func place_at(point: Vector3, yaw: float) -> void:
 	_time_tipped = 0.0
 	is_aloft = false
 	wheels_up = false
+	_will_tuck = false
 	_last_velocity = Vector3.ZERO
 	up = Vector3.UP
 	_sticky_left = 0.0
 	reset_physics_interpolation()
+
+
+## Puts it somewhere else at once. Left to itself the shell would fly there within
+## one step, and drag along whoever touches it at thousands of meters a second.
+func _jump_to(where: Transform3D) -> void:
+	global_transform = where
+	if not is_node_ready():
+		return
+	var body := shell.get_rid()
+	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, shell.global_transform)
+	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_KINEMATIC)
 
 
 ## Puts a tipped-over kart back on its wheels where it is.
@@ -383,8 +411,8 @@ func flip_upright() -> void:
 ## on the way, so hitting it feels solid.
 func follow(point: Vector3, turn: Quaternion, speed: Vector3, spin: Vector3) -> void:
 	var gap := point - global_position
-	if gap.length() > 4.0:
-		global_transform = Transform3D(Basis(turn), point)
+	if gap.length() > JUMPS_FROM:
+		_jump_to(Transform3D(Basis(turn), point))
 		reset_physics_interpolation()
 		gap = Vector3.ZERO
 	var turn_gap := turn * quaternion.inverse()
@@ -398,7 +426,11 @@ func follow(point: Vector3, turn: Quaternion, speed: Vector3, spin: Vector3) -> 
 func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 	if stats.is_fixed:
 		return
-	global_transform = Transform3D(Basis(turn * quaternion).orthonormalized(), global_position + offset)
+	var there := Transform3D(Basis(turn * quaternion).orthonormalized(), global_position + offset)
+	if offset.length() > JUMPS_FROM:
+		_jump_to(there)
+	else:
+		global_transform = there
 	linear_velocity += push
 	_last_velocity += push
 
@@ -473,8 +505,25 @@ func wreck() -> void:
 
 ## Up into the wings, or back out for landing. Not while it stands on them.
 func toggle_wheels() -> void:
-	if stats.flies and (wheels_up or wheels_on_ground == 0):
-		wheels_up = not wheels_up
+	if not stats.flies or not wheels_up and wheels_on_ground > 0:
+		return
+	if _has_tucked and is_folding():
+		# They are on their way up as it is, and whoever presses it wants that.
+		return
+	wheels_up = not wheels_up
+	_will_tuck = false
+	_has_tucked = false
+
+
+## Pulls the wheels up once a plane is on its way, unless its pilot already did.
+## Only once after each time on the ground, so that they stay down for a landing.
+func _tuck_wheels(delta: float) -> void:
+	# A bounce while landing is no takeoff.
+	_leaving_for = _leaving_for + delta if throttle > 0.05 and linear_velocity.y > -1.0 else 0.0
+	if _will_tuck and _leaving_for > TUCKS_AFTER:
+		_will_tuck = false
+		_has_tucked = not wheels_up
+		wheels_up = true
 
 
 func _fold_gear() -> void:
@@ -732,6 +781,7 @@ func _paint_team() -> void:
 ## Moves the wheels apart and makes them bigger. The shapes are shared by all
 ## karts, so bigger ones get their own.
 func _grow(new_size: float) -> void:
+	wheel_radius = Wheels.radius(wheels) * _wheel_size()
 	if is_equal_approx(new_size, size) and wheels == Wheels.ORDINARY and _shapes.is_empty() and stats.legs == 0.0:
 		return
 	size = new_size
@@ -744,7 +794,8 @@ func _grow(new_size: float) -> void:
 		if points[i].y < 0.0:
 			points[i].y -= maxf(CLEARANCE * (size - 1.0), 0.0)
 	# Wheels that stick out keep walls away too.
-	var wide := clampf(_wheel_room(0) + (Wheels.width(wheels) - Wheels.ORDINARY_WIDTH) / 2.0, 0.0, 0.25)
+	var wheel_width := Wheels.width(wheels) * _wheel_size()
+	var wide := clampf(_wheel_room(0) + (wheel_width - Wheels.ORDINARY_WIDTH) / 2.0, 0.0, 0.25)
 	for i in points.size():
 		points[i].x += signf(points[i].x) * wide * size
 	shape.points = points
@@ -764,14 +815,20 @@ func _grow(new_size: float) -> void:
 		if thing is RayCast3D:
 			thing.target_position = Vector3.DOWN * (SPRING_LENGTH + wheel_radius + stats.legs) * size
 			thing.get_node("Visual").scale = Vector3.ONE * size
+			if thing.has_node("Visual/Special"):
+				thing.get_node("Visual/Special").scale = Vector3.ONE * _wheel_size()
 		elif thing.name.begins_with("Wheel"):
 			thing.position.x += signf(thing.position.x) * _wheel_room(0 if thing.position.z < 0.0 else 2) * size
 			var tire := CylinderShape3D.new()
 			tire.radius = (wheel_radius - 0.04) * size
-			tire.height = Wheels.width(wheels) * size
+			tire.height = wheel_width * size
 			thing.shape = tire
 			thing.disabled = stats.has_treads
 	_halo.scale = Vector3.ONE * size
+
+
+func _wheel_size() -> float:
+	return stats.wheel_sizes[wheels] if wheels < stats.wheel_sizes.size() else 1.0
 
 
 ## How much further out than usual a wheel sits.
@@ -911,6 +968,8 @@ func _fly(delta: float) -> void:
 		lift *= 0.6
 	apply_central_force(-get_gravity() * mass * lift)
 	if wheels_on_ground > 0:
+		_will_tuck = true
+		_leaving_for = 0.0
 		if driver and throttle > 0.0 and lift > 0.9:
 			apply_central_force(Vector3.UP * mass * 7.0)
 		elif throttle <= 0.0:
@@ -922,6 +981,7 @@ func _fly(delta: float) -> void:
 		apply_central_force(-linear_velocity.slide(Vector3.UP) * 0.9 * mass)
 	if not is_aloft:
 		return
+	_tuck_wheels(delta)
 	var wanted := stats.top_speed * (1.0 if throttle > 0.05 else LEAST_POWER if throttle < -0.05 else LEVEL_POWER) * (1.0 if wheels_up else WHEELS_DOWN) if driver and not is_on_belly else 0.0
 	wanted -= ahead.y * CLIMB_COST
 	apply_central_force(ahead * (move_toward(speed, wanted, (THRUST if wanted > speed else THRUST * 0.5) * delta) - speed) / delta * mass)
@@ -1402,7 +1462,6 @@ func _bare_corner() -> Vector3:
 ## The wheel bounces away for show. It touches nobody, so every PC has its own.
 func _change_wheels(which: int) -> void:
 	wheels = which
-	wheel_radius = Wheels.radius(which)
 	_grow(stats.size)
 	for i in _wheels.size():
 		var visual: Node3D = _wheels[i].get_node("Visual")
@@ -1413,7 +1472,7 @@ func _change_wheels(which: int) -> void:
 
 func _pop_in(visual: Node3D) -> void:
 	for part: Node3D in visual.get_children():
-		create_tween().tween_property(part, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		create_tween().tween_property(part, "scale", Vector3.ONE * _wheel_size(), 0.5).from(Vector3.ONE * 0.05).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _throw_wheel(i: int) -> void:
@@ -1424,9 +1483,8 @@ func _throw_wheel(i: int) -> void:
 	var loose: RigidBody3D = preload("res://karts/loose_wheel.tscn").instantiate()
 	Wheels.put_on(loose, wheels)
 	get_parent().add_child(loose)
-	if size != 1.0:
-		for part: Node3D in loose.get_children():
-			part.scale *= size
+	for part: Node3D in loose.get_children():
+		part.scale *= size * _wheel_size()
 	loose.global_transform = Transform3D(global_basis.orthonormalized(), visual.global_position + up * 0.3)
 	var side := global_basis.x * (-1.0 if i % 2 == 0 else 1.0)
 	loose.linear_velocity = linear_velocity * 0.9 + side * randf_range(3.0, 6.0) + up * randf_range(6.0, 9.0)

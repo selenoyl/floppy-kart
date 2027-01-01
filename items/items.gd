@@ -107,6 +107,11 @@ const ROCKET_POWER := 1.0
 const SHELL_POWER := 1.25
 const GRENADE_POWER := 1.15
 const CHARGE_POWER := 1.3
+## How close to its middle a bullet has to pass, and how far off another bang
+## still sets it off, a moment later.
+const CHARGE_SIZE := 0.3
+const CHARGE_HEARS := 4.5
+const CHARGE_FUSE := 0.14
 const BOMB_POWER := 1.45
 const BOMBS := 2
 const BOMB_RELOAD := 7.0
@@ -1059,6 +1064,9 @@ func _run_soda(soda: Thing, delta: float) -> void:
 func explode(at: Vector3, by: Dummy = null, power := 1.0, what := Event.BANG) -> void:
 	happen(what, at)
 	get_tree().call_group("bang_sensitive", "feel_bang", at, power, by)
+	for shot in _shots:
+		if shot.kind == Weapon.Shot.CHARGE and not shot.is_lit and shot.node.global_position.distance_to(at) < CHARGE_HEARS:
+			_light(shot, by, CHARGE_FUSE)
 	var drivers := []
 	for kart: Kart in get_tree().get_nodes_in_group("karts"):
 		var push := _bang_push(at, kart.global_position) * power
@@ -1585,7 +1593,7 @@ func _run_magazine(dummy: Dummy, delta: float) -> void:
 func _shoot(dummy: Dummy) -> void:
 	if dummy.has_gun_away():
 		return
-	var has_charge := dummy.item == Item.Kind.DYNAMITE and _has_charge_out(dummy)
+	var has_charge := dummy.item == Item.Kind.DYNAMITE and has_charge_out(dummy)
 	if _level.has_magazines and not has_charge:
 		var magazine := _magazine_of(dummy)
 		if magazine.left > 0.0 or magazine.shots <= 0:
@@ -1638,7 +1646,29 @@ func _is_wall_ahead(from: Vector3, way: Vector3) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way, Dummy.WORLD)).is_empty()
 
 
-func _has_charge_out(dummy: Dummy) -> bool:
+## The first dynamite a shot meets on its way.
+func _charge_between(from: Vector3, to: Vector3) -> Shot:
+	var best: Shot = null
+	var closest := INF
+	for shot in _shots:
+		if shot.kind != Weapon.Shot.CHARGE or shot.is_lit:
+			continue
+		var at := shot.node.global_position
+		var near := Geometry3D.get_closest_point_to_segment(at, from, to)
+		if near.distance_to(at) < CHARGE_SIZE and from.distance_to(near) < closest:
+			closest = from.distance_to(near)
+			best = shot
+	return best
+
+
+## Somebody else's doing now, and so is whatever comes of it.
+func _light(charge: Shot, by: Dummy, seconds: float) -> void:
+	charge.is_lit = true
+	charge.left = seconds
+	charge.by = by
+
+
+func has_charge_out(dummy: Dummy) -> bool:
 	return _shots.any(func(shot: Shot) -> bool: return shot.kind == Weapon.Shot.CHARGE and shot.by == dummy)
 
 
@@ -1746,11 +1776,13 @@ func _hear_heat(share: float, is_over: bool) -> void:
 
 
 ## Where a shot out of the gun on top would come down if it went off now. The
-## camera is above the barrel, so only this is where it looks like it lands.
+## camera is above the barrel, so only this is where it looks like it lands. Of a
+## plane it is where its guns meet.
 func turret_lands_at(kart: Kart) -> Vector3:
-	var kind := Weapon.Shot.SHELL if kart.stats.gun == KartStats.Gun.CANNON else Weapon.Shot.FLAK if kart.stats.gun == KartStats.Gun.FLAK else Weapon.Shot.BULLET
+	var kind := Weapon.shot_of_big(kart.stats.gun)
 	var at := kart.muzzle()
-	var speed := kart.way_of_gun() * Weapon.SPEED[kind]
+	var speed := kart.way_of_gun() * Weapon.SPEED[kind] + kart.linear_velocity
+	var left := at.distance_to(Aiming.sighted(kart.gunner())) if kart.stats.flies and kart.gunner() else INF
 	var ray := PhysicsRayQueryParameters3D.new()
 	ray.collision_mask = Dummy.WORLD | Dummy.PEOPLE | Dummy.PROPS | Dummy.KARTS | Dummy.KART_SHELLS
 	ray.exclude = [kart.get_rid(), kart.shell.get_rid()]
@@ -1761,11 +1793,14 @@ func turret_lands_at(kart: Kart) -> Vector3:
 		if time > Weapon.FALLS_AFTER.get(kind, 0.0):
 			speed.y -= Weapon.FALL[kind] * step
 		ray.from = at
-		ray.to = at + speed * step
+		ray.to = at + (speed * step).limit_length(left)
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		if hit:
 			return hit.position
 		at = ray.to
+		left -= speed.length() * step
+		if left <= 0.0:
+			break
 	return at
 
 
@@ -1784,14 +1819,16 @@ func _fire_turret(dummy: Dummy) -> void:
 		heat.share = minf(heat.share + (FLAK_HEAT if is_flak else HEAT_A_SHOT), 1.0)
 		heat.is_over = heat.share == 1.0
 	_reloads[dummy] = CANNON_RELOAD if is_cannon else FLAK_RELOAD if is_flak else GUN_RELOAD
-	var kind := Weapon.Shot.SHELL if is_cannon else Weapon.Shot.FLAK if is_flak else Weapon.Shot.BULLET
+	var kind := Weapon.shot_of_big(kart.stats.gun)
 	var from := kart.muzzle()
 	var ends := kart.muzzle_ends()
 	if ends.size() > 1:
 		# Two barrels take turns.
 		_next_end = (_next_end + 1) % ends.size()
 		from = ends[_next_end].global_position
-	var way := _bend(dummy, from, kart.way_of_gun(), kind, Weapon.HELP_DRIVING[kind])
+	# The ones in the wings are far apart, and shoot at the same spot.
+	var way := Aiming.way_to(kart, from, turret_lands_at(kart)) if kart.stats.flies else kart.way_of_gun()
+	way = _bend(dummy, from, way, kind, Weapon.HELP_DRIVING[kind])
 	if is_cannon:
 		kart.shift(Vector3.ZERO, Quaternion.IDENTITY, -way.slide(kart.up) * CANNON_RECOIL)
 	else:
@@ -2123,6 +2160,16 @@ func _fly(shot: Shot, delta: float) -> void:
 		var driver := Aiming.driver_between(get_tree(), shot.by if is_instance_valid(shot.by) else null, from, end, shot.skips)
 		if driver:
 			hit = {position = Geometry3D.get_closest_point_to_segment(driver.torso.global_position, from, end), normal = -step.normalized(), collider = driver}
+	var charge := _charge_between(from, hit.position if hit else ray.to) if is_new else null
+	if charge:
+		add_child(ShotLooks.puff(charge.node.global_position, Vector3.UP))
+		if is_host:
+			var by: Dummy = shot.by if is_instance_valid(shot.by) else null
+			_light(charge, by, 0.0)
+			if by:
+				tell_hit(by)
+		_end_shot(shot)
+		return
 	if is_military and not hit:
 		# Something in the air is always the island's business.
 		var in_sky := _level.hit_sky(from, ray.to, shot.kind, shot.by if is_instance_valid(shot.by) else null)

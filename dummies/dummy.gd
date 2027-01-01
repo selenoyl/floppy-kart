@@ -42,6 +42,8 @@ const JET_SWERVE := 4.5
 const JET_CRASH := 7.0
 const MIN_LIMP_SECONDS := 1.5
 const MAX_LIMP_SECONDS := 6.0
+## Nothing throws anyone faster than this.
+const FASTEST_LIMP := 60.0
 const GET_UP_SECONDS := 0.45
 const CLIMB_SECONDS := 0.55
 const CLIMB_HEIGHT := 0.75
@@ -1698,7 +1700,7 @@ func _ride(delta: float) -> void:
 			var way := kart.global_basis.inverse() * aim
 			look_wanted = Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), -1.2, 1.2), atan2(-way.x, -way.z) * Kart.TURRET_LOOK) if aim.length() > 0.1 else Vector2.ZERO
 	elif kart.gunner() == self and not is_puppet:
-		look_wanted = kart.look_for(Aiming.target(self) if follows_aim else kart.barrel.global_position + aim * 50.0) if aim.length() > 0.1 else Vector2(-0.05, 0.0)
+		look_wanted = kart.look_for(Aiming.barrel_target(self) if follows_aim else kart.barrel.global_position + aim * 50.0) if aim.length() > 0.1 else Vector2(-0.05, 0.0)
 	_wobble(velocity, delta)
 	_rest_against_seat()
 	global_transform = _seat()
@@ -1997,6 +1999,9 @@ func _flop() -> void:
 	_keep_clearing()
 	if not is_in_pieces:
 		_close_joints()
+	if velocity.length() > FASTEST_LIMP:
+		for part: RigidBody3D in _parts.values():
+			part.linear_velocity = part.linear_velocity.limit_length(FASTEST_LIMP)
 	if swims and global_position.y < 1.0:
 		for part: RigidBody3D in _parts.values():
 			var depth := -0.2 - part.global_position.y

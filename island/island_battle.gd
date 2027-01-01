@@ -696,7 +696,7 @@ func _physics_process(delta: float) -> void:
 			kart.way_to_water = IslandGround.way_to_water(kart.global_position.x, kart.global_position.z)
 	if not multiplayer.is_server():
 		return
-	if _starts_in >= 0.0:
+	if _starts_in >= 0.0 and not LoadingScreen.is_open():
 		_starts_in -= delta
 		if online and online.is_everyone_in and _is_everyone_here():
 			_starts_in = minf(_starts_in, SECONDS_ALONE)

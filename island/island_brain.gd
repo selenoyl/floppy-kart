@@ -408,8 +408,6 @@ func _pilot(me: FlagMatch.Player, delta: float) -> void:
 			_slow = 0.0
 			_get_out()
 		return
-	if not plane.wheels_up and here.y > 9.0:
-		plane.toggle_wheels()
 	if plane.dents > _dents + 0.02:
 		_dents = plane.dents
 		if skill > 0.3 and here.y > 20.0:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Measures how far out every set of wheels has to sit on every kart to stay
 ## clear of its bodywork, steering included, and writes that into karts/stats.
+## Wheels on a bare stick look silly, so sets that need too much room get smaller.
 ## Rods that hold the wheels may touch them. Run after changing a body or a set:
 ## godot --headless --path . --fixed-fps 60 -s tools/fit_wheels.gd
 ## Add "-- check" to only look.
@@ -8,6 +9,12 @@ extends SceneTree
 const RODS := ["Arm", "Strut", "Spring", "Rod", "Axle"]
 const MOST := 0.42
 const STEP := 0.01
+## A set may sit this much further out than the ordinary one, and wide ones a
+## little more.
+const ROOM := 0.09
+const SMALLEST := 0.7
+## The front and the back never differ by more.
+const APART := 0.08
 
 
 func _initialize() -> void:
@@ -32,6 +39,8 @@ func _run() -> void:
 		kart.place_at(Vector3(0, 1.0, 0), 0.0)
 		var room := PackedFloat32Array()
 		room.resize((wheels.SETS.size() + 1) * 2)
+		var sizes := PackedFloat32Array()
+		var sets: int = wheels.SETS.size() + 1
 		var points := {}
 		for which in wheels.SETS.size() + 1:
 			kart._change_wheels(which)
@@ -39,33 +48,54 @@ func _run() -> void:
 				await physics_frame
 			if points.is_empty():
 				points = _points(stats, kart)
+			var at: Array[Vector3] = []
 			for pair in 2:
 				var ray: Node3D = kart._wheels[pair * 2]
-				var at: Vector3 = ray.position + ray.get_node("Visual").position * Vector3(0, 1, 1)
-				var need := 0.0
-				for angle: float in ([0.0, 0.25, 0.5, -0.25, -0.5] if pair == 0 else [0.0]):
-					var out := 0.0
-					while out < MOST and _touches(points.values(), Transform3D(Basis(Vector3.UP, angle), at + Vector3.LEFT * out), wheels.radius(which) - 0.02, wheels.width(which) / 2.0):
-						out += STEP
-					need = maxf(need, out)
-				room[which + pair * (wheels.SETS.size() + 1)] = snappedf(need, 0.01)
-				if need > MOST - STEP / 2.0:
+				at.append(ray.position + ray.get_node("Visual").position * Vector3(0, 1, 1))
+			var size := 1.0
+			if is_check and which < stats.wheel_sizes.size():
+				size = stats.wheel_sizes[which]
+			var needs := _needs(points.values(), at, wheels.radius(which) * size, wheels.width(which) * size)
+			while which and not is_check and size > SMALLEST + 0.001 and range(2).any(func(pair: int) -> bool: return needs[pair] > room[pair * sets] + ROOM + maxf(wheels.width(which) * size - wheels.ORDINARY_WIDTH, 0.0) / 4.0 + 0.001):
+				size -= 0.02
+				needs = _needs(points.values(), at, wheels.radius(which) * size, wheels.width(which) * size)
+			if not is_check and which:
+				var gap: float = (needs[0] - room[0]) - (needs[1] - room[sets])
+				needs[1] += maxf(gap - APART, 0.0)
+				needs[0] += maxf(-gap - APART, 0.0)
+			sizes.append(snappedf(size, 0.01))
+			for pair in 2:
+				room[which + pair * sets] = snappedf(needs[pair], 0.01)
+				if needs[pair] > MOST - STEP / 2.0:
 					print("  %s with %s: no room" % [file, wheels.SETS[which - 1][0]])
 		if is_check:
 			for i in room.size():
 				if i >= stats.wheel_room.size() or room[i] > stats.wheel_room[i] + 0.011:
 					faults += 1
-					print("  FAIL %s: wheels %d cut into the body" % [file, i % (wheels.SETS.size() + 1)])
+					print("  FAIL %s: wheels %d cut into the body" % [file, i % sets])
+				elif stats.wheel_room[i] > stats.wheel_room[i - i % sets] + 0.2:
+					faults += 1
+					print("  FAIL %s: wheels %d stick way out" % [file, i % sets])
 			continue
-		print(file, " ", room)
+		print(file, " ", room, " ", sizes)
 		var path := "res://karts/stats/" + file
 		var text := FileAccess.get_file_as_string(path)
-		var lines := Array(text.strip_edges().split("\n")).filter(func(line: String) -> bool: return not line.begins_with("wheel_room"))
-		var numbers := Array(room).map(func(value: float) -> String: return String.num(value, 2))
-		lines.append("wheel_room = PackedFloat32Array(%s)" % ", ".join(numbers))
+		var lines := Array(text.strip_edges().split("\n")).filter(func(line: String) -> bool: return not line.begins_with("wheel_room") and not line.begins_with("wheel_sizes"))
+		for list: Array in [["wheel_room", room], ["wheel_sizes", sizes]]:
+			lines.append("%s = PackedFloat32Array(%s)" % [list[0], ", ".join(Array(list[1]).map(func(value: float) -> String: return String.num(value, 2)))])
 		FileAccess.open(path, FileAccess.WRITE).store_string("\n".join(lines) + "\n")
 	print("%d failure(s)" % faults)
 	quit(faults)
+
+
+## How far out the front and the back have to be.
+func _needs(points: Array, at: Array[Vector3], radius: float, width: float) -> Array[float]:
+	var needs: Array[float] = [0.0, 0.0]
+	for pair in 2:
+		for angle: float in ([0.0, 0.25, 0.5, -0.25, -0.5] if pair == 0 else [0.0]):
+			while needs[pair] < MOST and _touches(points, Transform3D(Basis(Vector3.UP, angle), at[pair] + Vector3.LEFT * needs[pair]), radius - 0.02, width / 2.0):
+				needs[pair] += STEP
+	return needs
 
 
 ## Points all over the body, close together, on the left side.

@@ -11,6 +11,8 @@ const KART := preload("res://karts/kart.tscn")
 
 @export var garage: Array[KartStats]
 const EVERYWHERE := 900.0
+## No map is this wide, and other PCs can't be told about anything further out.
+const FAR_OUT := 425.0
 ## Things to drive that nobody starts a race in. They stand about in the level.
 const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), preload("res://karts/stats/tank.tres"), preload("res://karts/stats/landing_boat.tres"), preload("res://karts/stats/flak.tres"), preload("res://karts/stats/plane.tres"), preload("res://karts/stats/resurfacer.tres")]
 ## How many of those are at home anywhere there is ground.
@@ -212,7 +214,8 @@ func _physics_process(_delta: float) -> void:
 		if kart.global_position.y < -10.0:
 			_rescue_kart(kart)
 	for dummy: Dummy in get_tree().get_nodes_in_group("dummies"):
-		if dummy.global_position.y < -10.0:
+		var there := dummy.global_position.abs()
+		if dummy.global_position.y < -10.0 or maxf(maxf(there.x, there.y), there.z) > FAR_OUT:
 			_rescue_dummy(dummy)
 
 

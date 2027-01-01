@@ -100,7 +100,9 @@ func _build_buttons() -> void:
 	add_child(screen)
 	var title := Label.new()
 	StandingsPage.write(title, 40, LevelSelect.CREAM)
-	title.text = "Hardest hit"
+	# Every PC picks its own, and plenty of people look alike.
+	var whose: Race.Racer = track.racer_of(clip.victim) if is_instance_valid(clip.victim) else null
+	title.text = "Hardest hit: %s" % Leaderboard.name_of(whose, track.player) if whose else "Hardest hit"
 	title.position = Vector2(40, 28)
 	screen.add_child(title)
 	var bar := HBoxContainer.new()

@@ -333,7 +333,7 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	for kart in _karts + _vehicles:
 		kart.grip_share = ICE if kart.global_position.y < ICE_UP_TO and kart.stats.armor == 0.0 and _is_on_ice(kart) else 1.0
-	if not multiplayer.is_server() or _starts_in < 0.0:
+	if not multiplayer.is_server() or _starts_in < 0.0 or LoadingScreen.is_open():
 		return
 	_starts_in -= delta
 	if online and online.is_everyone_in and _is_everyone_here():

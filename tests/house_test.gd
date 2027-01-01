@@ -70,6 +70,8 @@ func _test_road() -> void:
 					holes.append([distance, side])
 		distance += 2.0
 	_check("nothing sticks into the road", blocked.is_empty(), str(blocked))
+	var flights: Array = _box.get_node("RaceCamera").flights
+	_check("the intro flies through the house", flights.size() == 3, str(flights.size()))
 	_check("the road has no holes", holes.is_empty(), str(holes))
 
 

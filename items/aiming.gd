@@ -14,6 +14,10 @@ const GUNNER := Vector3(0.0, 1.22, 0.78)
 const STANDING_GUNNER := Vector3(0.0, 0.36, 0.74)
 ## Seen from behind a plane, from its middle.
 const PILOT := Vector3(0.0, 2.7, 0.0)
+## Where the two guns of a plane meet when nothing is in sight, and how far off
+## something may be to count.
+const GUNS_MEET := 110.0
+const GUNS_REACH := 190.0
 const KART_FOCUS := 0.4
 ## Drivers have nothing of their own for a ray to hit. How far from the middle of
 ## one still counts, and how far above the hips that middle is.
@@ -55,6 +59,41 @@ static func target(dummy: Dummy) -> Vector3:
 	var end: Vector3 = hit.position if hit else to
 	var driver := driver_between(dummy.get_tree(), dummy, from, end, [])
 	return middle_of(driver) if driver else end
+
+
+## What someone at a big gun wants to hit. In the sky there is nothing to go by,
+## so the guns of a plane meet on the line of sight then.
+static func sighted(dummy: Dummy) -> Vector3:
+	var at := target(dummy)
+	if not dummy.kart.stats.flies:
+		return at
+	var from := eye(dummy)
+	return at if from.distance_to(at) < GUNS_REACH else from + dummy.aim.normalized() * GUNS_MEET
+
+
+## Where the barrel has to point for that. Shots take along the speed of whatever
+## the gun is on, so straight at it would miss.
+static func barrel_target(dummy: Dummy) -> Vector3:
+	var from := dummy.kart.barrel.global_position
+	return from + way_to(dummy.kart, from, sighted(dummy)) * 50.0
+
+
+## Which way a shot from there has to leave the gun on a kart to end up at a point.
+static func way_to(kart: Kart, from: Vector3, at: Vector3) -> Vector3:
+	var kind := Weapon.shot_of_big(kart.stats.gun)
+	var fast := Weapon.SPEED[kind]
+	var mine := kart.linear_velocity
+	var gap := at - from
+	var seconds := gap.length() / fast
+	var way := gap.normalized()
+	for i in 2:
+		# Planes make up for the drop as well. On the ground that is for the gunner to do.
+		var line := (gap + Vector3.UP * (Weapon.fallen(kind, seconds) if kart.stats.flies else 0.0)).normalized()
+		var along := line.dot(mine)
+		var speed := along + sqrt(maxf(along * along - mine.length_squared() + fast * fast, 0.0))
+		way = (line * speed - mine) / fast
+		seconds = gap.length() / maxf(speed, 1.0)
+	return way.normalized()
 
 
 static func middle_of(driver: Dummy) -> Vector3:

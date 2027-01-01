@@ -40,6 +40,8 @@ func _init(boats: Array[Kart], homes: Array[Transform3D]) -> void:
 		var shown := MultiMeshInstance3D.new()
 		shown.multimesh = part[0]
 		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# They are put where the boat is shown, every frame.
+		shown.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(shown)
 
 

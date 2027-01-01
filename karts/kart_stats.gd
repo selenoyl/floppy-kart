@@ -31,6 +31,9 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 ## How much further out every set of wheels sits to stay clear of the body, for
 ## the front and then for the back. See tools/fit_wheels.gd.
 @export var wheel_room := PackedFloat32Array()
+## How big each set of wheels is here, from 1 for as big as anywhere else. Less
+## where they would have to sit too far out.
+@export var wheel_sizes := PackedFloat32Array()
 
 @export_group("Speed")
 ## Metres per second.

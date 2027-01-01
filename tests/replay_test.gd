@@ -51,6 +51,7 @@ func _run() -> void:
 	await _wait(5)
 	var replay: Node = level.get_node_or_null("Replay")
 	_check("it is shown before the results", replay != null and not victim.visible and not level.get_node("RaceText").visible)
+	_check("and says who it was", replay.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text.begins_with("Hardest hit: ") and label.text.length() > 13))
 	replay._at = clip.hit
 	_check("the copy starts where it happened", replay._victim_place(clip.hit).distance_to(before) < 2.5, "%.2f m off" % replay._victim_place(clip.hit).distance_to(before))
 	var steps := 0

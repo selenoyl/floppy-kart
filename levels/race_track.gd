@@ -128,6 +128,10 @@ func _ready() -> void:
 			_race.start_in(0.0 if is_show else SECONDS_FOR_STRAGGLERS if online else SECONDS_ALONE)
 
 
+func racer_of(dummy: Dummy) -> Race.Racer:
+	return _race.racer_for(dummy)
+
+
 func first_kart() -> Kart:
 	return _karts[0]
 

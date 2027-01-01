@@ -17,6 +17,10 @@ const PUFF_SECONDS := 0.45
 ## How long bullets look, and after how many meters they are where they seem to be.
 const STREAKS := {Weapon.Shot.BULLET: 1.1, Weapon.Shot.SLUG: 5.0, Weapon.Shot.FLAK: 2.4}
 const JOINS_AFTER := 14.0
+## Somebody else's flash or bullet right before your eyes would fill the whole
+## picture, so they fade out between these distances from the camera.
+const GONE_AT := 0.5
+const CLEAR_AT := 1.1
 
 static var _meshes := {}
 
@@ -170,6 +174,7 @@ static func _make(what: Variant) -> Mesh:
 	# Bullets are too quick to see, so they are streaks.
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_color = Color(1.0, 0.55, 0.15) if what == Weapon.Shot.BULLET else Color(1.0, 0.3, 0.15) if what == Weapon.Shot.FLAK else Color(1.0, 0.95, 0.7)
+	_fade_up_close(paint)
 	var thick := 0.07 if what == Weapon.Shot.FLAK else 0.028
 	return _lying(_rod(thick, thick, STREAKS[what], 5, paint), STREAKS[what] / -2.0)
 
@@ -190,8 +195,15 @@ static func _burst() -> Mesh:
 	glow.vertex_color_use_as_albedo = true
 	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
 	glow.albedo_color = Color(2.4, 2.4, 2.4)
+	_fade_up_close(glow)
 	tool.set_material(glow)
 	return tool.commit()
+
+
+static func _fade_up_close(paint: StandardMaterial3D) -> void:
+	paint.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	paint.distance_fade_min_distance = GONE_AT
+	paint.distance_fade_max_distance = CLEAR_AT
 
 
 static func _spike(tool: SurfaceTool, tip: Vector3, wide: float, color: Color) -> void:

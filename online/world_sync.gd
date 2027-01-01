@@ -17,7 +17,7 @@ const VERSION := 53
 ## Of a meter, for places.
 const NEAR_STEPS := 75.0
 ## Anything longer gets cut in two on the way, and arrives late.
-const MOST_BYTES := 1380
+const MOST_BYTES := 1350
 const BYTES_PER_KART := 31
 const MOVING_SPEED := 0.3
 ## Keeps an update small enough to travel in one piece.
