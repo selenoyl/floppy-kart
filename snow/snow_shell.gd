@@ -11,6 +11,8 @@ const RED := Color(0.78, 0.17, 0.14)
 const PINE := Color(0.13, 0.36, 0.25)
 const INN := Vector3(10.0, 3.0, 7.0)
 const LOG_RADIUS := 0.17
+## The boards inside the cabins.
+const BOARDS := Color(0.86, 0.6, 0.36)
 const PILE_RADIUS := 0.42
 const PINES := 430
 const YOUNG_PINES := 210
@@ -82,7 +84,7 @@ func _snow_wall(at: Vector3, yaw: float, length: float) -> void:
 ## towards its own -z, as with the huts on the other island.
 func _cabin(at: Vector3, yaw: float, size := HUT) -> void:
 	var here := _place(at, yaw)
-	var wall := _wood(LOG.lightened(0.16))
+	var wall := _wood(BOARDS)
 	var logs := _wood(LOG, 9.0)
 	_box(Vector3(size.x + 0.9, 0.6, size.z + 0.9), here.translated_local(Vector3(0, -0.18, 0)), _wood(DARK_WOOD, 1.1))
 	var floor_at := 0.12
@@ -130,10 +132,32 @@ func _cabin(at: Vector3, yaw: float, size := HUT) -> void:
 	var stone := here.translated_local(Vector3(size.x * 0.25, base + rise * 0.75, size.z * 0.22))
 	_box(Vector3(0.8, rise * 1.1, 0.8), stone, _paint(ROCK))
 	_box(Vector3(0.94, 0.16, 0.94), stone.translated_local(Vector3.UP * (rise * 0.55 + 0.02)), _paint(SNOW), false)
+	_furnish(here, size, floor_at)
 	_block(at, Vector2(size.x, size.z) / 2.0 + Vector2.ONE * 0.55, yaw)
 	var inside := here * Vector3(0, 0, -size.z / 2.0 + 1.0)
 	var outside := here * Vector3(0, 0, -size.z / 2.0 - 1.9)
 	rooms.append([Vector2(at.x, at.z), Vector2(size.x, size.z) / 2.0, yaw, Vector2(inside.x, inside.z), Vector2(outside.x, outside.z)])
+
+
+## A rug, and a lantern in two of the corners. Nothing to trip over.
+func _furnish(here: Transform3D, size: Vector3, floor_at: float) -> void:
+	_box(Vector3(size.x * 0.5, 0.02, size.z * 0.44), here.translated_local(Vector3(0, floor_at + 0.01, 0.1)), _paint(RED.darkened(0.15)), false)
+	for side: float in [-1.0, 1.0]:
+		_box(Vector3(size.x * 0.05, 0.03, size.z * 0.44 + 0.01), here.translated_local(Vector3(side * size.x * 0.19, floor_at + 0.015, 0.1)), _paint(Color(0.95, 0.82, 0.55)), false)
+		var hook := here.translated_local(Vector3(side * (size.x / 2.0 - 0.45), 0, side * (size.z / 2.0 - 0.45)))
+		var top := floor_at + size.y
+		_tube(0.015, 0.34, hook.translated_local(Vector3.UP * (top - 0.15)), _paint(STEEL), -1.0, 6)
+		_tube(0.15, 0.1, hook.translated_local(Vector3.UP * (top - 0.35)), _paint(STEEL), 0.05, 10)
+		_tube(0.1, 0.22, hook.translated_local(Vector3.UP * (top - 0.5)), _glow(), -1.0, 10)
+		_tube(0.13, 0.06, hook.translated_local(Vector3.UP * (top - 0.63)), _paint(STEEL), -1.0, 10)
+
+
+func _glow() -> StandardMaterial3D:
+	var lamp := _paint(Color(1.0, 0.86, 0.5), 0.2)
+	lamp.emission_enabled = true
+	lamp.emission = Color(1.0, 0.75, 0.35)
+	lamp.emission_energy_multiplier = 1.6
+	return lamp
 
 
 ## Only to look at.
@@ -265,11 +289,7 @@ func _build_lighthouse(at: Vector3, yaw: float) -> void:
 		_round(part[0], part[1], here.translated_local(Vector3.UP * part[2]))
 	_tube(2.7, 0.24, here.translated_local(Vector3.UP * (high + 0.12)), _paint(STEEL.lightened(0.2)), -1.0, 24)
 	_tube(1.0, 0.5, here.translated_local(Vector3.UP * (high + 0.45)), _paint(RED, 0.6), -1.0, 16)
-	var lamp := _paint(Color(1.0, 0.86, 0.5), 0.2)
-	lamp.emission_enabled = true
-	lamp.emission = Color(1.0, 0.75, 0.35)
-	lamp.emission_energy_multiplier = 1.6
-	_tube(0.92, 1.3, here.translated_local(Vector3.UP * (high + 1.3)), lamp, -1.0, 16)
+	_tube(0.92, 1.3, here.translated_local(Vector3.UP * (high + 1.3)), _glow(), -1.0, 16)
 	for i in 8:
 		var turn := Basis(Vector3.UP, i * PI / 4.0)
 		_box(Vector3(0.09, 1.34, 0.09), here * Transform3D(turn, turn * Vector3(0, 0, 0.94) + Vector3.UP * (high + 1.3)), _paint(STEEL), false)

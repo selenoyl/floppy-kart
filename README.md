@@ -41,16 +41,17 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Talk to people nearby, online | Hold V | Hold LB |
 | Soccer: jump, to where you steer. Again in the air to dodge that way | Space | A |
 | Soccer: watch the ball, or the road | C | Right stick click |
-| Crash Island: first person, or over the shoulder | B | Right stick click |
+| Battles: first person, or over the shoulder | B | Right stick click |
 | Crouch | Hold C | Hold left stick click |
-| Crash Island: swap guns | 1, 2, 3, mouse wheel or X | D-pad left |
-| Crash Island: swap seats | F | D-pad up |
-| Crash Island: use the radio in the bunker | E | Y |
-| Crash Island: fly a plane, faster or slower | Mouse, W / S | Right stick, RT / LT |
-| Crash Island: roll a plane | A / D | Left stick |
-| Crash Island: plane wheels up or down | G | Left stick click |
-| Crash Island: drop a bomb from a plane | Space | A |
-| Crash Island: jump out with a parachute | E | Y |
+| Battles: swap guns | 1, 2, 3, mouse wheel or X | D-pad left |
+| Battles: bury a landmine | 3, then left click | D-pad left, then X |
+| Battles: swap seats | F | D-pad up |
+| Battles: use the radio in the bunker | E | Y |
+| Battles: fly a plane, faster or slower | Mouse, W / S | Right stick, RT / LT |
+| Battles: roll a plane | A / D | Left stick |
+| Battles: plane wheels up or down | G | Left stick click |
+| Battles: drop a bomb from a plane | Space | A |
+| Battles: jump out with a parachute | E | Y |
 
 **Graphics** in Settings is on Auto, which turns the detail down by itself if races don't run smoothly. If it still runs slowly, set it to Low. **Show FPS** tells how fast it goes.
 
@@ -255,7 +256,7 @@ A team that is out of tickets, with nobody left standing, has lost.
   passengers, and the first of them has the gun and looks along it (`Aiming.is_at_gun`). `back_rider` is the one who
   sits on the back edge with a hand on the roll bar.
 - `island/island_defenses.gd` is the trenches, tank traps, concrete teeth and the small bunkers at the tips. A trench is
-  cut out of the ground itself (`IslandGround.TRENCHES`), so nothing can come up through its floor. Wheels roll over it
+  cut out of the ground itself (`TRENCHES` of the map's `IslandLand`), so nothing can come up through its floor. Wheels roll over it
   on a shallow dip that only they notice (`Dummy.DITCHES`), and robots walk around it, unless they want in:
   `island/island_trenches.gd` has the places in them where one sees who comes up from the beach. Robots hold a flag
   from there or dive in when a fight starts close by, and duck between bursts. A shot that would only hit the wall in
@@ -264,7 +265,7 @@ A team that is out of tickets, with nobody left standing, has lost.
   is out of sight (`Dummy.shows_body`), except for its shadow. `items/view_arms.gd` draws arms instead, from the hands
   to below the view, and `ItemView` holds the gun in front of the eyes (`HELD`)
   and hides a jetpack on their own back.
-- `island/island_bridge.gd` is the two bridges, over the channels at `IslandGround.CUT`. Anything that blows up near one
+- `island/island_bridge.gd` is the two bridges, over the channels at the map's `CUT`. Anything that blows up near one
   wears it down (`Items.explode` tells the group `bang_sensitive`), and then its middle is gone for 5 minutes. The host
   decides and tells everyone. While a bridge is out, robots swim (`IslandMap.set_bridge`) and leave their jeep in front of
   the hole (`IslandBattle.bridge_out`). `island/bridge_job.gd` is a robot that blows one up, with dynamite and an
@@ -281,11 +282,26 @@ A team that is out of tickets, with nobody left standing, has lost.
   changing the island.
 - After changing a kart's body or a set of wheels, run `tools/fit_wheels.gd`, which finds out how far out every set has
   to sit to stay clear of every body, and how much smaller it has to be not to stick way out. Add `-- check` to only look. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
-- `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade and the dynamite.
+- `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade, the dynamite and the landmine.
+- `island/mines.gd` is every buried landmine. They go under open ground only (`Mines.place_for`), three for each player.
+  The other team's feet get a click and then a bang, and wheels go off at once. Only one's own team sees the little
+  flags. Shooting one sets it off, and so does a bang close by. The host keeps the list, and sends it when it changes.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, dugouts, demolition or watch for a part, SIDE=east or west for one bridge
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, mines, ski, dugouts, demolition or watch for a part, SIDE=east or west for one bridge, MAP=snow for Cold Snap
     godot --headless --path . -s tests/online_island_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/leftover_check.gd -- res://breakroom/break_room.tscn  # nodes nobody frees
+
+## Cold Snap
+
+The other battle map, with the same rules: a harbor with a lighthouse, a logging camp, a trawler stuck in a frozen lake,
+radar domes on a hill, and a train that got snowed in. Planes take off from the ice.
+
+- `snow/snow_battle.gd` is a `IslandBattle` and only says what is different: wheels slide on the lake, and the ski jump
+  counts for a feat.
+- `snow/snow_land.gd` is the land (`IslandLand`), and `snow/snow_shell.gd` puts everything on it (`IslandShell`).
+  `IslandGround.land` is whichever map is being played. A third map needs the same three files, and its shore in the
+  sea shader.
+- `MAP=snow` makes the tests and tools for the island do this one.
 
 ## No freezes
 
