@@ -231,6 +231,11 @@ func _process(delta: float) -> void:
 		for i in _boards[which].size():
 			_boards[which][i].visible = i < left
 		_shapes[which].disabled = left == 0
+		# No higher than what is left, to shoot and look over. Two boards make a row.
+		var high := HIGH * ceilf(left / 2.0) * 2.0 / FortShell.BOARDS[which]
+		if left > 0 and not is_equal_approx(_shapes[which].shape.size.y, high):
+			_shapes[which].shape.size.y = high
+			_shapes[which].position.y = high / 2.0
 	for plank: Array in _flying.duplicate():
 		plank[3] -= delta
 		if plank[3] <= 0.0:

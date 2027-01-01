@@ -144,6 +144,13 @@ func _kinds() -> void:
 	_stand(Vector3(-12.0, 0.05, -10.0))
 	await _seconds(6.0)
 	_check("it hacks away at the boards", _fight.boards[0] < 7.5 and grunt.at.z > 15.3, "%.1f at %s" % [_fight.boards[0], grunt.at])
+	_fight.boards[0] = 3.0
+	for i in 3:
+		await physics_frame
+	var space: PhysicsDirectSpaceState3D = _battle.get_world_3d().direct_space_state
+	var is_hit := func(high: float) -> bool:
+		return not space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(1.5, high, 17.5), Vector3(1.5, high, 13.5), 1)).is_empty()
+	_check("shots go over a gate with few boards left, and not through them", is_hit.call(0.3) and not is_hit.call(1.05), "%s %s" % [is_hit.call(0.3), is_hit.call(1.05)])
 	_fight.boards[0] = 0.0
 	await _seconds(8.0)
 	_check("and goes for the oil once they are gone", _fight.oil < 99.5, "%.1f at %s" % [_fight.oil, grunt.at])
