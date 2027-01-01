@@ -95,7 +95,7 @@ class Post:
 	func is_under_attack() -> bool:
 		return holder != NOBODY and there[1 - holder] > 0
 
-var battle: IslandBattle
+var battle: Battle
 var phase := Phase.WAITING
 ## Counts down to GO, or to whatever comes after the results.
 var clock := 0.0
@@ -288,10 +288,7 @@ func _physics_process(delta: float) -> void:
 			if clock == 0.0:
 				_go_to(Phase.PLAYING)
 		Phase.PLAYING:
-			for post in posts:
-				_run_post(post, delta)
-			_drain(delta)
-			if time_left == 0.0 or _is_wiped_out(0) or _is_wiped_out(1):
+			if _run_play(delta):
 				clock = RESULTS_SECONDS
 				_go_to(Phase.RESULTS)
 		Phase.RESULTS:
@@ -300,6 +297,14 @@ func _physics_process(delta: float) -> void:
 	_until_update -= delta
 	if _until_update <= 0.0:
 		_tell_everyone()
+
+
+## Returns whether it is over.
+func _run_play(delta: float) -> bool:
+	for post in posts:
+		_run_post(post, delta)
+	_drain(delta)
+	return time_left == 0.0 or _is_wiped_out(0) or _is_wiped_out(1)
 
 
 func _counts(player: Player) -> bool:

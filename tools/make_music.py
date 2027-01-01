@@ -724,9 +724,6 @@ def one_small_stomp():
     tune.save("one_small_stomp")
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp]
-
-
 def timpani(note, seconds):
     t = _t(0.9)
     f = hertz(note) * (1 + 0.05 * np.exp(-t * 30))
@@ -897,6 +894,86 @@ def cold_feet():
     lead(flute, creeping, 52, 0.24, -0.2, 12)
     lead(brass, creeping, 52, 0.2, 0.3, -12)
     tune.save("cold_feet", 1.9)
+
+
+def clank():
+    """Something heavy dropped on something big."""
+    return sum(np.sin(2 * np.pi * f * _t(0.5)) * np.exp(-_t(0.5) * fade) for f, fade in ((311, 9), (467, 11), (733, 14), (1187, 18), (1934, 26))) * 0.24 + np.pad(_hiss(0.03, 900, 6000), (0, len(_t(0.5)) - len(_hiss(0.03, 900, 6000)))) * 0.5
+
+
+def scrap_value():
+    """For Fort Scrap: guitars, a junkyard for a drum kit, and a horn that warns."""
+    dread = ["Dm", "Dm", "Bb", "A7", "Dm", "Gm", "A7", "Dm"]
+    stand = ["F", "C", "Dm", "Bb", "F", "Gm", "A7", "Dm"]
+    hush = ["Dm", "Dm", "Gm", "Gm", "Bb", "Bb", "A7", "A7"]
+    chords = dread[:4] + dread + stand + dread + hush + stand + dread
+    tune = Tune(118, len(chords), 0.0, seed=58)
+    for bar, name in enumerate(chords):
+        at = bar * 4
+        low = near(chord(name)[0], 36)
+        part = -1 if bar < 4 else (bar - 4) // 8
+        is_hush = part == 3
+        for i in range(8):
+            loud = 0.42 if i in (0, 3, 6) else 0.24
+            tune.play(bass, at + i / 2, low + (12 if i in (3, 7) else 0), 0.4, loud * (0.7 if is_hush else 1.0), 0.0, 0.05)
+        if not is_hush:
+            for beat, long in ((0, 1.2), (1.5, 0.4), (2, 0.4), (3, 0.8)):
+                for up, side in ((12, -0.35), (19, 0.35)):
+                    tune.play(crunch, at + beat, low + up, long, 0.13 if part in (-1, 0) else 0.17, side, 0.1)
+        for beat in (0, 2.5) if is_hush else (0, 1.5, 2, 3.5):
+            tune.add(at + beat, kick(), 0.5)
+        if part >= 0 and not is_hush:
+            for beat in (1, 3):
+                tune.add(at + beat, snare(), 0.3, 0.1)
+        tune.add(at + 1, clank(), 0.16, -0.4, 0.4)
+        tune.add(at + 2.75, clank(), 0.1, 0.45, 0.4)
+        if bar % 4 == 3:
+            tune.add(at + 3.5, clank(), 0.2, 0.2, 0.5)
+            if not is_hush:
+                for i in range(6):
+                    tune.add(at + 2 + i / 3, snare(), 0.08 + 0.03 * i, 0.15)
+        if part >= 0 and (bar - 4) % 8 == 0:
+            tune.add(at, crash(), 0.2, 0.3)
+        tune.play(timpani, at, low + 12, 1, 0.36, -0.15, 0.3)
+        for note in voicing(name, 57):
+            tune.play(strings, at, note, 3.9, 0.11 if not is_hush else 0.16, -0.3, 0.4)
+
+    warning = [
+        (0, 0, 62, 1.5), (0, 1.5, 65, 0.5), (0, 2, 69, 2), (1, 0, 67, 0.5), (1, 0.5, 65, 0.5), (1, 1, 64, 1), (1, 2, 62, 2),
+        (2, 0, 65, 1.5), (2, 1.5, 67, 0.5), (2, 2, 70, 2), (3, 0, 69, 1), (3, 1, 67, 1), (3, 2, 64, 2),
+        (4, 0, 62, 1.5), (4, 1.5, 65, 0.5), (4, 2, 69, 2), (5, 0, 70, 1), (5, 1, 69, 0.5), (5, 1.5, 67, 0.5), (5, 2, 74, 2),
+        (6, 0, 73, 1.5), (6, 1.5, 71, 0.5), (6, 2, 69, 1), (6, 3, 64, 1), (7, 0, 62, 3),
+    ]
+    holding = [
+        (0, 0, 69, 1), (0, 1, 72, 1), (0, 2, 77, 2), (1, 0, 76, 1), (1, 1, 74, 0.5), (1, 1.5, 76, 0.5), (1, 2, 72, 2),
+        (2, 0, 74, 1), (2, 1, 69, 1), (2, 2, 77, 1.5), (2, 3.5, 76, 0.5), (3, 0, 74, 1), (3, 1, 70, 1), (3, 2, 65, 2),
+        (4, 0, 69, 1), (4, 1, 72, 1), (4, 2, 77, 2), (5, 0, 79, 1), (5, 1, 77, 0.5), (5, 1.5, 74, 0.5), (5, 2, 70, 2),
+        (6, 0, 73, 1), (6, 1, 76, 1), (6, 2, 79, 1), (6, 3, 76, 1), (7, 0, 74, 3),
+    ]
+    creak = [(bar, beat, note, 1.4) for bar, pair in enumerate(((62, 65), (69, 68), (67, 70), (74, 73), (70, 74), (77, 76), (73, 76), (79, 69))) for beat, note in zip((0, 2), pair)]
+
+    def lead(instrument, line, start, loud, side=0.0, up=0):
+        for bar, beat, note, length in line:
+            tune.play(instrument, (start + bar) * 4 + beat, note + up, length, loud, side, 0.35)
+
+    lead(brass, warning, 4, 0.34, 0.1)
+    lead(brass, warning, 4, 0.2, -0.2, -12)
+    lead(twang, holding, 12, 0.34, 0.1)
+    lead(brass, holding, 12, 0.22, -0.2, -12)
+    lead(brass, warning, 20, 0.36, 0.1)
+    lead(twang, warning, 20, 0.26, -0.2, 12)
+    lead(vibes, creak, 28, 0.34, 0.1)
+    lead(strings, creak, 28, 0.16, -0.2, -12)
+    lead(brass, holding, 36, 0.36, 0.1)
+    lead(twang, holding, 36, 0.28, -0.2)
+    lead(strings, holding, 36, 0.14, 0.3, 12)
+    lead(brass, warning, 44, 0.38, 0.1)
+    lead(brass, warning, 44, 0.22, 0.3, -12)
+    lead(twang, warning, 44, 0.24, -0.2, 12)
+    tune.save("scrap_value", 1.5)
+
+
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp, beach_dent, cold_feet, scrap_value]
 
 
 def _make(name):

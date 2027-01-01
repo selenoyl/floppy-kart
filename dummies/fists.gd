@@ -255,6 +255,11 @@ func _try_to_hit() -> void:
 		elif victim == null or _gap(person) < _gap(victim):
 			victim = person
 	var way := (-_dummy.global_basis.z).slide(Vector3.UP).normalized()
+	if victim == null:
+		for horde: Node in tree.get_nodes_in_group("horde"):
+			if horde.take_punch(_dummy, query.transform.origin, fist.radius, way, charge):
+				_has_hit = true
+				return
 	var was_limp := victim != null and victim.state == Dummy.State.LIMP
 	var was_apart := victim != null and victim.is_in_pieces
 	if victim and victim.is_unmovable:

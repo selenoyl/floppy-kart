@@ -231,6 +231,21 @@ func hit_sky(_from: Vector3, _to: Vector3, _kind: Weapon.Shot, _by: Dummy) -> Ve
 	return Vector3.INF
 
 
+## Whether a shot meets one of a horde on its way, and where. It hurts them.
+func hit_crowd(_from: Vector3, _to: Vector3, _shot: Items.Shot) -> Vector3:
+	return Vector3.INF
+
+
+## Whoever is in front of a blunderbuss.
+func blast_crowd(_by: Dummy, _from: Vector3, _way: Vector3) -> void:
+	pass
+
+
+## Something one of a horde shot or dropped goes off.
+func hostile_bang(_at: Vector3, _kind: Weapon.Shot) -> void:
+	pass
+
+
 ## Buries a landmine in front of someone, where there is ground for it. Returns
 ## whether it did.
 func bury_mine(_dummy: Dummy) -> bool:

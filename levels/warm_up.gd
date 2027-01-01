@@ -342,11 +342,15 @@ func _gather() -> void:
 		_things.add_child(ShotLooks.new_shot(kind))
 	_things.add_child(ShotLooks.flash(Vector3.ZERO, Weapon.Shot.BULLET))
 	_things.add_child(ShotLooks.puff(Vector3.ZERO, Vector3.UP))
-	if level is IslandBattle:
+	if level is HordeBattle:
+		for look in (level as HordeBattle).hidden_looks():
+			_things.add_child(look)
+	if level is Battle:
 		var smoke := CPUParticles3D.new()
 		smoke.mesh = ShotLooks.cloud()
 		smoke.preprocess = 0.5
 		_things.add_child(smoke)
+	if level is IslandBattle:
 		for look in (level as IslandBattle).bridges[0].hidden_looks():
 			_things.add_child(look)
 	if level is ArmyTrack:

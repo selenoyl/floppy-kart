@@ -13,7 +13,7 @@ signal players_changed
 signal refused(reason: String)
 
 ## Raise this whenever a change stops old and new versions playing together.
-const VERSION := 55
+const VERSION := 56
 ## Of a meter, for places.
 const NEAR_STEPS := 75.0
 ## Anything longer gets cut in two on the way, and arrives late.

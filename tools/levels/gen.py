@@ -787,7 +787,7 @@ block('PatioOver',(PX1-PX0,H-PH,1),((PX0+PX1)/2,(H+PH)/2,D/2+.5),wall,cast=False
 for q_ in(-1,1): look('PatioPost'+'LR'[q_>0],(.16,PH+.16,1.16),((PX0+PX1)/2+q_*(PX1-PX0)/2,(PH+.16)/2,D/2+.5),trimm)
 look('PatioLintel',(PX1-PX0+.16,.17,1.16),((PX0+PX1)/2,PH+.08,D/2+.5),trimm)
 # the east wall has an archway to the hall with the race doors, which is as long as it needs to be
-RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)),('HighwayTrack','RUSH HOUR',(1,.45,.12)),('BayTrack','WHIPLASH BAY',(.15,.85,.75)),('MoonTrack','LUNAR IMPACT',(.75,.8,1)),('SoccerArena','THE DUMMY DOME',(1,.35,.25)),('IslandBattle','CRASH ISLAND',(1,.8,.35)),('SnowBattle','COLD SNAP',(.55,.85,1)),('RollerRink','ROLLER RINK',(1,.3,.75)),('StuntBowl','THE STUNT BOWL',(.2,.85,.8)))
+RACES=(('LabTrack','CRASH LAB',(.3,.8,1)),('GolfTrack','MINI GOLF',(.35,.95,.4)),('WestTrack','BOOMTOWN',(1,.55,.15)),('ArmyTrack','CAMP CRUMPLE',(.7,.85,.2)),('MineTrack','CRUMPLE MINE',(1,.72,.2)),('SpaceTrack','NOWHERE ROCK',(.65,.45,1)),('HouseTrack','THE BIG HOUSE',(1,.45,.6)),('TreeTrack','THE TREEHOUSE',(.45,.85,.3)),('HighwayTrack','RUSH HOUR',(1,.45,.12)),('BayTrack','WHIPLASH BAY',(.15,.85,.75)),('MoonTrack','LUNAR IMPACT',(.75,.8,1)),('SoccerArena','THE DUMMY DOME',(1,.35,.25)),('IslandBattle','CRASH ISLAND',(1,.8,.35)),('SnowBattle','COLD SNAP',(.55,.85,1)),('HordeBattle','FORT SCRAP',(1,.5,.2)),('RollerRink','ROLLER RINK',(1,.3,.75)),('StuntBowl','THE STUNT BOWL',(.2,.85,.8)))
 DW,DH=3.0,2.6; AW,AH=5.0,3.4; HX,HZ,HH,GAP=W/2+1,3.5,4.0,4.4; PER=(len(RACES)+1)//2; HL=PER*GAP+.4; HM=HX+HL/2
 for sd,q_ in((-1,'N'),(1,'S')):
     l_=D/2-AW/2; m_=sd*(AW/2+l_/2)
@@ -954,7 +954,7 @@ for y_,n_ in((.42,'Top'),(-.42,'Low')): look('SlotNeon'+n_,(3.0,.05,.05),(-14.85
 # race doors
 s.n('Doors','Node3D'); shut=s.mat((.55,.58,.62),.5,.4); hz=s.mat((.98,.78,.1),0,.5)
 for k_,(n,t1,lc) in enumerate(RACES):
-    sd=k_%2; P_='Doors/'+n; s.n(n,'Node3D','Doors',transform=T(DOORS[sd][k_//2],.1,(-1,1)[sd]*(HZ-.9),ry=180*sd)); s.n('Shutter','Node3D',P_); t2={'SoccerArena':'Soccer','IslandBattle':'Battle','SnowBattle':'Battle','RollerRink':'Points','StuntBowl':'Stunts'}.get(n,'Race')
+    sd=k_%2; P_='Doors/'+n; s.n(n,'Node3D','Doors',transform=T(DOORS[sd][k_//2],.1,(-1,1)[sd]*(HZ-.9),ry=180*sd)); s.n('Shutter','Node3D',P_); t2={'SoccerArena':'Soccer','IslandBattle':'Battle','SnowBattle':'Battle','HordeBattle':'Defense','RollerRink':'Points','StuntBowl':'Stunts'}.get(n,'Race')
     for i in range(9): look(f'Slat{i}',(2.98,.26,.06),(0,.13+i*.285,-1.06),shut,P_+'/Shutter')
     s.n('Block','StaticBody3D',P_,transform=T(0,1.2,-1.0)); s.n('Shape','CollisionShape3D',P_+'/Block',shape=s.r('BoxShape3D',size=V(3.0,2.6,.2)))
     look('Light',(2.9,.08,.05),(0,2.62,-.8),glowm((.4,1,.5)),P_); look('ShutLight',(2.9,.08,.05),(0,2.62,-.8),glowm((1,.2,.15)),P_); s.nodes[-1]=s.nodes[-1].rstrip()+'\nvisible = false\n'

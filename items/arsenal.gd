@@ -1,6 +1,6 @@
 class_name Arsenal
 ## What people bought at the armory in the Break Room for the battles: better
-## guns, more in their pockets, and two more classes. All of it is packed in one
+## guns, more in their pockets, armor, and two more classes. All of it is packed in one
 ## number, which everyone sends to the host along with the class they chose.
 
 ## The classes, and what each takes along. The last two are for sale, and so are
@@ -42,7 +42,13 @@ const FIRST_SOLD := 3
 const BITS_A_GUN := 6
 const EXTRAS_FROM := 30
 const CLASSES_FROM := 38
-const ALL := (1 << 40) - 1
+const ARMOR_FROM := 40
+const ALL := (1 << 42) - 1
+
+## Plates against small arms. They do nothing for a head, or against snipers and
+## anything bigger.
+const ARMOR_PRICES: Array[int] = [300, 700, 1400]
+const SOFTENS := 0.08
 
 
 static func _shift(kind: Item.Kind, track: Track) -> int:
@@ -71,6 +77,19 @@ static func has_class(kit: int, role: int) -> bool:
 
 static func with_class(kit: int, role: int) -> int:
 	return kit | 1 << (CLASSES_FROM + role - FIRST_SOLD)
+
+
+static func armor(kit: int) -> int:
+	return kit >> ARMOR_FROM & 3
+
+
+static func with_armor(kit: int, new_level: int) -> int:
+	return kit & ~(3 << ARMOR_FROM) | clampi(new_level, 0, MOST) << ARMOR_FROM
+
+
+## How much of a small hit gets through.
+static func gets_through(kit: int) -> float:
+	return 1.0 - SOFTENS * armor(kit)
 
 
 ## What that class takes along.

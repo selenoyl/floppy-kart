@@ -31,6 +31,9 @@ func _initialize() -> void:
 			call("_" + thing[0])
 			_save(thing[0])
 			made += 1
+	# Not for the wardrobe, it lies on the workbench of the armory.
+	_plates()
+	_save("plates")
 	print("%d things made" % made)
 	quit()
 
@@ -316,6 +319,21 @@ func _duck() -> void:
 func _halo() -> void:
 	_ring(Vector3(0, 0.36, 0.02), 0.16, 0.02, Color(1.0, 0.9, 0.4), Vector3(-8, 0, 0))
 	_line([Vector3(0, 0.12, 0.17), Vector3(0, 0.25, 0.2), Vector3(0, 0.37, 0.185)], 0.006, STEEL)
+
+
+## A round pot that comes down over the brow, with a brim that flares out a little
+## and the straps hanging loose.
+func _steel_helmet() -> void:
+	var olive := Color(0.3, 0.33, 0.19)
+	var turn := Vector3(5, 0, 0)
+	var long := Vector3(1.0, 1.0, 1.06)
+	_dome(Vector3(0, 0.112, 0.005), 0.232, olive, turn, long * Vector3(1, 0.93, 1))
+	_tube(Vector3(0, 0.094, 0.003), 0.232, 0.238, 0.04, olive, turn, long)
+	_tube(Vector3(0, 0.07, 0.0), 0.238, 0.262, 0.016, olive.darkened(0.12), turn, long)
+	for side: float in [-1.0, 1.0]:
+		_ball(Vector3(side * 0.236, 0.104, 0.01), 0.011, olive.darkened(0.4))
+		_line([Vector3(side * 0.226, 0.082, 0.03), Vector3(side * 0.212, -0.02, -0.02), Vector3(side * 0.16, -0.12, -0.075), Vector3(side * 0.06, -0.19, -0.1), Vector3(0, -0.2, -0.102)], 0.011, Color(0.55, 0.46, 0.27))
+	_ball(Vector3(0.05, -0.195, -0.103), 0.014, GOLD.darkened(0.3))
 
 
 func _crown() -> void:
@@ -640,6 +658,25 @@ func _wizard() -> void:
 
 #endregion
 #region Jackets
+
+## A plate in front, one behind, and what holds them together.
+func _plates() -> void:
+	var olive := Color(0.36, 0.38, 0.24)
+	for turn: float in [0.0, PI]:
+		_wrap([[-0.16, 0.235], [0.14, 0.235], [0.19, 0.21]], turn - 0.8, turn + 0.8, olive)
+		_wrap([[-0.12, 0.237], [-0.11, 0.252], [0.11, 0.252], [0.13, 0.237]], turn - 0.6, turn + 0.6, olive.darkened(0.25))
+	for side: float in [-1.0, 1.0]:
+		_line([Vector3(side * 0.12, 0.16, -0.19), Vector3(side * 0.13, 0.25, -0.14), Vector3(side * 0.135, 0.285, 0.0), Vector3(side * 0.13, 0.25, 0.14), Vector3(side * 0.12, 0.16, 0.19)], 0.026, olive.darkened(0.4))
+	for y: float in [-0.13, -0.02]:
+		_wrap([[y, 0.231], [y + 0.05, 0.231]], 0.0, TAU, olive.darkened(0.45))
+	for i in 3:
+		var at := i * 0.42 - 0.42
+		_box(Vector3(sin(at) * 0.268, -0.07, -cos(at) * 0.268), Vector3(0.09, 0.1, 0.045), olive.darkened(0.1), Vector3(0, -rad_to_deg(at), 0))
+		_box(Vector3(sin(at) * 0.27, -0.03, -cos(at) * 0.27), Vector3(0.094, 0.035, 0.05), olive.darkened(0.35), Vector3(0, -rad_to_deg(at), 0))
+	# Flatter than the dummy it is for, as nobody is in it.
+	for i in _points.size():
+		_points[i].z *= 0.62
+
 
 func _coat(length := -0.16, flare := 0.236) -> Array:
 	return [[length, flare], [0.0, 0.224], [0.12, 0.221], [0.2, 0.208], [0.26, 0.166], [0.3, 0.112]]

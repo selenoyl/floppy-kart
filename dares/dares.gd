@@ -45,6 +45,8 @@ const ALL := [
 	["flag", "Take a flag on Crash Island", "flag_captures", 1, 60, Tracks.ISLAND, false],
 	["island", "Take out 8 enemies on Crash Island", "island_hits", 8, 50, Tracks.ISLAND, false],
 	["ski", "Fly off the ski jump on Cold Snap", "ski_jumps", 1, 50, Tracks.SNOW, false],
+	["fort", "Take out 20 Replacements at Fort Scrap", "replaced", 20, 50, Tracks.FORT, false],
+	["boards", "Nail up 5 boards at Fort Scrap", "boards_nailed", 5, 50, Tracks.FORT, false],
 	["rink", "Knock out 5 people at the roller rink", "rink_hits", 5, 50, Tracks.RINK, false],
 	["fling", "Get flung by the giant branch", "flings", 1, 50, Tracks.TREE, false],
 	["close", "Squeeze past traffic 5 times on Rush Hour", "close_calls", 5, 50, Tracks.HIGHWAY, false],

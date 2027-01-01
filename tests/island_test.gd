@@ -1185,6 +1185,10 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	player.come_apart()
 	await _seconds(0.3)
 	_check("then it is over for them, but not for the team", me.is_gone() and game.phase == 2 and _battle.watched() != null and _battle.watched().team == me.team)
+	# However long it takes.
+	player._state_time = 500.0
+	await _seconds(3.0)
+	_check("and nobody who is out gets up again", player.state == Dummy.State.LIMP and player.is_in_pieces, str(player.state))
 	for there: Object in game.players:
 		if there.team == me.team and there != me:
 			there.dummy.go_limp(Vector3.UP)
@@ -1230,6 +1234,11 @@ func _rides(player: Node, game: Node) -> void:
 	mate.leave_world()
 	mate.place_at(jeep.global_position + Vector3(8, 0.5, 0), 0.0)
 	await _seconds(1.5)
+	# Nobody at the wheel, for as long as they like.
+	var stands := jeep.global_position
+	_battle._lonely[karts.find(jeep)] = 24.9
+	await _seconds(0.5)
+	_check("a jeep stays where it is for whoever is on the gun", player.kart == jeep and jeep.global_position.distance_to(stands) < 1.0, "%s %.1f" % [player.kart, jeep.global_position.distance_to(stands)])
 	player.swap_seat()
 	player.swap_seat()
 	await _seconds(0.2)
@@ -1291,7 +1300,13 @@ func _rides(player: Node, game: Node) -> void:
 	brain.skill = 1.0
 	brain.process_mode = Node.PROCESS_MODE_INHERIT
 	var fewest := 5
-	for i in 60 * 13:
+	# They only just get one on a good day, so there are a few raids.
+	for i in 60 * 13 * 3:
+		if fewest < 5:
+			break
+		if i > 0 and i % (60 * 13) == 0:
+			raid.reload = 0.0
+			raid.call_in(caller.dummy)
 		await physics_frame
 		# A bomb could blow it up, which is another test.
 		_battle._safe[gunner] = 1.0
@@ -1701,6 +1716,20 @@ func _armory(player: Node, game: Node) -> void:
 	_check("more grenades", items._pockets[player].any(func(entry: Array) -> bool: return entry[0] == Item.Kind.GRENADE and entry[1] == 5), str(items._pockets[player]))
 	var strong := await _hit_worth(player, foe)
 	_check("harder hits", plain > 0.05 and absf(strong / plain - 1.18) < 0.02, "%.3f and %.3f" % [plain, strong])
+	foe.dummy.kit = Arsenal.with_armor(0, Arsenal.MOST)
+	var softened := await _hit_worth(player, foe)
+	_check("armor takes some of it", absf(softened / strong - 0.76) < 0.02, "%.3f and %.3f" % [strong, softened])
+	var shot := Items.Shot.new()
+	shot.kind = Weapon.Shot.BULLET
+	shot.is_big = true
+	shot.node = Node3D.new()
+	_battle.add_child(shot.node)
+	_check("but not from the big guns", items._worth(shot, foe.dummy) == Weapon.BIG_GUN_HURTS, str(items._worth(shot, foe.dummy)))
+	shot.is_big = false
+	shot.node.global_position = foe.dummy._parts["Head"].global_position
+	_check("and not from a hit in the head", items._worth(shot, foe.dummy) == Weapon.IN_THE_HEAD, str(items._worth(shot, foe.dummy)))
+	shot.node.queue_free()
+	foe.dummy.kit = 0
 	items._magazine_of(player).shots = 3
 	items.reload(player)
 	var took := 0

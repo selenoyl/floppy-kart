@@ -312,6 +312,24 @@ radar domes on a hill, and a train that got snowed in. Planes take off from the 
   sea shader.
 - `MAP=snow` makes the tests and tools for the island do this one.
 
+## Fort Scrap
+
+Everyone against the Replacements, the newer model that took over at the lab. They come out of three crates in waves and
+go for the oil tank in the middle of a fort made of containers. The host's laps setting says how many waves.
+
+- `levels/battle.gd` is what the battles and the fort have in common: classes, guns, health, tickets, coming back, and
+  the robots. `levels/builder.gd` is what puts boxes, signs and crates together for their shells.
+- `fort/horde_battle.gd` is the level and `fort/horde_match.gd` its rules: waves, scrap, prices, boards on the gates and
+  who won. How big and how fast a wave is depends on how many defend, where a robot counts for a bit less.
+- `fort/horde.gd` moves all of them, as numbers and not as nodes, so 56 at a time are cheap. `fort/horde_looks.gd` draws
+  each kind with one MultiMesh, and `fort/horde.gdshader` swings their arms and legs. `fort/horde_map.gd` is the way to
+  the oil from every square.
+- `fort/fort_works.gd` is whatever moves or can be bought: boards, the oil, the crusher and the sentries.
+- `fort/defender_brain.gd` is for the robots that help.
+
+    godot --headless --fixed-fps 60 --path . -s tests/fort_test.gd  # ONLY=map, kinds, mech, jets, shop, posts or waves for a part
+    godot --headless --path . -s tests/online_fort_test.gd
+
 ## No freezes
 
 Graphics cards prepare every new look when it is first drawn, which can freeze the game for seconds.

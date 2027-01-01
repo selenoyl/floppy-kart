@@ -1,6 +1,7 @@
 extends SceneTree
 ## Photographs a dummy in everything there is to wear, for the shop.
 ## Needs a window. Run: godot --path . -s tools/make_outfit_icons.gd --fixed-fps 60
+## With ONLY=crown, just that one.
 
 const SIZE := 144
 ## Where to look for each slot, and how much to show.
@@ -41,6 +42,8 @@ func _take_all() -> void:
 	view.add_child(camera)
 	for slot: int in VIEWS:
 		for thing in range(1, outfit.THINGS[slot].size() + 1):
+			if OS.get_environment("ONLY") not in ["", outfit.thing_name(slot, thing)]:
+				continue
 			dummy.look = outfit.with(0, slot, thing)
 			var at: Vector3 = VIEWS[slot][0]
 			camera.size = VIEWS[slot][1]

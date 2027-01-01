@@ -1,14 +1,16 @@
 class_name ArmoryPage
 extends SalesPage
-## The armory: better guns for the battles, landmines, and two more classes. What
+## The armory: better guns for the battles, landmines, armor, and two more classes. What
 ## the pointer is on lies on the workbench. See Arsenal.
 
 ## What to put on the workbench, and whether it is golden.
 signal shown(kind: Item.Kind, is_golden: bool)
+signal armor_shown
 
 const EXTRAS_TAB := 5
-const CLASSES_TAB := 6
-const TAB_NAMES: Array[String] = ["Rifle", "Machine gun", "Sniper", "Blunderbuss", "Tennis gun", "Extras", "Classes"]
+const ARMOR_TAB := 6
+const CLASSES_TAB := 7
+const TAB_NAMES: Array[String] = ["Rifle", "Machine gun", "Sniper", "Blunderbuss", "Tennis gun", "Extras", "Armor", "Classes"]
 const EXTRA_NAMES := {Item.Kind.GRENADE: "Grenades", Item.Kind.BAZOOKA: "Rockets", Item.Kind.DYNAMITE: "Dynamite", Item.Kind.MINE: "Landmines"}
 ## What a class is made of, in words.
 const CLASS_DOES: Array[String] = ["Rifle and grenades", "Machine gun and bazooka", "Sniper rifle and dynamite", "Tennis gun and bazooka", "Blunderbuss and grenades"]
@@ -39,7 +41,6 @@ func _ready() -> void:
 	_rows.add_theme_constant_override("separation", 10)
 	_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_rows)
-	_note.text = "Max out all three and it turns to gold."
 	_note.add_theme_font_size_override("font_size", 20)
 	_note.add_theme_constant_override("outline_size", 6)
 	_note.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
@@ -74,6 +75,9 @@ func _open_tab(which: int) -> void:
 		_tabs[i].theme_type_variation = "Chosen" if i == which else ""
 		_tabs[i].modulate = Color.WHITE if i == which else Color(1, 1, 1, 0.65)
 	_fill()
+	if which == ARMOR_TAB:
+		armor_shown.emit()
+		return
 	_show(Arsenal.GUNS[which] if which < EXTRAS_TAB else Arsenal.EXTRAS[-1] if which == EXTRAS_TAB else Arsenal.ROLES[-1][0])
 
 
@@ -91,14 +95,22 @@ func _fill() -> void:
 		for track: Arsenal.Track in Arsenal.Track.values():
 			_add_level(gun, track, Arsenal.track_name(gun, track), Arsenal.track_does(gun, track), _numbers(gun, track))
 		if not Arsenal.is_golden(gun, Wallet.kit):
-			_note.show()
+			_say("Max out all three and it turns to gold.")
 	elif _tab == EXTRAS_TAB:
 		for i in Arsenal.EXTRAS.size():
 			var kind := Arsenal.EXTRAS[i]
 			_add_level(kind, Arsenal.Track.MAGAZINE, EXTRA_NAMES[kind], Arsenal.EXTRA_DOES[i], _numbers(kind, Arsenal.Track.MAGAZINE))
+	elif _tab == ARMOR_TAB:
+		_add_armor()
+		_say("No help against headshots, snipers and the big guns.")
 	else:
 		for role in Arsenal.ROLES.size():
 			_add_class(role)
+
+
+func _say(text: String) -> void:
+	_note.text = text
+	_note.show()
 
 
 ## What it does now, and with the next level.
@@ -140,6 +152,22 @@ func _add_level(kind: Item.Kind, track: Arsenal.Track, title: String, does: Stri
 			Feats.add("mine_levels")
 		if Arsenal.is_golden(kind, Wallet.kit):
 			Feats.add("golden_guns"))
+	_rows.add_child(row)
+
+
+func _add_armor() -> void:
+	var level := Arsenal.armor(Wallet.kit)
+	var is_full := level >= Arsenal.MOST
+	var cost := 0 if is_full else Arsenal.ARMOR_PRICES[level]
+	var says := [level] if is_full else [level, level + 1]
+	var numbers := ", next ".join(says.map(func(at: int) -> String: return "%d%%" % roundi(Arsenal.SOFTENS * at * 100.0)))
+	var row := _new_sale("Armor plates   %d / %d\nSmall arms hurt less: %s" % [level, Arsenal.MOST, numbers], "Best there is" if is_full else "", cost)
+	row.pressed.connect(func() -> void:
+		if is_full or not Wallet.spend(cost):
+			_refuse(row)
+			return
+		_take(Arsenal.with_armor(Wallet.kit, level + 1), row)
+		Feats.add("armory_buys"))
 	_rows.add_child(row)
 
 

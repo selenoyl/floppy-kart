@@ -2,17 +2,17 @@ class_name Tracks
 ## Every place there is to go, and which of them are open yet. Races open up by
 ## finishing the one before.
 
-enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, HIGHWAY, BAY, MOON, SOCCER, ISLAND, SNOW, RINK, STUNTS, BREAK_ROOM }
+enum { LAB, GOLF, WEST, ARMY, MINE, SPACE, HOUSE, TREE, HIGHWAY, BAY, MOON, SOCCER, ISLAND, SNOW, FORT, RINK, STUNTS, BREAK_ROOM }
 
 const SCENES: Array[String] = [
 	"res://levels/lab_track.tscn", "res://golf/golf_track.tscn", "res://west/west_track.tscn",
-	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://highway/highway_track.tscn", "res://tropics/tropic_track.tscn", "res://moon/moon_track.tscn", "res://soccer/soccer_arena.tscn", "res://island/island_battle.tscn", "res://snow/snow_battle.tscn", "res://rink/roller_rink.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
+	"res://army/army_track.tscn", "res://mine/mine_track.tscn", "res://space/space_track.tscn", "res://house/house_track.tscn", "res://treehouse/treehouse_track.tscn", "res://highway/highway_track.tscn", "res://tropics/tropic_track.tscn", "res://moon/moon_track.tscn", "res://soccer/soccer_arena.tscn", "res://island/island_battle.tscn", "res://snow/snow_battle.tscn", "res://fort/fort_battle.tscn", "res://rink/roller_rink.tscn", "res://stunts/stunt_bowl.tscn", "res://breakroom/break_room.tscn",
 ]
-const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Rush Hour", "Whiplash Bay", "Lunar Impact", "The Dummy Dome", "Crash Island", "Cold Snap", "The Roller Rink", "The Stunt Bowl", "The Break Room"]
+const NAMES: Array[String] = ["Crash Lab", "Mini golf", "Boomtown", "Camp Crumple", "Crumple Mine", "Nowhere Rock", "The Big House", "The Treehouse", "Rush Hour", "Whiplash Bay", "Lunar Impact", "The Dummy Dome", "Crash Island", "Cold Snap", "Fort Scrap", "The Roller Rink", "The Stunt Bowl", "The Break Room"]
 ## The host picks from the first ones. The Break Room comes after them.
 ## How many maps there are to choose from after a race, with the Break Room.
 const CHOICES := 6
-const TO_PICK := 16
+const TO_PICK := 17
 ## Why a track is still closed.
 const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mini golf", ARMY: "Finish a race in Boomtown", MINE: "Finish a race at Camp Crumple",
 		SPACE: "Finish a race in Crumple Mine", HOUSE: "Finish a race at Nowhere Rock", TREE: "Finish a race in The Big House", HIGHWAY: "Finish a race in The Treehouse", BAY: "Finish a race on Rush Hour", MOON: "Finish a race at Whiplash Bay"}
@@ -21,7 +21,7 @@ const TO_OPEN := {GOLF: "Finish a race on Crash Lab", WEST: "Finish a race on Mi
 const COUNTS := {GOLF: "golf_races", WEST: "west_races", ARMY: "army_races", MINE: "mine_races", SPACE: "space_races", HOUSE: "house_races", TREE: "tree_races", HIGHWAY: "highway_races", BAY: "bay_races", MOON: "moon_races"}
 
 ## The same for the others.
-const MATCHES := {SOCCER: "soccer_matches", ISLAND: "island_matches", SNOW: "snow_matches", RINK: "rink_matches"}
+const MATCHES := {SOCCER: "soccer_matches", ISLAND: "island_matches", SNOW: "snow_matches", FORT: "fort_matches", RINK: "rink_matches"}
 
 
 ## Not on any list. It has its own button in the menu.
@@ -62,13 +62,19 @@ static func is_battle(which: int) -> bool:
 	return which == ISLAND or which == SNOW
 
 
-## Laps, minutes for soccer and the rink, or tickets in a battle, which take the same setting.
+## Guns, but everyone is on the same side.
+static func is_horde(which: int) -> bool:
+	return which == FORT
+
+
+## Laps, minutes for soccer and the rink, tickets in a battle or waves at the
+## fort, which all take the same setting.
 static func length_name(which: int) -> String:
-	return "Minutes" if which == SOCCER or which == RINK else "Tickets (per person)" if is_battle(which) else "Laps"
+	return "Minutes" if which == SOCCER or which == RINK else "Tickets (per person)" if is_battle(which) else "Waves" if is_horde(which) else "Laps"
 
 
 static func length_of(which: int, laps: int) -> int:
-	return SoccerArena.minutes(laps) if which == SOCCER or which == RINK else tickets(laps) if is_battle(which) else laps
+	return SoccerArena.minutes(laps) if which == SOCCER or which == RINK else tickets(laps) if is_battle(which) else waves(laps) if is_horde(which) else laps
 
 
 ## Whether robots come along.
@@ -132,6 +138,11 @@ static func some_after(last: int, can_go: Callable) -> Array[int]:
 ## Each, in a battle. Here and not there, or the scripts go round in circles.
 static func tickets(laps: int) -> int:
 	return (laps + 1) * 4
+
+
+## Of Replacements, at the fort.
+static func waves(laps: int) -> int:
+	return 4 + laps * 2
 
 
 static func all() -> Array[int]:

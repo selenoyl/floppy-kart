@@ -42,7 +42,7 @@ class Mine:
 	var fuse := -1.0
 	var node: Node3D
 
-var battle: IslandBattle
+var battle: Battle
 var all: Array[Mine] = []
 
 var _next_id := 0
@@ -79,7 +79,7 @@ func place_for(dummy: Dummy) -> Vector3:
 	var at := dummy.global_position + Items.way_of(dummy) * AHEAD
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.9, at + Vector3.DOWN * 1.1, Dummy.WORLD | Dummy.KARTS | Dummy.PROPS))
 	# Not through a floor or a deck, nor into the sea.
-	if hit.is_empty() or hit.collider.get_parent() is not IslandGround or hit.normal.y < 0.75 or hit.position.y < 0.15:
+	if hit.is_empty() or not battle.is_ground(hit.collider) or hit.normal.y < 0.75 or hit.position.y < battle.lowest_ground():
 		return Vector3.INF
 	if all.any(func(mine: Mine) -> bool: return mine.at.distance_to(hit.position) < APART):
 		return Vector3.INF
@@ -215,7 +215,7 @@ func _add(id: int, team: int, at: Vector3) -> Mine:
 	mine.at = at
 	mine.node = Node3D.new()
 	var look := MeshInstance3D.new()
-	var cover := IslandGround.land.cover(at.x, at.z)
+	var cover := battle.ground_color(at.x, at.z)
 	if cover not in _mounds:
 		_mounds[cover] = _build_mound(cover)
 	look.mesh = _mounds[cover]
@@ -231,7 +231,7 @@ func _add(id: int, team: int, at: Vector3) -> Mine:
 	mine.node.add_child(flag)
 	add_child(mine.node)
 	# As the ground slopes there.
-	var slope := Vector3(IslandGround.height(at.x - 0.3, at.z) - IslandGround.height(at.x + 0.3, at.z), 0.6, IslandGround.height(at.x, at.z - 0.3) - IslandGround.height(at.x, at.z + 0.3)).normalized()
+	var slope := Vector3(battle.ground_height(at.x - 0.3, at.z) - battle.ground_height(at.x + 0.3, at.z), 0.6, battle.ground_height(at.x, at.z - 0.3) - battle.ground_height(at.x, at.z + 0.3)).normalized()
 	mine.node.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, slope)) * Basis(Vector3.UP, id * 2.4), at)
 	mine.node.reset_physics_interpolation()
 	all.append(mine)

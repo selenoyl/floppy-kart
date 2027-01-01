@@ -7,13 +7,13 @@ const TUNES: Array[String] = [
 	"ten_w_thirty", "oil_change_bossa", "whiplash_blues", "headrest_rag", "crumple_zone_disco",
 	"clipboard_groove", "airbag_surf", "brake_failure", "no_seatbelt", "fore", "high_noonish",
 	"double_time", "coconut_concussion", "one_small_stomp", "beach_dent",
-	"cold_feet",
+	"cold_feet", "scrap_value",
 ]
 const TITLES: Array[String] = [
 	"10W-30", "Oil Change Bossa", "Whiplash Blues", "Headrest Rag", "Crumple Zone Disco",
 	"Clipboard Groove", "Airbag Surf", "Brake Failure", "No Seatbelt", "Fore!", "High Noonish",
 	"Double Time", "Coconut Concussion", "One Small Stomp", "Beach Dent",
-	"Cold Feet",
+	"Cold Feet", "Scrap Value",
 ]
 const FOR_MENU := 5
 const FOR_RACES: Array[int] = [6, 7, 8]
@@ -24,6 +24,7 @@ const FOR_THE_BAY := 12
 const FOR_THE_MOON := 13
 const FOR_THE_ISLAND := 14
 const FOR_THE_SNOW := 15
+const FOR_THE_FORT := 16
 const FOR_MESSING_ABOUT := 4
 const LOUDNESS := -5.0
 const FADE_SECONDS := 0.6
@@ -82,6 +83,8 @@ func start_for(new_level: Level) -> void:
 		start(FOR_THE_BAY)
 	elif level is MoonTrack:
 		start(FOR_THE_MOON)
+	elif level is HordeBattle:
+		start(FOR_THE_FORT)
 	elif level is SnowBattle:
 		start(FOR_THE_SNOW)
 	elif level is IslandBattle:

@@ -57,7 +57,7 @@ var _was_down := {}
 
 ## As Tracks numbers them.
 @onready var _doors: Array[Node3D] = [$Doors/LabTrack, $Doors/GolfTrack, $Doors/WestTrack, $Doors/ArmyTrack, $Doors/MineTrack,
-		$Doors/SpaceTrack, $Doors/HouseTrack, $Doors/TreeTrack, $Doors/HighwayTrack, $Doors/BayTrack, $Doors/MoonTrack, $Doors/SoccerArena, $Doors/IslandBattle, $Doors/SnowBattle, $Doors/RollerRink, $Doors/StuntBowl]
+		$Doors/SpaceTrack, $Doors/HouseTrack, $Doors/TreeTrack, $Doors/HighwayTrack, $Doors/BayTrack, $Doors/MoonTrack, $Doors/SoccerArena, $Doors/IslandBattle, $Doors/SnowBattle, $Doors/HordeBattle, $Doors/RollerRink, $Doors/StuntBowl]
 @onready var _sign: Label3D = $Incidents/Count
 
 
@@ -94,6 +94,7 @@ func _ready() -> void:
 	_shop.place = $Wardrobe
 	_armory.place = $Armory
 	_armory.shown.connect(_show_gun)
+	_armory.armor_shown.connect(_show_armor)
 	var shelf := TrophyShelf.new()
 	shelf.position = SHELF
 	shelf.rotation.y = PI / 2.0
@@ -185,6 +186,15 @@ func _show_gun(kind: Item.Kind, is_golden: bool) -> void:
 	Welder.weld_alike(_shown_gun, Weapon.loose_parts(kind))
 	add_child(_shown_gun)
 	_shown_gun.scale = Vector3.ONE * GUN_SCALES.get(kind, 1.0)
+	_turn_gun(0.0)
+
+
+func _show_armor() -> void:
+	_show_gun(Item.Kind.NONE, false)
+	_shown_gun = MeshInstance3D.new()
+	_shown_gun.mesh = load("res://outfits/plates.res")
+	add_child(_shown_gun)
+	_shown_gun.scale = Vector3.ONE * 1.15
 	_turn_gun(0.0)
 
 

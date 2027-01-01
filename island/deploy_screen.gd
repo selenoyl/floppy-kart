@@ -1,7 +1,8 @@
 class_name DeployScreen
 extends CanvasLayer
 ## Where to come back and with which guns, chosen on a map of the island before
-## the start and after every loss.
+## the start and after every loss. With only one place to come back to, there is
+## no map.
 
 const MAP_SIZE := Vector2(647.0, 484.0)
 ## More than that, and the cards get lower.
@@ -16,7 +17,7 @@ const NAMES := {
 	Item.Kind.MINE: "Landmines", Item.Kind.TENNIS: "Tennis gun", Item.Kind.BLUNDERBUSS: "Blunderbuss",
 }
 
-var battle: IslandBattle
+var battle: Battle
 
 ## Kept from one time to the next.
 static var role := 0
@@ -35,7 +36,7 @@ var _title := Label.new()
 
 ## The picture, with a flag for each place and a dot for each friend.
 class IslandChart extends Control:
-	var battle: IslandBattle
+	var battle: Battle
 	var picture: Texture2D
 	var picked := -1
 
@@ -81,9 +82,10 @@ func _ready() -> void:
 	_map.picture = battle.chart()
 	_map.custom_minimum_size = MAP_SIZE
 	_map.size = MAP_SIZE
-	middle.add_child(_map)
-	for where in FlagMatch.SHIP + 1:
-		_add_spot(where)
+	if _map.picture:
+		middle.add_child(_map)
+		for where in FlagMatch.SHIP + 1:
+			_add_spot(where)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 14)
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -249,7 +251,8 @@ func _process(delta: float) -> void:
 		if not starts.is_empty():
 			_where = starts[-1]
 			_has_asked = false
-	_spots[FlagMatch.SHIP].position = _map.place(IslandGround.land.ships[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
+	if _spots:
+		_spots[FlagMatch.SHIP].position = _map.place(IslandGround.land.ships[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
 	var left := ceili(mine.back_in)
 	var can := game.can_start(mine.team, _where)
 	_go.disabled = left > 0 or not can or _has_asked and game.phase == FlagMatch.Phase.PLAYING
@@ -267,7 +270,7 @@ func _process(delta: float) -> void:
 
 func _open(mine: FlagMatch.Player) -> void:
 	_has_asked = false
-	_title.text = "Join the %s" % SoccerMatch.TEAMS[mine.team].trim_prefix("The ")
+	_title.text = battle.deploy_title(mine)
 	_title.add_theme_color_override("font_color", SoccerMatch.COLORS[mine.team].lightened(0.35))
 	if not battle.game.can_start(mine.team, _where):
 		_where = mine.wants

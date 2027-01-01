@@ -10,7 +10,7 @@ const SLOT_NAMES: Array[String] = ["Hats", "Hair", "Eyes", "Mouths", "Whiskers",
 ## Name of the file in this folder, and the price. Only add to the end of a row,
 ## or everybody's clothes change. At most 15 in each.
 const THINGS := [
-	[["cap", 60], ["party", 80], ["beanie", 100], ["cone", 120], ["chef", 150], ["cowboy", 200], ["pan", 200], ["top_hat", 250], ["viking", 300], ["santa", 300], ["duck", 400], ["halo", 600], ["crown", 1000]],
+	[["cap", 60], ["party", 80], ["beanie", 100], ["cone", 120], ["chef", 150], ["cowboy", 200], ["pan", 200], ["top_hat", 250], ["viking", 300], ["santa", 300], ["duck", 400], ["halo", 600], ["crown", 1000], ["steel_helmet", 250]],
 	[["bowl", 60], ["bun", 80], ["spikes", 100], ["ponytail", 120], ["pigtails", 120], ["mohawk", 180], ["mullet", 200], ["clown", 220], ["pompadour", 280], ["afro", 350]],
 	[["sleepy", 50], ["angry", 80], ["buttons", 100], ["lashes", 120], ["googly", 150], ["crossed", 180], ["shades", 250], ["cyclops", 300], ["hearts", 350], ["monocle", 400], ["stars", 500]],
 	[["smile", 40], ["frown", 40], ["gasp", 60], ["tongue", 100], ["buck", 120], ["lips", 150], ["grin", 180], ["fangs", 220], ["gum", 250], ["stitches", 250], ["gold", 700]],
@@ -19,6 +19,8 @@ const THINGS := [
 ]
 ## No longer for sale. Whoever has one gets the money back.
 const GONE: Array[String] = ["halo"]
+## Hair that would stick right through a hat is tucked away under it.
+const TUCKED := {"steel_helmet": ["bun", "spikes", "mohawk", "pompadour", "afro"]}
 const DYE_NAMES: Array[String] = ["Body", "Hair"]
 const DYES_FROM_BIT := 32
 const DYE_BITS := 13
@@ -86,13 +88,18 @@ static func random(chance: float, seed_number := randi()) -> int:
 	return look
 
 
+static func _is_tucked(look: int, hair: int) -> bool:
+	var hat := worn(look, Slot.HAT)
+	return hat > NOTHING and hat <= THINGS[Slot.HAT].size() and thing_name(Slot.HAIR, hair) in TUCKED.get(thing_name(Slot.HAT, hat), [])
+
+
 ## What is worn on each part of the body, as pairs of the slot and the mesh's
 ## file. See DummySkin.
 static func clothes(look: int) -> Dictionary:
 	var parts := {}
 	for slot: Slot in Slot.values():
 		var thing := worn(look, slot)
-		if thing == NOTHING or thing > THINGS[slot].size() or thing_name(slot, thing) in GONE:
+		if thing == NOTHING or thing > THINGS[slot].size() or thing_name(slot, thing) in GONE or slot == Slot.HAIR and _is_tucked(look, thing):
 			continue
 		var file := FOLDER + thing_name(slot, thing)
 		parts.get_or_add("Torso" if slot == Slot.JACKET else "Head", []).append([slot, file + ".res"])

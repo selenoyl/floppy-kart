@@ -6,10 +6,9 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://sounds/blast.wav"), preload("res://sounds/thwop.wav"), preload("res://sounds/rifle.wav"),
 	preload("res://sounds/rocket.wav"), preload("res://sounds/crack.wav"), preload("res://sounds/cannon.wav"),
 	preload("res://sounds/throw.wav"), preload("res://sounds/throw.wav"), preload("res://sounds/pop.wav"),
-	preload("res://sounds/incoming.wav"),
-]
-const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0, 1.0, -2.0]
-const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8, 0.0]
+	preload("res://sounds/incoming.wav"), preload("res://sounds/rocket.wav")]
+const LOUDNESS: Array[float] = [0.0, 0.0, -7.0, 0.0, 2.0, 5.0, -4.0, -4.0, 1.0, -2.0, -4.0]
+const FLASH_SIZE: Array[float] = [0.3, 0.1, 0.34, 0.6, 0.75, 1.7, 0.0, 0.0, 0.8, 0.0, 0.9]
 ## Its middle is this far past the muzzle, for each meter it is big.
 const FLASH_AHEAD := 0.02
 const FLASH_SECONDS := 0.05
@@ -35,7 +34,7 @@ static func new_shot(kind: Weapon.Shot) -> Node3D:
 	look.name = "Look"
 	look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	look.mesh = _mesh(kind)
-	if kind == Weapon.Shot.ROCKET:
+	if kind in [Weapon.Shot.ROCKET, Weapon.Shot.WRIST]:
 		look.add_child(_trail())
 	node.add_child(look)
 	return node
@@ -165,6 +164,11 @@ static func _make(what: Variant) -> Mesh:
 		Weapon.Shot.ROCKET:
 			paint.albedo_color = Color(0.85, 0.2, 0.12)
 			return _lying(_rod(0.02, 0.09, 0.62, 10, paint))
+		Weapon.Shot.WRIST:
+			paint.albedo_color = Color(1.0, 0.62, 0.05)
+			paint.emission_enabled = true
+			paint.emission = Color(1.0, 0.35, 0.05)
+			return _lying(_rod(0.03, 0.12, 0.5, 8, paint))
 		Weapon.Shot.SHELL:
 			paint.albedo_color = Color(0.95, 0.75, 0.25)
 			return _lying(_rod(0.03, 0.13, 0.5, 10, paint))

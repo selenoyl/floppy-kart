@@ -6,7 +6,7 @@ extends Node3D
 ## Something that can be seen or heard happened there.
 signal shown(what: Event, where: Vector3, which: int)
 
-enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD, KABOOM, WRECKED, TRAFFIC, CLOSE_CALL }
+enum Event { BANG, BOOST, PECK, PLUNK, POP, BONK, UNMOVED, JAB, HAYMAKER, BURST, SHOUT, WHEEL, SHOVE, SLIP, AIRBAG, STOMP, BOWLED, GLOVE, SPLAT, SPROING, FIXED, CLANG, FORE, SQUAWK, SHOT, POT, SCRATCH, TOO_SOON, ARM, LEG, DONK, GLUED, IGNITE, MALFUNCTION, SWATTED, SPLASH, HOLED, SPAT, TRAIN, TRAMPLED, GOLD, OVERBOARD, KABOOM, WRECKED, TRAFFIC, CLOSE_CALL, CRUMP, BROKE, HORN }
 
 const CRATE_REACH := 1.7
 ## How often a crate holds something only this place has.
@@ -219,6 +219,8 @@ class Shot:
 	var is_spray := false
 	## How much harder it hits than one of an ordinary gun.
 	var power := 1.0
+	## From one of a horde.
+	var is_hostile := false
 	## Whoever shot it, and what they sit in.
 	var skips: Array[RID] = []
 
@@ -1730,6 +1732,14 @@ func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void
 		_shots.back().skips.append_array(Aiming.bodies(dummy))
 
 
+## Out of something that isn't a dummy: one of a horde, or a gun that shoots by
+## itself for someone.
+func fire_from(from: Vector3, way: Vector3, kind: Weapon.Shot, by: Dummy = null) -> void:
+	happen(Event.SHOT, from, _pack_shot(way, kind, null))
+	_shots.back().by = by
+	_shots.back().is_hostile = by == null
+
+
 ## Sitting at something with a gun on top. That goes before the one in hand.
 static func has_turret(dummy: Dummy) -> bool:
 	return dummy.state == Dummy.State.DRIVING and dummy.kart.gunner() == dummy
@@ -1979,6 +1989,7 @@ func _bend(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot, help: f
 
 ## Everyone in front of the blunderbuss leaves, and so does whoever fired it.
 func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
+	_level.blast_crowd(dummy, from, way)
 	for other: Dummy in get_tree().get_nodes_in_group("dummies"):
 		var gap := other.torso.global_position - from
 		if other == dummy or gap.length() > BLAST_RANGE or gap.length() > 0.8 and gap.normalized().dot(way) < BLAST_AIM or _level.spares(dummy, other):
@@ -1996,7 +2007,7 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 			other.punched.emit(dummy)
 			get_tree().call_group("feats", "judge", dummy, other, was_limp, other.is_in_pieces)
 			if _level.has_health:
-				_harm(dummy, other, (0.3 + 0.95 * near) * Arsenal.power(dummy.item, dummy.kit))
+				_harm(dummy, other, (0.3 + 0.95 * near) * Arsenal.power(dummy.item, dummy.kit) * Arsenal.gets_through(other.kit))
 			else:
 				_level.shot_down(dummy, other)
 			get_tree().call_group("crowd", "see_punch", dummy, other)
@@ -2174,6 +2185,16 @@ func _fly(shot: Shot, delta: float) -> void:
 		var driver := Aiming.driver_between(get_tree(), shot.by if is_instance_valid(shot.by) else null, from, end, shot.skips)
 		if driver:
 			hit = {position = Geometry3D.get_closest_point_to_segment(driver.torso.global_position, from, end), normal = -step.normalized(), collider = driver}
+	var in_crowd := _level.hit_crowd(from, hit.position if hit else ray.to, shot) if is_new else Vector3.INF
+	if in_crowd != Vector3.INF:
+		shot.node.global_position = in_crowd
+		if shot.kind in [Weapon.Shot.ROCKET, Weapon.Shot.SHELL]:
+			if is_host:
+				_land_shot(shot, null)
+		else:
+			add_child(ShotLooks.puff(in_crowd, -step.normalized()))
+		_end_shot(shot)
+		return
 	var charge := _charge_between(from, hit.position if hit else ray.to) if is_new else null
 	if charge:
 		add_child(ShotLooks.puff(charge.node.global_position, Vector3.UP))
@@ -2224,7 +2245,9 @@ func _tumble(shot: Shot, delta: float) -> void:
 	if shot.left <= 0.0:
 		var at := shot.node.global_position
 		_end_shot(shot)
-		if is_host and (not is_charge or shot.is_lit):
+		if is_host and shot.is_hostile:
+			_level.hostile_bang(at + Vector3.UP * 0.3, shot.kind)
+		elif is_host and (not is_charge or shot.is_lit):
 			explode(at + Vector3.UP * 0.3, shot.by if is_instance_valid(shot.by) else null, CHARGE_POWER if is_charge else GRENADE_POWER, Event.KABOOM)
 		return
 	if shot.speed == Vector3.ZERO:
@@ -2253,6 +2276,9 @@ func _land_shot(shot: Shot, what: Node) -> void:
 	var by: Dummy = shot.by if is_instance_valid(shot.by) else null
 	if shot.kind == Weapon.Shot.BOMB:
 		explode(shot.node.global_position + Vector3.UP * 0.3, by, BOMB_POWER, Event.KABOOM)
+		return
+	if shot.kind == Weapon.Shot.WRIST:
+		_level.hostile_bang(shot.node.global_position + Vector3.UP * 0.2, shot.kind)
 		return
 	if shot.kind == Weapon.Shot.ROCKET or shot.kind == Weapon.Shot.SHELL:
 		# Off the ground a little, or everything behind the smallest bump is safe.
@@ -2331,14 +2357,15 @@ func _is_in_head(shot: Shot, victim: Dummy) -> bool:
 
 ## What a shot takes off somebody's health. Small ones do less from further away.
 func _worth(shot: Shot, victim: Dummy) -> float:
+	var through := Arsenal.gets_through(victim.kit) if victim else 1.0
 	if shot.kind != Weapon.Shot.BULLET:
-		return Weapon.HURTS[shot.kind] * shot.power
+		return Weapon.HURTS[shot.kind] * shot.power * (through if shot.kind == Weapon.Shot.BALL else 1.0)
 	if victim and _is_in_head(shot, victim):
 		return Weapon.BIG_IN_THE_HEAD if shot.is_big else Weapon.IN_THE_HEAD
 	if shot.is_big:
 		return Weapon.BIG_GUN_HURTS
 	var worth := Weapon.SPRAY_HURTS if shot.is_spray else Weapon.HURTS[Weapon.Shot.BULLET]
-	return worth * shot.power * lerpf(1.0, Weapon.FADED, clampf(inverse_lerp(Weapon.FADES.x, Weapon.FADES.y, shot.flown), 0.0, 1.0))
+	return worth * shot.power * through * lerpf(1.0, Weapon.FADED, clampf(inverse_lerp(Weapon.FADES.x, Weapon.FADES.y, shot.flown), 0.0, 1.0))
 
 
 ## Bullets only sting, but they add up.

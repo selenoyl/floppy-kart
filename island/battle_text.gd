@@ -13,7 +13,7 @@ const EDGE := 58.0
 const CORNER := Vector2(196.0, 222.0)
 const BAR := Vector2(300.0, 20.0)
 
-var battle: IslandBattle
+var battle: Battle
 
 var _scores: Array[Label] = []
 var _clock := Label.new()
@@ -137,7 +137,7 @@ class TakingBar extends Control:
 
 ## Below the gun in the corner, where it stays when no gun shows, and red edges when there isn't much left.
 class HealthBar extends Control:
-	var battle: IslandBattle
+	var battle: Battle
 	var _shown := 1.0
 	var _ouch := 0.0
 
@@ -168,6 +168,41 @@ class HealthBar extends Control:
 
 func _ready() -> void:
 	layer = 2
+	_add_marks()
+	_add_top()
+	for label: Array in [[_big, 100, -210.0, -80.0], [_small, 34, -84.0, -34.0]]:
+		_write(label[0], label[1], 22 if label[0] == _big else 12)
+		label[0].set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+		label[0].offset_top = label[2]
+		label[0].offset_bottom = label[3]
+		add_child(label[0])
+	_feed.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_feed.offset_top = 16.0
+	_feed.offset_right = -18.0
+	_feed.add_theme_constant_override("separation", 3)
+	add_child(_feed)
+	_results.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_results.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_results.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_results.offset_top = 95.0
+	_results.offset_bottom = 95.0
+	_results.add_theme_constant_override("separation", 22)
+	_results.hide()
+	add_child(_results)
+	_write(_next, 26, 8)
+	_next.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_next.offset_top = -56.0
+	_next.offset_bottom = -18.0
+	add_child(_next)
+	_beep.stream = preload("res://sounds/beep.wav")
+	_beep.volume_db = -6.0
+	add_child(_beep)
+	battle.game.changed.connect(_on_changed)
+	battle.game.heard.connect(_on_news)
+
+
+func _add_marks() -> void:
 	for layer_part: Control in [_health, _marks, _taking]:
 		layer_part.battle = battle
 		layer_part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -179,6 +214,9 @@ func _ready() -> void:
 	_row.offset_bottom = 110.0
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
+
+
+func _add_top() -> void:
 	var top := HBoxContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -215,36 +253,6 @@ func _ready() -> void:
 		_scores.append(score)
 		row.add_child(names if i == 0 else score)
 		row.add_child(score if i == 0 else names)
-	for label: Array in [[_big, 100, -210.0, -80.0], [_small, 34, -84.0, -34.0]]:
-		_write(label[0], label[1], 22 if label[0] == _big else 12)
-		label[0].set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
-		label[0].offset_top = label[2]
-		label[0].offset_bottom = label[3]
-		add_child(label[0])
-	_feed.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_feed.offset_top = 16.0
-	_feed.offset_right = -18.0
-	_feed.add_theme_constant_override("separation", 3)
-	add_child(_feed)
-	_results.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_results.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_results.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_results.offset_top = 95.0
-	_results.offset_bottom = 95.0
-	_results.add_theme_constant_override("separation", 22)
-	_results.hide()
-	add_child(_results)
-	_write(_next, 26, 8)
-	_next.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_next.offset_top = -56.0
-	_next.offset_bottom = -18.0
-	add_child(_next)
-	_beep.stream = preload("res://sounds/beep.wav")
-	_beep.volume_db = -6.0
-	add_child(_beep)
-	battle.game.changed.connect(_on_changed)
-	battle.game.heard.connect(_on_news)
 
 
 func _write(label: Label, size: int, outline: int) -> void:
@@ -283,9 +291,7 @@ func _process(delta: float) -> void:
 	var is_choosing := screen != null and screen.is_open()
 	_big.visible = not is_choosing
 	_small.visible = not is_choosing
-	var left := ceili(game.time_left)
-	_clock.text = "%d:%02d" % [left / 60, left % 60]
-	_clock.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2) if left <= 30 else Color.WHITE)
+	_show_clock()
 	var big := _big_text(game)
 	if big != _last_big:
 		_last_big = big
@@ -300,6 +306,12 @@ func _process(delta: float) -> void:
 	if count > 0 and count <= 3 and count != _last_count:
 		_beep.play()
 	_last_count = count
+
+
+func _show_clock() -> void:
+	var left := ceili(battle.game.time_left)
+	_clock.text = "%d:%02d" % [left / 60, left % 60]
+	_clock.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2) if left <= 30 else Color.WHITE)
 
 
 func _big_text(game: FlagMatch) -> String:
