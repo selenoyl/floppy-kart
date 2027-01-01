@@ -17,7 +17,6 @@ enum News { WRECKED, FELL_APART, TAKEN, LOST, RAID, LAST_STAND }
 const DENTS := 0
 const DINGS := 1
 const NOBODY := -1
-const POST_NAMES: Array[String] = ["Fuel Dock", "Dent Hill", "Skid Strip", "Bumper Huts", "Crash Site"]
 ## Instead of the number of a flag: their own ship.
 const SHIP := 5
 const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]

@@ -3,8 +3,6 @@ extends CanvasLayer
 ## Where to come back and with which guns, chosen on a map of the island before
 ## the start and after every loss.
 
-## What the picture shows, seen from straight above.
-const SHOWN := Rect2(-372.0, -366.0, 744.0, 556.0)
 const MAP_SIZE := Vector2(647.0, 484.0)
 const SHOWS_AFTER := 1.7
 const DARK := Color(0.07, 0.08, 0.11, 0.92)
@@ -33,11 +31,11 @@ var _title := Label.new()
 ## The picture, with a flag for each place and a dot for each friend.
 class IslandChart extends Control:
 	var battle: IslandBattle
-	var picture: Texture2D = preload("res://island/island_map.jpg")
+	var picture: Texture2D
 	var picked := -1
 
 	func place(at: Vector3) -> Vector2:
-		return (Vector2(at.x, at.z) - SHOWN.position) / SHOWN.size * size
+		return (Vector2(at.x, at.z) - IslandGround.land.shown.position) / IslandGround.land.shown.size * size
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -75,6 +73,7 @@ func _ready() -> void:
 	middle.add_theme_constant_override("separation", 34)
 	_root.add_child(middle)
 	_map.battle = battle
+	_map.picture = battle.chart()
 	_map.custom_minimum_size = MAP_SIZE
 	_map.size = MAP_SIZE
 	middle.add_child(_map)
@@ -118,7 +117,7 @@ func _add_spot(where: int) -> void:
 	_map.add_child(button)
 	var label := Label.new()
 	_write(label, 17, 6)
-	label.text = "Ship" if where == FlagMatch.SHIP else FlagMatch.POST_NAMES[where]
+	label.text = "Ship" if where == FlagMatch.SHIP else IslandGround.land.post_names[where]
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	label.offset_top = -3.0
@@ -235,7 +234,7 @@ func _process(delta: float) -> void:
 		if not starts.is_empty():
 			_where = starts[-1]
 			_has_asked = false
-	_spots[FlagMatch.SHIP].position = _map.place(IslandShip.PLACES[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
+	_spots[FlagMatch.SHIP].position = _map.place(IslandGround.land.ships[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
 	var left := ceili(mine.back_in)
 	var can := game.can_start(mine.team, _where)
 	_go.disabled = left > 0 or not can or _has_asked and game.phase == FlagMatch.Phase.PLAYING

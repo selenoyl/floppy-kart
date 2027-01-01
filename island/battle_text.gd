@@ -123,7 +123,7 @@ class TakingBar extends Control:
 		if post == null or mine == null:
 			return
 		var spot := Vector2(size.x / 2.0 - BAR.x / 2.0, 142.0)
-		var name := FlagMatch.POST_NAMES[post.which]
+		var name := IslandGround.land.post_names[post.which]
 		draw_string_outline(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24, 8, SoccerText.DARK)
 		draw_string(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24)
 		if post.holder == mine.team and absf(post.raised) == 1.0 and post.there[1 - mine.team] == 0:
@@ -341,11 +341,11 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 		FlagMatch.News.FELL_APART:
 			_add_news([[_name_of(victim), victim.team], ["fell apart", -1]], victim == mine)
 		FlagMatch.News.TAKEN:
-			_tell("The %s took the %s" % [_team(battle.game.news_team), FlagMatch.POST_NAMES[battle.game.news_post]], battle.game.news_team)
+			_tell("The %s took the %s" % [_team(battle.game.news_team), IslandGround.land.post_names[battle.game.news_post]], battle.game.news_team)
 			if mine and battle.game.news_team == mine.team:
 				battle.get_node("Cheer").play()
 		FlagMatch.News.LOST:
-			_tell("The %s lost the %s" % [_team(battle.game.news_team), FlagMatch.POST_NAMES[battle.game.news_post]], battle.game.news_team)
+			_tell("The %s lost the %s" % [_team(battle.game.news_team), IslandGround.land.post_names[battle.game.news_post]], battle.game.news_team)
 		FlagMatch.News.LAST_STAND:
 			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:

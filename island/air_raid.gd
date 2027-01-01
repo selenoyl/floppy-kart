@@ -130,7 +130,7 @@ func _worst_of(team: int) -> int:
 @rpc("authority", "reliable")
 func _begin(where: int, luck: int) -> void:
 	var post := battle.game.posts[where]
-	_course = Transform3D(Basis(Vector3.UP, IslandGround.along(IslandGround.POSTS[where].x)), Vector3(post.at.x, 0, post.at.z))
+	_course = Transform3D(Basis(Vector3.UP, IslandGround.along(IslandGround.land.posts[where].x)), Vector3(post.at.x, 0, post.at.z))
 	reload = RELOAD
 	_age = 0.0
 	_left = FROM * 2.0 / SPEED

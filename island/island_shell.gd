@@ -54,6 +54,8 @@ var parking: Array = []
 var posts: Array[Vector3] = []
 ## Next to the radio in the bunker.
 var radio_at := Vector3.ZERO
+var thatch := STRAW
+var cane := BAMBOO
 var radio_lamp: MeshInstance3D
 
 var _paints := {}
@@ -64,7 +66,7 @@ var _luck := RandomNumberGenerator.new()
 
 ## The place of a flag, with the sea on one side: -z points out of the horseshoe.
 static func site(which: int) -> Transform3D:
-	var there: Vector2 = IslandGround.POSTS[which]
+	var there: Vector2 = IslandGround.land.posts[which]
 	return Transform3D(Basis(Vector3.UP, -there.x), IslandGround.on_round(there.x, there.y))
 
 
@@ -77,7 +79,7 @@ func _init() -> void:
 	add_child(IslandGround.new())
 	for team in 2:
 		IslandShip.build(self, team)
-	for i in IslandGround.POSTS.size():
+	for i in IslandGround.land.posts.size():
 		var here := site(i)
 		posts.append(here.origin + Vector3.UP * STAND_HEIGHT)
 		_tube(1.5, STAND_HEIGHT + 0.4, _place(here.origin + Vector3.UP * (STAND_HEIGHT - 0.4) / 2.0), _paint(CONCRETE), 1.35, 18)
@@ -85,11 +87,16 @@ func _init() -> void:
 		stand.radius = 1.4
 		stand.height = STAND_HEIGHT + 0.4
 		_solid(stand, _place(here.origin + Vector3.UP * (STAND_HEIGHT - 0.4) / 2.0))
-		[_build_dock, _build_hill, _build_airstrip, _build_village, _build_crash][i].call(here)
+		_build_site(i, here)
 	_build_cover()
 	IslandDefenses.build(self)
 	IslandDefenses.scatter(self)
 	_grow_things()
+
+
+## What stands around each flag. Another map has other things, see SnowShell.
+func _build_site(which: int, here: Transform3D) -> void:
+	[_build_dock, _build_hill, _build_airstrip, _build_village, _build_crash][which].call(here)
 
 
 ## On the ground next to a flag.
@@ -250,6 +257,11 @@ func _hut(at: Vector3, yaw: float) -> void:
 	rooms.append([Vector2(at.x, at.z), Vector2(HUT.x, HUT.z) / 2.0, yaw, Vector2(inside.x, inside.z), Vector2(outside.x, outside.z)])
 
 
+## The one so far along, with so many rows on top of it.
+func _bag_paint(i: int, _under: int, row: int) -> Material:
+	return _paint(BAG.darkened(0.07 * ((i * 7 + row * 3) % 3)))
+
+
 ## Sacks of sand, one row on top of the other.
 func _bags(at: Vector3, yaw: float, length: float, rows := 3) -> void:
 	var bag := CapsuleMesh.new()
@@ -263,7 +275,7 @@ func _bags(at: Vector3, yaw: float, length: float, rows := 3) -> void:
 			var along := (i - (count - 1 - row % 2) / 2.0) * 0.7
 			var ground := IslandGround.on(at.x + cos(yaw) * along, at.z - sin(yaw) * along)
 			var place := Transform3D(Basis(Vector3.UP, yaw + _luck.randf_range(-0.06, 0.06)) * Basis(Vector3.BACK, PI / 2.0).scaled(Vector3(1.0, 1.0, 1.35)), ground + Vector3.UP * (0.14 + row * 0.3))
-			_show(bag, place, _paint(BAG.darkened(0.07 * ((i * 7 + row * 3) % 3))))
+			_show(bag, place, _bag_paint(i, rows - 1 - row, row))
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(length, rows * 0.3 + 0.6, 0.5)
 	# Up and down with the ground there, as the bags are.
@@ -419,7 +431,7 @@ func _build_pier(here: Transform3D, x: float, from: float) -> void:
 
 
 func _build_hill(here: Transform3D) -> void:
-	var at := IslandGround.on_round(IslandGround.BUNKER_HILL.x, IslandGround.BUNKER_HILL.y)
+	var at := IslandGround.on_round(IslandGround.land.bunker.x, IslandGround.land.bunker.y)
 	_build_bunker(at, _yaw(here))
 	_bags(_near(here, -8.0, 1.5), _yaw(here, 0.9), 4.2)
 	_bags(_near(here, 8.5, 2.0), _yaw(here, -0.9), 4.2)
@@ -445,7 +457,7 @@ func _build_airstrip(here: Transform3D) -> void:
 	_crate(_near(here, 7.0, -4.0), _yaw(here, 0.1))
 	# At both ends of the runway, and past each other on the way.
 	for side: float in [-1.0, 1.0]:
-		var middle := IslandGround.spot(IslandGround.RUNWAY.x, IslandGround.RUNWAY.y)
+		var middle := IslandGround.land.runway
 		parking.append([_place(IslandGround.on(middle.x + side * 47.0, middle.y + side * 3.2, 1.6), side * PI / 2.0), Level.MOTOR_POOL[4]])
 	_park(here, 23.0, 7.0, 0.0, Level.MOTOR_POOL[1], 1.2)
 	_park(here, -23.0, 7.0, 0.0, Level.MOTOR_POOL[0])
@@ -503,10 +515,10 @@ func _build_tower(at: Vector3, yaw: float) -> void:
 		if turn == 1:
 			# Where the ladder comes up.
 			for side: float in [-1.0, 1.0]:
-				_box(Vector3(1.5, 1.0, 0.14), edge.translated_local(Vector3(side * 1.35, 6.8, 2.0)), _wood(BAMBOO))
+				_box(Vector3(1.5, 1.0, 0.14), edge.translated_local(Vector3(side * 1.35, 6.8, 2.0)), _wood(cane))
 			_build_ladder(edge.translated_local(Vector3(0, 0, 2.2)), 6.4, _wood(DARK_WOOD))
 		else:
-			_box(Vector3(4.2 if turn % 2 else 3.9, 1.0, 0.14), edge.translated_local(Vector3(0, 6.8, 2.0)), _wood(BAMBOO))
+			_box(Vector3(4.2 if turn % 2 else 3.9, 1.0, 0.14), edge.translated_local(Vector3(0, 6.8, 2.0)), _wood(cane))
 		_box(Vector3(0.16, 2.0, 0.16), edge.translated_local(Vector3(1.95, 7.3, 1.95)), _wood(DARK_WOOD), false)
 	var roof := CylinderMesh.new()
 	roof.top_radius = 0.1
@@ -514,7 +526,7 @@ func _build_tower(at: Vector3, yaw: float) -> void:
 	roof.height = 1.3
 	roof.radial_segments = 4
 	roof.rings = 0
-	_show(roof, here * Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 8.9, 0)), _paint(STRAW.darkened(0.1)))
+	_show(roof, here * Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 8.9, 0)), _paint(thatch.darkened(0.1)))
 	_solid(roof.create_convex_shape(), here * Transform3D(Basis(Vector3.UP, PI / 4.0), Vector3(0, 8.9, 0)))
 	_block(at, Vector2.ONE * 1.8, yaw)
 
@@ -609,25 +621,25 @@ func _build_crash(near: Transform3D) -> void:
 
 ## Something to hide behind on the way from one flag to the next.
 func _build_cover() -> void:
-	for i in IslandGround.POSTS.size() - 1:
+	for i in IslandGround.land.posts.size() - 1:
 		for share: float in [0.36, 0.64]:
-			var by: float = lerpf(IslandGround.POSTS[i].x, IslandGround.POSTS[i + 1].x, share)
-			if absf(absf(by) - IslandGround.CUT) < 0.16:
+			var by: float = lerpf(IslandGround.land.posts[i].x, IslandGround.land.posts[i + 1].x, share)
+			if absf(absf(by) - IslandGround.land.cut) < 0.16:
 				# Clear of the channel.
-				by += 0.03 * signf(absf(by) - IslandGround.CUT) * signf(by)
+				by += 0.03 * signf(absf(by) - IslandGround.land.cut) * signf(by)
 			var side := 1.0 if share < 0.5 else -1.0
 			for spot: Vector2 in [Vector2(0.0, 8.0), Vector2(0.035, -9.0), Vector2(-0.05, 19.0), Vector2(0.06, -21.0)]:
 				var at := IslandGround.on_round(by + spot.x, spot.y * side)
 				_bags(at, IslandGround.along(by) + _luck.randf_range(-0.4, 0.4), 3.5 + 0.7 * (_luck.randi() % 2))
 			_crate(IslandGround.on_round(by - 0.03, -6.6 * side), IslandGround.along(by) + 0.3)
 			_crate(IslandGround.on_round(by - 0.037, -7.6 * side), IslandGround.along(by) + 0.9, 1.0)
-		_barrel(IslandGround.on_round(lerpf(IslandGround.POSTS[i].x, IslandGround.POSTS[i + 1].x, 0.5 if i in [1, 2] else 0.36), 5.4, 0.02))
+		_barrel(IslandGround.on_round(lerpf(IslandGround.land.posts[i].x, IslandGround.land.posts[i + 1].x, 0.5 if i in [1, 2] else 0.36), 5.4, 0.02))
 
 #endregion
 #region Plants and rocks
 
 func _is_free(place: Vector2, room: float) -> bool:
-	if IslandGround.road_gap(place.x, place.y) < IslandGround.ROAD_HALF + 0.6 + room or IslandGround.runway_gap(place.x, place.y) < 3.0 + room:
+	if IslandGround.road_gap(place.x, place.y) < IslandGround.ROAD_HALF + 0.6 + room or IslandGround.runway_gap(place.x, place.y) < 3.0 + room or IslandGround.land.is_bare(place.x, place.y, room):
 		return false
 	for post in posts:
 		if place.distance_to(Vector2(post.x, post.z)) < 9.0:
@@ -654,7 +666,7 @@ func _is_free(place: Vector2, room: float) -> bool:
 func _scatter(count: int, room: float, edges: Vector2, grow: Callable, past := Vector2(-INF, 0.0)) -> void:
 	var left := count
 	for attempt in count * 30:
-		var place := IslandGround.spot(_luck.randf_range(-IslandGround.SPAN - 0.2, IslandGround.SPAN + 0.2), _luck.randf_range(-50.0, 50.0))
+		var place := IslandGround.land.any_place(_luck)
 		var out := IslandGround.shore(place.x, place.y)
 		if out < edges.x or out > edges.y or not _is_free(place, room):
 			continue

@@ -44,7 +44,7 @@ var game: FlagMatch
 var raid: AirRaid
 var shell: IslandShell
 var map: IslandMap
-var trenches := IslandTrenches.new()
+var trenches: IslandTrenches
 var bridges: Array[IslandBridge] = []
 
 var _karts: Array[Kart] = []
@@ -54,6 +54,8 @@ var _lonely: Array[float] = []
 var _robots := {}
 var _taken_over: Dummy
 var _has_gone_on := false
+## What Feats counts when it is over. See Tracks.MATCHES.
+var counts_as := "island_matches"
 var _has_won_prize := false
 var _starts_in := -1.0
 var _last_phase := FlagMatch.Phase.WAITING
@@ -75,7 +77,9 @@ func _enter_tree() -> void:
 	has_magazines = true
 	has_pockets = true
 	has_health = true
-	shell = IslandShell.new()
+	IslandGround.land = _new_land()
+	shell = _new_shell()
+	trenches = IslandTrenches.new()
 	add_child(shell)
 	move_child(shell, 0)
 	for side: float in [-1.0, 1.0]:
@@ -111,6 +115,24 @@ func _enter_tree() -> void:
 	raid.name = "Raid"
 	raid.battle = self
 	add_child(raid)
+
+
+#region What another map does differently, see SnowBattle
+
+func _new_land() -> IslandLand:
+	return IslandLand.new()
+
+
+func _new_shell() -> IslandShell:
+	return IslandShell.new()
+
+
+## The picture on the screen where people choose where to start. See
+## tools/make_island_map.gd.
+func chart() -> Texture2D:
+	return preload("res://island/island_map.jpg")
+
+#endregion
 
 
 func _ready() -> void:
@@ -213,9 +235,9 @@ func _paint_of(team: int) -> StandardMaterial3D:
 ## The one that is out on the road from there to that flag, or null.
 func bridge_out(from: Vector3, which: int) -> IslandBridge:
 	var here := IslandGround.round_of(from.x, from.z).x
-	var there: float = IslandGround.POSTS[which].x
+	var there: float = IslandGround.land.posts[which].x
 	for bridge in bridges:
-		var at := IslandGround.CUT * bridge.side
+		var at := IslandGround.land.cut * bridge.side
 		if not bridge.is_whole() and (here < at) != (there < at):
 			return bridge
 	return null
@@ -224,11 +246,11 @@ func bridge_out(from: Vector3, which: int) -> IslandBridge:
 ## The first bridge on the road from there to that flag, or null.
 func bridge_between(from: Vector3, which: int) -> IslandBridge:
 	var here := IslandGround.round_of(from.x, from.z).x
-	var there: float = IslandGround.POSTS[which].x if which >= 0 else here
+	var there: float = IslandGround.land.posts[which].x if which >= 0 else here
 	var found: IslandBridge = null
 	for bridge in bridges:
-		var at := IslandGround.CUT * bridge.side
-		if (here < at) != (there < at) and (found == null or absf(here - at) < absf(here - IslandGround.CUT * found.side)):
+		var at := IslandGround.land.cut * bridge.side
+		if (here < at) != (there < at) and (found == null or absf(here - at) < absf(here - IslandGround.land.cut * found.side)):
 			found = bridge
 	return found
 
@@ -256,7 +278,7 @@ func start_of(team: int, where: int, number: int) -> Vector3:
 
 ## Facing the island from the ship, and the lagoon from a flag.
 func _facing(team: int, where: int, at: Vector3) -> float:
-	return IslandShip.place(team).basis.get_euler().y if where == FlagMatch.SHIP else atan2(at.x - IslandGround.CENTER.x, at.z - IslandGround.CENTER.y)
+	return IslandShip.place(team).basis.get_euler().y if where == FlagMatch.SHIP else atan2(at.x - IslandGround.land.center.x, at.z - IslandGround.land.center.y)
 
 
 func look_spots() -> Array[Vector3]:
@@ -269,7 +291,7 @@ func look_spots() -> Array[Vector3]:
 func coin_spots() -> Array:
 	var found := []
 	for i in 46:
-		var by := lerpf(-1.98, 1.98, i / 45.0)
+		var by := lerpf(-1.0, 1.0, i / 45.0) * (IslandGround.land.posts[4].x + 0.03)
 		var at := IslandGround.on_round(by, sin(i * 0.9) * 2.0, 0.9)
 		at.y = maxf(at.y, IslandBridge.deck_at(at.x, at.z) + 0.9)
 		found.append([at, Coins.GOLD if i % 6 == 3 else Coins.SILVER])
@@ -609,7 +631,7 @@ func _give_prize(won: int) -> void:
 	_has_won_prize = true
 	var prize := PRIZE_DRAW if won < 0 else PRIZE_WIN if won == mine.team else PRIZE_LOSS
 	coins.win(prize + PRIZE_CAPTURE * mine.captures + PRIZE_HIT * mine.hits)
-	Feats.add("island_matches")
+	Feats.add(counts_as)
 	if won == mine.team:
 		Feats.add("island_wins")
 	Feats.save()
@@ -693,7 +715,7 @@ func _physics_process(delta: float) -> void:
 		if kart.stats.floats:
 			# Runs aground on a beach.
 			kart.is_in_sand = kart.is_on_ground() and kart.global_position.z < 180.0 and IslandGround.height(kart.global_position.x, kart.global_position.z) > -0.5
-			kart.way_to_water = IslandGround.way_to_water(kart.global_position.x, kart.global_position.z)
+			kart.way_to_water = IslandGround.land.way_to_water(kart.global_position.x, kart.global_position.z)
 	if not multiplayer.is_server():
 		return
 	if _starts_in >= 0.0 and not LoadingScreen.is_open():

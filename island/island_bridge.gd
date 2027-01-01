@@ -80,8 +80,8 @@ static func deck_at(x: float, z: float) -> float:
 func _init(shell: IslandShell, which_side: float) -> void:
 	side = which_side
 	name = "BridgeEast" if side > 0.0 else "BridgeWest"
-	var at := IslandGround.spot(IslandGround.CUT * side, 0.0)
-	transform = Transform3D(Basis(Vector3.UP, IslandGround.along(IslandGround.CUT * side)), Vector3(at.x, 0, at.y))
+	var at := IslandGround.spot(IslandGround.land.cut * side, 0.0)
+	transform = Transform3D(Basis(Vector3.UP, IslandGround.along(IslandGround.land.cut * side)), Vector3(at.x, 0, at.y))
 	_woods = [shell._wood(IslandShell.WOOD.lightened(0.06)), shell._wood(IslandShell.WOOD.darkened(0.1)), shell._wood(IslandShell.BAMBOO.darkened(0.3))]
 	_dark = shell._wood(IslandShell.DARK_WOOD)
 	_burnt = shell._wood(IslandShell.DARK_WOOD.darkened(0.6))

@@ -1,7 +1,7 @@
 extends SceneTree
-## Photographs Crash Island from straight above, for the screen where people
-## choose where to start.
-## Run: xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 -s tools/make_island_map.gd
+## Photographs Crash Island or another battle map from straight above, for the
+## screen where people choose where to start.
+## Run: xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 -s tools/make_island_map.gd -- island/island_battle
 
 
 func _initialize() -> void:
@@ -11,7 +11,8 @@ func _initialize() -> void:
 func _make() -> void:
 	load("res://menu/settings.gd").robots = 0
 	load("res://menu/settings.gd").keeps_changes = false
-	var battle: Node3D = load("res://island/island_battle.tscn").instantiate()
+	var place: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args() else "island/island_battle"
+	var battle: Node3D = load("res://%s.tscn" % place).instantiate()
 	root.add_child(battle)
 	for i in 30:
 		await physics_frame
@@ -25,7 +26,7 @@ func _make() -> void:
 			thing.light_specular = 0.0
 	var world: WorldEnvironment = battle.find_children("*", "WorldEnvironment", true, false)[0]
 	world.environment.fog_enabled = false
-	var shown: Rect2 = load("res://island/deploy_screen.gd").SHOWN
+	var shown: Rect2 = load("res://island/island_ground.gd").land.shown
 	var view := SubViewport.new()
 	view.size = Vector2i(shown.size * 1.8)
 	view.world_3d = root.world_3d
@@ -43,5 +44,5 @@ func _make() -> void:
 	camera.make_current()
 	for i in 6:
 		await RenderingServer.frame_post_draw
-	view.get_texture().get_image().save_jpg("res://island/island_map.jpg", 0.9)
+	view.get_texture().get_image().save_jpg("res://%s_map.jpg" % place.trim_suffix("_battle"), 0.9)
 	quit()

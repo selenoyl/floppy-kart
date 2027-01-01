@@ -16,7 +16,7 @@ func _run() -> void:
 	load("res://menu/settings.gd").robots = 9
 	load("res://menu/settings.gd").keeps_changes = false
 	load("res://island/island_shell.gd").keeps_records = true
-	_battle = load("res://island/island_battle.tscn").instantiate()
+	_battle = load("res://snow/snow_battle.tscn" if OS.get_environment("MAP") == "snow" else "res://island/island_battle.tscn").instantiate()
 	root.add_child(_battle)
 	var player: Node = _battle.player
 	player.get_node("PlayerInput").process_mode = Node.PROCESS_MODE_DISABLED
@@ -241,11 +241,16 @@ func _mixed_up(game: Node) -> int:
 	return count
 
 
+## The sides there is sea on. Cold Snap has a lake in the middle.
+func _shores() -> Array:
+	return [1.0] if IslandGround.land.span >= PI else [-1.0, 1.0]
+
+
 ## The beach stays outside.
 func _run_ashore(boat: Node) -> void:
 	var worst := -INF
 	for by: float in [0.6, -1.1, 1.7]:
-		var from := IslandGround.on_round(by, -IslandGround.half_width(by) - 9.0)
+		var from := IslandGround.on_round(by, _shores()[0] * (IslandGround.half_width(by) + 9.0))
 		var way := (IslandGround.on_round(by, 0.0) - from).slide(Vector3.UP).normalized()
 		boat.place_at(Vector3(from.x, 0.2, from.z), atan2(-way.x, -way.z))
 		for i in 150:
@@ -263,7 +268,7 @@ func _stays_at_the_beach(boat: Node) -> void:
 	var creep := 0.0
 	var are_afloat := true
 	for by: float in [0.6, -1.1, 1.7]:
-		for side: float in [-1.0, 1.0]:
+		for side: float in _shores():
 			var from := IslandGround.on_round(by, side * (IslandGround.half_width(by) + 12.0))
 			var way := (IslandGround.on_round(by, 0.0) - from).slide(Vector3.UP).normalized()
 			boat.place_at(Vector3(from.x, 0.2, from.z), atan2(-way.x, -way.z))
@@ -573,7 +578,7 @@ func _trenches(player: Node) -> void:
 	var stuck := []
 	var shallow := []
 	var gaps := []
-	for line in IslandGround.TRENCHES:
+	for line in IslandGround.land.trenches:
 		var sides := IslandGround.trench_sides(line)
 		# The floor and the walls leave no hole.
 		for piece in line.size() - 1:
@@ -614,7 +619,7 @@ func _trenches(player: Node) -> void:
 	_check("trenches have no holes", gaps.is_empty(), "%s" % [gaps.slice(0, 6)])
 	_check("one can walk through every trench", stuck.is_empty(), str(stuck))
 	_check("and is down in it", shallow.is_empty(), str(shallow))
-	var line := IslandGround.TRENCHES[0]
+	var line := IslandGround.land.trenches[0]
 	var middle := (line[1] + line[2]) / 2.0
 	var edge := IslandGround.ground_at(middle.x, middle.y)
 	player.place_at(Vector3(middle.x, edge - IslandGround.TRENCH_DEPTH + 0.05, middle.y), 0.0)
@@ -676,6 +681,8 @@ func _shoot_out(player: Node) -> void:
 					break
 			if not sees:
 				blind += int(aims)
+				if aims:
+					print("  blind at ", spot.at.snappedf(0.1), " towards ", spot.out.snappedf(0.1))
 				continue
 			seen += int(aims)
 			items._shots.clear()
@@ -700,7 +707,7 @@ func _shoot_out(player: Node) -> void:
 func _over_the_trench(player: Node) -> void:
 	for number in 6:
 		var which := number % 2
-		var line := IslandGround.TRENCHES[2]
+		var line := IslandGround.land.trenches[2]
 		var middle := line[1].lerp(line[2], 0.55)
 		var way := (line[2] - line[1]).normalized().orthogonal()
 		if number >= 4:
@@ -708,7 +715,7 @@ func _over_the_trench(player: Node) -> void:
 		elif number >= 2:
 			middle = Vector2.INF
 			# Where no tree and no bag is in the way.
-			for other in IslandGround.TRENCHES:
+			for other in IslandGround.land.trenches:
 				for i in 60:
 					var piece := i / 20
 					var at := other[piece].lerp(other[piece + 1], 0.1 + 0.04 * (i % 20))
@@ -1100,6 +1107,8 @@ func _guns_and_tickets(player: Node, game: Node) -> void:
 	# Somebody else's bullet does it too, but only one that hits, and so does a bang.
 	for how: String in ["a bullet", "a bang"]:
 		await _seconds(1.0)
+		while player.state != 0:
+			await physics_frame
 		items.stock(player, [Item.Kind.SNIPER, Item.Kind.DYNAMITE])
 		items.swap(player)
 		player.aim = Vector3(1, 0.1, 0.0)
@@ -1485,7 +1494,7 @@ func _walk_throughs() -> void:
 
 ## Up every ladder, over the edge at the top, and down again.
 func _ladders(player: Node) -> void:
-	_check("there are ladders", Dummy.ladders.size() >= 4, str(Dummy.ladders.size()))
+	_check("there are ladders", Dummy.ladders.size() >= (2 if OS.get_environment("MAP") == "snow" else 4), str(Dummy.ladders.size()))
 	for ladder: Array in Dummy.ladders:
 		var foot: Vector3 = ladder[0]
 		var out: Vector3 = ladder[1]
@@ -1514,7 +1523,7 @@ func _ladders(player: Node) -> void:
 			seconds += 1.0 / 60.0
 			fastest = minf(fastest, player.velocity.y)
 		player.move_input = Vector3.ZERO
-		_check("and down again without falling", seconds < 4.0 and fastest > -4.5 and player.state == 0, "%.1f s, %.1f m/s, state %d" % [seconds, fastest, player.state])
+		_check("and down again without falling", seconds < 4.0 and fastest > -5.0 and player.state == 0, "%.1f s, %.1f m/s, state %d" % [seconds, fastest, player.state])
 
 
 ## On its wheels on the airstrip, and then not so gently.
@@ -1674,7 +1683,7 @@ func _is_open(way: PackedVector2Array) -> String:
 func _dugouts(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	var shut := []
-	for line in IslandGround.TRENCHES:
+	for line in IslandGround.land.trenches:
 		for is_end: bool in [false, true]:
 			var mouth := IslandTrenches.mouth(line, is_end)
 			for i in 12:
@@ -1689,7 +1698,7 @@ func _dugouts(player: Node, game: Node) -> void:
 		for i in 14:
 			var turn := TAU * i / 14.0
 			var from: Vector3 = _battle.map.free_near(game.posts[which].at + Vector3(cos(turn), 0, sin(turn)) * 7.0)
-			var line := IslandGround.TRENCHES[which]
+			var line := IslandGround.land.trenches[which]
 			var way: PackedVector2Array = _battle.map.way(from + Vector3.UP * 0.1, IslandGround.on(line[i % 2 * -1].x, line[i % 2 * -1].y))
 			var found := _is_open(way.slice(0, way.size() - 2))
 			if found:

@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://snow/snow_battle.gd" id="e0"]
+[ext_resource type="Script" path="res://dummies/player_input.gd" id="e1"]
+[ext_resource type="Script" path="res://levels/follow_camera.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://dummies/dummy.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://levels/hud.tscn" id="e4"]
+[ext_resource type="Resource" path="res://karts/stats/shopping_trolley.tres" id="e7"]
+[ext_resource type="Resource" path="res://karts/stats/bathtub.tres" id="e8"]
+[ext_resource type="Resource" path="res://karts/stats/office_chair.tres" id="e9"]
+[ext_resource type="Script" path="res://karts/kart_stats.gd" id="e10"]
+[ext_resource type="Shader" path="res://snow/sky.gdshader" id="e13"]
+[ext_resource type="Texture2D" path="res://levels/noise.png" id="e14"]
+[ext_resource type="AudioStream" path="res://sounds/cheer.wav" id="e15"]
+[ext_resource type="AudioStream" path="res://sounds/referee.wav" id="e17"]
+[ext_resource type="AudioStream" path="res://sounds/go.wav" id="e19"]
+[sub_resource type="ShaderMaterial" id="s0"]
+shader = ExtResource("e13")
+shader_parameter/specks = ExtResource("e14")
+
+[sub_resource type="Sky" id="s1"]
+sky_material = SubResource("s0")
+radiance_size = 1
+process_mode = 1
+
+[sub_resource type="Environment" id="s2"]
+background_mode = 2
+sky = SubResource("s1")
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.78, 1, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+tonemap_exposure = 0.98
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 1.0
+glow_bloom = 0.02
+glow_hdr_threshold = 1.05
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.12
+fog_enabled = true
+fog_light_color = Color(0.82, 0.83, 0.9, 1)
+fog_density = 0.0011
+fog_sky_affect = 0.0
+
+[node name="SnowBattle" type="Node3D"]
+script = ExtResource("e0")
+garage = Array[ExtResource("e10")]([ExtResource("e7"), ExtResource("e8"), ExtResource("e9")])
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s2")
+
+[node name="Lights" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915, -0.42625, 0.3838, 0, 0.66913, 0.74314, -0.57358, -0.60875, 0.54812, 0, 20, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.2
+shadow_enabled = true
+shadow_blur = 1.3
+shadow_normal_bias = 3.0
+shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_max_distance = 80.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.76604, 0.13364, -0.62874, 0, 0.97815, 0.20791, 0.64279, 0.15927, -0.7493, 0, 8, 0)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.25
+light_specular = 0.0
+
+[node name="Karts" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.6, 80)
+
+[node name="PlayerInput" type="Node" parent="Player" node_paths=PackedStringArray("camera")]
+script = ExtResource("e1")
+camera = NodePath("../../FollowCamera")
+
+[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+far = 700.0
+script = ExtResource("e2")
+target = NodePath("../Player")
+
+[node name="Cheer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e15")
+volume_db = -7.0
+
+[node name="Whistle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e17")
+volume_db = -6.0
+
+[node name="Go" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("e19")
+volume_db = -6.0
+
+[node name="HUD" parent="." instance=ExtResource("e4")]

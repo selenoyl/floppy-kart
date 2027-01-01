@@ -11,8 +11,6 @@ const BEAM := 2.1
 const THICK := 0.2
 const TOOTH := Vector3(1.2, 1.05, 0.32)
 const TEETH_APART := 1.95
-## Rows of teeth that run out into the water, as how far round and on which side.
-const JETTIES: Array[Vector2] = [Vector2(-1.27, -1.0), Vector2(0.8, -1.0), Vector2(1.27, -1.0), Vector2(-0.52, 1.0), Vector2(0.78, 1.0)]
 ## How far beyond the beach those go. Boats keep further out.
 const JETTY_REACH := 13.0
 ## Boats come ashore here, and what comes out of them walks on inland.
@@ -28,21 +26,21 @@ static func build(shell: IslandShell) -> void:
 	_fenders.collision_layer = Dummy.HULLS
 	_fenders.collision_mask = 0
 	shell.add_child(_fenders)
-	for line in IslandGround.TRENCHES:
+	for line in IslandGround.land.trenches:
 		_trench(shell, line)
 	for i in [1, 2]:
-		_pillbox(shell, IslandGround.LEVEL_SPOTS[i][0])
-	for jetty in JETTIES:
+		_pillbox(shell, IslandGround.land.level_spots[i][0])
+	for jetty in IslandGround.land.jetties:
 		_jetty(shell, jetty.x, jetty.y)
 
 
 ## After everything that has a place of its own.
 static func scatter(shell: IslandShell) -> void:
 	# On top of the hill, on the side of the sea.
-	var hill := IslandShell.site(1)
+	var hill := IslandShell.site(IslandGround.land.hill_post)
 	_teeth(shell, [hill * Vector3(-13.5, 0, -11.0), hill * Vector3(-12.0, 0, -4.5), hill * Vector3(-7.0, 0, -1.2)], 1)
 	for i in [1, 2]:
-		var here := _pillbox_place(IslandGround.LEVEL_SPOTS[i][0])
+		var here := _pillbox_place(IslandGround.land.level_spots[i][0])
 		_teeth(shell, [here * Vector3(-9.5, 0, -4.0), here * Vector3(-4.5, 0, -7.5), here * Vector3(4.5, 0, -7.5), here * Vector3(9.5, 0, -4.0)], 2)
 	shell._scatter(36, 1.3, Vector2(0.0, 1.02), func(at: Vector3) -> void: _trap(shell, at), Vector2(5.0, 90.0))
 	shell._scatter(46, 1.3, Vector2(0.86, 1.01), func(at: Vector3) -> void: _trap(shell, at), Vector2(-INF, 5.0))
@@ -53,10 +51,10 @@ static func is_lane(place: Vector2) -> bool:
 	if IslandGround.channel(place.x, place.y) > 0.76:
 		return true
 	var there := IslandGround.round_of(place.x, place.y)
-	for i in IslandGround.POSTS.size():
+	for i in IslandGround.land.posts.size():
 		for side: float in [-1.0, 1.0]:
-			var end := move_toward(IslandGround.POSTS[i].x, side * IslandMap.SHIPS_AT, IslandMap.LANDS_BESIDE)
-			if absf(there.x - end) * IslandGround.RADIUS < LANE:
+			var end := move_toward(IslandGround.land.posts[i].x, side * IslandMap.SHIPS_AT, IslandMap.LANDS_BESIDE)
+			if absf(there.x - end) * IslandGround.land.radius < LANE:
 				return true
 	return false
 
@@ -89,7 +87,7 @@ static func _trench(shell: IslandShell, line: PackedVector2Array) -> void:
 		_duckboards(shell, line, sides, piece, yaw)
 		# Bags along the edge on the side of the sea.
 		var out := Vector2(-way.y, way.x)
-		if IslandGround.shore(middle.x + out.x, middle.y + out.y) < IslandGround.shore(middle.x, middle.y):
+		if not IslandGround.land.is_in_front(middle + out, middle):
 			out = -out
 		# With some on the other side as well, what drives in would be shut in.
 		var at := middle + out * (IslandGround.TRENCH_HALF + 0.45) + way * (0.9 * (piece - 1))
@@ -154,9 +152,8 @@ static func _duckboards(shell: IslandShell, line: PackedVector2Array, sides: Arr
 #region Concrete and steel
 
 static func _pillbox_place(at: Vector3) -> Transform3D:
-	# Looks out over the sand, which is its own -z.
-	var side := signf(at.x)
-	return Transform3D(Basis(Vector3.UP, atan2(-cos(IslandGround.SPAN) * side, -sin(IslandGround.SPAN))), at + Vector3.UP * 0.1)
+	# To its own -z.
+	return Transform3D(Basis(Vector3.UP, IslandGround.land.looks_out(at)), at + Vector3.UP * 0.1)
 
 
 static func _pillbox(shell: IslandShell, at: Vector3) -> void:

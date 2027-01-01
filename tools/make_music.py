@@ -727,6 +727,17 @@ def one_small_stomp():
 TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp]
 
 
+def timpani(note, seconds):
+    t = _t(0.9)
+    f = hertz(note) * (1 + 0.05 * np.exp(-t * 30))
+    return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 5) + 0.35 * _hiss(0.9, 60, 500) * np.exp(-t * 26)
+
+
+def strings(note, seconds):
+    t = _t(seconds + 0.1)
+    return sum(_harmonics(hertz(note) * (1 + d), t, [1 / n for n in range(1, 11)]) for d in (-0.004, 0.0, 0.005)) / 3 * _held(t, seconds, 0.03, 0.1)
+
+
 def beach_dent():
     """For Crash Island: a war march, dark first and then proud."""
     dark = ["Dm", "Dm", "Bb", "C", "Dm", "Gm", "A7", "Dm"]
@@ -734,15 +745,6 @@ def beach_dent():
     storm = ["Gm", "Gm", "Dm", "Dm", "Bb", "C", "A7", "A7"]
     chords = dark[:4] + dark + dark + proud + proud + storm + dark
     tune = Tune(116, len(chords), 0.0, seed=1943)
-
-    def timpani(note, seconds):
-        t = _t(0.9)
-        f = hertz(note) * (1 + 0.05 * np.exp(-t * 30))
-        return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 5) + 0.35 * _hiss(0.9, 60, 500) * np.exp(-t * 26)
-
-    def strings(note, seconds):
-        t = _t(seconds + 0.1)
-        return sum(_harmonics(hertz(note) * (1 + d), t, [1 / n for n in range(1, 11)]) for d in (-0.004, 0.0, 0.005)) / 3 * _held(t, seconds, 0.03, 0.1)
 
     for bar, name in enumerate(chords):
         at = bar * 4
@@ -811,6 +813,90 @@ def beach_dent():
     lead(flute, theme, 44, 0.26, -0.2, up=12)
     lead(brass, theme, 44, 0.24, 0.3, up=-12)
     tune.save("beach_dent", 1.9)
+
+
+def sleigh():
+    return _hiss(0.16, 5200, 11000) * np.exp(-_t(0.16) * 30) * 0.5 + sum(np.sin(2 * np.pi * f * _t(0.16)) for f in (4700, 5900, 7100)) * np.exp(-_t(0.16) * 24) * 0.12
+
+
+def cold_feet():
+    """For Cold Snap: the same war, with sleigh bells."""
+    creep = ["Am", "Am", "F", "E7", "Am", "Dm", "E7", "Am"]
+    bold = ["C", "G", "Am", "F", "C", "Dm", "G7", "C"]
+    storm = ["Dm", "Am", "Dm", "Am", "F", "G", "E7", "E7"]
+    chords = creep[:4] + creep + creep + bold + bold + storm + creep + creep
+    tune = Tune(124, len(chords), 0.0, seed=1224)
+    for bar, name in enumerate(chords):
+        at = bar * 4
+        low = near(chord(name)[0], 36)
+        part = 0 if bar < 4 else 1 + (bar - 4) // 8
+        is_loud = part in (2, 4, 5, 7)
+        # Boots in the snow.
+        for beat, long, loud in ((0, 0.6, 0.4), (1, 0.3, 0.2), (2, 0.6, 0.36), (3, 0.3, 0.22), (3.5, 0.3, 0.2)):
+            tune.play(bass, at + beat, low + (0 if beat in (0, 2) else 7 if low < 36 else -5), long, loud, 0.0, 0.05)
+            if is_loud:
+                tune.play(brass, at + beat, low, long, loud * 0.8, 0.15, 0.2)
+        tune.play(timpani, at, low + 12, 1, 0.42, -0.15, 0.3)
+        if bar % 2:
+            tune.play(timpani, at + 2.5, low + 7, 1, 0.26, -0.15, 0.3)
+            tune.play(timpani, at + 3, low + 12, 1, 0.3, -0.15, 0.3)
+        for i in range(8):
+            tune.add(at + i / 2, sleigh(), 0.3 if i % 2 == 0 else 0.17, -0.25)
+        if part:
+            for i, loud in enumerate((0.24, 0, 0.08, 0.1, 0.28, 0, 0.1, 0, 0.22, 0, 0.1, 0.1, 0.3, 0.08, 0.16, 0.16)):
+                if loud:
+                    tune.add(at + i / 4, snare(), loud, 0.18)
+        if part and bar % 4 == 3:
+            for i in range(12):
+                tune.add(at + 2 + i / 6, snare(), 0.06 + 0.018 * i, 0.18)
+        if part and (bar - 4) % 8 == 0:
+            tune.add(at, crash(), 0.22, 0.3)
+        notes = voicing(name, 57)
+        if part in (3, 4):
+            for note in notes:
+                tune.play(strings, at, note, 3.9, 0.12, -0.35, 0.4)
+        else:
+            for i in range(8):
+                tune.play(strings, at + i / 2, notes[(0, 1, 2, 1)[i % 4] % len(notes)], 0.3, 0.12, -0.35, 0.3)
+        # Icicles.
+        high = voicing(name, 81)
+        for i in range(4):
+            tune.play(vibes, at + i + 0.5, high[(2, 1, 0, 1)[i] % len(high)], 0.4, 0.09, 0.4, 0.5)
+
+    creeping = [
+        (0, 0, 69, 1), (0, 1, 71, 0.5), (0, 1.5, 72, 0.5), (0, 2, 76, 2), (1, 0, 74, 0.5), (1, 0.5, 72, 0.5), (1, 1, 71, 1), (1, 2, 72, 0.5), (1, 2.5, 71, 0.5), (1, 3, 69, 1),
+        (2, 0, 65, 1), (2, 1, 69, 0.5), (2, 1.5, 72, 0.5), (2, 2, 77, 1.5), (2, 3.5, 76, 0.5), (3, 0, 74, 1), (3, 1, 71, 1), (3, 2, 68, 2),
+        (4, 0, 69, 1), (4, 1, 71, 0.5), (4, 1.5, 72, 0.5), (4, 2, 76, 2), (5, 0, 77, 0.5), (5, 0.5, 76, 0.5), (5, 1, 74, 1), (5, 2, 77, 1), (5, 3, 74, 1),
+        (6, 0, 76, 1), (6, 1, 74, 0.5), (6, 1.5, 72, 0.5), (6, 2, 71, 1), (6, 3, 68, 1), (7, 0, 69, 3),
+    ]
+    marching = [
+        (0, 0, 72, 1), (0, 1, 67, 1), (0, 2, 76, 1.5), (0, 3.5, 74, 0.5), (1, 0, 74, 1), (1, 1, 71, 1), (1, 2, 67, 2),
+        (2, 0, 72, 1), (2, 1, 69, 1), (2, 2, 76, 1.5), (2, 3.5, 77, 0.5), (3, 0, 77, 1), (3, 1, 76, 0.5), (3, 1.5, 74, 0.5), (3, 2, 72, 2),
+        (4, 0, 79, 1.5), (4, 1.5, 77, 0.5), (4, 2, 76, 1), (4, 3, 72, 1), (5, 0, 74, 1), (5, 1, 77, 1), (5, 2, 81, 2),
+        (6, 0, 79, 1), (6, 1, 77, 0.5), (6, 1.5, 76, 0.5), (6, 2, 74, 1), (6, 3, 71, 1), (7, 0, 72, 3),
+    ]
+    blizzard = [(bar, beat, (74, 72, 77, 76, 81, 83, 80, 76)[bar] - down, long) for bar in range(8) for beat, down, long in ((0, 0, 1.5), (1.5, 2 if bar in (0, 2, 4) else 1, 0.5), (2, 5 if bar < 4 else 4, 1.5))]
+
+    def lead(instrument, line, start, loud, side=0.0, up=0):
+        for bar, beat, note, length in line:
+            tune.play(instrument, (start + bar) * 4 + beat, note + up, length, loud, side, 0.35)
+
+    lead(vibes, creeping, 4, 0.34, 0.1)
+    lead(flute, creeping, 4, 0.16, -0.2)
+    lead(brass, creeping, 12, 0.34, 0.1, -12)
+    lead(vibes, creeping, 12, 0.24, -0.2)
+    lead(flute, marching, 20, 0.34, 0.1)
+    lead(vibes, marching, 20, 0.16, -0.2, 12)
+    lead(brass, marching, 28, 0.34, 0.1)
+    lead(flute, marching, 28, 0.24, -0.2, 12)
+    lead(brass, blizzard, 36, 0.3, 0.12, -12)
+    lead(strings, blizzard, 36, 0.2, -0.2)
+    lead(vibes, creeping, 44, 0.3, 0.1)
+    lead(strings, creeping, 44, 0.14, -0.2, -12)
+    lead(brass, creeping, 52, 0.36, 0.1)
+    lead(flute, creeping, 52, 0.24, -0.2, 12)
+    lead(brass, creeping, 52, 0.2, 0.3, -12)
+    tune.save("cold_feet", 1.9)
 
 
 def _make(name):

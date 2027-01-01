@@ -19,7 +19,7 @@ class Spot:
 	## The same as the number of the flag it is closest to.
 	var trench := 0
 	var at := Vector3.ZERO
-	## Towards the sea.
+	## Towards the sea, or whatever they look out over.
 	var out := Vector3.FORWARD
 
 
@@ -27,8 +27,8 @@ var spots: Array[Spot] = []
 
 
 func _init() -> void:
-	for i in IslandGround.TRENCHES.size():
-		var line := IslandGround.TRENCHES[i]
+	for i in IslandGround.land.trenches.size():
+		var line := IslandGround.land.trenches[i]
 		var whole := _length(line)
 		var count := int((whole - 2.0 * FROM_END) / APART) + 1
 		for k in count:
@@ -38,7 +38,7 @@ func _init() -> void:
 			var there := _place(line, far)
 			var way := (_place(line, far + 0.2) - _place(line, far - 0.2)).normalized()
 			var out := Vector2(-way.y, way.x)
-			if IslandGround.shore(there.x + out.x, there.y + out.y) < IslandGround.shore(there.x, there.y):
+			if not IslandGround.land.is_in_front(there + out, there):
 				out = -out
 			spot.out = Vector3(out.x, 0, out.y)
 			there += out * TO_WALL
@@ -107,7 +107,7 @@ static func along(line: PackedVector2Array, from: Vector2, to: Vector2) -> Packe
 			var way := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal()
 			var back := line[i] + way * TO_WALL
 			var other := line[i] - way * TO_WALL
-			found.append(back if IslandGround.shore(back.x, back.y) < IslandGround.shore(other.x, other.y) else other)
+			found.append(other if IslandGround.land.is_in_front(back, other) else back)
 	if start > end:
 		found.reverse()
 	found.append(to)

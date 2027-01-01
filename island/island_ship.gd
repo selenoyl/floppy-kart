@@ -3,7 +3,6 @@ class_name IslandShip
 ## side to the island, and the landing boats hang along that side. All places on
 ## it are told from its middle, with the bow towards x and the island towards -z.
 
-const PLACES: Array[Vector3] = [Vector3(-330.0, 0.0, -72.0), Vector3(330.0, 0.0, -72.0)]
 ## How high, and how wide and long it is there.
 const HULL := [[-2.0, 0.88, 0.95], [0.35, 0.93, 0.965], [DECK, 1.0, 1.0]]
 const NUMBERS: Array[String] = ["07", "12"]
@@ -30,11 +29,11 @@ const PLANKS := Color(0.68, 0.55, 0.38)
 
 ## Whose ship is closest.
 static func team_at(at: Vector3) -> int:
-	return 0 if at.distance_to(PLACES[0]) < at.distance_to(PLACES[1]) else 1
+	return 0 if at.distance_to(IslandGround.land.ships[0]) < at.distance_to(IslandGround.land.ships[1]) else 1
 
 
 static func place(team: int) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, PI / 2.0 if team else -PI / 2.0), PLACES[team])
+	return Transform3D(Basis(Vector3.UP, PI / 2.0 if team else -PI / 2.0), IslandGround.land.ships[team])
 
 
 ## Where people stand when they come aboard.

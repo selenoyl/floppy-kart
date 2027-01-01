@@ -27,11 +27,11 @@ func _initialize() -> void:
 		var picked: Array = dares.pick("day %d" % i)
 		fair = fair and picked.size() == 3 and str(picked) == str(dares.pick("day %d" % i))
 		for dare: Array in picked:
-			fair = fair and dare[5] in [-1, Tracks.LAB, Tracks.SOCCER, Tracks.ISLAND, Tracks.RINK]
+			fair = fair and dare[5] in [-1, Tracks.LAB, Tracks.SOCCER, Tracks.ISLAND, Tracks.SNOW, Tracks.RINK]
 			seen[dare[0]] = true
 		fair = fair and picked[0] != picked[1] and picked[1] != picked[2] and picked[0] != picked[2]
 	_check("the same all day, and never on a map that is closed", fair)
-	_check("everything gets its turn", seen.size() == dares.ALL.filter(func(dare: Array) -> bool: return dare[5] in [-1, Tracks.LAB, Tracks.SOCCER, Tracks.ISLAND, Tracks.RINK]).size())
+	_check("everything gets its turn", seen.size() == dares.ALL.filter(func(dare: Array) -> bool: return dare[5] in [-1, Tracks.LAB, Tracks.SOCCER, Tracks.ISLAND, Tracks.SNOW, Tracks.RINK]).size())
 
 	dares.refresh("2030-01-01")
 	dares.today = [["a", "Land 3 punches", "punches", 3, 40, -1, false], ["b", "Go 70 mph", "top_speed", 70, 50, -1, true], ["c", "Win", "wins", 1, 60, -1, false]]
