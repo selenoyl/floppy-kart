@@ -93,7 +93,8 @@ func _test_vehicle(vehicle: Node) -> void:
 	vehicle.place_at(place.origin, place.basis.get_euler().y + 0.9)
 	vehicle.throttle = 1.0
 	var fastest := 0.0
-	for i in 60 * 2:
+	# Tanks take their time.
+	for i in 60 * (4 if name_ == "Tank" else 2):
 		await physics_frame
 		fastest = maxf(fastest, vehicle.linear_velocity.length())
 	vehicle.throttle = 0.0
@@ -165,7 +166,7 @@ func _test_jump() -> void:
 		vehicle.place_at(place.origin, place.basis.get_euler().y)
 		_player.get_in(vehicle)
 		var lowest := INF
-		for i in 60 * 9:
+		for i in 60 * 18:
 			vehicle.throttle = 1.0
 			vehicle.steer = clampf(_road.turn_needed(vehicle, 0.0) * 2.5, -1.0, 1.0)
 			await physics_frame

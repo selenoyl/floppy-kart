@@ -422,6 +422,11 @@ func follow(point: Vector3, turn: Quaternion, speed: Vector3, spin: Vector3) -> 
 	angular_velocity = spin + Vector3(turn_gap.x, turn_gap.y, turn_gap.z) * 24.0
 
 
+## Until told otherwise. See BounceNet.
+func pass_through_walls(does_so: bool) -> void:
+	collision_mask = collision_mask & ~Dummy.WORLD if does_so else collision_mask | Dummy.WORLD
+
+
 ## Online: nudges the kart without disturbing how it drives.
 func shift(offset: Vector3, turn: Quaternion, push: Vector3) -> void:
 	if stats.is_fixed:

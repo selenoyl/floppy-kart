@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		var dummy := who as Dummy
 		if dummy and _flying[who][1] and dummy.torso.linear_velocity.y < 0.0 and dummy.torso.global_position.y < _goal(who).y + 1.3:
 			_throw(who, dummy.torso.linear_velocity * 0.15)
-			_flying.erase(who)
+			_let_go(who)
 	_until_look -= delta
 	if _until_look > 0.0:
 		return
@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	for body in get_overlapping_bodies():
 		var who: Node3D = body if body is Kart else body.owner as Dummy if body is RigidBody3D else body as Dummy
 		if who and who in _flying and _flying[who][0] > 1.5:
-			_flying.erase(who)
+			_let_go(who)
 		if who and who not in _flying:
 			_on_body_entered(body)
 
@@ -73,6 +73,29 @@ func _lip(who: Node3D) -> float:
 
 func _goal(who: Node3D) -> Vector3:
 	return road.place_on(road.before_stunts(road.distance_along(who.global_position))).origin
+
+
+## They know their way around.
+func _way_out(who: Node3D) -> Vector3:
+	return _to_middle(who)
+
+
+func _aside(who: Node3D) -> Vector3:
+	return _to_middle(who)
+
+
+func _rise(who: Node3D) -> float:
+	return _velocity_of(who).y
+
+
+## It throws them harder instead. See FLOPPY.
+func _lift_dummy(_who: Dummy) -> void:
+	pass
+
+
+func _steer_dummy(who: Dummy) -> void:
+	if _flying[who][0] > 3.0:
+		_let_go(who)
 
 
 ## Straight up, but not into the pier.

@@ -11,11 +11,16 @@ const FLIGHTS := [
 ## Borrowed vehicles go back to their spot after standing about this long.
 const SECONDS_BEFORE_TOWING := 30.0
 const PARKED_WELL := 4.0
+## Tanks are too slow for the broken bridge, so they put their foot down in front
+## of it.
+const TANK_RUN_UP := 50.0
+const TANK_HURRY := 1.7
 const PLANE_LENGTH := 44.0
 
 var _vehicles: Array[Kart] = []
 var _spots: Array[ParkingSpot] = []
 var _idle: Array[float] = []
+var _hurrying: Array[Kart] = []
 ## Which end of the plane the player came in at, or 0 when not in it.
 var _came_in := 0.0
 
@@ -100,9 +105,24 @@ func _watch_plane() -> void:
 		_came_in = 0.0
 
 
+func _hurry_tanks() -> void:
+	for kart in _vehicles:
+		if not kart.stats.has_treads:
+			continue
+		var is_jumping: bool = kart.driver != null and $Road.is_near_jump($Road.distance_along(kart.global_position), TANK_RUN_UP)
+		if is_jumping != (kart in _hurrying):
+			# House rules may have changed it, too.
+			kart.pace *= TANK_HURRY if is_jumping else 1.0 / TANK_HURRY
+			if is_jumping:
+				_hurrying.append(kart)
+			else:
+				_hurrying.erase(kart)
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
 	_watch_plane()
+	_hurry_tanks()
 	if not multiplayer.is_server():
 		return
 	for i in _vehicles.size():

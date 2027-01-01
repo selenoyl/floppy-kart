@@ -758,6 +758,20 @@ func go_limp(launch: Vector3) -> void:
 	fling(launch)
 
 
+## Limp ones go on tumbling the way they do, only faster or slower.
+func push_all(change: Vector3) -> void:
+	for part: RigidBody3D in _parts.values():
+		part.linear_velocity += change
+
+
+## Only for limp ones, until told otherwise. See BounceNet.
+func pass_through_walls(does_so: bool) -> void:
+	for part: RigidBody3D in _parts.values():
+		# Lost ones hit nothing anyway.
+		if part.collision_mask:
+			part.collision_mask = part.collision_mask & ~WORLD if does_so else part.collision_mask | WORLD
+
+
 ## Sends an already limp dummy flying.
 func fling(launch: Vector3) -> void:
 	_state_time = 0.0

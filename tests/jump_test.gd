@@ -21,6 +21,8 @@ func _run() -> void:
 		person.process_mode = Node.PROCESS_MODE_DISABLED
 	for stats: Resource in _box.garage:
 		_kart.stats = stats
+		# The third miss in a row would get it across. See net_test.
+		_box.get_node("BounceNet")._misses.clear()
 		print("\n== ", stats.resource_name if stats.resource_name else stats.resource_path.get_file())
 		await _test_leap("over the boost pads", 0.9, 1.9, true)
 		await _test_leap("flat out with stacked boosts", 1.0, 1.9, true, 2)
