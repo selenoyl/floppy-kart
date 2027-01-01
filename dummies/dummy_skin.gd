@@ -120,7 +120,7 @@ static func _sew(pieces: Dictionary, worn: Array, color: Color, hair: Color, is_
 		else:
 			pile.add(piece)
 	for thing: Array in worn:
-		var cloth := _cloth_of(thing[1], thing[0] == Outfit.Slot.JACKET)
+		var cloth := _cloth_of(thing[1], thing[0] == Outfit.Slot.JACKET, thing[2])
 		var colors := cloth.colors
 		if hair.a > 0.0 and thing[0] in [Outfit.Slot.HAIR, Outfit.Slot.WHISKERS]:
 			colors = _dye(colors, hair)
@@ -153,16 +153,19 @@ static func _dye(colors: PackedColorArray, hair: Color) -> PackedColorArray:
 	return dyed
 
 
-static func _cloth_of(file: String, is_jacket: bool) -> Pile:
-	if file not in _cloth:
+static func _cloth_of(file: String, is_jacket: bool, hat := Outfit.NOTHING) -> Pile:
+	var key := "%s %d" % [file, hat]
+	if key not in _cloth:
 		var arrays: Array = load(file).surface_get_arrays(0)
 		var pile := Pile.new()
+		if hat != Outfit.NOTHING:
+			arrays = UnderHats.press(arrays, hat)
 		_shape(pile, arrays, Transform3D.IDENTITY)
 		for color: Color in arrays[Mesh.ARRAY_COLOR]:
 			pile.colors.append(Color(color, PLAIN))
 		_fill(pile, Vector2.ZERO, Vector2(CLOTH_ROUGHNESS, CLOTH_ROOM if is_jacket else 0.0))
-		_cloth[file] = pile
-	return _cloth[file]
+		_cloth[key] = pile
+	return _cloth[key]
 
 
 static func _pieces_of(part: Node3D) -> Dictionary:

@@ -102,9 +102,10 @@ func _tube(at: Vector3, top: float, bottom: float, height: float, color: Color, 
 	_add(tube, _place(at, turn, size), color)
 
 
-func _box(at: Vector3, size: Vector3, color: Color, turn := Vector3.ZERO) -> void:
+func _box(at: Vector3, size: Vector3, color: Color, turn := Vector3.ZERO, cuts := 0) -> void:
 	var box := BoxMesh.new()
 	box.size = size
+	box.subdivide_height = cuts
 	_add(box, _place(at, turn), color)
 
 
@@ -428,7 +429,7 @@ func _pompadour() -> void:
 	_ball(Vector3(0, 0.235, -0.09), 0.13, black, Vector3(1.25, 0.8, 1.25), Vector3(12, 0, 0))
 	_ball(Vector3(0, 0.26, -0.2), 0.075, black.lightened(0.07), Vector3(1.7, 1.0, 1.0))
 	for side: float in [-1.0, 1.0]:
-		_box(Vector3(side * 0.194, 0.0, -0.045), Vector3(0.02, 0.13, 0.05), black, Vector3(0, side * 12.0, 0))
+		_box(Vector3(side * 0.194, 0.0, -0.045), Vector3(0.02, 0.13, 0.05), black, Vector3(0, side * 12.0, 0), 7)
 
 
 func _afro() -> void:

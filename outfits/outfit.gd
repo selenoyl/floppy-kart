@@ -19,8 +19,6 @@ const THINGS := [
 ]
 ## No longer for sale. Whoever has one gets the money back.
 const GONE: Array[String] = ["halo"]
-## Hair that would stick right through a hat is tucked away under it.
-const TUCKED := {"steel_helmet": ["bun", "spikes", "mohawk", "pompadour", "afro"]}
 const DYE_NAMES: Array[String] = ["Body", "Hair"]
 const DYES_FROM_BIT := 32
 const DYE_BITS := 13
@@ -80,32 +78,24 @@ static func random(chance: float, seed_number := randi()) -> int:
 	random_numbers.seed = seed_number
 	var look := 0
 	for slot: Slot in Slot.values():
-		# A big hat on big hair is too much.
-		if slot == Slot.HAIR and worn(look, Slot.HAT):
-			continue
 		if random_numbers.randf() < chance:
 			look = with(look, slot, for_sale(slot)[random_numbers.randi_range(0, for_sale(slot).size() - 1)])
 	return look
 
 
-static func _is_tucked(look: int, hair: int) -> bool:
-	var hat := worn(look, Slot.HAT)
-	return hat > NOTHING and hat <= THINGS[Slot.HAT].size() and thing_name(Slot.HAIR, hair) in TUCKED.get(thing_name(Slot.HAT, hat), [])
-
-
 ## What is worn on each part of the body, as pairs of the slot and the mesh's
-## file. See DummySkin.
+## file, and for hair the number of the hat on top of it. See DummySkin.
 static func clothes(look: int) -> Dictionary:
 	var parts := {}
 	for slot: Slot in Slot.values():
 		var thing := worn(look, slot)
-		if thing == NOTHING or thing > THINGS[slot].size() or thing_name(slot, thing) in GONE or slot == Slot.HAIR and _is_tucked(look, thing):
+		if thing == NOTHING or thing > THINGS[slot].size() or thing_name(slot, thing) in GONE:
 			continue
 		var file := FOLDER + thing_name(slot, thing)
-		parts.get_or_add("Torso" if slot == Slot.JACKET else "Head", []).append([slot, file + ".res"])
+		parts.get_or_add("Torso" if slot == Slot.JACKET else "Head", []).append([slot, file + ".res", worn(look, Slot.HAT) if slot == Slot.HAIR else NOTHING])
 		if slot == Slot.JACKET:
 			for part: String in SLEEVES:
 				var sleeve: String = "%s_%s.res" % [file, SLEEVES[part]]
 				if ResourceLoader.exists(sleeve):
-					parts.get_or_add(part, []).append([slot, sleeve])
+					parts.get_or_add(part, []).append([slot, sleeve, NOTHING])
 	return parts
