@@ -18,17 +18,23 @@ func _make() -> void:
 		await physics_frame
 	for layer: Node in battle.find_children("*", "CanvasLayer", true, false):
 		layer.set("visible", false)
+	var is_town := place.begins_with("city")
 	for thing: Node in battle.get_children():
 		if thing is Node3D and (str(thing.name).begins_with("Flag") or thing.name in ["Player", "Coins"]):
 			thing.hide()
 		if thing is DirectionalLight3D:
 			# No glare on the sea.
 			thing.light_specular = 0.0
+			if is_town:
+				# The streets would be black.
+				thing.shadow_opacity = 0.45
 	var world: WorldEnvironment = battle.find_children("*", "WorldEnvironment", true, false)[0]
 	world.environment.fog_enabled = false
-	var shown: Rect2 = load("res://island/island_ground.gd").land.shown
+	if is_town:
+		world.environment.ambient_light_energy *= 1.9
+	var shown: Rect2 = battle.shown()
 	var view := SubViewport.new()
-	view.size = Vector2i(shown.size * 1.8)
+	view.size = Vector2i(shown.size * maxf(1.8, 1136.0 / shown.size.x))
 	view.world_3d = root.world_3d
 	view.msaa_3d = Viewport.MSAA_4X
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS

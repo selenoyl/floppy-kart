@@ -442,7 +442,7 @@ func _start_level(which: int, with_others: bool, rule := HouseRule.Kind.NONE) ->
 		_level.cup = null if with_others else _cup
 	if _level is StuntBowl:
 		_level.has_opening = true
-	if _level is SoccerArena or _level is IslandBattle:
+	if _level is SoccerArena or _level is FlagBattle:
 		_level.rule = _last_rule
 	if _level.has_signal("race_over") and not with_others:
 		_level.race_over.connect(_choose_next)

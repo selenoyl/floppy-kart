@@ -34,6 +34,7 @@ const GONE := 9999.0
 const SECONDS_BETWEEN_UPDATES := 0.25
 const DRAW := -1
 ## Blame for falling apart goes to whoever hit them this recently.
+const A_FLOOR := 2.5
 const BLAME_SECONDS := 6.0
 ## This close to a flag counts.
 const POST_REACH := 15.0
@@ -238,6 +239,8 @@ func note_loss(dummy: Dummy) -> bool:
 	if by and by.team != player.team:
 		by.hits += 1
 		get_tree().call_group("feats", "credit", by.dummy, "island_hits")
+		if by.dummy.kart == null and by.dummy.global_position.y > dummy.global_position.y + A_FLOOR:
+			get_tree().call_group("feats", "credit", by.dummy, "floor_hits")
 		var post := post_near(dummy.global_position)
 		if post and post.holder == by.team:
 			get_tree().call_group("feats", "credit", by.dummy, "flag_defenses")

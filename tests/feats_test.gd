@@ -8,6 +8,9 @@ const TENNIS := 19
 const JETPACK := 21
 
 var _feats: Script
+## "credit", who, and then what, which may depend.
+var _credits := RegEx.create_from_string("\"credit\", [^\"\\n]*, ([^\\n]*\")")
+var _words := RegEx.create_from_string("\"(\\w+)\"")
 
 
 func _run() -> void:
@@ -19,6 +22,13 @@ func _run() -> void:
 	for feat: Array in _feats.ALL:
 		ids[feat[0]] = true
 	_check("no two share an id", ids.size() == _feats.ALL.size(), "%d of them" % ids.size())
+	var untold := []
+	for path in _scripts_in("res://"):
+		for found in _credits.search_all(FileAccess.get_file_as_string(path)):
+			for word in _words.search_all(found.get_string(1)):
+				if word.get_string(1) not in load("res://feats/feat_watcher.gd").ONLY_HOST_KNOWS:
+					untold.append([path.get_file(), word.get_string(1)])
+	_check("guests get to hear of everything only the host sees", untold.is_empty(), str(untold))
 	_box = load("res://levels/test_box.tscn").instantiate()
 	root.add_child(_box)
 	_player = _box.get_node("Player")
@@ -80,3 +90,14 @@ func _run() -> void:
 
 func _count(what: String) -> float:
 	return _feats.counts.get(what, 0.0)
+
+
+func _scripts_in(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			found.append(folder.path_join(file))
+	for inner in DirAccess.get_directories_at(folder):
+		if inner not in ["tests", "tools", "builds"] and not inner.begins_with("."):
+			found.append_array(_scripts_in(folder.path_join(inner)))
+	return found

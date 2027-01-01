@@ -46,3 +46,5 @@ stunt_bowl GROUND Shell/
 treehouse_track GROUND Village/Cabin
 # The felt of the mini golf holes, which counts as land as there is so much of it
 GROUND Patio/(Ground|Mud|Water)
+# The walls are cut into strips that don't share their corners. tests/city_test.gd looks for holes from where people are
+city_battle HOLE Shell/Houses

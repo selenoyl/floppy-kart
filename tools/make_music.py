@@ -973,7 +973,86 @@ def scrap_value():
     tune.save("scrap_value", 1.5)
 
 
-TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp, beach_dent, cold_feet, scrap_value]
+def rubble_rouser():
+    """For Wreckingham: a slow march, and a piano in a bar without a front wall."""
+    march = ["Gm", "Gm", "Eb", "D7", "Gm", "Cm", "D7", "Gm"]
+    bar_room = ["Bb", "F", "Gm", "Eb", "Bb", "Cm", "D7", "Gm"]
+    ruins = ["Eb", "Bb", "Cm", "Gm", "Eb", "Cm", "D7", "D7"]
+    chords = march[:4] + march + bar_room + march + ruins + bar_room + march
+    tune = Tune(108, len(chords), 0.06, seed=1944)
+    for bar, name in enumerate(chords):
+        at = bar * 4
+        low = near(chord(name)[0], 36)
+        part = -1 if bar < 4 else (bar - 4) // 8
+        is_hush = part == 3
+        is_bar = part in (1, 4)
+        tune.play(bass, at, low, 0.9, 0.42, 0.0, 0.05)
+        tune.play(bass, at + 2, low + (7 if low < 36 else -5), 0.9, 0.36, 0.0, 0.05)
+        if not is_hush:
+            tune.play(timpani, at, low + 12, 1, 0.4, -0.15, 0.3)
+            if bar % 2:
+                tune.play(timpani, at + 3, low + 7, 0.5, 0.24, -0.15, 0.3)
+                tune.play(timpani, at + 3.5, low + 7, 0.5, 0.3, -0.15, 0.3)
+            # The drummer is a few streets away.
+            for i, loud in enumerate((0.3, 0, 0.1, 0.1, 0.2, 0, 0.12, 0, 0.26, 0.1, 0.12, 0.1, 0.2, 0, 0.16, 0.12)):
+                if loud:
+                    tune.add(at + i / 4, snare(), loud * (0.7 if is_bar else 0.9), 0.2, 0.3)
+            if bar % 4 == 3:
+                for i in range(8):
+                    tune.add(at + 3 + i / 8, snare(), 0.08 + 0.025 * i, 0.2, 0.3)
+        if part >= 0 and (bar - 4) % 8 == 0:
+            tune.add(at, crash(), 0.2, 0.3)
+        notes = voicing(name, 62)
+        if is_bar or part == 5:
+            # Left hand: oom-pah.
+            tune.play(tack_piano, at, low + 12, 0.8, 0.2, -0.2, 0.2)
+            tune.play(tack_piano, at + 2, low + 19, 0.8, 0.18, -0.2, 0.2)
+            for beat in (1, 3):
+                for note in notes:
+                    tune.play(tack_piano, at + beat, note, 0.4, 0.1, -0.2, 0.2)
+        for note in voicing(name, 55):
+            tune.play(strings, at, note, 3.9, 0.15 if is_hush else 0.09, -0.35, 0.4)
+        if is_hush:
+            tune.play(timpani, at, low + 12, 2, 0.2, -0.15, 0.5)
+
+    marching = [
+        (0, 0, 67, 1.5), (0, 1.5, 69, 0.5), (0, 2, 70, 1), (0, 3, 74, 1), (1, 0, 72, 0.5), (1, 0.5, 70, 0.5), (1, 1, 69, 1), (1, 2, 67, 2),
+        (2, 0, 70, 1.5), (2, 1.5, 72, 0.5), (2, 2, 75, 2), (3, 0, 74, 1), (3, 1, 72, 1), (3, 2, 66, 2),
+        (4, 0, 67, 1.5), (4, 1.5, 69, 0.5), (4, 2, 70, 1), (4, 3, 74, 1), (5, 0, 75, 1), (5, 1, 74, 0.5), (5, 1.5, 72, 0.5), (5, 2, 79, 2),
+        (6, 0, 78, 1), (6, 1, 74, 0.5), (6, 1.5, 72, 0.5), (6, 2, 69, 1), (6, 3, 66, 1), (7, 0, 67, 3),
+    ]
+    sing_along = [
+        (0, 0, 74, 1), (0, 1, 74, 0.5), (0, 1.5, 75, 0.5), (0, 2, 77, 1), (0, 3, 74, 1), (1, 0, 72, 1), (1, 1, 69, 1), (1, 2, 72, 2),
+        (2, 0, 70, 1), (2, 1, 70, 0.5), (2, 1.5, 72, 0.5), (2, 2, 74, 1), (2, 3, 70, 1), (3, 0, 67, 1), (3, 1, 70, 1), (3, 2, 75, 2),
+        (4, 0, 74, 1), (4, 1, 74, 0.5), (4, 1.5, 75, 0.5), (4, 2, 77, 1), (4, 3, 82, 1), (5, 0, 79, 1), (5, 1, 75, 1), (5, 2, 72, 2),
+        (6, 0, 74, 1), (6, 1, 78, 0.5), (6, 1.5, 76, 0.5), (6, 2, 74, 1), (6, 3, 72, 1), (7, 0, 70, 1), (7, 1, 69, 1), (7, 2, 67, 1.5),
+    ]
+    empty_streets = [(0, 0, 79, 3), (0, 3, 77, 1), (1, 0, 74, 4), (2, 0, 75, 3), (2, 3, 74, 1), (3, 0, 70, 4), (4, 0, 79, 2), (4, 2, 82, 2), (5, 0, 80, 1), (5, 1, 79, 1), (5, 2, 75, 2), (6, 0, 74, 4), (7, 0, 72, 2), (7, 2, 69, 2)]
+
+    def lead(instrument, line, start, loud, side=0.0, up=0):
+        for bar, beat, note, length in line:
+            tune.play(instrument, (start + bar) * 4 + beat, note + up, length, loud, side, 0.35)
+
+    lead(brass, marching, 4, 0.34, 0.1)
+    lead(brass, marching, 4, 0.2, -0.2, -12)
+    lead(tack_piano, sing_along, 12, 0.32, 0.1)
+    lead(tack_piano, sing_along, 12, 0.14, 0.1, 12)
+    lead(brass, marching, 20, 0.34, 0.1)
+    lead(flute, marching, 20, 0.24, -0.2, 12)
+    lead(brass, marching, 20, 0.18, 0.3, -12)
+    lead(tack_piano, empty_streets, 28, 0.3, 0.1)
+    lead(flute, empty_streets, 28, 0.14, -0.2)
+    lead(tack_piano, sing_along, 36, 0.3, 0.1)
+    lead(brass, sing_along, 36, 0.24, -0.2, -12)
+    lead(tack_piano, sing_along, 36, 0.16, 0.1, 12)
+    lead(brass, marching, 44, 0.38, 0.1)
+    lead(flute, marching, 44, 0.22, -0.2, 12)
+    lead(tack_piano, marching, 44, 0.24, 0.25)
+    lead(brass, marching, 44, 0.2, 0.3, -12)
+    tune.save("rubble_rouser", 1.8)
+
+
+TUNES = [ten_w_thirty, oil_change_bossa, whiplash_blues, headrest_rag, crumple_zone_disco, airbag_surf, brake_failure, no_seatbelt, fore, high_noonish, double_time, clipboard_groove, coconut_concussion, one_small_stomp, beach_dent, cold_feet, scrap_value, rubble_rouser]
 
 
 def _make(name):

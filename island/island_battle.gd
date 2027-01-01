@@ -1,5 +1,5 @@
 class_name IslandBattle
-extends Battle
+extends FlagBattle
 ## The battle for Crash Island. Each team comes from its own ship, and nobody
 ## has any of the flags at the start. Everyone chooses where to come back and
 ## with which guns. FlagMatch keeps the score.
@@ -7,11 +7,6 @@ extends Battle
 const FLAK_REACH := 3.6
 const SHOT_REACH := 2.0
 const RADIO_REACH := 2.4
-const PRIZE_WIN := 60
-const PRIZE_DRAW := 35
-const PRIZE_LOSS := 20
-const PRIZE_CAPTURE := 10
-const PRIZE_HIT := 2
 
 var raid: AirRaid
 var shell: IslandShell
@@ -19,8 +14,6 @@ var map: IslandMap
 var trenches: IslandTrenches
 var bridges: Array[IslandBridge] = []
 
-## What Feats counts when it is over. See Tracks.MATCHES.
-var counts_as := "island_matches"
 ## The ones that fly.
 var _planes: Array[Kart] = []
 var _team_paints := {}
@@ -74,27 +67,10 @@ func chart() -> Texture2D:
 func _ready() -> void:
 	super()
 	Dummy.ladders = shell.ladders
-	for post in game.posts:
-		add_child(TeamFlag.new(post))
 	var boats := _karts.filter(func(kart: Kart) -> bool: return kart.stats.floats)
 	add_child(Davits.new(boats, Array(boats.map(func(boat: Kart) -> Transform3D: return _homes[_karts.find(boat)]), TYPE_TRANSFORM3D, "", null)))
 	_lamp_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	shell.radio_lamp.material_override = _lamp_on
-
-
-func _add_screens() -> void:
-	var text := BattleText.new()
-	text.name = "BattleText"
-	text.battle = self
-	add_child(text)
-	var screen := DeployScreen.new()
-	screen.name = "DeployScreen"
-	screen.battle = self
-	add_child(screen)
-
-
-func deploy_title(mine: FlagMatch.Player) -> String:
-	return "Join the %s" % SoccerMatch.TEAMS[mine.team].trim_prefix("The ")
 
 
 func home_of(team: int) -> Vector3:
@@ -261,19 +237,6 @@ func ground_below(at: Vector3) -> Vector3:
 	return hit.position if hit else IslandGround.on(at.x, at.z)
 
 
-func _give_prize(won: int) -> void:
-	var mine := game.player_of(player)
-	if mine == null or is_show or _has_won_prize:
-		return
-	_has_won_prize = true
-	var prize := PRIZE_DRAW if won < 0 else PRIZE_WIN if won == mine.team else PRIZE_LOSS
-	coins.win(prize + PRIZE_CAPTURE * mine.captures + PRIZE_HIT * mine.hits)
-	Feats.add(counts_as)
-	if won == mine.team:
-		Feats.add("island_wins")
-	Feats.save()
-
-
 func press(dummy: Dummy, presses: int) -> void:
 	if is_done(dummy):
 		return
@@ -281,8 +244,7 @@ func press(dummy: Dummy, presses: int) -> void:
 		if multiplayer.is_server():
 			raid.call_in(dummy)
 		presses &= ~PlayerInput.INTERACT
-	# That button shows the scores here.
-	super(dummy, presses & ~PlayerInput.NEXT_KART)
+	super(dummy, presses)
 
 
 func _is_at_radio(dummy: Dummy) -> bool:

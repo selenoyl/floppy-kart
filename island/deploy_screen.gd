@@ -5,6 +5,7 @@ extends CanvasLayer
 ## no map.
 
 const MAP_SIZE := Vector2(647.0, 484.0)
+const WIDEST := 704.0
 ## More than that, and the cards get lower.
 const FEW := 3
 const SHOWS_AFTER := 1.7
@@ -81,8 +82,12 @@ func _ready() -> void:
 	_root.add_child(middle)
 	_map.battle = battle
 	_map.picture = battle.chart()
-	_map.custom_minimum_size = MAP_SIZE
-	_map.size = MAP_SIZE
+	var room := MAP_SIZE
+	if battle.shown().size.aspect() > WIDEST / 400.0:
+		room = Vector2(WIDEST, WIDEST / battle.shown().size.aspect())
+	_map.custom_minimum_size = room
+	_map.size = room
+	_map.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if _map.picture:
 		middle.add_child(_map)
 		for where in FlagMatch.SHIP + 1:
@@ -152,8 +157,12 @@ func _draw_spot(button: Button, where: int) -> void:
 		draw_ring(button, middle, 21.0, Color.WHITE, 3.0)
 	button.draw_circle(middle, 17.0, Color(DARK, 0.9 if not button.disabled else 0.6))
 	if where == FlagMatch.SHIP:
-		button.draw_colored_polygon(PackedVector2Array([middle + Vector2(-12, 1), middle + Vector2(12, 1), middle + Vector2(7, 9), middle + Vector2(-8, 9)]), color)
-		button.draw_rect(Rect2(middle + Vector2(-5, -6), Vector2(8, 6)), color)
+		if battle is IslandBattle:
+			button.draw_colored_polygon(PackedVector2Array([middle + Vector2(-12, 1), middle + Vector2(12, 1), middle + Vector2(7, 9), middle + Vector2(-8, 9)]), color)
+			button.draw_rect(Rect2(middle + Vector2(-5, -6), Vector2(8, 6)), color)
+		else:
+			# A tent.
+			button.draw_colored_polygon(PackedVector2Array([middle + Vector2(0, -10), middle + Vector2(13, 8), middle + Vector2(5, 8), middle + Vector2(0, -2), middle + Vector2(-5, 8), middle + Vector2(-13, 8)]), color)
 	else:
 		button.draw_line(middle + Vector2(-6, -10), middle + Vector2(-6, 11), PAPER, 2.5)
 		button.draw_colored_polygon(PackedVector2Array([middle + Vector2(-5, -10), middle + Vector2(10, -5), middle + Vector2(-5, 1)]), color)

@@ -8,7 +8,7 @@ IN ROAD   something sticking into the road or the air right above it
 GROUND    land or water that comes up through a floor
 INSIDE OUT land that can only be seen from below, so that it looks as if the world ends there
 
-python3 check.py folder map [map ...]   known.txt lists what is meant to be so.
+python3 check.py folder map [map ...]   known.txt lists what is meant to be so. ALL=1 shows every one of them.
 """
 import json, os, re, sys
 import numpy as np
@@ -331,5 +331,5 @@ for name in sys.argv[2:]:
         shown.setdefault(key, []).append((who, what, at))
     print(f'== {name}: {len(tri)} triangles, {len(shown)} kinds of faults'); bad += len(shown)
     for key, list_ in sorted(shown.items()):
-        who, what, at = list_[0]; print(f'  {len(list_):4d}x {key[len(name)+1:]}  | {what} at {at[0]:.1f} {at[1]:.1f} {at[2]:.1f}')
+        for who, what, at in list_[:60 if os.environ.get('ALL') else 1]: print(f'  {len(list_):4d}x {key[len(name)+1:]}  | {what} at {at[0]:.1f} {at[1]:.1f} {at[2]:.1f}')
 sys.exit(1 if bad else 0)

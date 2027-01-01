@@ -80,6 +80,8 @@ const ALL: Array[String] = [
 	"At Fort Scrap, mechs soak up bullets. Use rockets, grenades or the crusher.",
 	"On Cold Snap, the lake is slippery for anything with wheels. Tanks don't mind.",
 	"On Cold Snap, a jeep that goes straight down the big slope flies off the ski jump.",
+	"In Wreckingham, go up the stairs. From a window you see people long before they see you.",
+	"In Wreckingham, no house has all of its walls left. There is always another way in.",
 	"In a battle, planes carry two bombs. Let go of them a little before the target.",
 	"In a battle, a plane's wheels fold up by themselves. Press G to put them down, and land slow and flat.",
 	"In a battle, A and D roll a plane right over. That shakes people off.",

@@ -72,10 +72,10 @@ const BURIES_EVERY := Vector2(25.0, 70.0)
 const BURIES_FOR := 2.2
 const MINES_APART := 11.0
 const MINES_BY_FLAG := Vector2(4.0, 24.0)
-## How close to a turn of the road wheels go before they take it.
-const TURNS_AT := 7.0
 
 var battle: Battle
+## How close to a turn of the road wheels go before they take it.
+var turns_at := 7.0
 ## See SKILLS.
 var skill: float = SKILLS.pick_random()
 var _way := PackedVector2Array()
@@ -189,14 +189,17 @@ func _physics_process(delta: float) -> void:
 					return
 			else:
 				_fire_for = 0.0
-			if _runs_something_else(me, delta):
+			# It may have got out just now. The released game crashes if it goes on
+			# as if it hadn't.
+			if _runs_something_else(me, delta) or _dummy.kart == null:
 				return
 			if not _dummy.kart.stats.is_fixed:
 				if _dummy.spot:
 					_ride_along(me, delta)
 				else:
 					_drive(me, delta)
-			_shoot(delta)
+			if _dummy.kart:
+				_shoot(delta)
 
 
 ## A new life, and maybe another flag.
@@ -486,7 +489,7 @@ func _drive(_me: FlagMatch.Player, delta: float) -> void:
 		_road = _road_to(kart.global_position, post)
 		_next = 0
 	var here := Vector2(kart.global_position.x, kart.global_position.z)
-	while _next < _road.size() - 1 and _road[_next].distance_to(here) < TURNS_AT:
+	while _next < _road.size() - 1 and _road[_next].distance_to(here) < turns_at:
 		_next += 1
 	var way := _road[_next] - here
 	var angle := (-kart.global_basis.z).slide(Vector3.UP).signed_angle_to(Vector3(way.x, 0, way.y), Vector3.UP)

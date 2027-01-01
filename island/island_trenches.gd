@@ -61,10 +61,14 @@ func _has_view(spot: Spot) -> bool:
 
 ## The closest one that is free, up to so far away, or null. In a certain trench
 ## only, if one is given.
-func free_near(battle: IslandBattle, who: Dummy, reach: float, trench := -1, foe := Vector3.INF) -> Spot:
+func free_near(battle: Battle, who: Dummy, reach: float, trench := -1, foe := Vector3.INF) -> Spot:
+	return closest_of(spots, battle, who, reach, trench, foe)
+
+
+static func closest_of(among: Array[Spot], battle: Battle, who: Dummy, reach: float, trench := -1, foe := Vector3.INF) -> Spot:
 	var best: Spot = null
 	var closest := reach
-	for spot in spots:
+	for spot in among:
 		var gap := spot.at.distance_to(who.global_position)
 		if gap > closest or trench >= 0 and spot.trench != trench:
 			continue
@@ -77,7 +81,7 @@ func free_near(battle: IslandBattle, who: Dummy, reach: float, trench := -1, foe
 	return best
 
 
-func _is_taken(battle: IslandBattle, who: Dummy, spot: Spot) -> bool:
+static func _is_taken(battle: Battle, who: Dummy, spot: Spot) -> bool:
 	for there in battle.game.players:
 		if there.dummy == who or not is_instance_valid(there.dummy) or there.back_in >= 0.0:
 			continue

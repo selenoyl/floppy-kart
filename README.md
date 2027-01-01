@@ -313,6 +313,23 @@ radar domes on a hill, and a train that got snowed in. Planes take off from the 
   sea shader.
 - `MAP=snow` makes the tests and tools for the island do this one.
 
+## Wreckingham
+
+The battle inside a bombed-out city: five flags among ruins one can walk through, with stairs up to windows that look
+out over the streets. Jeeps and tanks come from a yard at each end of town.
+
+- `levels/flag_battle.gd` is what every battle with flags has in common. `city/city_battle.gd` is this one.
+- `city/ruin.gd` builds one house: walls with windows, doors and gates, floors, stairs, and bites that took out a part of
+  it. Everything of it goes into one mesh per quarter, painted by `city/walls.gdshader`: bricks under plaster outside,
+  wallpaper inside. `city/city_shell.gd` says which house stands where, and puts up streets, rubble, trams and smoke.
+- `city/city_map.gd` is the way from one place to another, on foot (also up and down the stairs) and on wheels.
+  `city/city_brain.gd` sends robots to windows with a view of a flag.
+- New things to keep out of the way of people go through `_mine` in the shell, or the robots walk into them.
+
+      godot --headless --fixed-fps 60 --path . -s tests/city_test.gd  # ONLY=map, walls, stairs or watch for a part
+      godot --headless --path . -s tests/online_city_test.gd
+      xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 -s tools/make_island_map.gd -- city/city_battle  # the chart
+
 ## Fort Scrap
 
 Everyone against the Replacements, the newer model that took over at the lab. They come out of three crates in waves and

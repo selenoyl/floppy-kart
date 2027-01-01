@@ -123,7 +123,7 @@ class TakingBar extends Control:
 		if post == null or mine == null:
 			return
 		var spot := Vector2(size.x / 2.0 - BAR.x / 2.0, 142.0)
-		var name := IslandGround.land.post_names[post.which]
+		var name := battle.post_name(post.which)
 		draw_string_outline(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24, 8, SoccerText.DARK)
 		draw_string(SoccerText.LILITA, spot + Vector2(0, -8), name, HORIZONTAL_ALIGNMENT_CENTER, BAR.x, 24)
 		if post.holder == mine.team and absf(post.raised) == 1.0 and post.there[1 - mine.team] == 0:
