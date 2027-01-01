@@ -21,6 +21,7 @@ const ON_WALL := 2.0
 const SAVES_OIL_BELOW := 65.0
 const LEAST_FOR_OIL := 15
 const SHOPS_BEFORE := 11.0
+const SPARE_SPOT := FortShell.SPARE_SHOP + Vector3(0, 0, 1.3)
 
 var battle: HordeBattle
 ## See FlagBrain.SKILLS.
@@ -117,13 +118,20 @@ func _run_errands(here: Vector3) -> void:
 			if _does.is_valid():
 				_does.call()
 			return
-		if fight.stage == HordeMatch.Stage.FIGHT and fight.left > 6 and _errand.y < 1.0:
+		if fight.stage == HordeMatch.Stage.FIGHT and fight.left > 6 and _errand.y < 1.0 and not (_errand == SPARE_SPOT and _is_someone_out()):
 			_forget()
 		return
 	if fight.oil < SAVES_OIL_BELOW and fight.stage == HordeMatch.Stage.BREAK and fight.purse_of(_dummy) >= LEAST_FOR_OIL:
 		_errand = FortShell.OIL_SHOP + Vector3(0, 0, 1.3)
 		_does = func() -> void:
 			fight.buy_oil(_dummy)
+			_forget()
+		return
+	if _is_someone_out() and fight.purse_of(_dummy) >= fight.spare_price() and not _is_taken(SPARE_SPOT):
+		# That brings them back. None to put by, as the gates need the time more.
+		_errand = SPARE_SPOT
+		_does = func() -> void:
+			fight.buy_spare(_dummy)
 			_forget()
 		return
 	if fight.stage != HordeMatch.Stage.BREAK or fight.rest < 5.0:
@@ -155,6 +163,10 @@ func _run_errands(here: Vector3) -> void:
 			return
 		_until_plan = NAILS_EVERY
 		fight.nail(_dummy, worst)
+
+
+func _is_someone_out() -> bool:
+	return battle.fight.players.any(func(there: FlagMatch.Player) -> bool: return there.is_gone())
 
 
 ## Whatever is left over goes to the armory. It is a bit of a walk.

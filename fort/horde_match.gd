@@ -12,8 +12,6 @@ const BREAK_SECONDS := 25.0
 const FIRST_BREAK := 10.0
 ## Whoever calls them in early still gets this long.
 const CALLED_IN := 3.0
-const SPARES_EACH := 3
-const LEAST_SPARES := 4
 ## One board costs so much of a second to nail on.
 const NAIL_SECONDS := 0.35
 const SENTRY_PRICE := 60
@@ -108,9 +106,8 @@ func begin(with: Array[Player], how_many: int) -> void:
 	crusher_in = 0.0
 	boards.assign(FortShell.BOARDS)
 	horde().clear()
-	start(with, SPARES_EACH)
-	full_tickets = maxi(SPARES_EACH * with.size(), LEAST_SPARES)
-	tickets = [full_tickets, 0]
+	# Spare bodies have to be bought, every one of them.
+	start(with, 0)
 	_tell_everyone()
 
 
@@ -217,8 +214,7 @@ func _take_a_break() -> void:
 	stage = Stage.BREAK
 	rest = BREAK_SECONDS
 	left = 0
-	# Another body for everyone who lived, or didn't.
-	tickets[DENTS] += players.size()
+	# Whoever was out is back in for the next one.
 	for player in players:
 		if player.is_gone():
 			player.back_in = 0.0

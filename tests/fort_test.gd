@@ -445,6 +445,7 @@ func _bunker() -> void:
 	for which in 3:
 		_fight.boards[which] = FortShell.BOARDS[which]
 	_fight.purses[who.id] = 90
+	_fight.tickets[0] = 9
 	_fight.oil = 100.0
 	_fight.rest = 1000.0
 	_fight.sentries.assign([true, true, true, true])
@@ -453,6 +454,20 @@ func _bunker() -> void:
 		if who.id in _fight.perks:
 			break
 	_check("a robot with scrap to spare buys something", who.id in _fight.perks, "%s %s" % [who.dummy.global_position, brain._errand])
+	# And they bring back whoever is out.
+	_fight.tickets[0] = 0
+	_fight.purses[who.id] = 200
+	_player.go_limp(Vector3.ZERO)
+	_player.come_apart()
+	await _seconds(0.3)
+	_check("without a spare body they are out", me.is_gone() and _fight.is_on())
+	for i in 30:
+		await _seconds(1.0)
+		if not me.is_gone():
+			break
+	_check("until a robot buys them one", not me.is_gone(), "%s %s" % [who.dummy.global_position, brain._errand])
+	_fight.ask(0, 5, true)
+	await _seconds(2.0)
 	brain.process_mode = Node.PROCESS_MODE_DISABLED
 	_fight.sentries.assign([false, false, false, false])
 	_fight.perks.clear()
@@ -483,6 +498,7 @@ func _posts() -> void:
 
 
 func _waves() -> void:
+	_check("no spare bodies to start with", _fight.tickets[0] == 0 and _fight.is_on(), str(_fight.tickets))
 	_fight.rest = 0.1
 	await _seconds(0.5)
 	_check("the first wave comes", _fight.stage == 1 and _fight.wave == 1 and _fight.left > 5, "%d" % _fight.left)
@@ -490,6 +506,7 @@ func _waves() -> void:
 	_horde.clear()
 	await _seconds(0.5)
 	_check("and when it is gone there is a break", _fight.stage == 0 and _fight.rest > 20.0)
+	_check("which gives nobody a spare body", _fight.tickets[0] == 0, str(_fight.tickets))
 	for which in range(1, 23):
 		_fight.waves = 22
 		var plan: Array = _fight._plan(which)
@@ -513,3 +530,13 @@ func _waves() -> void:
 	_fight.drain(200.0)
 	await _seconds(0.3)
 	_check("without oil it is lost", _fight.phase == 3 and not _fight.has_won and _fight.winner() == 1)
+	_battle._start_match()
+	_fight.ask(0, 5, true)
+	await _seconds(5.0)
+	var is_on: bool = _fight.is_on()
+	for who: Object in _fight.players:
+		who.dummy.go_limp(Vector3.ZERO)
+		who.dummy.come_apart()
+	await _seconds(0.5)
+	_check("out for good: %s" % str(_fight.players.map(func(who: Object) -> bool: return who.is_gone())), _fight.players.all(func(who: Object) -> bool: return who.is_gone()))
+	_check("with nobody left and no spare body it is lost", is_on and _fight.phase == 3 and not _fight.has_won, "%d" % _fight.phase)

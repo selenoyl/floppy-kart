@@ -430,6 +430,9 @@ func _run_dummy(dummy: Dummy, delta: float) -> void:
 	if _pockets.has(dummy):
 		_run_pockets(dummy, delta)
 	if Weapon.is_gun(dummy.item):
+		if not _ammo.has(dummy):
+			# Just found, and whoever plays gets to know what is in it.
+			fill(dummy)
 		if _level.has_magazines:
 			_run_magazine(dummy, delta)
 		if dummy.item in Weapon.AUTOMATIC and dummy.swing_held:

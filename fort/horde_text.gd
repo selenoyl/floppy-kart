@@ -165,6 +165,9 @@ func _small_text(game: FlagMatch) -> String:
 	if _told_for > 0.0:
 		return _told
 	var watched := battle.watched()
+	var mine := game.player_of(battle.player)
+	if mine and mine.is_gone():
+		return "Back after this wave" + (", watching %s" % _name_of(watched) if watched else "")
 	return "Watching %s" % _name_of(watched) if watched else ""
 
 

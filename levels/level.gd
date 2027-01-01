@@ -196,17 +196,25 @@ func _show_item() -> void:
 	_item_icon.texture = Item.ICONS[kind]
 	if kind != _last_shown:
 		_last_shown = kind
+		if not Weapon.is_gun(kind):
+			# The next one of the same kind is another gun.
+			items.my_gun = Item.Kind.NONE
 		# How many are left in a used one may have been told already.
 		if items.my_gun != kind:
 			items.my_gun = kind
 			items.my_ammo = items.full(kind, player.kit)
 			items.my_loaded = Arsenal.magazine(kind, player.kit)
 	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
-	_ammo_label.text = str(items.my_loaded if has_magazines else items.my_ammo)
-	_spare_label.visible = _ammo_label.visible and has_magazines and not player.is_loading and not (has_pockets and kind in Weapon.ENDLESS)
-	_spare_label.text = "/ %d" % (items.my_ammo - items.my_loaded)
+	_spare_label.visible = _ammo_label.visible
+	# What is left, out of the most there can be: until the next magazine for guns
+	# that never run dry, and all together for everything else.
+	var is_endless := has_pockets and kind in Weapon.ENDLESS
+	var left := items.my_loaded if is_endless else items.my_ammo
+	var most := maxi(Arsenal.magazine(kind, player.kit) if is_endless else items.full(kind, player.kit), left)
+	_ammo_label.text = str(left)
+	_spare_label.text = "/ %d" % most
 	# Nearly out.
-	var is_low := Weapon.is_gun(kind) and (items.my_loaded <= ceili(Arsenal.magazine(kind, player.kit) * 0.25) if has_magazines else items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25))
+	var is_low := left < most and left <= ceili(most * 0.25)
 	_ammo_label.add_theme_color_override("font_color", PROGRESS_ENDS.lightened(0.2) if is_low else Color.WHITE)
 
 
