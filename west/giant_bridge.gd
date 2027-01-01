@@ -123,7 +123,7 @@ func _watch_the_fuse(delta: float) -> void:
 			_race.raise_flag(BLOWN)
 			_throw_everyone()
 		return
-	for racer in _race.racers:
+	for racer: Race.Racer in _race.present():
 		var who: Node3D = racer.dummy.kart if racer.dummy.kart else racer.dummy
 		if is_on(who) and _ahead_of_lip(who) > FUSE_AT:
 			_race.raise_flag(LIT)

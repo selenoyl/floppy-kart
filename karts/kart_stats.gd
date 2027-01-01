@@ -100,6 +100,8 @@ enum Gun { NONE, MACHINE_GUN, CANNON, FLAK }
 @export_group("Sound")
 ## Higher sounds smaller and angrier.
 @export_range(0.4, 2.0) var engine_pitch := 1.0
+## Hums and whines instead, and makes no noise while standing still.
+@export var is_electric := false
 
 @export_group("Weight and springs")
 @export var mass := 180.0

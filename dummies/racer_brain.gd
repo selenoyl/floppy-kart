@@ -181,15 +181,16 @@ func _pick_a_fight() -> void:
 	var me := race.racer_for(_dummy)
 	if me == null or me.finished_at >= 0.0 or not _is_good_spot(_dummy.kart):
 		return
-	var is_watched := race.racers.any(func(racer: Race.Racer) -> bool:
+	var others := race.present()
+	var is_watched := others.any(func(racer: Race.Racer) -> bool:
 		return racer.id > 0 and racer.dummy.global_position.distance_to(_dummy.global_position) < DISPUTE_SEEN_FROM)
 	if not is_watched:
 		return
-	for racer in race.racers:
+	for racer: Race.Racer in others:
 		var brain := racer.dummy.get_node_or_null("Brain") as RacerBrain
 		if brain and brain._rival:
 			return
-	for racer in race.racers:
+	for racer: Race.Racer in others:
 		var other := racer.dummy
 		var brain := other.get_node_or_null("Brain") as RacerBrain
 		if brain == null or brain == self or racer.finished_at >= 0.0 or other.state != Dummy.State.DRIVING:

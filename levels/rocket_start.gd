@@ -61,7 +61,7 @@ func _go() -> void:
 		_start_with(Result.BOOST)
 	_held_since = -1.0
 	if multiplayer.is_server():
-		for racer in race.racers:
+		for racer: Race.Racer in race.present():
 			if racer.id <= 0 and randf() < ROBOT_CHANCE:
 				_give(racer.dummy, Result.BOOST)
 

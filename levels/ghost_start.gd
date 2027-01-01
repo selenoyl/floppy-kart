@@ -13,7 +13,8 @@ var race: Race
 
 ## Pairs of karts that don't touch.
 var _pairs: Array[Array] = []
-var _was_early := false
+## All the karts in those.
+var _free: Array[Kart] = []
 
 
 func is_on() -> bool:
@@ -23,11 +24,10 @@ func is_on() -> bool:
 func _physics_process(delta: float) -> void:
 	var is_racing := _is_running()
 	var is_early := is_racing and _is_early()
-	if is_early and not _was_early:
-		_let_through()
-	_was_early = is_early
 	if is_early:
+		_let_through()
 		return
+	_free.clear()
 	for pair: Array in _pairs.duplicate():
 		if not is_instance_valid(pair[0]) or not is_instance_valid(pair[1]):
 			_pairs.erase(pair)
@@ -46,11 +46,15 @@ func _is_early() -> bool:
 	return race.clock < SECONDS
 
 
+## Also whoever turns up a moment later, which happens online.
 func _let_through() -> void:
-	var karts := race.racers.map(func(racer: Race.Racer) -> Kart: return racer.dummy.kart).filter(func(kart: Kart) -> bool: return kart != null)
-	for i in karts.size():
-		for j in i:
-			_let_pair_through(karts[i], karts[j])
+	for racer: Race.Racer in race.present():
+		var kart := racer.dummy.kart
+		if kart == null or kart in _free:
+			continue
+		for other in _free:
+			_let_pair_through(kart, other)
+		_free.append(kart)
 
 
 func _let_pair_through(one: Kart, other: Kart) -> void:

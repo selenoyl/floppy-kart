@@ -74,6 +74,14 @@ def engine():
     return np.tanh(wave * 1.4)
 
 
+def electric():
+    """A motor that hums and whines. Whole numbers of turns, so that it loops."""
+    wave = 0.5 * tone(1, 240) + 0.28 * tone(1, 480)
+    # Two that are nearly the same drift in and out of step, which sounds alive.
+    wave += 0.4 * tone(1, 960) + 0.3 * tone(1, 963) + 0.1 * tone(1, 1924)
+    return wave * (1 + 0.06 * tone(1, 7)) + 0.22 * noise(1, 300, 1500)
+
+
 def skid():
     t = times(1.0)
     squeal = sum(np.sin(2 * np.pi * f * t + 6 * np.sin(2 * np.pi * w * t)) for f, w in ((620, 7), (933, 11), (1240, 5)))
@@ -236,3 +244,4 @@ t = times(1.75)
 whine = np.sin(2 * np.pi * np.cumsum(150 + 95 * np.clip(t * 5, 0, 1) - 22 * np.clip((t - 1.2) * 3, 0, 1)) / RATE)
 running = np.clip(t * 12, 0, 1) * np.clip((1.62 - t) * 18, 0, 1)
 save("gear", (0.5 * np.tanh(2.2 * whine) * (0.8 + 0.2 * np.sin(2 * np.pi * 23 * t)) + 0.3 * noise(1.75, 500, 2600)) * running + sum(np.pad(fade_out(noise(0.14, 90, 2400), 40) * 1.5 + fade_out(tone(0.14, 210, 90), 30) * 1.2, (int(RATE * d), len(t) - int(RATE * 0.14) - int(RATE * d))) for d in (1.3, 1.6)), 0.6)
+save("electric", electric(), 0.5, loop=True)

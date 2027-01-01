@@ -265,6 +265,11 @@ func is_done(dummy: Dummy) -> bool:
 	return racer != null and (_race.phase == Race.Phase.RESULTS or _race.phase == Race.Phase.RACING and racer.finished_at >= 0.0)
 
 
+## The kart would go on collecting for somebody who is watching others.
+func is_past_coins(dummy: Dummy) -> bool:
+	return is_done(dummy)
+
+
 func drive_itself(kart: Kart) -> Vector2:
 	var angle := _road.turn_needed(kart, COASTING_LANE)
 	return Vector2(clampf(angle * 2.5, -1.0, 1.0), COASTING * (1.0 if absf(angle) < 0.5 else 0.5))

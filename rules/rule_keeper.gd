@@ -129,7 +129,7 @@ func _keep_pairs() -> void:
 		_pairs.clear()
 		return
 	if _pairs.is_empty():
-		var karts := race.racers.filter(func(racer: Race.Racer) -> bool: return racer.dummy.kart != null)
+		var karts := race.present().filter(func(racer: Race.Racer) -> bool: return racer.dummy.kart != null)
 		karts.sort_custom(func(a: Race.Racer, b: Race.Racer) -> bool: return a.slot < b.slot)
 		for i in range(0, karts.size() - 1, 2):
 			_pairs.append([karts[i].dummy.kart, karts[i + 1].dummy.kart])

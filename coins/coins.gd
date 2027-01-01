@@ -194,7 +194,7 @@ func _players() -> Dictionary:
 
 
 func _collect_for(id: int, dummy: Dummy) -> void:
-	if dummy.state in [Dummy.State.LIMP, Dummy.State.GETTING_UP]:
+	if dummy.state in [Dummy.State.LIMP, Dummy.State.GETTING_UP] or _level.is_past_coins(dummy):
 		return
 	var here := dummy.torso.global_position
 	for i: int in _squares.get(_square(here), PackedInt32Array()):
@@ -229,13 +229,15 @@ func _spill(dummy: Dummy, share: float) -> void:
 	var amount := mini(roundi(_pockets.get(dummy, 0.0) * share), MOST_SPILLED)
 	if amount <= 0:
 		return
-	_spilled_ago[dummy] = 0.0
-	_pockets[dummy] -= amount
-	_next_spill = (_next_spill + 1) % 10000
 	var id := -1
 	for player: int in _players():
 		if _players()[player] == dummy:
 			id = player
+	if id != -1 and _level.is_past_coins(dummy):
+		return
+	_spilled_ago[dummy] = 0.0
+	_pockets[dummy] -= amount
+	_next_spill = (_next_spill + 1) % 10000
 	_tell(_scatter, [_next_spill, amount, dummy.torso.global_position + Vector3.UP * 0.3, dummy.torso.linear_velocity, id])
 
 

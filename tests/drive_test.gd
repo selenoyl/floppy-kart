@@ -60,3 +60,12 @@ func _test_once() -> void:
 	_press("next_kart")
 	await _wait(0.2)
 	_check("next kart button", _kart.stats != old)
+	var engine: AudioStreamPlayer3D = _kart.get_node("Sounds/Engine")
+	_check("an ordinary kart rumbles, even at rest", engine.playing and "engine.wav" in engine.stream.resource_path)
+	_kart.stats = load("res://karts/stats/ohmy.tres")
+	await _restart(Vector3(0, 1, 10))
+	await _wait(1.0)
+	var is_quiet := not engine.playing
+	var low := engine.pitch_scale
+	await _hold(["accelerate"], 1.5)
+	_check("an electric one whines, and only on the move", is_quiet and engine.playing and "electric.wav" in engine.stream.resource_path and engine.pitch_scale > low + 0.4, "pitch %.2f to %.2f" % [low, engine.pitch_scale])

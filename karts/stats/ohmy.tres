@@ -7,7 +7,8 @@
 script = ExtResource("1")
 display_name = "Amperator"
 body_scene = ExtResource("2")
-engine_pitch = 1.7
+engine_pitch = 1.0
+is_electric = true
 seat = Vector3(0, 0.13, 0.2)
 knee_bend = 0.0
 most_lean_back = 0.16

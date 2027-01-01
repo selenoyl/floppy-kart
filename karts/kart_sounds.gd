@@ -5,6 +5,10 @@ extends Node3D
 const CRASHES := 4.5
 const FASTEST_JUMP := 4.0
 const SECONDS_BETWEEN_CRASHES := 0.25
+const GASOLINE := preload("res://sounds/engine.wav")
+const ELECTRIC := preload("res://sounds/electric.wav")
+## Slower than this, an electric motor can't be heard.
+const SILENT_BELOW := 0.4
 
 var _last_velocity := Vector3.ZERO
 var _last_place := Vector3.ZERO
@@ -27,8 +31,7 @@ func _physics_process(delta: float) -> void:
 	var speed := _kart.linear_velocity.length()
 	var share := clampf(speed / _kart.stats.top_speed, 0.0, 1.5)
 	var effort := absf(_kart.throttle)
-	_engine.pitch_scale = _kart.stats.engine_pitch * (0.55 + 0.95 * share + 0.12 * effort)
-	_play(_engine, _kart.driver != null and not _kart.stats.is_fixed, -14.0 + 7.0 * maxf(share, effort * 0.6), delta)
+	_run_engine(speed, share, effort, delta)
 	_skid.pitch_scale = 0.8 + 0.35 * share
 	_play(_skid, _kart.is_sliding, -13.0, delta)
 	_scrape.pitch_scale = 0.75 + 0.4 * share
@@ -43,6 +46,20 @@ func _physics_process(delta: float) -> void:
 	if _kart.stats.flies:
 		_listen_for_gear()
 	_listen_for_crash(delta)
+
+
+func _run_engine(speed: float, share: float, effort: float, delta: float) -> void:
+	var is_electric := _kart.stats.is_electric
+	var sound: AudioStream = ELECTRIC if is_electric else GASOLINE
+	if _engine.stream != sound:
+		_engine.stream = sound
+	var is_on := _kart.driver != null and not _kart.stats.is_fixed
+	if is_electric:
+		_engine.pitch_scale = _kart.stats.engine_pitch * (0.35 + 1.05 * share)
+		_play(_engine, is_on and speed > SILENT_BELOW, -27.0 + 10.0 * minf(share, 1.0) + 3.0 * effort, delta)
+		return
+	_engine.pitch_scale = _kart.stats.engine_pitch * (0.55 + 0.95 * share + 0.12 * effort)
+	_play(_engine, is_on, -14.0 + 7.0 * maxf(share, effort * 0.6), delta)
 
 
 func _listen_for_gear() -> void:

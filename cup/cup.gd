@@ -71,7 +71,7 @@ func count(race: Race) -> void:
 		entry.slot = racer.slot
 		entry.points = racer.points
 		entry.won = racer.points_won
-		entry.look = racer.dummy.look if racer.dummy else 0
+		entry.look = racer.dummy.look if is_instance_valid(racer.dummy) else 0
 		standings.append(entry)
 
 

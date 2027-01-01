@@ -368,6 +368,11 @@ func is_done(_dummy: Dummy) -> bool:
 	return false
 
 
+## Whether this one's coins are counted, so they neither find nor lose any.
+func is_past_coins(_dummy: Dummy) -> bool:
+	return false
+
+
 ## Steering and throttle for a kart whose driver is done.
 func drive_itself(_kart: Kart) -> Vector2:
 	return Vector2.ZERO

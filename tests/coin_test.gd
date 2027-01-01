@@ -14,6 +14,7 @@ func _initialize() -> void:
 func _run() -> void:
 	load("res://menu/settings.gd").keeps_changes = false
 	await _in_the_test_area()
+	await _after_the_finish()
 	await _in_the_room()
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures else 0)
@@ -65,6 +66,36 @@ func _in_the_test_area() -> void:
 	_check("a better engine is faster", speeds[1] > speeds[0] * 1.05, "%.1f and %.1f m/s" % speeds)
 	level.free()
 	await process_frame
+
+
+## The kart drives on by itself while its driver watches others.
+func _after_the_finish() -> void:
+	var wallet: GDScript = load("res://coins/wallet.gd")
+	load("res://menu/settings.gd").robots = 1
+	var track: Node = load("res://levels/lab_track.tscn").instantiate()
+	root.add_child(track)
+	var me: Node = track.player
+	var race: Node = track.get_node("Race")
+	race.tour_seconds = 0.0
+	await _wait(0.5)
+	track._start_race()
+	while race.phase != 2:
+		await physics_frame
+	for is_finished: bool in [false, true]:
+		if is_finished:
+			race.racer_for(me).finished_at = race.clock
+		var before: int = wallet.coins
+		for i in 3:
+			me.kart.place_at(track.coins._places[10 + i + 20 * int(is_finished)] + Vector3.UP * 0.2, 0.0)
+			await _wait(0.4)
+		if is_finished:
+			me.knock_out(Vector3(0, 6, 3))
+			await _wait(0.4)
+			_check("after the finish there is nothing more to find or to lose", wallet.coins == before, "%+d" % (wallet.coins - before))
+		else:
+			_check("coins on the road count during the race", wallet.coins > before, "%+d" % (wallet.coins - before))
+	track.queue_free()
+	await _wait(0.2)
 
 
 func _in_the_room() -> void:

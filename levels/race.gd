@@ -91,6 +91,12 @@ func _physics_process(delta: float) -> void:
 			_tell_everyone()
 
 
+## Those whose dummy is here. Somebody may have just left, or not have arrived on
+## this PC yet.
+func present() -> Array:
+	return racers.filter(func(racer: Racer) -> bool: return is_instance_valid(racer.dummy))
+
+
 func racer_for(dummy: Dummy) -> Racer:
 	for racer in racers:
 		if racer.dummy == dummy:
