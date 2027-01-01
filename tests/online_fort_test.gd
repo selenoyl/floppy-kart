@@ -69,6 +69,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 		await _press_interact()
 		stood.append(fight.perk_of(guest, which))
 	_check("the guest shops in the bunker, and both know", stood == [1, 1, 1] and _link.notes.get("perks", []) == [1, 0, 0, 1, 0, 1] and _link.notes.get("rounds", 0) == Arsenal.magazine(guest.item, guest.kit) and battle.items.has(guest, Item.Kind.BAZOOKA), "%s %s %s" % [stood, _link.notes.get("perks"), _link.notes.get("rounds")])
+	# The mech would shoot rockets at whoever stands at the gate.
+	horde.clear()
 	fight.boards[0] = 3.0
 	guest.place_at(Vector3(0, 0.05, 13.4), 0.0)
 	await _wait(0.3)
@@ -89,7 +91,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 	fight.oil = 0.01
 	guest.place_at(Vector3(12.0, 0.05, -11.0), 0.0)
 	horde.clear()
-	horde.add(Horde.Kind.GIANT, FortShell.TANK + Vector3(0, 0, 4.0))
+	# Nobody gets that one in time.
+	horde.add(Horde.Kind.GIANT, FortShell.TANK + Vector3(0, 0, 4.0)).health = 1000.0
 	await _until(func() -> bool: return fight.phase == FlagMatch.Phase.RESULTS, 12.0)
 	await _wait(0.6)
 	_check("without oil it is over for both", _link.notes.get("phase") == FlagMatch.Phase.RESULTS and not _link.notes.get("won", true), str(_link.notes.get("phase")))
