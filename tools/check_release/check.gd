@@ -4,11 +4,15 @@ extends Node
 
 
 func _ready() -> void:
+	if not OS.has_environment("PART"):
+		return
 	process_mode = PROCESS_MODE_ALWAYS
 	_check.call_deferred()
 
 
 func _check() -> void:
+	# A quarter of the maps each, side by side.
+	var part := int(OS.get_environment("PART"))
 	var count := 0
 	var bad := 0
 	for path in _scripts("res://"):
@@ -20,7 +24,7 @@ func _check() -> void:
 	print("%d scripts, %d bad" % [count, bad])
 	await get_tree().process_frame
 	var game: Node = get_tree().current_scene
-	for which in Tracks.SCENES.size():
+	for which in range(part, Tracks.SCENES.size(), 4):
 		game._start_level(which, false)
 		for i in 45:
 			await get_tree().physics_frame
