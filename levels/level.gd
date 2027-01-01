@@ -18,6 +18,9 @@ const MOTOR_POOL: Array[KartStats] = [preload("res://karts/stats/humvee.tres"), 
 ## How many of those are at home anywhere there is ground.
 const ON_LAND := 2
 
+## What someone has to have done for the little bell: for Feats, where battles
+## have their own word for it, which leaves out friends.
+var rings_for := "blowups"
 ## Set before adding the level to play with others.
 var online: Online
 ## Only something to look at behind the start menu. Nobody plays it.

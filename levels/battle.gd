@@ -57,6 +57,7 @@ func _enter_tree() -> void:
 	if online:
 		rule = online.rule
 	has_first_person = true
+	rings_for = "island_hits"
 	has_magazines = true
 	has_pockets = true
 	has_health = true

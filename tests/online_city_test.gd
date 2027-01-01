@@ -50,7 +50,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 	battle._safe[me] = 0.0
 	battle.hurt(guest, me, 2.0)
 	await _wait(0.8)
-	_check("who takes someone out from a floor above gets to hear it", _link.notes.get("above", 0) == 1, str(_link.notes.get("above")))
+	_check("who takes someone out from a floor above gets to hear it, with a ding", _link.notes.get("above", 0) == 1 and _link.notes.get("rang", false), "%s %s" % [_link.notes.get("above"), _link.notes.get("rang")])
 	var post := game.posts[0]
 	guest.place_at(post.at + Vector3(2.0, 0.2, 0.0), 0.0)
 	await _until(func() -> bool: return post.holder == them.team, 14.0)
@@ -74,6 +74,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 	var battle: CityBattle = _game._level
 	var feats: GDScript = load("res://feats/feats.gd")
+	var rang := false
 	while is_instance_valid(battle) and _game.online.is_online():
 		var game := battle.game
 		var mine := game.player_of(me)
@@ -86,6 +87,7 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 			Input.action_press("move_forward")
 		else:
 			Input.action_release("move_forward")
+		rang = rang or battle.crosshair._ding.playing
 		if mine:
-			_link.report.rpc_id(1, {role = mine.role, place = me.global_position, holder = game.posts[0].holder, phase = game.phase, above = feats.counts.get("floor_hits", 0), wins = feats.counts.get("city_wins", 0)})
+			_link.report.rpc_id(1, {rang = rang, role = mine.role, place = me.global_position, holder = game.posts[0].holder, phase = game.phase, above = feats.counts.get("floor_hits", 0), wins = feats.counts.get("city_wins", 0)})
 		await _wait(0.05)

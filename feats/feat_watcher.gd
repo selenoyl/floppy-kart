@@ -57,7 +57,7 @@ func credit(who: Dummy, what: String) -> void:
 	if not _is_host:
 		return
 	if who == _me:
-		Feats.add(what)
+		_count(what)
 	elif _level.sync:
 		_level.sync.tell_feat(who, ONLY_HOST_KNOWS.find(what))
 
@@ -65,7 +65,13 @@ func credit(who: Dummy, what: String) -> void:
 ## Told by the host.
 func hear(number: int) -> void:
 	if number >= 0 and number < ONLY_HOST_KNOWS.size():
-		Feats.add(ONLY_HOST_KNOWS[number])
+		_count(ONLY_HOST_KNOWS[number])
+
+
+func _count(what: String) -> void:
+	Feats.add(what)
+	if what == _level.rings_for:
+		_level.crosshair.ding()
 
 
 func _physics_process(delta: float) -> void:

@@ -22,6 +22,7 @@ var _marked := 0.0
 var _lands_at := Vector3.ZERO
 var _camera: FollowCamera
 var _tick := AudioStreamPlayer.new()
+var _ding := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -30,6 +31,11 @@ func _ready() -> void:
 	_tick.stream = preload("res://sounds/tick.wav")
 	_tick.volume_db = -6.0
 	add_child(_tick)
+	_ding.stream = preload("res://sounds/ding.wav")
+	_ding.volume_db = -5.0
+	# So that two at once are two.
+	_ding.max_polyphony = 3
+	add_child(_ding)
 	_camera = level.player.get_node("PlayerInput").camera
 
 
@@ -37,6 +43,12 @@ func mark() -> void:
 	_marked = MARK_SECONDS
 	_tick.pitch_scale = randf_range(1.5, 1.7)
 	_tick.play()
+
+
+## Someone is down for good because of us.
+func ding() -> void:
+	_ding.pitch_scale = randf_range(0.98, 1.02)
+	_ding.play()
 
 
 func _process(delta: float) -> void:

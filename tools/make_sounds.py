@@ -245,3 +245,4 @@ whine = np.sin(2 * np.pi * np.cumsum(150 + 95 * np.clip(t * 5, 0, 1) - 22 * np.c
 running = np.clip(t * 12, 0, 1) * np.clip((1.62 - t) * 18, 0, 1)
 save("gear", (0.5 * np.tanh(2.2 * whine) * (0.8 + 0.2 * np.sin(2 * np.pi * 23 * t)) + 0.3 * noise(1.75, 500, 2600)) * running + sum(np.pad(fade_out(noise(0.14, 90, 2400), 40) * 1.5 + fade_out(tone(0.14, 210, 90), 30) * 1.2, (int(RATE * d), len(t) - int(RATE * 0.14) - int(RATE * d))) for d in (1.3, 1.6)), 0.6)
 save("electric", electric(), 0.5, loop=True)
+save("ding", fade_out(tone(0.5, 2093), 9) + 0.45 * fade_out(tone(0.5, 4186), 15) + 0.25 * fade_out(tone(0.5, 5651), 24) + 0.2 * np.pad(fade_out(noise(0.03, 3000, 9000), 90), (0, int(RATE * 0.5) - int(RATE * 0.03))), 0.5)

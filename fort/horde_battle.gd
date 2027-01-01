@@ -21,6 +21,7 @@ var map: HordeMap
 
 func _enter_tree() -> void:
 	super()
+	rings_for = "replaced"
 	shell = FortShell.new()
 	add_child(shell)
 	move_child(shell, 0)
