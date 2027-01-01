@@ -29,6 +29,8 @@ const HORN := Vector3(-5.4, 0, 12.2)
 const OIL_SHOP := Vector3(6.2, 0, -7.0)
 const SPARE_SHOP := Vector3(-6.2, 0, -7.0)
 const RAMP := 7.0
+## Which of the containers at the back isn't one.
+const BUNKER_AT := 4
 
 const COLORS: Array[Color] = [Color(0.62, 0.2, 0.13), Color(0.12, 0.36, 0.42), Color(0.72, 0.47, 0.12), Color(0.24, 0.36, 0.2), Color(0.5, 0.5, 0.47), Color(0.17, 0.24, 0.42)]
 const CAR_COLORS: Array[Color] = [Color(0.55, 0.16, 0.1), Color(0.75, 0.72, 0.64), Color(0.16, 0.38, 0.45), Color(0.72, 0.5, 0.1), Color(0.32, 0.34, 0.36), Color(0.28, 0.42, 0.22), Color(0.45, 0.24, 0.12), Color(0.2, 0.25, 0.45)]
@@ -57,8 +59,11 @@ var gates: Array[Gate] = []
 var posts: Array = []
 ## Bottom and top of each ramp.
 var ramps: Array = []
-## What it costs to fill the tank changes all the time. See FortWorks.
+## These prices change all the time. See FortWorks.
 var oil_sign: Label3D
+var spare_sign: Label3D
+## Behind the wall at the back.
+var bunker: Bunker
 
 static var _shapes := {}
 
@@ -74,6 +79,7 @@ func _init() -> void:
 		gates.append(gate)
 	_build_ground()
 	_build_walls()
+	_build_bunker()
 	_build_yard()
 	_build_lanes()
 	_build_heaps()
@@ -306,6 +312,9 @@ func _build_walls() -> void:
 	var color := 0
 	# Three at the back and three on either side of the big gate.
 	for i in 7:
+		if i == BUNKER_AT:
+			# There is the way into the bunker.
+			continue
 		_container(Vector3((i - 3) * BOX.x, 0, -RING.y), PI * (i % 2), COLORS[(i * 2 + 1) % COLORS.size()])
 	for side: float in [-1.0, 1.0]:
 		for i in 3:
@@ -388,6 +397,26 @@ func _build_ramp(top: Vector3, down: Vector3, half: float) -> void:
 	var block := (top - down * 2.2 + end) / 2.0
 	_block(block, Vector2(half, (RAMP + 2.2) / 2.0), yaw)
 	ramps.append([end + down * 0.8, top - down * 1.1 + Vector3.UP * BOX.y])
+
+
+func _build_bunker() -> void:
+	bunker = Bunker.new()
+	add_child(bunker)
+	blocked.append_array(bunker.blocked)
+	var door := Bunker.DOOR
+	_box(Vector3(1.9, 0.36, 0.06), _place(door + Vector3(0, Bunker.DOOR_SIZE.y + 0.3, 0.05)), _paint(DARK, 0.7), false)
+	var label := Label3D.new()
+	label.text = "BUNKER"
+	label.font = LILITA
+	label.font_size = 96
+	label.pixel_size = 0.3 / 96.0
+	label.outline_size = 0
+	label.modulate = Color(0.95, 0.92, 0.85)
+	label.position = door + Vector3(0, Bunker.DOOR_SIZE.y + 0.3, 0.085)
+	add_child(label)
+	_sign("ARMORY", door + Vector3(-2.35, 0, 1.7), 0.35, Vector2(1.45, 0.45), 0.3)
+	_bags(door + Vector3(-2.2, 0, 0.75), 0.0, 1.4)
+	_bags(door + Vector3(2.2, 0, 0.75), 0.0, 1.4)
 
 
 func _build_yard() -> void:
@@ -550,7 +579,7 @@ func _build_spares(at: Vector3) -> void:
 		bead.radial_segments = 6
 		bead.rings = 3
 		_show(bead, Transform3D(Basis.IDENTITY, at + Vector3(0.35, 0.83, 0.1) + Basis(Vector3.UP, 0.4) * Vector3(eye, 0, 0.185)), _paint(DARK, 0.3))
-	_sign("SPARE BODY\n%d SCRAP" % HordeMatch.SPARE_PRICE, at + Vector3(-1.55, 0, -0.1), 0.25, Vector2(1.5, 0.72), 0.27)
+	spare_sign = _sign("SPARE BODY\n%d SCRAP" % HordeMatch.SPARE_PRICE, at + Vector3(-1.55, 0, -0.1), 0.25, Vector2(1.5, 0.72), 0.27)
 	_block(at, Vector2(1.0, 0.55))
 
 
@@ -601,7 +630,14 @@ func _build_lanes() -> void:
 			_pillar(spot[0], 0.0, COLORS[(spot[1] + int(side > 0.0) * 3) % COLORS.size()])
 	# Nobody comes from the back, and nobody gets out that way.
 	for i in 12:
-		_stack(Vector3((i - 5.5) * 3.74, 0, -RING.y - 2.35), 0.0, 8)
+		var x := (i - 5.5) * 3.74
+		if absf(x - Bunker.INSIDE.get_center().x) < Bunker.INSIDE.size.x / 2.0:
+			_stack(Vector3(x, Bunker.ROOF, -RING.y - 2.35), 0.0, 3, false)
+		else:
+			_stack(Vector3(x, 0, -RING.y - 2.35), 0.0, 8)
+	var on_roof := BoxShape3D.new()
+	on_roof.size = Vector3(Bunker.INSIDE.size.x + 0.6, 4.0, CAR.z)
+	_solid(on_roof, _place(Vector3(Bunker.INSIDE.get_center().x, Bunker.ROOF + 1.9, -RING.y - 2.35)))
 	for which in gates.size():
 		_build_crate(which)
 	# The press in the south lane. The rest of it moves, see Crusher.

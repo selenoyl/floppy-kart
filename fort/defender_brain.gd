@@ -20,6 +20,7 @@ const BUNCH := 4
 const ON_WALL := 2.0
 const SAVES_OIL_BELOW := 65.0
 const LEAST_FOR_OIL := 15
+const SHOPS_BEFORE := 11.0
 
 var battle: HordeBattle
 ## See FlagBrain.SKILLS.
@@ -144,6 +145,7 @@ func _run_errands(here: Vector3) -> void:
 			most = gone
 			worst = which
 	if worst < 0:
+		_go_shopping()
 		return
 	var gate := battle.shell.gates[worst]
 	_errand = gate.at - Vector3(gate.out.x, 0, gate.out.y) * 1.5 + Vector3(gate.out.y, 0, gate.out.x) * randf_range(-1.0, 1.0) * (gate.half - 1.0)
@@ -153,6 +155,27 @@ func _run_errands(here: Vector3) -> void:
 			return
 		_until_plan = NAILS_EVERY
 		fight.nail(_dummy, worst)
+
+
+## Whatever is left over goes to the armory. It is a bit of a walk.
+func _go_shopping() -> void:
+	var fight := battle.fight
+	if fight.rest < SHOPS_BEFORE:
+		return
+	var me := fight.player_of(_dummy)
+	var wants: Array[int] = [Arsenal.Perk.AMMO, Arsenal.Perk.TRACERS, Arsenal.Perk.TRACERS]
+	if Arsenal.perk(me.kit, Arsenal.Perk.ROCKETS) or FlagMatch.ROLES[me.role][1] == Item.Kind.BAZOOKA:
+		wants.append_array([Arsenal.Perk.BOOM, Arsenal.Perk.ROCKETS])
+	if fight.sentries.any(func(is_there: bool) -> bool: return is_there):
+		wants.append(Arsenal.Perk.SENTRIES)
+	var which: int = wants.pick_random()
+	var price := fight.perk_price(_dummy, which)
+	if price == 0 or price > fight.purse_of(_dummy) or _is_taken(Bunker.spot_of(which)):
+		return
+	_errand = Bunker.spot_of(which)
+	_does = func() -> void:
+		fight.buy_perk(_dummy, which)
+		_forget()
 
 
 func _forget() -> void:

@@ -49,6 +49,12 @@ static func lead(node: Node3D, kind: Weapon.Shot, aside: Vector3, flown: float) 
 		look.scale.z = clampf(flown / STREAKS[kind], 0.02, 1.0)
 
 
+## Tracers glow brighter and can be seen from further away.
+static func light_up(node: Node3D, kind: Weapon.Shot) -> void:
+	if kind in STREAKS or kind == Weapon.Shot.BALL:
+		node.get_node("Look").mesh = _mesh("tracer%d" % kind)
+
+
 ## Long things fly with the pointy end first.
 static func point(node: Node3D, kind: Weapon.Shot, speed: Vector3) -> void:
 	if kind > Weapon.Shot.BALL and kind not in Weapon.TOSSED and speed.length() > 0.1:
@@ -142,6 +148,13 @@ static func _make(what: Variant) -> Mesh:
 		lump.material = StandardMaterial3D.new()
 		lump.material.albedo_color = Color(0.16, 0.16, 0.18)
 		return lump
+	if what is String and what.begins_with("tracer"):
+		var hot := StandardMaterial3D.new()
+		hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hot.albedo_color = Color(0.5, 2.7, 0.55)
+		_fade_up_close(hot)
+		var of := int(what.trim_prefix("tracer")) as Weapon.Shot
+		return _ball(0.1, 0.2, hot) if of == Weapon.Shot.BALL else _lying(_rod(0.05, 0.05, STREAKS[of], 6, hot), STREAKS[of] / -2.0)
 	if what is String:
 		var glow := StandardMaterial3D.new()
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

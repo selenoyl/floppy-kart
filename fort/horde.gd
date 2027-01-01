@@ -725,6 +725,14 @@ func _take_shot(one: Attacker, at: Vector3, way: Vector2, shot: Items.Shot) -> v
 	hurt(one, amount, by, way)
 
 
+## Whether any of them stands on that spot.
+func is_on(at: Vector3, reach: float) -> bool:
+	for one in all:
+		if absf(one.at.y - at.y) < 0.4 and Vector2(one.at.x - at.x, one.at.z - at.z).length() < reach + WIDE[one.kind] * 0.5:
+			return true
+	return false
+
+
 ## Everyone in front of the blunderbuss leaves.
 func blast(by: Dummy, from: Vector3, way: Vector3) -> void:
 	for one: Attacker in all.duplicate():

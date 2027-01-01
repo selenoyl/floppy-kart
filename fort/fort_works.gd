@@ -14,6 +14,10 @@ const RISES_IN := 3.0
 const BEAM := 7.1
 const SENTRY_SIGHT := 27.0
 const SENTRY_RELOAD := 0.65
+## For each level of the upgrade.
+const SENTRY_FASTER := 0.17
+const SENTRY_HARDER := 0.2
+const SENTRY_FURTHER := 3.0
 ## Or the plates along the edge would be in the way.
 const SENTRY_HIGH := 1.75
 const OIL := Color(0.85, 0.44, 0.05)
@@ -252,6 +256,11 @@ func _process(delta: float) -> void:
 	var price := "CLOSED" if fight.stage == HordeMatch.Stage.FIGHT and fight.is_on() else "%d SCRAP" % fight.oil_price() if fight.oil_price() > 0 else "FULL"
 	if not battle.shell.oil_sign.text.ends_with("\n" + price):
 		battle.shell.oil_sign.text = "FILL HER UP\n" + price
+	_say(battle.shell.spare_sign, "SPARE BODY\n%d SCRAP" % fight.spare_price())
+	for which in Bunker.STATIONS.size():
+		var next := fight.perk_price(battle.player, which)
+		_say(battle.shell.bunker.prices[which], "%d SCRAP" % next if next else "SOLD OUT")
+		_say(battle.shell.bunker.levels[which], "%d / %d" % [fight.perk_of(battle.player, which), Arsenal.MOST])
 	var goal := clampf(fight.oil / 100.0, 0.0, 1.0)
 	if goal < _level - 0.002 and not _bubbles.emitting and goal > 0.0:
 		_bubbles.restart()
@@ -279,6 +288,12 @@ func _knock_off(plank: MeshInstance3D, gate: FortShell.Gate) -> void:
 	_flying.append([loose, Vector3(-gate.out.x * randf_range(1.0, 3.5), randf_range(2.0, 4.5), -gate.out.y * randf_range(1.0, 3.5)), Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized(), 2.4])
 
 
+## Only when it changes, as every new text has to be drawn.
+func _say(label: Label3D, text: String) -> void:
+	if label.text != text:
+		label.text = text
+
+
 #region Sentries
 
 func _run_sentry(which: int, delta: float, looks: bool) -> void:
@@ -298,14 +313,14 @@ func _run_sentry(which: int, delta: float, looks: bool) -> void:
 	head.global_basis = head.global_basis.slerp(Basis.looking_at(way), minf(delta * 9.0, 1.0)).orthonormalized()
 	if not multiplayer.is_server() or _reloads[which] > 0.0 or not battle.game.is_on() or -head.global_basis.z.dot(way) < 0.97:
 		return
-	_reloads[which] = SENTRY_RELOAD
+	_reloads[which] = SENTRY_RELOAD * (1.0 - SENTRY_FASTER * battle.fight.sentry_level)
 	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.02
-	battle.items.fire_from(from - head.global_basis.z * 0.9, (way + off).normalized(), Weapon.Shot.BALL, battle.fight.owner_of(which))
+	battle.items.fire_from(from - head.global_basis.z * 0.9, (way + off).normalized(), Weapon.Shot.BALL, battle.fight.owner_of(which), 1.0 + SENTRY_HARDER * battle.fight.sentry_level)
 
 
 func _pick_target(from: Vector3) -> Horde.Attacker:
 	var best: Horde.Attacker = null
-	var closest := SENTRY_SIGHT
+	var closest := SENTRY_SIGHT + SENTRY_FURTHER * battle.fight.sentry_level
 	for one in battle.horde.all:
 		var gap := one.middle().distance_to(from)
 		if gap < closest and get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, one.middle() + Vector3.UP * 0.3, Dummy.WORLD)).is_empty():

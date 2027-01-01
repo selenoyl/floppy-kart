@@ -28,6 +28,7 @@ var _root := Control.new()
 var _map := IslandChart.new()
 var _spots: Array[Button] = []
 var _cards: Array[Button] = []
+var _rows: Array[HBoxContainer] = []
 ## The class of each card: those they have.
 var _offered: Array[int] = []
 var _go := Button.new()
@@ -178,6 +179,16 @@ func _add_card(to: Control, which: int) -> void:
 	row.add_theme_constant_override("separation", 4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
+	_rows.append(row)
+	_fill_card(row, which)
+
+
+## The name of a class and all it takes along, which can change during a match.
+func _fill_card(row: HBoxContainer, which: int) -> void:
+	for old in row.get_children():
+		row.remove_child(old)
+		old.queue_free()
+	var is_low := _offered.size() > FEW
 	var name := Label.new()
 	_write(name, 27, 0)
 	name.text = FlagMatch.ROLE_NAMES[which]
@@ -185,11 +196,12 @@ func _add_card(to: Control, which: int) -> void:
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name)
-	for kind: Item.Kind in Arsenal.things(which, Wallet.kit):
+	var things := Arsenal.things(which, battle.game.kit_of(battle.game.player_of(battle.player), Wallet.kit))
+	for kind: Item.Kind in things:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", -4)
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
-		box.custom_minimum_size.x = 102.0
+		box.custom_minimum_size.x = 102.0 if things.size() < 4 else 80.0
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(box)
 		var icon := TextureRect.new()
@@ -274,6 +286,8 @@ func _open(mine: FlagMatch.Player) -> void:
 	_title.add_theme_color_override("font_color", SoccerMatch.COLORS[mine.team].lightened(0.35))
 	if not battle.game.can_start(mine.team, _where):
 		_where = mine.wants
+	for i in _rows.size():
+		_fill_card(_rows[i], _offered[i])
 	_dress_cards()
 	battle.set_listening(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

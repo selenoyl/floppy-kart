@@ -14,11 +14,11 @@ const SWAP := 128
 const SWAP_SEAT := 256
 ## Only does something in a plane.
 const WHEELS := 512
-const PICKS: Array[int] = [1024, 2048, 4096]
+const PICKS: Array[int] = [1024, 2048, 4096, 8192]
 const ACTIONS := {
 	"jump": JUMP, "go_limp": FLOP, "interact": INTERACT, "use_item": USE,
 	"reset_kart": RESET, "next_kart": NEXT_KART, "drop_item": DROP, "swap_item": SWAP, "swap_seat": SWAP_SEAT, "plane_wheels": WHEELS,
-	"pick_1": PICKS[0], "pick_2": PICKS[1], "pick_3": PICKS[2],
+	"pick_1": PICKS[0], "pick_2": PICKS[1], "pick_3": PICKS[2], "pick_4": PICKS[3],
 }
 ## Buttons that do something while held.
 const HOLD_LIMP := 1

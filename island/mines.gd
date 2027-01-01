@@ -129,6 +129,10 @@ func _physics_process(delta: float) -> void:
 	for there in battle.game.players:
 		if there.back_in < 0.0 and is_instance_valid(there.dummy) and battle._safe.get(there.dummy, 0.0) <= 0.0:
 			_feel(there)
+	for mine in all:
+		if mine.fuse < 0.0 and mine.age >= ARMED_AFTER and battle.is_crowd_on(mine.at, STEP):
+			mine.fuse = CLICK_SECONDS
+			_tell_click(mine)
 
 
 ## Whether that one is on top of one.

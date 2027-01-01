@@ -17,9 +17,13 @@ const LEAST_SPARES := 4
 ## One board costs so much of a second to nail on.
 const NAIL_SECONDS := 0.35
 const SENTRY_PRICE := 60
-## For each percent that is missing.
-const OIL_PRICE := 1.25
+## For each percent that is missing, times the number of the wave.
+const OIL_PRICE := 0.5
+## Each one costs that much more than the one before.
 const SPARE_PRICE := 20
+const SPARE_RAISE := 10
+## At the armory in the bunker, in the order of Arsenal.Perk: each level.
+const PERK_PRICES := [[30, 50, 80], [40, 70, 110], [40, 70, 110], [50, 60, 80], [40, 40, 60], [60, 100, 150]]
 const CRUSHER_SECONDS := 40.0
 ## Everyone gets some of whatever is scrapped by anyone, or the robots with the
 ## best aim would have it all.
@@ -37,6 +41,11 @@ var boards: Array[float] = [0.0, 0.0, 0.0]
 var sentries: Array[bool] = [false, false, false, false]
 ## What each has to spend, by id. What they made all together is in captures.
 var purses := {}
+## What each has from the armory, by id: a level for each Arsenal.Perk. That of
+## the sentries is the same for everyone.
+var perks := {}
+var sentry_level := 0
+var spares_bought := 0
 var has_won := false
 var crusher_in := 0.0
 
@@ -92,6 +101,9 @@ func begin(with: Array[Player], how_many: int) -> void:
 	sentries = [false, false, false, false]
 	purses.clear()
 	_shares.clear()
+	perks.clear()
+	sentry_level = 0
+	spares_bought = 0
 	has_won = false
 	crusher_in = 0.0
 	boards.assign(FortShell.BOARDS)
@@ -279,9 +291,14 @@ func owner_of(which: int) -> Dummy:
 	return _owners[which] if is_instance_valid(_owners[which]) else null
 
 
-## To fill up the tank. The more it has lost, the more that is.
+## To fill up the tank. The more it has lost, the more that is, and it goes up
+## with every wave.
 func oil_price() -> int:
-	return ceili((100.0 - oil) * OIL_PRICE - 0.01)
+	return ceili((100.0 - oil) * _a_percent() - 0.01)
+
+
+func _a_percent() -> float:
+	return OIL_PRICE * maxi(wave, 1)
 
 
 ## Only between waves. Whoever doesn't have enough gets as much as they can pay.
@@ -294,12 +311,17 @@ func buy_oil(dummy: Dummy) -> void:
 		return
 	var paid := clampi(purse_of(dummy), 1, price)
 	if _pay(dummy, paid):
-		oil = 100.0 if paid == price else minf(oil + paid / OIL_PRICE, 100.0)
+		oil = 100.0 if paid == price else minf(oil + paid / _a_percent(), 100.0)
 		_tell_everyone()
 
 
+func spare_price() -> int:
+	return SPARE_PRICE + SPARE_RAISE * spares_bought
+
+
 func buy_spare(dummy: Dummy) -> void:
-	if _pay(dummy, SPARE_PRICE):
+	if _pay(dummy, spare_price()):
+		spares_bought += 1
 		tickets[DENTS] += 1
 		for player in players:
 			if player.is_gone():
@@ -308,6 +330,47 @@ func buy_spare(dummy: Dummy) -> void:
 				player.back_in = 0.0
 				break
 		_tell_everyone()
+
+
+func perk_of(dummy: Dummy, which: Arsenal.Perk) -> int:
+	if which == Arsenal.Perk.SENTRIES:
+		return sentry_level
+	var player := player_of(dummy)
+	return perks[player.id][which] if player and player.id in perks else 0
+
+
+## What the next level of it costs, or 0 if there is none.
+func perk_price(dummy: Dummy, which: Arsenal.Perk) -> int:
+	var has := perk_of(dummy, which)
+	return PERK_PRICES[which][has] if has < Arsenal.MOST else 0
+
+
+func buy_perk(dummy: Dummy, which: Arsenal.Perk) -> void:
+	var price := perk_price(dummy, which)
+	if price == 0 or not _pay(dummy, price):
+		return
+	if which == Arsenal.Perk.SENTRIES:
+		sentry_level += 1
+	else:
+		var player := player_of(dummy)
+		if player.id not in perks:
+			perks[player.id] = PackedByteArray([0, 0, 0, 0, 0])
+		var levels: PackedByteArray = perks[player.id]
+		levels[which] += 1
+		perks[player.id] = levels
+		player.kit = kit_of(player, player.kit)
+		dummy.kit = player.kit
+		battle.items.stock_up(dummy, Arsenal.things(player.role, player.kit))
+	get_tree().call_group("feats", "credit", dummy, "bunker_buys")
+	_tell_everyone()
+
+
+## No mines but the ones from the bunker.
+func kit_of(player: Player, kit: int) -> int:
+	var levels: PackedByteArray = perks.get(player.id, PackedByteArray()) if player else PackedByteArray()
+	for which in Arsenal.Perk.SENTRIES:
+		kit = Arsenal.with_perk(kit, which, levels[which] if levels else 0)
+	return kit
 
 
 func call_in() -> void:
@@ -321,13 +384,17 @@ func _tell_everyone() -> void:
 	_check_news()
 	if battle.sync == null:
 		return
-	var state := PackedFloat32Array([stage, wave, waves, rest, left, oil, crusher_in, float(has_won)])
+	var state := PackedFloat32Array([stage, wave, waves, rest, left, oil, crusher_in, float(has_won), sentry_level, spares_bought])
 	state.append_array(boards)
 	for is_there in sentries:
 		state.append(float(is_there))
 	var ids := PackedInt32Array()
 	for id: int in purses:
-		ids.append_array([id, purses[id]])
+		var packed := 0
+		if id in perks:
+			for which in Arsenal.Perk.SENTRIES:
+				packed |= perks[id][which] << which * 2
+		ids.append_array([id, purses[id], packed])
 	for id: int in battle.sync.people():
 		if id != 1:
 			_take_wave.rpc_id(id, state, ids)
@@ -344,7 +411,7 @@ func _check_news() -> void:
 
 @rpc("authority", "reliable")
 func _take_wave(state: PackedFloat32Array, ids: PackedInt32Array) -> void:
-	if state.size() != 15:
+	if state.size() != 17:
 		return
 	stage = int(state[0]) as Stage
 	wave = int(state[1])
@@ -354,12 +421,23 @@ func _take_wave(state: PackedFloat32Array, ids: PackedInt32Array) -> void:
 	oil = state[5]
 	crusher_in = state[6]
 	has_won = state[7] > 0.5
+	sentry_level = int(state[8])
+	spares_bought = int(state[9])
 	for i in 3:
-		boards[i] = state[8 + i]
+		boards[i] = state[10 + i]
 	for i in 4:
-		sentries[i] = state[11 + i] > 0.5
+		sentries[i] = state[13 + i] > 0.5
 	purses.clear()
-	for i in range(0, ids.size() - 1, 2):
+	perks.clear()
+	for i in range(0, ids.size() - 2, 3):
 		purses[ids[i]] = ids[i + 1]
+		var levels := PackedByteArray()
+		for which in Arsenal.Perk.SENTRIES:
+			levels.append(ids[i + 2] >> which * 2 & 3)
+		perks[ids[i]] = levels
+	for player in players:
+		player.kit = kit_of(player, player.kit)
+		if is_instance_valid(player.dummy) and player.dummy:
+			player.dummy.kit = player.kit
 	_check_news()
 	changed.emit()

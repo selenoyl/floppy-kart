@@ -204,7 +204,7 @@ func _big_text(game: RinkMatch) -> String:
 func _small_text(game: RinkMatch) -> String:
 	match game.phase:
 		RinkMatch.Phase.KICKOFF:
-			return "Stunts and knockouts. Most points wins"
+			return "Stunts and knockouts. Most points wins."
 		RinkMatch.Phase.PLAYING:
 			if ceili(game.time_left) in LAST_CALLS:
 				return "%d seconds left" % ceili(game.time_left)

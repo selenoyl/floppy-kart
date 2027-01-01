@@ -33,7 +33,7 @@ const ALL := [
 	["pool", "Sink 4 balls in the Break Room", "balls_sunk", 4, 40, ANYWHERE, false],
 	["putt", "Sink 2 golf balls behind the Break Room", "putts", 2, 40, ANYWHERE, false],
 	["blackjack", "Win 2 hands of blackjack", "blackjack_wins", 2, 40, ANYWHERE, false],
-	["chicken", "Hit 2 chickens. They're fine", "chickens", 2, 40, Tracks.LAB, false],
+	["chicken", "Hit 2 chickens. They're fine.", "chickens", 2, 40, Tracks.LAB, false],
 	["holes", "Drive into 2 holes on the mini golf course", "holes", 2, 50, Tracks.GOLF, false],
 	["saloon", "Drive through the saloon twice", "saloons", 2, 50, Tracks.WEST, false],
 	["leap", "Clear the giant jump in Boomtown", "giant_leaps", 1, 50, Tracks.WEST, false],

@@ -61,6 +61,14 @@ func _host_plays(me: Node, guest: Node) -> void:
 	await _wait(0.3)
 	await _press_interact()
 	_check("and a sentry, which stands on both PCs", fight.sentries[1] and _link.notes.get("sentries", []) == fight.sentries, str(_link.notes.get("sentries")))
+	fight.purses[them.id] = 300
+	var stood: Array = []
+	for which: int in [Arsenal.Perk.ROCKETS, Arsenal.Perk.AMMO, Arsenal.Perk.SENTRIES]:
+		guest.place_at(Bunker.spot_of(which) + Vector3.UP * 0.05, 0.0)
+		await _wait(0.3)
+		await _press_interact()
+		stood.append(fight.perk_of(guest, which))
+	_check("the guest shops in the bunker, and both know", stood == [1, 1, 1] and _link.notes.get("perks", []) == [1, 0, 0, 1, 0, 1] and _link.notes.get("rounds", 0) == Arsenal.magazine(guest.item, guest.kit) and battle.items.has(guest, Item.Kind.BAZOOKA), "%s %s %s" % [stood, _link.notes.get("perks"), _link.notes.get("rounds")])
 	fight.boards[0] = 3.0
 	guest.place_at(Vector3(0, 0.05, 13.4), 0.0)
 	await _wait(0.3)
@@ -108,6 +116,6 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 			_press("interact")
 		if mine:
 			var crowd := battle.horde.all.duplicate()
-			_link.report.rpc_id(1, {horde = crowd.map(func(one: Object) -> Array: return [one.kind, one.at]), kills = mine.hits, scrap = fight.purse_of(me), spares = fight.tickets[0], sentries = fight.sentries.duplicate(), boards = fight.boards.duplicate(),
+			_link.report.rpc_id(1, {horde = crowd.map(func(one: Object) -> Array: return [one.kind, one.at]), kills = mine.hits, scrap = fight.purse_of(me), perks = range(6).map(func(which: int) -> int: return fight.perk_of(me, which)), rounds = Arsenal.magazine(me.item, me.kit), spares = fight.tickets[0], sentries = fight.sentries.duplicate(), boards = fight.boards.duplicate(),
 					press = fight.crusher_in, wave = fight.wave, oil = fight.oil, phase = fight.phase, won = fight.has_won})
 		await _wait(0.1)

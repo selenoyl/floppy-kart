@@ -50,6 +50,16 @@ const ALL := (1 << 42) - 1
 const ARMOR_PRICES: Array[int] = [300, 700, 1400]
 const SOFTENS := 0.08
 
+## What the bunker at Fort Scrap sells for scrap, until that match is over. It
+## comes on top of everything else in the kit. Mines are kept where the others
+## are, and the sentries belong to everybody.
+enum Perk { AMMO, TRACERS, BOOM, ROCKETS, MINES, SENTRIES }
+const PERKS_FROM := 42
+const PERK_HOLDS := 0.25
+const TRACERS_HIT := 0.15
+const BIGGER_BOOM := 0.25
+const ROCKETS_MORE := 2
+
 
 static func _shift(kind: Item.Kind, track: Track) -> int:
 	if kind in GUNS:
@@ -87,6 +97,17 @@ static func with_armor(kit: int, new_level: int) -> int:
 	return kit & ~(3 << ARMOR_FROM) | clampi(new_level, 0, MOST) << ARMOR_FROM
 
 
+static func perk(kit: int, which: Perk) -> int:
+	return level(kit, Item.Kind.MINE) if which == Perk.MINES else kit >> (PERKS_FROM + which * 2) & 3
+
+
+static func with_perk(kit: int, which: Perk, new_level: int) -> int:
+	if which == Perk.MINES:
+		return with(kit, Item.Kind.MINE, Track.MAGAZINE, new_level)
+	var shift := PERKS_FROM + which * 2
+	return kit & ~(3 << shift) | clampi(new_level, 0, MOST) << shift
+
+
 ## How much of a small hit gets through.
 static func gets_through(kit: int) -> float:
 	return 1.0 - SOFTENS * armor(kit)
@@ -94,13 +115,16 @@ static func gets_through(kit: int) -> float:
 
 ## What that class takes along.
 static func things(role: int, kit: int) -> Array:
-	return ROLES[role].filter(func(kind: Item.Kind) -> bool: return kind not in LOCKED or level(kit, kind) > 0)
+	var found: Array = ROLES[role].filter(func(kind: Item.Kind) -> bool: return kind not in LOCKED or level(kit, kind) > 0)
+	if perk(kit, Perk.ROCKETS) and Item.Kind.BAZOOKA not in found:
+		found.append(Item.Kind.BAZOOKA)
+	return found
 
 
 ## Shots in one magazine.
 static func magazine(kind: Item.Kind, kit: int) -> int:
 	var most: int = Weapon.MAGAZINE.get(kind, 0)
-	return ceili(most * (1.0 + HOLDS_MORE * level(kit, kind, Track.MAGAZINE)) - 0.01) if kind in GUNS else most
+	return ceili(most * (1.0 + HOLDS_MORE * level(kit, kind, Track.MAGAZINE) + PERK_HOLDS * perk(kit, Perk.AMMO)) - 0.01) if kind in GUNS else most
 
 
 ## And all together.
@@ -110,7 +134,7 @@ static func pouch(kind: Item.Kind, kit: int) -> int:
 		return most / maxi(Weapon.MAGAZINE[kind], 1) * magazine(kind, kit)
 	if kind in LOCKED:
 		return level(kit, kind)
-	return most + level(kit, kind)
+	return most + level(kit, kind) + (ROCKETS_MORE * perk(kit, Perk.ROCKETS) if kind == Item.Kind.BAZOOKA else perk(kit, Perk.AMMO))
 
 
 static func loading_seconds(kind: Item.Kind, kit: int) -> float:
@@ -118,12 +142,16 @@ static func loading_seconds(kind: Item.Kind, kit: int) -> float:
 
 
 static func comes_back(kind: Item.Kind, kit: int) -> float:
-	return Weapon.COMES_BACK[kind] * (1.0 - COMES_SOONER * level(kit, kind))
+	return Weapon.COMES_BACK[kind] * (1.0 - COMES_SOONER * level(kit, kind)) * (1.0 - COMES_SOONER * perk(kit, Perk.ROCKETS) if kind == Item.Kind.BAZOOKA else 1.0)
 
 
 ## How much harder one hits with it.
 static func power(kind: Item.Kind, kit: int) -> float:
-	return 1.0 + HITS_HARDER * level(kit, kind, Track.POWER) if kind in GUNS and kind != Item.Kind.SNIPER else 1.0
+	if kind == Item.Kind.BAZOOKA:
+		return 1.0 + BIGGER_BOOM * perk(kit, Perk.BOOM)
+	if kind not in GUNS:
+		return 1.0
+	return (1.0 + (HITS_HARDER * level(kit, kind, Track.POWER) if kind != Item.Kind.SNIPER else 0.0)) * (1.0 + TRACERS_HIT * perk(kit, Perk.TRACERS))
 
 
 ## Seconds between two shots.

@@ -211,6 +211,11 @@ func _use_fort(dummy: Dummy) -> bool:
 			if is_host:
 				thing[1].call(dummy)
 			return true
+	var station := Bunker.station_at(at)
+	if station >= 0:
+		if is_host:
+			fight.buy_perk(dummy, station)
+		return true
 	for which in shell.gates.size():
 		var inside: Vector2 = shell.gates[which].inside(at)
 		if absf(inside.x) < shell.gates[which].half + 0.6 and absf(inside.y) < GATE_REACH:
@@ -237,6 +242,10 @@ func _call_in(_by: Dummy) -> void:
 
 func hit_crowd(from: Vector3, to: Vector3, shot: Items.Shot) -> Vector3:
 	return horde.hit(from, to, shot)
+
+
+func is_crowd_on(at: Vector3, reach: float) -> bool:
+	return horde.is_on(at, reach)
 
 
 func blast_crowd(by: Dummy, from: Vector3, way: Vector3) -> void:

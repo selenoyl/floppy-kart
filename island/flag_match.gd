@@ -426,7 +426,7 @@ func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_tickets
 		player.captures = rows[i + 5]
 		player.back_in = rows[i + 6]
 		player.role = rows[i + 7] & (1 << ROLE_BITS) - 1
-		player.kit = Wallet.kit if player.id == multiplayer.get_unique_id() else Arsenal.from_gun_levels(player.role, rows[i + 7] >> ROLE_BITS)
+		player.kit = kit_of(player, Wallet.kit if player.id == multiplayer.get_unique_id() else Arsenal.from_gun_levels(player.role, rows[i + 7] >> ROLE_BITS))
 		player.health = rows[i + 8] / 100.0
 		player.dummy = battle.sync.players[player.id].dummy if player.id in battle.sync.players else null
 		if player.dummy:
@@ -438,6 +438,11 @@ func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_tickets
 		posts[i].raised = flags[i * 4 + 1]
 		posts[i].there = [int(flags[i * 4 + 2]), int(flags[i * 4 + 3])]
 	changed.emit()
+
+
+## What they have on this map, of everything in that kit.
+func kit_of(_player: Player, kit: int) -> int:
+	return kit
 
 
 #region Coming back
@@ -461,7 +466,7 @@ func _note_wish(player: Player, role: int, where: int, is_ready: bool, kit: int)
 	if player == null or not Arsenal.has_class(kit, role) or where < 0 or where > SHIP:
 		return
 	player.role = role
-	player.kit = kit & Arsenal.ALL
+	player.kit = kit_of(player, kit & Arsenal.ALL)
 	player.wants = where
 	player.is_ready = is_ready
 

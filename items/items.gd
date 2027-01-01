@@ -531,6 +531,23 @@ func stock(dummy: Dummy, kinds: Array) -> void:
 	fill(dummy)
 
 
+## Somebody who already has things on them gets more: whatever they haven't got
+## yet, and everything else is full again.
+func stock_up(dummy: Dummy, kinds: Array) -> void:
+	if not _pockets.has(dummy):
+		return
+	_came_with[dummy] = kinds
+	for kind: Item.Kind in kinds:
+		if dummy.item != kind and not _pockets[dummy].any(func(entry: Array) -> bool: return entry[0] == kind):
+			_pockets[dummy].append([kind, 0, 0])
+	for entry: Array in _pockets[dummy]:
+		if Weapon.is_gun(entry[0]):
+			entry[1] = full(entry[0], dummy.kit)
+			entry[2] = mini(entry[1], Arsenal.magazine(entry[0], dummy.kit))
+	dummy.is_loading = false
+	fill(dummy)
+
+
 ## Puts away what is in hand and takes out the next.
 func swap(dummy: Dummy) -> void:
 	if not is_host or not _pockets.has(dummy) or _pockets[dummy].is_empty() or dummy.is_jetting or dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING]:
@@ -1722,7 +1739,8 @@ func _hear_ammo(gun: Item.Kind, left: int, loaded: int) -> void:
 
 
 func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void:
-	happen(Event.SHOT, from, _pack_shot(way, kind, dummy.kart))
+	var has_tracers := Arsenal.perk(dummy.kit, Arsenal.Perk.TRACERS) > 0 and not has_turret(dummy)
+	happen(Event.SHOT, from, _pack_shot(way, kind, dummy.kart) | int(has_tracers) << TRACER_BIT)
 	dummy.fired_in = Engine.get_physics_frames()
 	if kind != Weapon.Shot.NUTS:
 		_shots.back().by = dummy
@@ -1734,10 +1752,11 @@ func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void
 
 ## Out of something that isn't a dummy: one of a horde, or a gun that shoots by
 ## itself for someone.
-func fire_from(from: Vector3, way: Vector3, kind: Weapon.Shot, by: Dummy = null) -> void:
+func fire_from(from: Vector3, way: Vector3, kind: Weapon.Shot, by: Dummy = null, power := 1.0) -> void:
 	happen(Event.SHOT, from, _pack_shot(way, kind, null))
 	_shots.back().by = by
 	_shots.back().is_hostile = by == null
+	_shots.back().power = power
 
 
 ## Sitting at something with a gun on top. That goes before the one in hand.
@@ -2028,8 +2047,12 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 	dummy.velocity.y += 2.0
 
 
+## See _pack_shot.
+const TRACER_BIT := 44
+
+
 ## Hundredths of degrees left and up, what kind of shot, and the kart it came
-## from.
+## from. Whoever has tracers sets one more bit.
 func _pack_shot(way: Vector3, kind: Weapon.Shot, kart: Kart) -> int:
 	var turn := posmod(roundi(rad_to_deg(atan2(-way.x, -way.z)) * 100.0), 36000)
 	var rise := roundi((rad_to_deg(asin(clampf(way.y, -1.0, 1.0))) + 90.0) * 100.0)
@@ -2060,6 +2083,8 @@ func _show_shot(from: Vector3, packed: int) -> void:
 		kart.kick_gun(1.0 if kind == Weapon.Shot.SHELL else 0.25)
 	if kind != Weapon.Shot.NUTS:
 		_add_shot(kind, from, -turn.z * fast + speed)
+		if packed >> TRACER_BIT & 1:
+			ShotLooks.light_up(_shots.back().node, kind)
 		if not _is_from_turret(kart, from) and kind not in Weapon.TOSSED:
 			_lead_from_tip(_shots.back())
 		if kart and kart.everyone():
@@ -2282,7 +2307,7 @@ func _land_shot(shot: Shot, what: Node) -> void:
 		return
 	if shot.kind == Weapon.Shot.ROCKET or shot.kind == Weapon.Shot.SHELL:
 		# Off the ground a little, or everything behind the smallest bump is safe.
-		explode(shot.node.global_position + Vector3.UP * 0.2, by, ROCKET_POWER if shot.kind == Weapon.Shot.ROCKET else SHELL_POWER, Event.KABOOM)
+		explode(shot.node.global_position + Vector3.UP * 0.2, by, ROCKET_POWER * shot.power if shot.kind == Weapon.Shot.ROCKET else SHELL_POWER, Event.KABOOM)
 		return
 	if what is AnimatableBody3D and what.get_parent() is Kart:
 		what = what.get_parent()

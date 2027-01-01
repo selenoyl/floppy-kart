@@ -175,6 +175,11 @@ func _give_prize(_won: int) -> void:
 	pass
 
 
+## Whether one of a horde has a foot there.
+func is_crowd_on(_at: Vector3, _reach: float) -> bool:
+	return false
+
+
 ## Whether a mine can be buried in that.
 func is_ground(_what: Node) -> bool:
 	return false
@@ -306,7 +311,7 @@ func _choose_for(there: FlagMatch.Player) -> void:
 	there.is_ready = not starts.is_empty()
 	if there.is_ready:
 		there.role = brain.choose_role()
-		there.kit = brain.kit()
+		there.kit = game.kit_of(there, brain.kit())
 		there.wants = brain.choose_start(there, starts)
 
 

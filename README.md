@@ -325,9 +325,12 @@ go for the oil tank in the middle of a fort made of containers. The host's laps 
   each kind with one MultiMesh, and `fort/horde.gdshader` swings their arms and legs. `fort/horde_map.gd` is the way to
   the oil from every square.
 - `fort/fort_works.gd` is whatever moves or can be bought: boards, the oil, the crusher and the sentries.
+- `fort/bunker.gd` is what is behind the back wall: a hall, bunks, a mess and the armory. Its stations stand in the order
+  of `Arsenal.Perk`, and prices are in `HordeMatch.PERK_PRICES`. What people buy there is added to their kit by
+  `HordeMatch.kit_of` and is gone with the next match. `fort/bunker.gdshader` works out the light of the lamps.
 - `fort/defender_brain.gd` is for the robots that help.
 
-    godot --headless --fixed-fps 60 --path . -s tests/fort_test.gd  # ONLY=map, kinds, mech, jets, shop, posts or waves for a part
+    godot --headless --fixed-fps 60 --path . -s tests/fort_test.gd  # ONLY=map, kinds, mech, jets, shop, bunker, posts or waves for a part
     godot --headless --path . -s tests/online_fort_test.gd
 
 ## No freezes

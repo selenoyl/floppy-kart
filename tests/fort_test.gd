@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checks Fort Scrap: every attacker, the gates, the shops and the waves.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/fort_test.gd
-## One part at a time, with ONLY=map, kinds, mech, jets, shop, posts or waves.
+## One part at a time, with ONLY=map, kinds, mech, jets, shop, bunker, posts or waves.
 
 var _battle: Node
 var _horde: Node
@@ -48,7 +48,7 @@ func _run() -> void:
 			who.dummy.get_node("Brain").process_mode = Node.PROCESS_MODE_DISABLED
 			who.dummy.global_position = Vector3(15.5, 0.05, -12.5 + who.slot * 0.9)
 	var only := OS.get_environment("ONLY")
-	for part: String in ["map", "kinds", "mech", "jets", "shop", "posts", "waves"]:
+	for part: String in ["map", "kinds", "mech", "jets", "shop", "bunker", "posts", "waves"]:
 		if only in ["", part]:
 			print(part)
 			await call("_" + part)
@@ -285,6 +285,7 @@ func _shop() -> void:
 	_fight.purses[me.id] = 0
 	_stand(FortShell.OIL_SHOP + Vector3(0, 0.05, 1.2))
 	_fight.oil = 40.0
+	_fight.wave = 2
 	await _seconds(0.3)
 	_battle.press(_player, PlayerInput.INTERACT)
 	_check("nothing for nothing", _fight.oil == 40.0)
@@ -295,23 +296,30 @@ func _shop() -> void:
 	_check("no oil while they attack, and the sign says so", _fight.oil == 40.0 and _battle.shell.oil_sign.text.ends_with("CLOSED"), _battle.shell.oil_sign.text)
 	_fight.stage = HordeMatch.Stage.BREAK
 	await _seconds(0.1)
-	_check("the sign has the price", _battle.shell.oil_sign.text.ends_with("75 SCRAP"), _battle.shell.oil_sign.text)
+	_check("the sign has the price", _battle.shell.oil_sign.text.ends_with("60 SCRAP"), _battle.shell.oil_sign.text)
 	_battle.press(_player, PlayerInput.INTERACT)
-	_check("a full tank costs what is missing", _fight.oil == 100.0 and _fight.purse_of(_player) == 125, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
+	_check("a full tank costs what is missing", _fight.oil == 100.0 and _fight.purse_of(_player) == 140, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
 	_fight.oil = 90.0
-	_check("the less is missing, the cheaper", _fight.oil_price() == 13, str(_fight.oil_price()))
+	_check("the less is missing, the cheaper", _fight.oil_price() == 10, str(_fight.oil_price()))
+	_fight.wave = 6
+	_check("and dearer with every wave", _fight.oil_price() == 30, str(_fight.oil_price()))
+	_fight.wave = 2
 	_fight.oil = 20.0
-	_fight.purses[me.id] = 50
+	_fight.purses[me.id] = 40
 	_battle.press(_player, PlayerInput.INTERACT)
 	_check("half the money gets half the oil", _fight.oil == 60.0 and _fight.purse_of(_player) == 0, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
 	_fight.purses[me.id] = 200
 	_stand(FortShell.SPARE_SHOP + Vector3(0, 0.05, 1.2))
 	var spares: int = _fight.tickets[0]
 	_battle.press(_player, PlayerInput.INTERACT)
-	_check("a spare body for scrap", _fight.tickets[0] == spares + 1)
+	_check("a spare body for scrap", _fight.tickets[0] == spares + 1 and _fight.purse_of(_player) == 180)
+	_battle.press(_player, PlayerInput.INTERACT)
+	_battle.works._process(0.01)
+	_check("the next one costs more, and the one after that even more", _fight.purse_of(_player) == 150 and _battle.shell.spare_sign.text.ends_with("40 SCRAP"), "%d %s" % [_fight.purse_of(_player), _battle.shell.spare_sign.text])
+	_fight.purses[me.id] = 200
 	_stand(FortShell.SENTRY_SPOTS[0] + Vector3(1.2, 0.05, 0))
 	_battle.press(_player, PlayerInput.INTERACT)
-	_check("a sentry for scrap", _fight.sentries[0] and _fight.purse_of(_player) == 200 - HordeMatch.SPARE_PRICE - HordeMatch.SENTRY_PRICE)
+	_check("a sentry for scrap", _fight.sentries[0] and _fight.purse_of(_player) == 200 - HordeMatch.SENTRY_PRICE)
 	var grunt: Object = _horde.add(0, Vector3(-28.0, 0, 15.0), Vector2(1, 0))
 	await _seconds(4.0)
 	_check("which takes care of whoever comes close", grunt not in _horde.all)
@@ -339,6 +347,115 @@ func _shop() -> void:
 	_check("the horn calls them in early", _fight.rest <= 3.0)
 	_fight.rest = 1000.0
 	_fight.sentries[0] = false
+
+
+## Everything in the armory, and that somebody gets there on foot.
+func _bunker() -> void:
+	var me: Object = _fight.player_of(_player)
+	var map: Object = _battle.map
+	var odd := []
+	for which in Bunker.STATIONS.size():
+		var spot := Bunker.spot_of(which)
+		if not map.is_free(spot) or not map.leads_to_oil(spot) or Bunker.station_at(spot) != which:
+			odd.append([which, spot, map.is_free(spot), map.leads_to_oil(spot), Bunker.station_at(spot)])
+	_check("there is a way to everything for sale", odd.is_empty(), str(odd))
+	for room: Vector3 in [Vector3(0.5, 0, -19.0), Vector3(0.9, 0, -23.5), Vector3(8.0, 0, -20.0)]:
+		_check("and to every room", map.leads_to_oil(room), str(room))
+	# In through the door, without jumping.
+	_stand(Vector3(6.0, 0.05, -11.5), 0.0)
+	for goal: Vector3 in [Vector3(6.0, 0, -18.0), Vector3(8.6, 0, -20.5), Vector3(11.5, 0, -20.5)]:
+		for i in 240:
+			var gap: Vector3 = (goal - _player.global_position).slide(Vector3.UP)
+			_player.move_input = gap.normalized()
+			if gap.length() < 0.3:
+				break
+			await physics_frame
+	_player.move_input = Vector3.ZERO
+	_check("somebody can walk in", _player.global_position.distance_to(Vector3(11.5, 0, -20.5)) < 0.8, str(_player.global_position))
+	var items: Object = _battle.items
+	_fight.purses[me.id] = 0
+	_stand(Bunker.spot_of(0) + Vector3.UP * 0.05)
+	await _seconds(0.2)
+	_battle.press(_player, PlayerInput.INTERACT)
+	_check("nothing for free in there either", _fight.perk_of(_player, 0) == 0)
+	var was := Arsenal.magazine(_player.item, _player.kit)
+	var mines: bool = items.has(_player, Item.Kind.MINE)
+	_fight.purses[me.id] = 2000
+	for which in Bunker.STATIONS.size():
+		_stand(Bunker.spot_of(which) + Vector3.UP * 0.05)
+		await _seconds(0.1)
+		var purse: int = _fight.purse_of(_player)
+		for level in 4:
+			_battle.press(_player, PlayerInput.INTERACT)
+		_battle.works._process(0.01)
+		var paid := 0
+		for price: int in HordeMatch.PERK_PRICES[which]:
+			paid += price
+		_check("three levels of %s" % Bunker.STATIONS[which][2], _fight.perk_of(_player, which) == 3 and purse - _fight.purse_of(_player) == paid and _battle.shell.bunker.prices[which].text == "SOLD OUT" and _battle.shell.bunker.levels[which].text == "3 / 3", "%d, %d of %d, %s" % [_fight.perk_of(_player, which), purse - _fight.purse_of(_player), paid, _battle.shell.bunker.prices[which].text])
+	_check("magazines are bigger and full", Arsenal.magazine(_player.item, _player.kit) > was * 1.5 and items.my_loaded == Arsenal.magazine(_player.item, _player.kit), "%d %d %d" % [was, Arsenal.magazine(_player.item, _player.kit), items.my_loaded])
+	_check("there are mines now, and there weren't before", not mines and items.has(_player, Item.Kind.MINE))
+	_check("and a launcher", items.has(_player, Item.Kind.BAZOOKA))
+	items.pick(_player, 3)
+	_check("the fourth thing comes out with 4", _player.item == Item.Kind.BAZOOKA, str(_player.item))
+	# What a rocket does to a big one, from far enough not to kill it.
+	var took := []
+	for boom: int in [0, 3]:
+		var giant: Object = _horde.add(2, Vector3(0, 0, 24.0), Vector2(0, -1))
+		_player.kit = Arsenal.with_perk(_player.kit, Arsenal.Perk.BOOM, boom)
+		_stand(Vector3(4.2, 2.65, 15.7), PI)
+		_player.follows_aim = true
+		await _seconds(0.5)
+		var before: float = giant.health
+		items._reloads.erase(_player)
+		_player.aim = (giant.at + Vector3.UP * 1.5 - Aiming.eye(_player)).normalized()
+		await _seconds(0.1)
+		items.use(_player)
+		await _seconds(0.8)
+		took.append(before - giant.health)
+		_horde.clear()
+		await _seconds(1.5)
+		items.fill(_player)
+	_check("stronger rockets hit harder", took[0] > 0.1 and took[1] > took[0] * 1.5, str(took))
+	# A mine in the lane.
+	_stand(Vector3(0, 0.05, 20.0), PI)
+	await _seconds(0.2)
+	var is_buried: bool = _battle.mines.bury(_player)
+	_stand(Vector3(-12.0, 0.05, -10.0))
+	var victim: Object = _horde.add(0, Vector3(0, 0, 25.0), Vector2(0, -1))
+	for i in 300:
+		if victim not in _horde.all:
+			break
+		await physics_frame
+	_check("a mine goes off under one of them", is_buried and victim not in _horde.all and _battle.mines.all.is_empty(), "%s at %s" % [is_buried, victim.at])
+	_horde.clear()
+	_heal()
+	# Who comes back still has it all, and a new match starts without.
+	var start: int = me.kit
+	_fight._note_wish(me, 0, FlagMatch.SHIP, false, 0)
+	_check("it stays for the whole match", Arsenal.perk(me.kit, Arsenal.Perk.MINES) == 3 and me.kit == start, "%x %x" % [me.kit, start])
+	_fight.perks.clear()
+	_fight.sentry_level = 0
+	_fight._note_wish(me, 0, FlagMatch.SHIP, false, Arsenal.with(0, Item.Kind.MINE, Arsenal.Track.MAGAZINE, 3))
+	_check("and no mines from home", Arsenal.perk(me.kit, Arsenal.Perk.MINES) == 0)
+	_player.kit = me.kit
+	# Robots go shopping too.
+	var who: Object = _fight.players.filter(func(one: Object) -> bool: return one.dummy != _player)[0]
+	var brain: Node = who.dummy.get_node("Brain")
+	brain.process_mode = Node.PROCESS_MODE_INHERIT
+	for which in 3:
+		_fight.boards[which] = FortShell.BOARDS[which]
+	_fight.purses[who.id] = 90
+	_fight.oil = 100.0
+	_fight.rest = 1000.0
+	_fight.sentries.assign([true, true, true, true])
+	for i in 40:
+		await _seconds(1.0)
+		if who.id in _fight.perks:
+			break
+	_check("a robot with scrap to spare buys something", who.id in _fight.perks, "%s %s" % [who.dummy.global_position, brain._errand])
+	brain.process_mode = Node.PROCESS_MODE_DISABLED
+	_fight.sentries.assign([false, false, false, false])
+	_fight.perks.clear()
 
 
 ## Robots find their way up and down.
