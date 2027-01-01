@@ -4,6 +4,8 @@ extends CanvasLayer
 ## the start and after every loss.
 
 const MAP_SIZE := Vector2(647.0, 484.0)
+## More than that, and the cards get lower.
+const FEW := 3
 const SHOWS_AFTER := 1.7
 const DARK := Color(0.07, 0.08, 0.11, 0.92)
 const PICKED := Color(1.0, 0.8, 0.15)
@@ -11,7 +13,7 @@ const PAPER := Color(1.0, 0.96, 0.86)
 const NAMES := {
 	Item.Kind.RIFLE: "Rifle", Item.Kind.GRENADE: "Grenades", Item.Kind.MACHINE_GUN: "Machine gun",
 	Item.Kind.BAZOOKA: "Bazooka", Item.Kind.SNIPER: "Sniper rifle", Item.Kind.DYNAMITE: "Dynamite",
-	Item.Kind.MINE: "Landmines",
+	Item.Kind.MINE: "Landmines", Item.Kind.TENNIS: "Tennis gun", Item.Kind.BLUNDERBUSS: "Blunderbuss",
 }
 
 var battle: IslandBattle
@@ -25,6 +27,8 @@ var _root := Control.new()
 var _map := IslandChart.new()
 var _spots: Array[Button] = []
 var _cards: Array[Button] = []
+## The class of each card: those they have.
+var _offered: Array[int] = []
 var _go := Button.new()
 var _title := Label.new()
 
@@ -87,6 +91,13 @@ func _ready() -> void:
 	_write(_title, 40, 10)
 	right.add_child(_title)
 	for which in FlagMatch.ROLES.size():
+		if Arsenal.has_class(Wallet.kit, which):
+			_offered.append(which)
+	if role not in _offered:
+		role = 0
+	if _offered.size() > FEW:
+		right.add_theme_constant_override("separation", 9)
+	for which in _offered:
 		_add_card(right, which)
 	_go.custom_minimum_size = Vector2(470, 66)
 	_go.add_theme_font_override("font", SoccerText.LILITA)
@@ -151,7 +162,8 @@ func draw_ring(on: Control, middle: Vector2, radius: float, color: Color, width:
 
 func _add_card(to: Control, which: int) -> void:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(470, 104)
+	var is_low := _offered.size() > FEW
+	card.custom_minimum_size = Vector2(470, 88 if is_low else 104)
 	card.pressed.connect(func() -> void:
 		role = which
 		_dress_cards())
@@ -171,7 +183,7 @@ func _add_card(to: Control, which: int) -> void:
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name)
-	for kind: Item.Kind in FlagMatch.ROLES[which]:
+	for kind: Item.Kind in Arsenal.things(which, Wallet.kit):
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", -4)
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -182,7 +194,7 @@ func _add_card(to: Control, which: int) -> void:
 		icon.texture = Item.ICONS[kind]
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(68, 68)
+		icon.custom_minimum_size = Vector2.ONE * (54 if is_low else 68)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(icon)
 		var what := Label.new()
@@ -196,9 +208,9 @@ func _dress_cards() -> void:
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			var look := StyleBoxFlat.new()
 			look.set_corner_radius_all(14)
-			look.bg_color = Color(0.2, 0.22, 0.3, 0.96) if i == role else DARK
+			look.bg_color = Color(0.2, 0.22, 0.3, 0.96) if _offered[i] == role else DARK
 			look.set_border_width_all(4)
-			look.border_color = PICKED if i == role else Color(1, 1, 1, 0.55) if state in ["hover", "focus"] else Color(1, 1, 1, 0.12)
+			look.border_color = PICKED if _offered[i] == role else Color(1, 1, 1, 0.55) if state in ["hover", "focus"] else Color(1, 1, 1, 0.12)
 			_cards[i].add_theme_stylebox_override(state, look)
 
 
@@ -224,6 +236,8 @@ func _process(delta: float) -> void:
 	var shows := is_down and (game.phase == FlagMatch.Phase.READY or _down_for > SHOWS_AFTER)
 	if shows != _root.visible:
 		_root.visible = shows
+		# It would stick out from under the cards.
+		battle.get_node("HUD/CoinCounter").visible = not shows
 		_open(mine) if shows else _close()
 	if not shows:
 		return

@@ -32,6 +32,17 @@ func _run() -> void:
 		await _frames(40)
 		_look("picking %s" % load("res://menu/tracks.gd").name_of(where._which), menu.get_node("Screen/Where"))
 		menu.get_node("%WhereRight").pressed.emit()
+	var wallet: GDScript = load("res://coins/wallet.gd")
+	var armory: CanvasLayer = load("res://breakroom/armory_page.gd").new()
+	root.add_child(armory)
+	menu.hide()
+	for kit: int in [0, (1 << 40) - 1]:
+		wallet.kit = kit
+		armory.open()
+		for tab in armory.TAB_NAMES.size():
+			armory._open_tab(tab)
+			await _frames(3)
+			_look("armory, %s, %s" % [armory.TAB_NAMES[tab], "all of it" if kit else "nothing yet"], armory.get_node("Screen"))
 	print("%d things looked at, %d failure(s)" % [_looked, _bad])
 	quit(mini(_bad, 1))
 

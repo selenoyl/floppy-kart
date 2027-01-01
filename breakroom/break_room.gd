@@ -26,6 +26,8 @@ const SIP_SECONDS := 2.6
 const KART_ASIDE := 0.95
 const KART_SCALE := 0.52
 const WHEEL_ASIDE := 0.8
+## The long ones are shown smaller, and the small ones bigger.
+const GUN_SCALES := {Item.Kind.SNIPER: 0.62, Item.Kind.MACHINE_GUN: 0.68, Item.Kind.BAZOOKA: 0.72, Item.Kind.RIFLE: 0.82, Item.Kind.BLUNDERBUSS: 0.85, Item.Kind.TENNIS: 0.9, Item.Kind.MINE: 1.6, Item.Kind.GRENADE: 1.8, Item.Kind.DYNAMITE: 1.5}
 ## On the wall under the safety sign.
 const SHELF := Vector3(-14.99, 1.5, -0.6)
 ## A tuxedo, a pencil mustache and slicked back hair.
@@ -41,6 +43,10 @@ var _mugs: Array[Node3D] = []
 var _until_sip: Array[float] = []
 var _has_left := false
 var _shop := ShopPage.new()
+var _armory := ArmoryPage.new()
+## What lies on the workbench of the armory while somebody shops there.
+var _shown_gun: Node3D
+var _gun_turn := 0.0
 ## The set of wheels somebody is looking at in the wardrobe, next to them.
 var _shown_kart: Node3D
 var _shown_wheel := MeshInstance3D.new()
@@ -86,12 +92,14 @@ func _ready() -> void:
 	$Dealer.look = DEALER_LOOK
 	super()
 	_shop.place = $Wardrobe
+	_armory.place = $Armory
+	_armory.shown.connect(_show_gun)
 	var shelf := TrophyShelf.new()
 	shelf.position = SHELF
 	shelf.rotation.y = PI / 2.0
 	add_child(shelf)
 	_show_locks()
-	_pages = [_shop, $Jukebox.page, $Poker.page, $Blackjack.page]
+	_pages = [_shop, _armory, $Jukebox.page, $Poker.page, $Blackjack.page]
 	for machine: Slots.Machine in $Slots.machines:
 		_pages.append(machine.page)
 	for page in _pages:
@@ -126,7 +134,7 @@ func spot(slot: int) -> Vector3:
 ## A few to get someone started, and one that takes some reaching.
 func coin_spots() -> Array:
 	return [
-		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(13.8, 0.7, -10.0), Coins.SILVER], [Vector3(-8.6, 0.7, -10.3), Coins.SILVER],
+		[Vector3(-13.8, 0.7, 10.0), Coins.SILVER], [Vector3(9.3, 0.7, -10.2), Coins.SILVER], [Vector3(-8.6, 0.7, -10.3), Coins.SILVER],
 		[Vector3(10.5, 0.7, 9.8), Coins.SILVER], [Vector3(-9.6, 0.6, 9.4), Coins.SILVER], [Vector3(0.0, 0.7, -9.6), Coins.GOLD],
 		[Vector3(-14.6, 0.7, 14.2), Coins.SILVER], [Vector3(23.2, 0.7, 40.6), Coins.SILVER], [Vector3(3.1, 0.3, 30.7), Coins.GOLD],
 	]
@@ -165,6 +173,28 @@ func _show_kart(which: int) -> void:
 	_shown_kart.scale = Vector3.ONE * KART_SCALE
 
 
+func _show_gun(kind: Item.Kind, is_golden: bool) -> void:
+	if _shown_gun:
+		_shown_gun.queue_free()
+		_shown_gun = null
+	if kind == Item.Kind.NONE:
+		return
+	_shown_gun = Item.MODELS[kind].instantiate()
+	if is_golden:
+		Gilding.gild(_shown_gun, Weapon.loose_parts(kind))
+	Welder.weld_alike(_shown_gun, Weapon.loose_parts(kind))
+	add_child(_shown_gun)
+	_shown_gun.scale = Vector3.ONE * GUN_SCALES.get(kind, 1.0)
+	_turn_gun(0.0)
+
+
+func _turn_gun(delta: float) -> void:
+	if _shown_gun:
+		_gun_turn += delta
+		var facing := Basis(Vector3.UP, PI / 2.0 + sin(_gun_turn * 0.8) * 0.6) * Basis(Vector3.RIGHT, 0.12)
+		_shown_gun.global_transform = Transform3D(facing.scaled(_shown_gun.scale), $Armory/Show.global_position + Vector3.UP * sin(_gun_turn * 1.7) * 0.02)
+
+
 ## It stands beside whoever is shopping, as seen from the camera, and turns.
 func _turn_wheel(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
@@ -182,6 +212,7 @@ func _turn_wheel(delta: float) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_turn_wheel(delta)
+	_turn_gun(delta)
 	_drink(delta)
 	_move_shutters(delta)
 	for page in _pages:

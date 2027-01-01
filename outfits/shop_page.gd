@@ -1,5 +1,5 @@
 class_name ShopPage
-extends StandPage
+extends SalesPage
 ## The wardrobe: tabs of clothes, two for the kart and one for colors. Pointing at something
 ## tries it on, and pressing it buys it or puts it on.
 
@@ -25,9 +25,6 @@ const PLAIN: Array[Color] = [
 const COLUMNS := 4
 const TILE := Vector2(122, 136)
 const KART_TILE := Vector2(172, 152)
-const PANEL_WIDTH := 560.0
-const BOUGHT := Color(1.0, 0.85, 0.3)
-const TOO_DEAR := Color(1.0, 0.5, 0.42)
 
 var _tab := 0
 ## What was just taken off stays off until something else is pointed at.
@@ -36,16 +33,10 @@ var _tabs: Array[Button] = []
 var _column: VBoxContainer
 var _tiles := GridContainer.new()
 var _rows := VBoxContainer.new()
-var _buy := AudioStreamPlayer.new()
-var _nope := AudioStreamPlayer.new()
-var _tick := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	for sound: Array in [[_buy, "buy", -6.0], [_nope, "nope", -8.0], [_tick, "tick", -10.0]]:
-		sound[0].stream = load("res://sounds/%s.wav" % sound[1])
-		sound[0].volume_db = sound[2]
-		add_child(sound[0])
+	_add_sounds()
 	_column = _new_panel("Wardrobe", PANEL_WIDTH)
 	# Dragging anywhere turns the dummy round.
 	$Screen.gui_input.connect(_on_drag)
@@ -266,56 +257,11 @@ func _new_kart_name(which: int) -> Label:
 	return label
 
 
-## What it says at the bottom of a tile. Prices get a coin.
-func _new_tag(text: String, cost: int, is_owned: bool) -> Control:
-	var tag := HBoxContainer.new()
-	tag.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	tag.offset_top = -30.0
-	tag.offset_bottom = -4.0
-	tag.alignment = BoxContainer.ALIGNMENT_CENTER
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not is_owned:
-		var coin := TextureRect.new()
-		coin.texture = preload("res://coins/coin.png")
-		coin.custom_minimum_size = Vector2(20, 20)
-		coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tag.add_child(coin)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 19)
-	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
-	label.add_theme_color_override("font_color", BOUGHT if text in ["Wearing", "On", "Yours"] else Color.WHITE if is_owned or cost <= Wallet.coins else TOO_DEAR)
-	tag.add_child(label)
-	return tag
-
-
 func _new_row(kind: Upgrades.Kind) -> Button:
 	var level := Upgrades.level(Wallet.look, kind)
-	var row := Button.new()
-	row.custom_minimum_size = Vector2(PANEL_WIDTH - 14.0, 84)
-	var words := Label.new()
-	words.text = "%s   %d / %d\n%s" % [Upgrades.NAMES[kind], level, Upgrades.MOST, Upgrades.DOES[kind]]
-	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	words.add_theme_font_size_override("font_size", 21)
-	words.add_theme_constant_override("outline_size", 6)
-	words.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
-	row.add_child(words)
 	var is_full := level >= Upgrades.MOST
-	var cost: int = 0 if is_full else Upgrades.PRICES[level]
-	var tag := _new_tag("Best there is" if is_full else str(cost), cost, is_full)
-	tag.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	tag.offset_left = -170.0
-	tag.offset_right = -16.0
-	tag.offset_top = -14.0
-	tag.offset_bottom = 14.0
-	row.add_child(tag)
-	row.mouse_entered.connect(row.grab_focus)
-	row.focus_entered.connect(func() -> void:
-		_tick.play()
-		tried_on.emit(Wallet.look))
+	var row := _new_sale("%s   %d / %d\n%s" % [Upgrades.NAMES[kind], level, Upgrades.MOST, Upgrades.DOES[kind]], "Best there is" if is_full else "", 0 if is_full else Upgrades.PRICES[level])
+	row.focus_entered.connect(func() -> void: tried_on.emit(Wallet.look))
 	row.pressed.connect(_on_row.bind(kind, row))
 	return row
 
@@ -354,12 +300,3 @@ func _choose(look: int, pressed: Button) -> void:
 	await get_tree().process_frame
 	if visible and place < under.get_child_count():
 		under.get_child(place).grab_focus()
-
-
-## Shakes its head.
-func _refuse(button: Button) -> void:
-	_nope.play()
-	var shake := button.create_tween()
-	var home := button.position.x
-	for by: float in [7.0, -7.0, 5.0, -5.0, 0.0]:
-		shake.tween_property(button, "position:x", home + by, 0.04)

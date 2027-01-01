@@ -19,10 +19,10 @@ const DINGS := 1
 const NOBODY := -1
 ## Instead of the number of a flag: their own ship.
 const SHIP := 5
-const ROLE_NAMES: Array[String] = ["Rifleman", "Heavy", "Scout"]
-const ROLES: Array = [
-	[Item.Kind.RIFLE, Item.Kind.GRENADE, Item.Kind.MINE], [Item.Kind.MACHINE_GUN, Item.Kind.BAZOOKA, Item.Kind.MINE], [Item.Kind.SNIPER, Item.Kind.DYNAMITE, Item.Kind.MINE],
-]
+const ROLE_BITS := 4
+## See Arsenal.
+const ROLE_NAMES := Arsenal.ROLE_NAMES
+const ROLES := Arsenal.ROLES
 
 const READY_SECONDS := 20.0
 ## Once everyone has chosen where to start.
@@ -59,8 +59,10 @@ class Player:
 	var losses := 0
 	## Flags they helped take.
 	var captures := 0
-	## See ROLES.
+	## See ROLES, and Arsenal for the kit. People hear of no more than the gun in
+	## other people's kits.
 	var role := 0
+	var kit := 0
 	## Host only. From 1 for good as new.
 	var health := 1.0
 	var since_hurt := 0.0
@@ -376,7 +378,7 @@ func _tell_everyone() -> void:
 		return
 	var rows := PackedInt32Array()
 	for player in players:
-		rows.append_array([player.id, player.slot, player.team, player.hits, player.losses, player.captures, ceili(player.back_in), player.role, ceili(player.health * 100.0)])
+		rows.append_array([player.id, player.slot, player.team, player.hits, player.losses, player.captures, ceili(player.back_in), player.role | Arsenal.gun_levels(player.role, player.kit) << ROLE_BITS, ceili(player.health * 100.0)])
 	var flags := PackedFloat32Array()
 	for post in posts:
 		flags.append_array([post.holder, post.raised, post.there[0], post.there[1]])
@@ -418,9 +420,12 @@ func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_tickets
 		player.losses = rows[i + 4]
 		player.captures = rows[i + 5]
 		player.back_in = rows[i + 6]
-		player.role = rows[i + 7]
+		player.role = rows[i + 7] & (1 << ROLE_BITS) - 1
+		player.kit = Wallet.kit if player.id == multiplayer.get_unique_id() else Arsenal.from_gun_levels(player.role, rows[i + 7] >> ROLE_BITS)
 		player.health = rows[i + 8] / 100.0
 		player.dummy = battle.sync.players[player.id].dummy if player.id in battle.sync.players else null
+		if player.dummy:
+			player.dummy.kit = player.kit
 		there[player] = true
 	players = players.filter(func(player: Player) -> bool: return player in there)
 	for i in posts.size():
@@ -432,24 +437,26 @@ func _take_news(new_phase: Phase, new_clock: float, new_time: float, new_tickets
 
 #region Coming back
 
-## From the screen where people choose: which role, and where to start.
+## From the screen where people choose: which role, and where to start. What they
+## bought goes with it.
 func ask(role: int, where: int, is_ready: bool) -> void:
 	if multiplayer.is_server():
-		_note_wish(player_of(battle.player), role, where, is_ready)
+		_note_wish(player_of(battle.player), role, where, is_ready, Wallet.kit)
 	else:
-		_take_wish.rpc_id(1, role, where, is_ready)
+		_take_wish.rpc_id(1, role, where, is_ready, Wallet.kit)
 
 
 @rpc("any_peer", "reliable")
-func _take_wish(role: int, where: int, is_ready: bool) -> void:
+func _take_wish(role: int, where: int, is_ready: bool, kit: int) -> void:
 	if multiplayer.is_server():
-		_note_wish(player_with(multiplayer.get_remote_sender_id()), role, where, is_ready)
+		_note_wish(player_with(multiplayer.get_remote_sender_id()), role, where, is_ready, kit)
 
 
-func _note_wish(player: Player, role: int, where: int, is_ready: bool) -> void:
-	if player == null or role < 0 or role >= ROLES.size() or where < 0 or where > SHIP:
+func _note_wish(player: Player, role: int, where: int, is_ready: bool, kit: int) -> void:
+	if player == null or not Arsenal.has_class(kit, role) or where < 0 or where > SHIP:
 		return
 	player.role = role
+	player.kit = kit & Arsenal.ALL
 	player.wants = where
 	player.is_ready = is_ready
 

@@ -64,6 +64,7 @@ var _lag := Vector2.ZERO
 var _looked := Vector2.ZERO
 
 var _shown := Item.Kind.NONE
+var _is_golden := false
 ## Nobody sees what is on their own back, only its shadow.
 var _is_unseen := false
 var _loads: Array[Node3D] = []
@@ -96,14 +97,18 @@ func _process(delta: float) -> void:
 		kind = Item.Kind.SODA
 	elif _dummy.is_jetting:
 		kind = Item.Kind.JETPACK
-	if kind != _shown:
+	var is_golden := Arsenal.is_golden(kind, _dummy.kit)
+	if kind != _shown or is_golden != _is_golden:
 		_shown = kind
+		_is_golden = is_golden
 		_is_unseen = false
 		for old in $Hold.get_children():
 			old.queue_free()
 		_loads.clear()
 		if kind != Item.Kind.NONE:
 			var model := Item.MODELS[kind].instantiate()
+			if is_golden:
+				Gilding.gild(model, Weapon.loose_parts(kind))
 			Welder.weld_alike(model, Weapon.loose_parts(kind))
 			_loads.assign(Weapon.loose_parts(kind).map(func(path: String) -> Node: return model.get_node(path)))
 			_loads_at.assign(_loads.map(func(part: Node3D) -> Vector3: return part.position))
@@ -179,7 +184,7 @@ func _hide_pack(is_unseen: bool) -> void:
 ## Turns the gun aside for a new magazine. Returns by how much.
 func _load(kind: Item.Kind, delta: float) -> Basis:
 	var before := _loading
-	_loading = minf(_loading + delta / Weapon.MAGAZINE_SECONDS[kind], 1.0) if _dummy.is_loading else 0.0
+	_loading = minf(_loading + delta / Arsenal.loading_seconds(kind, _dummy.kit), 1.0) if _dummy.is_loading else 0.0
 	for i in _loads.size():
 		var off := 0.0
 		if _dummy.is_loading:

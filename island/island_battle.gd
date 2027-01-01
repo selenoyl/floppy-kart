@@ -409,6 +409,7 @@ func _choose_for(there: FlagMatch.Player) -> void:
 	there.is_ready = not starts.is_empty()
 	if there.is_ready:
 		there.role = brain.choose_role()
+		there.kit = brain.kit()
 		there.wants = brain.choose_start(there, starts)
 
 
@@ -423,7 +424,8 @@ func _bring_back(there: FlagMatch.Player) -> void:
 	there.dummy.lost = 0
 	var at := start_of(there.team, there.wants, _next_start)
 	there.dummy.place_at(at, _facing(there.team, there.wants, at))
-	items.stock(there.dummy, FlagMatch.ROLES[there.role])
+	there.dummy.kit = there.kit
+	items.stock(there.dummy, Arsenal.things(there.role, there.kit))
 	_safe[there.dummy] = SAFE_SECONDS
 	game.tell_soon()
 

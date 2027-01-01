@@ -196,14 +196,14 @@ func _show_item() -> void:
 		# How many are left in a used one may have been told already.
 		if items.my_gun != kind:
 			items.my_gun = kind
-			items.my_ammo = items.full(kind)
-			items.my_loaded = Weapon.MAGAZINE.get(kind, 0)
+			items.my_ammo = items.full(kind, player.kit)
+			items.my_loaded = Arsenal.magazine(kind, player.kit)
 	_ammo_label.visible = Weapon.is_gun(kind) and not has_endless_ammo
 	_ammo_label.text = str(items.my_loaded if has_magazines else items.my_ammo)
 	_spare_label.visible = _ammo_label.visible and has_magazines and not player.is_loading and not (has_pockets and kind in Weapon.ENDLESS)
 	_spare_label.text = "/ %d" % (items.my_ammo - items.my_loaded)
 	# Nearly out.
-	var is_low := Weapon.is_gun(kind) and (items.my_loaded <= ceili(Weapon.MAGAZINE[kind] * 0.25) if has_magazines else items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25))
+	var is_low := Weapon.is_gun(kind) and (items.my_loaded <= ceili(Arsenal.magazine(kind, player.kit) * 0.25) if has_magazines else items.my_ammo <= ceili(Weapon.AMMO[kind] * 0.25))
 	_ammo_label.add_theme_color_override("font_color", PROGRESS_ENDS.lightened(0.2) if is_low else Color.WHITE)
 
 

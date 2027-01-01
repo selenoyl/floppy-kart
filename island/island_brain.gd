@@ -270,6 +270,11 @@ func choose_role() -> int:
 	return [0, 0, 1, 2].pick_random()
 
 
+## The better ones have been to the armory, for landmines.
+func kit() -> int:
+	return Arsenal.with(0, Item.Kind.MINE, Arsenal.Track.MAGAZINE, 2 if skill >= 0.85 else 1 if skill >= 0.5 else 0)
+
+
 ## Close to the flag they would want next. The hopeless ones just pick one.
 func choose_start(me: FlagMatch.Player, starts: Array) -> int:
 	_is_raiding = randf() < RAID_CHANCE and battle.game.posts.any(func(post: FlagMatch.Post) -> bool: return post.holder == me.team)

@@ -152,7 +152,7 @@ static func weld_alike(top: Node3D, loose_paths: Array[String] = []) -> void:
 	var parts: Array[Node3D] = [top]
 	parts.append_array(loose)
 	for part in parts:
-		var key := "%s:%s" % [top.scene_file_path, top.get_path_to(part)]
+		var key := "%s:%s:%s" % [top.scene_file_path, top.get_path_to(part), top.has_meta("gilded")]
 		if key in _known and top.scene_file_path:
 			_clear(part, loose)
 		else:

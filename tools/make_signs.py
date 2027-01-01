@@ -318,4 +318,5 @@ if __name__ == "__main__":
     plank("lost_found", "LOST & FOUND", 720, small="mostly found")
     plank("cues", "CUES", 420, small="put them back")
     plank("wardrobe", "WARDROBE", 720)
+    plank("armory", "ARMORY", 720)
     incidents()

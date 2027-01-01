@@ -422,6 +422,7 @@ func _build_lake(here: Transform3D) -> void:
 	# On the shore, by the way up to the road.
 	var shed: Vector3 = IslandGround.land.level_spots[3][0]
 	_hangar(shed, -PI / 2.0)
+	_snow_on_hangar(_place(shed, -PI / 2.0))
 	parking.append([_place(shed + Vector3.UP * 1.25, -PI / 2.0), Level.MOTOR_POOL[1]])
 	_park(here, 7.0, -58.0, PI, Level.MOTOR_POOL[0])
 
@@ -954,3 +955,13 @@ static func _add_pine(tool: SurfaceTool, at: Vector3, tall: float, wide: float, 
 					tool.add_vertex(at + corner)
 
 #endregion
+
+
+## Lies on the upper boards of its round roof, a little over both ends.
+func _snow_on_hangar(here: Transform3D) -> void:
+	var radius := 5.55
+	for i in range(3, 9):
+		var angle := PI * (i + 0.5) / 12.0
+		var thick := 0.16 if i in [3, 8] else 0.26
+		var place := here * Transform3D(Basis(Vector3.BACK, angle - PI / 2.0), Vector3(cos(angle), sin(angle), 0) * (radius + thick / 2.0 - 0.06))
+		_box(Vector3(2.0 * radius * tan(PI / 24.0) + (0.0 if i in [3, 8] else 0.14), thick, 11.3 - 0.2 * absf(i - 5.6)), place, _paint(SNOW.darkened(0.025 * (i % 2))))

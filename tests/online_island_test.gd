@@ -25,7 +25,16 @@ func _initialize() -> void:
 	super()
 
 
+## The same for both.
+func _go_shopping() -> void:
+	var kit := Arsenal.with(0, Item.Kind.MINE, Arsenal.Track.MAGAZINE, 2)
+	for track: Arsenal.Track in Arsenal.Track.values():
+		kit = Arsenal.with(Arsenal.with(kit, Item.Kind.RIFLE, track, Arsenal.MOST), Item.Kind.SNIPER, track, 1)
+	Wallet.kit = kit
+
+
 func _host_plays(me: Node, guest: Node) -> void:
+	_go_shopping()
 	var battle: IslandBattle = _game._level
 	var game := battle.game
 	await _until(func() -> bool: return game.phase == FlagMatch.Phase.READY, 15.0)
@@ -42,6 +51,8 @@ func _host_plays(me: Node, guest: Node) -> void:
 	_check("the guest sees the same", _link.notes.get("team", -1) == them.team and _link.notes.get("count", 0) == 6 and _link.notes.get("tickets") == game.tickets, str(_link.notes))
 	await _until(func() -> bool: return _link.notes.get("role", -1) == 2, 6.0)
 	_check("the guest is out, with what they chose", them.role == 2 and guest.item == Item.Kind.SNIPER and _link.notes.get("item", 0) == Item.Kind.SNIPER, str(_link.notes))
+	_check("and with what they bought, magazines and all", battle.items._pockets[guest].any(func(entry: Array) -> bool: return entry[0] == Item.Kind.MINE and entry[1] == 2) and battle.items._magazine_of(guest).shots == 6 and _link.notes.get("loaded", 0) == 6, "%s, %d" % [battle.items._pockets[guest], _link.notes.get("loaded", 0)])
+	_check("they see the golden gun of the host", _link.notes.get("gold", false))
 	battle.items.swap(guest)
 	await _until(func() -> bool: return _link.notes.get("item", 0) == Item.Kind.DYNAMITE, 4.0)
 	await _wait(0.4)
@@ -155,6 +166,7 @@ func _host_plays(me: Node, guest: Node) -> void:
 
 
 func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
+	_go_shopping()
 	var battle: IslandBattle = _game._level
 	while is_instance_valid(battle) and _game.online.is_online():
 		var game := battle.game
@@ -181,7 +193,7 @@ func _guest_plays(me: Node, _host: Node, _sync: Node) -> void:
 			Input.action_release("move_forward")
 		var jeep: Kart = battle._karts.filter(func(kart: Kart) -> bool: return kart.stats.display_name == "Humvee")[0]
 		if mine:
-			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo,
+			_link.report.rpc_id(1, {team = mine.team, count = game.players.size(), tickets = game.tickets, item = me.item, ammo = battle.items.my_ammo, loaded = battle.items.my_loaded, gold = Arsenal.is_golden(Item.Kind.RIFLE, _host.kit),
 					holder = game.posts[1].holder, health = mine.health, role = mine.role, planes = battle.raid.flying().size(), bridges = battle.bridges.map(func(bridge: IslandBridge) -> int: return bridge.state if bridge._stumps.visible == (bridge.state == IslandBridge.State.DOWN) else -1), chute = me.is_under_chute, plane = me.kart.global_position if me.kart and me.kart.stats.flies else Vector3.ZERO, damage = me.kart.damage_shown if me.kart else 0, off = _sync._kart_correction.length(), spot = me.spot, stands = me.aboard != null, jeep = jeep.damage_shown, jeep_at = jeep.global_position, boat = me.kart != null and me.kart.stats.floats, captures = load("res://feats/feats.gd").counts.get("flag_captures", 0),
 					mines = [battle.mines.all.size(), battle.mines.all.filter(func(there: Object) -> bool: return there.node.get_node("Flag").visible).size()],
 					place = me.global_position, phase = game.phase, choices = _game.online.choices})

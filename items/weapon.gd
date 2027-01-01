@@ -29,7 +29,7 @@ const POUCH := {Item.Kind.BLUNDERBUSS: 14, Item.Kind.TENNIS: 120, Item.Kind.RIFL
 const MAGAZINE_SECONDS := {Item.Kind.BLUNDERBUSS: 2.2, Item.Kind.TENNIS: 2.0, Item.Kind.RIFLE: 1.9, Item.Kind.BAZOOKA: 2.6, Item.Kind.SNIPER: 2.4, Item.Kind.GRENADE: 0.8, Item.Kind.DYNAMITE: 1.2, Item.Kind.MACHINE_GUN: 3.8, Item.Kind.MINE: 1.2}
 ## Where people have pockets: these never run out, and the others come back one
 ## at a time, after this many seconds.
-const ENDLESS: Array[Item.Kind] = [Item.Kind.RIFLE, Item.Kind.BLUNDERBUSS, Item.Kind.SNIPER, Item.Kind.MACHINE_GUN]
+const ENDLESS: Array[Item.Kind] = [Item.Kind.RIFLE, Item.Kind.BLUNDERBUSS, Item.Kind.SNIPER, Item.Kind.MACHINE_GUN, Item.Kind.TENNIS]
 const COMES_BACK := {Item.Kind.BAZOOKA: 14.0, Item.Kind.GRENADE: 12.0, Item.Kind.DYNAMITE: 16.0, Item.Kind.MINE: 25.0}
 ## What comes off a gun when it is loaded, and from where it goes back on.
 const LOADS := {
@@ -81,7 +81,7 @@ const HELP: Array[float] = [2.0, 0.998, 0.9992, 0.9996, 2.0, 2.0, 2.0, 2.0, 2.0,
 const HELP_DRIVING: Array[float] = [2.0, 0.95, 0.992, 0.992, 0.9985, 0.998, 2.0, 2.0, 0.998, 2.0]
 ## Where people have health: what one hit takes off, of 1. A blunderbuss and
 ## bangs take more from up close. The bullet is a rifle's.
-const HURTS: Array[float] = [0.0, 0.08, 0.14, 0.0, 0.6, 0.0, 0.0, 0.0, 0.45, 0.0]
+const HURTS: Array[float] = [0.0, 0.17, 0.14, 0.0, 0.6, 0.0, 0.0, 0.0, 0.45, 0.0]
 ## Bullets of other guns: carried by the Heavy, and bolted onto something.
 const SPRAY_HURTS := 0.105
 const BIG_GUN_HURTS := 0.3

@@ -87,6 +87,8 @@ func _run() -> void:
 		await _rides(player, game)
 	if only in ["", "wrecks"]:
 		await _wrecks(player, game)
+	if only in ["", "armory"]:
+		await _armory(player, game)
 	if only in ["", "mines"]:
 		await _mines(player, game)
 	if only in ["", "ski"] and IslandGround.land is SnowLand:
@@ -99,6 +101,8 @@ func _run() -> void:
 		await _demolition(player, game)
 	if only in ["", "ladders"]:
 		_walk_throughs()
+		_odd_shapes()
+		_growth()
 		await _ladders(player)
 	if only in ["", "spots"]:
 		await _parked()
@@ -1502,6 +1506,38 @@ func _walk_throughs() -> void:
 	_check("nothing big can be walked through", found.is_empty(), "%d pieces, %s" % [IslandShell.records.size(), str(found).left(1500)])
 
 
+## The same for what isn't a box or a tube: hulls, rocks, drifts. Something has to
+## be in the way at knee height, from one side at least.
+func _odd_shapes() -> void:
+	var space: PhysicsDirectSpaceState3D = _battle.get_world_3d().direct_space_state
+	var leaves: Array = _battle.shell.get_node("Leaves").get_children().map(func(ball: Node3D) -> Vector3: return ball.global_position)
+	var found := {}
+	var looked := 0
+	for piece: Array in IslandShell.records:
+		if not (piece[0] is ArrayMesh or piece[0] is SphereMesh):
+			continue
+		var box: AABB = (piece[1] as Transform3D) * (piece[0] as Mesh).get_aabb()
+		var middle := box.get_center()
+		var ground := IslandGround.on(middle.x, middle.z).y
+		# Trees have their trunks, small bushes are soft, and the ground itself is
+		# not a thing.
+		if minf(box.size.x, box.size.z) < 1.9 or box.size.y > 4.5 or box.end.y < ground + 0.7 or box.position.y > ground + 0.6 or maxf(box.size.x, box.size.z) > 60.0:
+			continue
+		if leaves.any(func(at: Vector3) -> bool: return at.distance_squared_to(middle) < 4.0):
+			continue
+		looked += 1
+		var is_solid := false
+		for k in 8:
+			var way := Vector3.FORWARD.rotated(Vector3.UP, k * PI / 4.0)
+			var to := Vector3(middle.x, maxf(ground, box.position.y) + 0.45, middle.z)
+			var query := PhysicsRayQueryParameters3D.create(to - way * (box.size.slide(Vector3.UP).length() / 2.0 + 0.5), to, 1)
+			query.hit_from_inside = true
+			is_solid = is_solid or not space.intersect_ray(query).is_empty()
+		if not is_solid:
+			found.get_or_add("%s %.1v" % [piece[0].get_class(), box.size], []).append(middle.round())
+	_check("nor anything round or odd", found.is_empty() and looked > 20, "%d pieces, %s" % [looked, str(found).left(900)])
+
+
 ## Up every ladder, over the edge at the top, and down again.
 func _ladders(player: Node) -> void:
 	_check("there are ladders", Dummy.ladders.size() >= (2 if OS.get_environment("MAP") == "snow" else 4), str(Dummy.ladders.size()))
@@ -1612,12 +1648,126 @@ func _wrecks(player: Node, game: Node) -> void:
 	print("  ", hits)
 
 
+## No tree or bush grows under a roof or through a wall.
+func _growth() -> void:
+	var space: PhysicsDirectSpaceState3D = _battle.get_world_3d().direct_space_state
+	var bad := []
+	var leaves: Node = _battle.shell.get_node("Leaves")
+	for ball: CollisionShape3D in leaves.get_children():
+		var at := ball.global_position
+		var ground := IslandGround.on(at.x, at.z).y
+		# A trunk ends below this.
+		var up := PhysicsRayQueryParameters3D.create(Vector3(at.x, ground + 4.1, at.z), Vector3(at.x, ground + 16.0, at.z), 1)
+		up.hit_from_inside = true
+		var roof := space.intersect_ray(up)
+		var shape := SphereShape3D.new()
+		shape.radius = ball.shape.radius * 0.45
+		var wall := PhysicsShapeQueryParameters3D.new()
+		wall.shape = shape
+		wall.transform.origin = Vector3(at.x, maxf(at.y, ground + shape.radius + 0.35), at.z)
+		wall.collision_mask = 1
+		var into := space.intersect_shape(wall, 4).filter(func(hit: Dictionary) -> bool: return hit.collider.name != "Ground" and not _is_trunk(hit, at))
+		if roof or into:
+			bad.append([at.round(), "roof" if roof else "wall"])
+	_check("nothing grows into a building", bad.is_empty() and leaves.get_child_count() > 100, "%d of %d: %s" % [bad.size(), leaves.get_child_count(), bad.slice(0, 6)])
+
+
+func _is_trunk(hit: Dictionary, at: Vector3) -> bool:
+	var body: CollisionObject3D = hit.collider
+	var owner_id := body.shape_find_owner(hit.shape)
+	return body.shape_owner_get_shape(owner_id, 0) is CylinderShape3D and ((body.global_transform * body.shape_owner_get_transform(owner_id)).origin - at).slide(Vector3.UP).length() < 2.0
+
+
+## What is bought in the Break Room comes along, and nothing else does.
+func _armory(player: Node, game: Node) -> void:
+	var me: Object = game.player_of(player)
+	var items: Node = _battle.items
+	await _until_back(me)
+	_check("no landmines without buying them", not items.has(player, Item.Kind.MINE) and items._pockets[player].size() == 1, str(items._pockets[player]))
+	var foe: Object = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)[0]
+	var plain := await _hit_worth(player, foe)
+	for role: int in [3, 4]:
+		game.ask(role, FlagMatch.SHIP, true)
+		_check("the %s is not for free" % Arsenal.ROLE_NAMES[role], me.role == 0)
+	var kit := Arsenal.with(0, Item.Kind.MINE, Arsenal.Track.MAGAZINE, 1)
+	for track: Arsenal.Track in Arsenal.Track.values():
+		kit = Arsenal.with(kit, Item.Kind.RIFLE, track, Arsenal.MOST)
+	kit = Arsenal.with(kit, Item.Kind.GRENADE, Arsenal.Track.MAGAZINE, 2)
+	kit = Arsenal.with_class(Arsenal.with_class(kit, 4), 3)
+	Wallet.kit = kit
+	await _again(player, me, 0)
+	_check("bigger magazines", items.my_loaded == 48 and player.item == Item.Kind.RIFLE, "%d of %d" % [items.my_loaded, items.my_ammo])
+	_check("one landmine", items._pockets[player].any(func(entry: Array) -> bool: return entry[0] == Item.Kind.MINE and entry[1] == 1), str(items._pockets[player]))
+	_check("more grenades", items._pockets[player].any(func(entry: Array) -> bool: return entry[0] == Item.Kind.GRENADE and entry[1] == 5), str(items._pockets[player]))
+	var strong := await _hit_worth(player, foe)
+	_check("harder hits", plain > 0.05 and absf(strong / plain - 1.18) < 0.02, "%.3f and %.3f" % [plain, strong])
+	items._magazine_of(player).shots = 3
+	items.reload(player)
+	var took := 0
+	while player.is_loading and took < 400:
+		took += 1
+		await physics_frame
+	_check("quicker reloads", items.my_loaded == 48 and absf(took / 60.0 - 1.9 * 0.61) < 0.1, "%.2f s" % (took / 60.0))
+	await _seconds(0.2)
+	var gold := 0
+	for part: MeshInstance3D in player.find_children("Welded", "MeshInstance3D", true, false):
+		if str(part.get_path()).contains("/Hold/"):
+			gold += int(_has_gold(part.mesh))
+	_check("the gun is golden", gold > 0, str(gold))
+	for role: int in [3, 4]:
+		await _again(player, me, role)
+		_check("the %s comes out with theirs" % Arsenal.ROLE_NAMES[role], player.item == Arsenal.ROLES[role][0] and items.my_loaded == Weapon.MAGAZINE[player.item], "%d, %d" % [player.item, items.my_loaded])
+	Wallet.kit = 0
+	await _again(player, me, 1)
+	_check("nothing is left of it afterwards", not items.has(player, Item.Kind.MINE) and items.my_loaded == 100)
+
+
+func _again(player: Node, me: Object, role: int) -> void:
+	_battle.items.stock(player, [Item.Kind.RIFLE])
+	_battle._safe[player] = 0.0
+	_battle.hurt(null, player, 2.0)
+	for i in 60 * 14:
+		await physics_frame
+		if me.back_in == 0.0:
+			_battle.game.ask(role, FlagMatch.SHIP, true)
+		if me.back_in < 0.0:
+			break
+	await _seconds(0.3)
+
+
+## What one bullet from up close takes off.
+func _hit_worth(player: Node, foe: Object) -> float:
+	var shot: Object = _battle.items.Shot.new()
+	shot.kind = Weapon.Shot.BULLET
+	shot.power = Arsenal.power(player.item, player.kit)
+	shot.node = Node3D.new()
+	_battle.add_child(shot.node)
+	shot.node.global_position = foe.dummy.global_position
+	shot.by = player
+	var worth: float = _battle.items._worth(shot, foe.dummy)
+	shot.node.queue_free()
+	await physics_frame
+	return worth
+
+
+func _has_gold(mesh: Mesh) -> bool:
+	var colors: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	for color in colors:
+		if absf(color.g - Gilding.GOLD.srgb_to_linear().g) < 0.03 or absf(color.g - Gilding.GOLD.g) < 0.02 and color.b < 0.2:
+			return true
+	return false
+
+
 ## Landmines: who buries them, who sees them, and who flies.
 func _mines(player: Node, game: Node) -> void:
 	var me: Object = game.player_of(player)
 	var mines: Node = _battle.mines
 	var items: Node = _battle.items
 	await _until_back(me)
+	var two := Arsenal.with(0, Item.Kind.MINE, Arsenal.Track.MAGAZINE, 2)
+	me.kit = two
+	player.kit = two
+	items.stock(player, Arsenal.things(me.role, two))
 	var others: Array = game.players.filter(func(there: Object) -> bool: return there.team != me.team and there.back_in < 0.0)
 	var friend: Object = game.players.filter(func(there: Object) -> bool: return there.team == me.team and there != me and there.back_in < 0.0)[0]
 	var foe: Object = others[0]
@@ -1625,7 +1775,7 @@ func _mines(player: Node, game: Node) -> void:
 	var road := IslandGround.on_round(0.5, 0.0, 0.1)
 	player.place_at(road, 0.0)
 	await _seconds(1.0)
-	_check("everyone carries mines", items.has(player, Item.Kind.MINE))
+	_check("mines that were bought are there", items.has(player, Item.Kind.MINE))
 	items.pick(player, 2)
 	_check("3 takes them out", player.item == Item.Kind.MINE, str(player.item))
 	items.use(player)
@@ -1724,7 +1874,8 @@ func _mines(player: Node, game: Node) -> void:
 	friend.dummy.place_at(_battle.map.free_near(game.posts[1].at + Vector3(13, 0, 0)) + Vector3.UP * 0.2, 0.0)
 	game.posts[1].holder = friend.team
 	game.posts[1].raised = -1.0 if friend.team == 0 else 1.0
-	items.stock(friend.dummy, FlagMatch.ROLES[friend.role])
+	friend.dummy.kit = two
+	items.stock(friend.dummy, Arsenal.things(friend.role, two))
 	for there: Object in game.players:
 		if there.team != friend.team and there.back_in < 0.0:
 			there.dummy.place_at(IslandShip.start(there.team, there.slot), 0.0)

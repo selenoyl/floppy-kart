@@ -477,15 +477,37 @@ func _hangar(at: Vector3, yaw: float) -> void:
 		var angle := PI * (i + 0.5) / pieces
 		var place := here * Transform3D(Basis(Vector3.BACK, angle - PI / 2.0), Vector3(cos(angle) * radius, sin(angle) * radius, 0))
 		_box(Vector3(2.0 * radius * tan(PI / pieces / 2.0) + 0.16, 0.2, long), place, _paint(OLIVE.lightened(0.05 * (i % 2)), 0.6))
-	# The wall at the back, in slices under the arch.
+	# The wall at the back ends inside the boards of the arch.
+	var back := here.translated_local(Vector3(0, 0, long / 2.0 - 0.35))
+	_show(_half_disc(radius / cos(PI / pieces / 2.0), pieces, 0.2), back, _paint(OLIVE.darkened(0.12), 0.6))
 	for i in 9:
 		var x := (i - 4) * radius * 2.0 / 9.0
-		var tall := sqrt(radius * radius - x * x) - 0.02
-		_box(Vector3(radius * 2.0 / 9.0 + 0.02, tall, 0.2), here.translated_local(Vector3(x, tall / 2.0, long / 2.0 - 0.35)), _paint(OLIVE.darkened(0.12), 0.6))
+		var tall := sqrt(radius * radius - x * x) - 0.1
+		var slice := BoxShape3D.new()
+		slice.size = Vector3(radius * 2.0 / 9.0, tall, 0.2)
+		_solid(slice, back.translated_local(Vector3(x, tall / 2.0, 0)))
 	for side: float in [-1.0, 1.0]:
 		var wall := here * Vector3(side * radius, 0, 0)
 		_block(wall, Vector2(0.4, long / 2.0 + 0.2), yaw)
 	_block(here * Vector3(0, 0, long / 2.0 - 0.3), Vector2(radius, 0.4), yaw)
+
+
+## Standing up, with the flat side down. Without a rim, which nobody gets to see.
+static func _half_disc(radius: float, pieces: int, thick: float) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		tool.set_normal(Vector3(0, 0, side))
+		for i in pieces:
+			var corners: Array[Vector3] = [Vector3.ZERO]
+			for k: int in [i, i + 1]:
+				var angle := PI * k / pieces
+				corners.append(Vector3(cos(angle), sin(angle), 0) * radius)
+			if side > 0.0:
+				corners.reverse()
+			for corner in corners:
+				tool.add_vertex(corner + Vector3(0, 0, side * thick / 2.0))
+	return tool.commit()
 
 
 ## Away from the wall is towards +z. See Dummy.ladders.

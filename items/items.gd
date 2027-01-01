@@ -217,6 +217,8 @@ class Shot:
 	## Out of a gun that is bolted onto something, or out of a Heavy's.
 	var is_big := false
 	var is_spray := false
+	## How much harder it hits than one of an ordinary gun.
+	var power := 1.0
 	## Whoever shot it, and what they sit in.
 	var skips: Array[RID] = []
 
@@ -522,7 +524,7 @@ var _until_one_more := {}
 ## Nothing but these, all full, and the first one in hand.
 func stock(dummy: Dummy, kinds: Array) -> void:
 	_came_with[dummy] = kinds
-	_pockets[dummy] = kinds.slice(1).map(func(kind: Item.Kind) -> Array: return [kind, full(kind), Weapon.MAGAZINE[kind]])
+	_pockets[dummy] = kinds.slice(1).map(func(kind: Item.Kind) -> Array: return [kind, full(kind, dummy.kit), Arsenal.magazine(kind, dummy.kit)])
 	dummy.item = kinds[0]
 	fill(dummy)
 
@@ -615,17 +617,17 @@ func _run_pockets(dummy: Dummy, delta: float) -> void:
 	if dummy.item == Item.Kind.NONE and not others.is_empty() and not dummy.is_jetting and dummy.state in [Dummy.State.ON_FOOT, Dummy.State.DRIVING]:
 		_take_out(dummy, others.pop_front())
 	for entry: Array in others:
-		if entry[0] in Weapon.COMES_BACK and entry[1] < full(entry[0]) and _is_time_for_more(dummy, entry[0], delta):
+		if entry[0] in Weapon.COMES_BACK and entry[1] < full(entry[0], dummy.kit) and _is_time_for_more(dummy, entry[0], delta):
 			entry[1] += 1
-			entry[2] = mini(entry[1], Weapon.MAGAZINE[entry[0]])
-	if dummy.item in Weapon.COMES_BACK and _shots_left(dummy) < full(dummy.item) and _is_time_for_more(dummy, dummy.item, delta):
+			entry[2] = mini(entry[1], Arsenal.magazine(entry[0], dummy.kit))
+	if dummy.item in Weapon.COMES_BACK and _shots_left(dummy) < full(dummy.item, dummy.kit) and _is_time_for_more(dummy, dummy.item, delta):
 		_ammo[dummy] = _shots_left(dummy) + 1
 		_tell_ammo(dummy)
 
 
 func _is_time_for_more(dummy: Dummy, kind: Item.Kind, delta: float) -> bool:
 	var which := [dummy, kind]
-	_until_one_more[which] = _until_one_more.get(which, Weapon.COMES_BACK[kind]) - delta
+	_until_one_more[which] = _until_one_more.get(which, Arsenal.comes_back(kind, dummy.kit)) - delta
 	if _until_one_more[which] > 0.0:
 		return false
 	_until_one_more.erase(which)
@@ -1526,12 +1528,12 @@ var _magazines := {}
 
 
 ## Shots in a gun that nobody has used yet, all together.
-func full(kind: Item.Kind) -> int:
-	return (Weapon.POUCH if _level.has_magazines else Weapon.AMMO).get(kind, 0)
+func full(kind: Item.Kind, kit := 0) -> int:
+	return Arsenal.pouch(kind, kit) if _level.has_magazines else Weapon.AMMO.get(kind, 0)
 
 
 func _shots_left(dummy: Dummy) -> int:
-	return _ammo.get(dummy, full(dummy.item))
+	return _ammo.get(dummy, full(dummy.item, dummy.kit))
 
 
 func _magazine_of(dummy: Dummy) -> Magazine:
@@ -1539,7 +1541,7 @@ func _magazine_of(dummy: Dummy) -> Magazine:
 	if magazine == null or magazine.gun != dummy.item:
 		magazine = Magazine.new()
 		magazine.gun = dummy.item
-		magazine.shots = mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy))
+		magazine.shots = mini(Arsenal.magazine(dummy.item, dummy.kit), _shots_left(dummy))
 		_magazines[dummy] = magazine
 	return magazine
 
@@ -1550,15 +1552,15 @@ func reload(dummy: Dummy) -> bool:
 	if not is_host or not _level.has_magazines or not Weapon.is_gun(dummy.item) or has_turret(dummy):
 		return false
 	var magazine := _magazine_of(dummy)
-	if magazine.left <= 0.0 and magazine.shots < mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy)) and _can_load(dummy):
-		magazine.left = Weapon.MAGAZINE_SECONDS[dummy.item]
+	if magazine.left <= 0.0 and magazine.shots < mini(Arsenal.magazine(dummy.item, dummy.kit), _shots_left(dummy)) and _can_load(dummy):
+		magazine.left = Arsenal.loading_seconds(dummy.item, dummy.kit)
 		dummy.is_loading = true
 	return true
 
 
 ## Robots do so when nobody is about.
 func top_up(dummy: Dummy) -> void:
-	if _level.has_magazines and Weapon.is_gun(dummy.item) and _magazine_of(dummy).shots * 2 < Weapon.MAGAZINE[dummy.item]:
+	if _level.has_magazines and Weapon.is_gun(dummy.item) and _magazine_of(dummy).shots * 2 < Arsenal.magazine(dummy.item, dummy.kit):
 		reload(dummy)
 
 
@@ -1567,7 +1569,7 @@ func fill(dummy: Dummy) -> void:
 	_ammo.erase(dummy)
 	_magazines.erase(dummy)
 	if Weapon.is_gun(dummy.item):
-		_ammo[dummy] = full(dummy.item)
+		_ammo[dummy] = full(dummy.item, dummy.kit)
 		_tell_ammo(dummy)
 
 
@@ -1583,7 +1585,7 @@ func _run_magazine(dummy: Dummy, delta: float) -> void:
 		else:
 			magazine.left -= delta
 			if magazine.left <= 0.0:
-				magazine.shots = mini(Weapon.MAGAZINE[dummy.item], _shots_left(dummy))
+				magazine.shots = mini(Arsenal.magazine(dummy.item, dummy.kit), _shots_left(dummy))
 				_ammo[dummy] = _shots_left(dummy)
 				_tell_ammo(dummy)
 	elif magazine.shots <= 0:
@@ -1601,7 +1603,7 @@ func _shoot(dummy: Dummy) -> void:
 			return
 	if dummy.state not in [Dummy.State.ON_FOOT, Dummy.State.DRIVING] or dummy.is_wrapped or _reloads.get(dummy, 0.0) > 0.0:
 		return
-	_reloads[dummy] = Weapon.RELOAD[dummy.item]
+	_reloads[dummy] = Arsenal.between(dummy.item, dummy.kit)
 	if dummy.item == Item.Kind.MINE:
 		if dummy.kart == null and _level.bury_mine(dummy):
 			_take_shot(dummy)
@@ -1724,6 +1726,7 @@ func _fire(dummy: Dummy, from: Vector3, way: Vector3, kind: Weapon.Shot) -> void
 		_shots.back().by = dummy
 		_shots.back().is_big = has_turret(dummy)
 		_shots.back().is_spray = dummy.item == Item.Kind.MACHINE_GUN
+		_shots.back().power = 1.0 if has_turret(dummy) else Arsenal.power(dummy.item, dummy.kit)
 		_shots.back().skips.append_array(Aiming.bodies(dummy))
 
 
@@ -1993,7 +1996,7 @@ func _blast(dummy: Dummy, from: Vector3, way: Vector3) -> void:
 			other.punched.emit(dummy)
 			get_tree().call_group("feats", "judge", dummy, other, was_limp, other.is_in_pieces)
 			if _level.has_health:
-				_harm(dummy, other, 0.3 + 0.95 * near)
+				_harm(dummy, other, (0.3 + 0.95 * near) * Arsenal.power(dummy.item, dummy.kit))
 			else:
 				_level.shot_down(dummy, other)
 			get_tree().call_group("crowd", "see_punch", dummy, other)
@@ -2329,13 +2332,13 @@ func _is_in_head(shot: Shot, victim: Dummy) -> bool:
 ## What a shot takes off somebody's health. Small ones do less from further away.
 func _worth(shot: Shot, victim: Dummy) -> float:
 	if shot.kind != Weapon.Shot.BULLET:
-		return Weapon.HURTS[shot.kind]
+		return Weapon.HURTS[shot.kind] * shot.power
 	if victim and _is_in_head(shot, victim):
 		return Weapon.BIG_IN_THE_HEAD if shot.is_big else Weapon.IN_THE_HEAD
 	if shot.is_big:
 		return Weapon.BIG_GUN_HURTS
 	var worth := Weapon.SPRAY_HURTS if shot.is_spray else Weapon.HURTS[Weapon.Shot.BULLET]
-	return worth * lerpf(1.0, Weapon.FADED, clampf(inverse_lerp(Weapon.FADES.x, Weapon.FADES.y, shot.flown), 0.0, 1.0))
+	return worth * shot.power * lerpf(1.0, Weapon.FADED, clampf(inverse_lerp(Weapon.FADES.x, Weapon.FADES.y, shot.flown), 0.0, 1.0))
 
 
 ## Bullets only sting, but they add up.

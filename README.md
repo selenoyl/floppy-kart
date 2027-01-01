@@ -44,7 +44,7 @@ To make the zip's exe yourself, use Project > Export > Windows in Godot.
 | Battles: first person, or over the shoulder | B | Right stick click |
 | Crouch | Hold C | Hold left stick click |
 | Battles: swap guns | 1, 2, 3, mouse wheel or X | D-pad left |
-| Battles: bury a landmine | 3, then left click | D-pad left, then X |
+| Battles: bury a landmine (from the Armory) | 3, then left click | D-pad left, then X |
 | Battles: swap seats | F | D-pad up |
 | Battles: use the radio in the bunker | E | Y |
 | Battles: fly a plane, faster or slower | Mouse, W / S | Right stick, RT / LT |
@@ -155,12 +155,20 @@ limp on purpose doesn't.
 Step onto the mat at the **Wardrobe** in the Break Room to spend them on hats, hair, eyes, mouths, whiskers,
 jackets, kart upgrades and sets of wheels, which go on whatever kart you drive. Point at something to try it on. Everyone online sees what you wear.
 
+The **Armory** in the corner by the bar is the same for the battles: bigger magazines, quicker reloads and harder hits for
+each gun, more grenades, rockets and dynamite, landmines (nobody has any before they buy them) and two more classes, the
+Ace and the Breacher. A gun with everything bought for it turns to gold, and everyone sees that too.
+
+`items/arsenal.gd` has the classes, what is for sale, the prices and what each level does, all packed into one number
+(`Wallet.kit`). Everyone sends theirs to the host along with the class they chose, and the host puts it on their dummy
+(`Dummy.kit`). `breakroom/armory_page.gd` is the page, and `items/gilding.gd` makes the gold.
+
 `outfits/outfit.gd` lists the clothes and prices, and `tools/make_outfits.gd` makes them.
 `karts/upgrades.gd` has the upgrades. `karts/wheels.gd` has the wheels, and `tools/make_wheels.gd` builds them.
 
 ## Achievements
 
-There are 85, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
+There are 170, under **Achievements** on the start screen, and each pays coins. `feats/feats.gd` lists them with
 what they count, how many it takes and what they pay. To add one, add a line there. `feats/feat_watcher.gd` does
 the counting; for something it doesn't count yet, call `Feats.add("name")` where it happens.
 
@@ -283,11 +291,12 @@ A team that is out of tickets, with nobody left standing, has lost.
 - After changing a kart's body or a set of wheels, run `tools/fit_wheels.gd`, which finds out how far out every set has
   to sit to stay clear of every body, and how much smaller it has to be not to stick way out. Add `-- check` to only look. `tests/seat_test.gd` checks that drivers sit on the seat with both hands on the wheel.
 - `tools/make_boat.gd` and `tools/make_explosives.gd` make the landing boat, the grenade, the dynamite and the landmine.
-- `island/mines.gd` is every buried landmine. They go under open ground only (`Mines.place_for`), three for each player.
+- `island/mines.gd` is every buried landmine. They go under open ground only (`Mines.place_for`), three for each player,
+  and how many someone carries depends on what they bought.
   The other team's feet get a click and then a bang, and wheels go off at once. Only one's own team sees the little
   flags. Shooting one sets it off, and so does a bang close by. The host keeps the list, and sends it when it changes.
 
-    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, mines, ski, dugouts, demolition or watch for a part, SIDE=east or west for one bridge, MAP=snow for Cold Snap
+    godot --headless --fixed-fps 60 --path . -s tests/island_test.gd  # ONLY=rules, eyes, sea, bridges, trenches, guns, rides, planes, ladders, wrecks, armory, mines, ski, dugouts, demolition or watch for a part, SIDE=east or west for one bridge, MAP=snow for Cold Snap
     godot --headless --path . -s tests/online_island_test.gd
     godot --headless --fixed-fps 60 --path . -s tests/leftover_check.gd -- res://breakroom/break_room.tscn  # nodes nobody frees
 

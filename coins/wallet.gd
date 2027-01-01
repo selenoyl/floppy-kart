@@ -8,6 +8,8 @@ static var coins := 0
 static var owned := {}
 ## What is worn, and the kart upgrades. See Outfit and Upgrades.
 static var look := 0
+## Guns and classes for the battles. See Arsenal.
+static var kit := 0
 
 static var _is_changed := false
 
@@ -18,6 +20,7 @@ static func load_saved() -> void:
 		return
 	coins = maxi(int(file.get_value("wallet", "coins", 0)), 0)
 	look = int(file.get_value("wallet", "look", 0))
+	kit = int(file.get_value("wallet", "kit", 0)) & Arsenal.ALL
 	owned.clear()
 	for thing: String in file.get_value("wallet", "owned", []):
 		owned[thing] = true
@@ -45,6 +48,7 @@ static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("wallet", "coins", coins)
 	file.set_value("wallet", "look", look)
+	file.set_value("wallet", "kit", kit)
 	file.set_value("wallet", "owned", owned.keys())
 	if Watchdog.save(file, FILE) == OK:
 		_is_changed = false
@@ -61,6 +65,11 @@ static func spend(amount: int) -> bool:
 		return false
 	add(-amount)
 	return true
+
+
+static func equip(new_kit: int) -> void:
+	kit = new_kit
+	_is_changed = true
 
 
 static func wear(new_look: int) -> void:

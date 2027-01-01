@@ -291,6 +291,8 @@ var is_holding := false
 
 ## The item in this dummy's pocket. Items runs what it does.
 var item := Item.Kind.NONE
+## What they bought at the armory. See Arsenal.
+var kit := 0
 ## Only racers pick items up.
 var takes_items := false
 var is_blowing := false

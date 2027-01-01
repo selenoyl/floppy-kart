@@ -687,7 +687,7 @@ def aimer(s,x,y,z,m,tip):
     # a square to look through, with a bead in the middle
     for n,sz,at in (('T',(.076,.01,.012),(0,.033)),('B',(.076,.01,.012),(0,-.033)),('L',(.01,.076,.012),(-.033,0)),('R',(.01,.076,.012),(.033,0))): s.box('Aim'+n,sz,(x+at[0],y+at[1],z),m)
     s.box('AimPost',(.008,.03,.008),(x,y-.016,z),tip)
-s=Scene(); s.n('Blunderbuss','Node3D',None); wd=s.mat((.45,.24,.12)); br=s.mat((.85,.62,.2),.7,.3); s.box('Stock',(.08,.16,.34),(0,-.05,.28),wd,rx=14); s.box('Body',(.09,.11,.4),(0,0,-.02),wd); s.cyl('Barrel',.06,.05,.5,(0,.05,-.34),br,rx=-90); s.cyl('Horn',.19,.06,.2,(0,.05,-.66),br,rx=-90); s.cyl('Hole',.16,.16,.01,(0,.05,-.757),s.mat((.03,.03,.03)),rx=-90); s.box('Hammer',(.03,.1,.04),(0,.13,.08),br,rx=-25); sph(s,'NutA',.03,(.06,.09,-.1),s.mat((.6,.62,.68),.6,.3)); s.box('BeadPost',(.012,.05,.02),(0,.22,-.735),br); sph(s,'Bead',.014,(0,.248,-.735),s.mat((1,.42,.08),0,.5)); s.save('items/blunderbuss.tscn')
+s=Scene(); s.n('Blunderbuss','Node3D',None); wd=s.mat((.45,.24,.12)); br=s.mat((.85,.62,.2),.7,.3); s.box('Stock',(.08,.16,.34),(0,-.05,.28),wd,rx=14); s.box('Body',(.09,.11,.4),(0,0,-.02),wd); s.cyl('Barrel',.06,.05,.5,(0,.05,-.34),br,rx=-90); s.cyl('Horn',.19,.06,.2,(0,.05,-.66),br,rx=-90); s.cyl('Hole',.16,.16,.01,(0,.05,-.757),s.mat((.03,.03,.03)),rx=-90); s.box('Hammer',(.03,.13,.04),(0,.1,.08),br,rx=-25); sph(s,'NutA',.03,(.06,.09,-.1),s.mat((.6,.62,.68),.6,.3)); s.box('BeadPost',(.012,.05,.02),(0,.22,-.735),br); sph(s,'Bead',.014,(0,.248,-.735),s.mat((1,.42,.08),0,.5)); s.save('items/blunderbuss.tscn')
 s=Scene(); s.n('Tennis','Node3D',None); gr=s.mat((.12,.42,.3),0,.45); wh=s.mat((.93,.93,.9),0,.5); ball=s.mat((.8,.95,.15),0,.8); s.box('Body',(.15,.17,.42),(0,0,.02),gr); s.cyl('Barrel',.09,.09,.36,(0,.02,-.34),wh,rx=90); s.cyl('Muzzle',.105,.105,.06,(0,.02,-.52),gr,rx=90); s.cyl('Hole',.08,.08,.01,(0,.02,-.555),s.mat((.03,.03,.03)),rx=90); s.cyl('Hopper',.17,.09,.2,(0,.19,.02),wh); s.box('Handle',(.06,.2,.08),(0,-.16,.1),gr,rx=12)
 for i,(x,y,z) in enumerate(((-.07,.3,-.04),(.07,.3,-.03),(0,.31,.08),(0,.36,0))): sph(s,f'Ball{i}',.075,(x,y,z),ball)
 s.box('AimArm',(.175,.02,.03),(-.1475,.05,-.1),gr); s.box('AimStalk',(.014,.1,.014),(-.23,.095,-.1),gr); aimer(s,-.23,.175,-.1,gr,s.mat((1,.42,.08),0,.5)); s.save('items/tennis.tscn')
@@ -834,7 +834,7 @@ def sign(n,par,at,name,wide,ry=0,back=True):
     s.n(n,'Node3D',par,transform=T(*at,ry=ry)); s.n('Face','MeshInstance3D',f'{par}/{n}',transform=T(0,0,.045),cast_shadow=0,mesh=s.r('QuadMesh',material=s.r('StandardMaterial3D',transparency=2,alpha_scissor_threshold=.5,albedo_texture=s.e('Texture2D',f'res://breakroom/signs/{name}.png'),roughness=.55,texture_filter=5),size=f'Vector2({wide}, {high:.3f})'))
     if back: look('Back',(wide*.97,high*.96,.04),(0,0,.02),s.mat((.1,.08,.08),.2,.6),f'{par}/{n}')
 sign('Special','Bar',(8.35,2.75,-11.0),'specials',2.1)
-sign('Races','Bar',(12.3,3.2,-11.0),'races',3.7,back=False)
+sign('Races','Bar',(12.3,4.72,-11.0),'races',3.7,back=False)
 # bulbs around the arrow, lighting up after each other towards its point
 chase=[s.r('SphereMesh',material=s.r('ShaderMaterial',shader=s.e('Shader','res://breakroom/bulb.gdshader'),**{'shader_parameter/turn':k/4}),radius=.045,height=.09,radial_segments=8,rings=4) for k in range(4)]
 arrow=[(40,112),(630,112),(630,58),(848,210),(630,362),(630,308),(40,308)]; dots=[]
@@ -859,7 +859,7 @@ for i,(x,z) in enumerate(((-1.5,1.2),)):
     for a in range(3): t_=a*2*pi/3+i; s.n(f'Stool{q}',None,'Loose',inst=st,transform=T(x+1.25*cos(t_),.02,z+1.25*sin(t_))); q+=1
     s.n(f'Mug{i}',None,'Loose',inst=mg,transform=T(x-.3,1.01,z+.2,ry=40*i)); s.n(f'MugB{i}',None,'Loose',inst=mg,transform=T(x+.35,1.01,z-.15,ry=150*i))
 for i,x in enumerate((-2.6,-.2,3)): s.n(f'BarMug{i}',None,'Loose',inst=mg,transform=T(x,1.11,-7.15,ry=70*i))
-for i,(x,z) in enumerate(((12.6,-9.6),(13.2,-9.3),(12.9,-8.8),(-8.3,-8.9))): s.n(f'OilCan{i}',None,'Loose',inst=oc,transform=T(x,.02,z))
+for i,(x,z) in enumerate(((14.55,-10.4),(14.5,-9.75),(14.6,-9.1),(-8.3,-8.9))): s.n(f'OilCan{i}',None,'Loose',inst=oc,transform=T(x,.02,z))
 cb=ic('res://levels/cardboard_box.tscn') if os.path.exists('levels/cardboard_box.tscn') else None
 # poker table
 s.n('Poker','Node3D',transform=T(PKX,0,PKZ),script=s.e('Script','res://poker/poker_table.gd'))
@@ -894,6 +894,27 @@ for q_ in(-1,1):
     look('Post'+'LR'[q_>0],(.06,1.9,.06),(q_*2.6,.95,-1.2),br,'Wardrobe')
 s.n('WardrobeLight','OmniLight3D','Wardrobe',transform=T(0,2.3,1.2),light_color='Color(1, 0.95, 0.85, 1)',light_energy=1.5,omni_range=4.0)
 s.n('Camera','Camera3D','Wardrobe',transform=T(0,1.15,4.2),fov=36.0,h_offset=-0.72)
+# armory: a workbench under a board full of guns. What the page is about hovers over the bench
+s.n('Armory','Node3D',transform=T(12.3,0,-9.0)); look('Mat',(1.7,.02,1.7),(0,.01,0),s.mat((.3,.36,.16),0,.95),'Armory'); look('MatEdge',(1.9,.015,1.9),(0,.006,0),s.mat((.85,.62,.2),0,.8),'Armory')
+steel=s.mat((.3,.32,.35),.5,.45); olive=s.mat((.33,.38,.18),0,.75); olive2=s.mat((.25,.29,.13),0,.75)
+block('Bench',(3.3,.1,.8),(0,.95,-1.6),top,'Armory'); look('BenchFront',(3.2,.16,.04),(0,.83,-1.24),front,'Armory'); look('BenchShelf',(3.1,.06,.7),(0,.24,-1.62),front,'Armory'); look('BenchBack',(3.1,.9,.04),(0,.45,-1.96),front,'Armory')
+s.n('BenchSolid','StaticBody3D','Armory',transform=T(0,.45,-1.6)); s.n('Shape','CollisionShape3D','Armory/BenchSolid',shape=s.r('BoxShape3D',size=V(3.2,.9,.7)))
+for i,(x,z) in enumerate(((-1.55,-1.285),(1.55,-1.285),(-1.55,-1.93),(1.55,-1.93))): look(f'BenchLeg{i}',(.1,.9,.1),(x,.45,z),steel,'Armory')
+for i,(x,w_,h_) in enumerate(((-1.02,.7,.34),(-.2,.62,.42),(.95,.8,.34))):
+    look(f'Ammo{i}',(w_,h_,.5),(x,.27+h_/2,-1.6),olive,'Armory'); look(f'AmmoLid{i}',(w_+.04,.06,.54),(x,.27+h_,-1.6),olive2,'Armory'); look(f'AmmoStripe{i}',(w_*.5,.07,.01),(x,.27+h_*.45,-1.347),s.mat((.98,.78,.1),0,.7),'Armory')
+look('Board',(3.3,1.6,.1),(0,1.85,-1.95),s.mat((.58,.43,.27),0,.9),'Armory'); look('BoardTop',(3.4,.08,.1),(0,2.68,-1.93),top,'Armory'); look('BoardLow',(3.4,.08,.1),(0,1.04,-1.93),top,'Armory')
+for q_ in(-1,1): look('BoardSide'+'LR'[q_>0],(.08,1.6,.1),(q_*1.66,1.86,-1.93),top,'Armory')
+def lying(n,f,x,y,z,k,z0,z1): # along the board, with the barrel to the left
+    s.n(n,None,'Armory',inst=ic(f'res://items/{f}.tscn'),transform='Transform3D(0, 0, %g, 0, %g, 0, %g, 0, 0, %g, %g, %g)'%(k,k,-k,x-(z0+z1)/2*k,y,z))
+for i,(f_,x,y,deep,z0,z1) in enumerate((('sniper',-.82,2.43,.12,-1.24,.51),('machine_gun',.72,2.45,.1,-.98,.57),('rifle',-1.02,2.06,.04,-.75,.45),('blunderbuss',.1,2.02,.19,-.76,.46),('tennis',1.16,1.92,.17,-.56,.23),('bazooka',-.82,1.62,.16,-.88,.64))):
+    k=.75; lying('Gun'+''.join(w_.title() for w_ in f_.split('_')),f_,x,y,-1.9+deep*k,k,z0,z1)
+    for q_ in(-1,1): look(f'Peg{i}{"LR"[q_>0]}',(.03,.03,.03+deep*k),(x+q_*(z1-z0)*k*.2,y,-1.9+deep*k/2),br,'Armory')
+look('WorkMat',(1.3,.012,.56),(.45,1.006,-1.56),s.mat((.1,.3,.22),0,.95),'Armory')
+for n_,f_,x,y,z,ry_ in(('Mine','mine',-.95,1.03,-1.62,25),('GrenadeA','grenade',-.52,1.1,-1.78,0),('GrenadeB','grenade',-.3,1.1,-1.68,70),('Sticks','dynamite',-1.38,1.09,-1.55,-20)): s.n(n_,None,'Armory',inst=ic(f'res://items/{f_}.tscn'),transform=T(x,y,z,ry=ry_))
+look('Strip',(2.9,.05,.07),(0,2.76,-1.9),glowm((1,.86,.6),1.8),'Armory')
+sign('Sign','Armory',(0,3.24,-2.0),'armory',2.5,0,False)
+s.n('Light','OmniLight3D','Armory',transform=T(.3,2.5,-.5),light_color='Color(1, 0.9, 0.72, 1)',light_energy=1.3,omni_range=3.4)
+s.n('Show','Marker3D','Armory',transform=T(.5,1.46,-1.42)); s.n('Camera','Camera3D','Armory',transform=T(.9,1.72,.62,ry=32,rx=-7),fov=50.0)
 # jukebox
 s.n('Jukebox','Node3D',script=s.e('Script','res://breakroom/jukebox.gd'),transform=T(-14,0,8.2,ry=90)); block('Case',(1.3,1.9,.8),(0,.95,0),s.mat((.55,.12,.14),0,.35),'Jukebox'); s.n('Arch','MeshInstance3D','Jukebox',transform=T(0,1.9,0,rx=90),mesh=s.r('CylinderMesh',material=s.mat((.55,.12,.14),0,.35),top_radius=.65,bottom_radius=.65,height=.8,radial_segments=20,rings=1)); s.n('Window','MeshInstance3D','Jukebox',transform=T(0,1.75,.38,rx=90),mesh=s.r('CylinderMesh',material=glowm((1,.75,.3),1.2),top_radius=.48,bottom_radius=.48,height=.08,radial_segments=20,rings=1))
 for i,(x,c) in enumerate(((-.5,(.3,.8,1)),(-.25,(1,.3,.6)),(0,(1,.8,.2)),(.25,(1,.3,.6)),(.5,(.3,.8,1)))): look(f'Tube{i}',(.09,.75,.05),(x,.62,.42),glowm(c),'Jukebox')
