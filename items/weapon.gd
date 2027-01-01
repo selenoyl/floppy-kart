@@ -38,7 +38,7 @@ const LOADS := {
 	Item.Kind.MACHINE_GUN: ["Box", "BoxLid", "Round0", "Round1", "Round2", "Round3", "Round4", "Link0", "Link1", "Link2", "Link3", "Link4"],
 }
 const LOADS_FROM := {
-	Item.Kind.RIFLE: Vector3(0, -0.45, 0.05), Item.Kind.BAZOOKA: Vector3(0, 0, -0.5), Item.Kind.TENNIS: Vector3(0, 0.45, 0),
+	Item.Kind.RIFLE: Vector3(0, -0.45, -0.08), Item.Kind.BAZOOKA: Vector3(0, 0, -0.5), Item.Kind.TENNIS: Vector3(0, 0.45, 0),
 	Item.Kind.MACHINE_GUN: Vector3(-0.1, -0.45, 0.05),
 }
 ## Where the right hand goes on each model, and the left one on the long ones.
@@ -48,7 +48,7 @@ const HANDLES := {
 	Item.Kind.GRENADE: Vector3(0, -0.02, 0.06), Item.Kind.DYNAMITE: Vector3(0, -0.04, 0.1),
 	Item.Kind.MACHINE_GUN: Vector3(0, -0.14, 0.18), Item.Kind.MINE: Vector3(0, -0.03, 0.12),
 }
-const GRIPS := {Item.Kind.RIFLE: Vector3(0, -0.1, -0.22), Item.Kind.BAZOOKA: Vector3(0, -0.14, -0.28), Item.Kind.SNIPER: Vector3(0, -0.08, -0.22), Item.Kind.MACHINE_GUN: Vector3(0, -0.085, -0.38)}
+const GRIPS := {Item.Kind.RIFLE: Vector3(0, -0.07, -0.27), Item.Kind.BAZOOKA: Vector3(0, -0.14, -0.28), Item.Kind.SNIPER: Vector3(0, -0.08, -0.22), Item.Kind.MACHINE_GUN: Vector3(0, -0.085, -0.38)}
 ## Where the eye goes to look down the sights, and how far the view then closes in.
 const SIGHTS := {
 	Item.Kind.BLUNDERBUSS: Vector3(0, 0.26, 0.36), Item.Kind.TENNIS: Vector3(-0.23, 0.175, 0.46),

@@ -694,7 +694,13 @@ s.box('AimArm',(.175,.02,.03),(-.1475,.05,-.1),gr); s.box('AimStalk',(.014,.1,.0
 # --- army things: three guns, a humvee and a tank
 s=Scene(); s.n('Rifle','Node3D',None); gm=s.mat((.13,.14,.15),.3,.45); ol=s.mat((.34,.4,.2),0,.6); tip=s.mat((1,.42,.08),0,.5)
 s.box('Body',(.07,.13,.4),(0,0,0),gm); s.box('Guard',(.085,.09,.3),(0,.01,-.33),ol); s.cyl('Barrel',.018,.018,.24,(0,.02,-.58),gm,rx=90); s.cyl('Tip',.032,.032,.07,(0,.02,-.71),tip,rx=90)
-s.box('Stock',(.06,.14,.26),(0,-.03,.32),ol); s.box('Handle',(.05,.17,.07),(0,-.14,.1),gm,rx=14); s.box('Magazine',(.05,.22,.1),(0,-.16,-.12),tip,rx=-12); s.box('Rail',(.03,.03,.34),(0,.08,0),gm); s.box('Sight',(.02,.07,.03),(0,.09,-.44),gm); s.box('Bead',(.01,.026,.01),(0,.127,-.44),tip); s.box('RearL',(.012,.05,.02),(-.022,.115,.13),gm); s.box('RearR',(.012,.05,.02),(.022,.115,.13),gm); s.box('RearFoot',(.056,.012,.02),(0,.097,.13),gm); s.save('items/rifle.tscn')
+s.box('Stock',(.06,.14,.26),(0,-.03,.32),ol); s.box('Handle',(.05,.17,.07),(0,-.14,.1),gm,rx=14); 
+# the magazine bends towards the barrel, in three pieces
+at_=(-.045,-.112); mids=[]
+for a_ in(7,20,33): step_=(-.085*cos(a_*pi/180),-.085*sin(a_*pi/180)); mids.append((at_[0]+step_[0]/2,at_[1]+step_[1]/2,a_)); at_=(at_[0]+step_[0],at_[1]+step_[1])
+y0_,z0_,a0_=mids[0]; s.box('Magazine',(.05,.107,.1),(0,y0_,z0_),tip,rx=a0_)
+for n_,(y_,z_,a_) in zip(('Bend','End'),mids[1:]): c_,d_=cos(a0_*pi/180),sin(a0_*pi/180); s.box(n_,(.05+.003*(1+(n_=='End')),.107,.1),(0,(y_-y0_)*c_+(z_-z0_)*d_,(z_-z0_)*c_-(y_-y0_)*d_),tip,rx=a_-a0_,parent='Magazine')
+s.box('Rail',(.03,.03,.34),(0,.08,0),gm); s.box('Sight',(.02,.07,.03),(0,.09,-.44),gm); s.box('Bead',(.01,.026,.01),(0,.127,-.44),tip); s.box('RearL',(.012,.05,.02),(-.022,.115,.13),gm); s.box('RearR',(.012,.05,.02),(.022,.115,.13),gm); s.box('RearFoot',(.056,.012,.02),(0,.097,.13),gm); s.save('items/rifle.tscn')
 s=Scene(); s.n('Bazooka','Node3D',None); ol=s.mat((.3,.36,.18),0,.6); dk=s.mat((.1,.1,.1),.2,.5); red=s.mat((.85,.2,.12),0,.5); yl=s.mat((.95,.75,.15),0,.6)
 s.cyl('Tube',.1,.1,1.1,(0,.05,-.05),ol,rx=90); s.cyl('Front',.14,.12,.1,(0,.05,-.62),dk,rx=-90); s.cyl('Back',.16,.1,.16,(0,.05,.56),dk,rx=90); s.cyl('Band',.107,.107,.07,(0,.05,-.4),yl,rx=90)
 s.cyl('Rocket',.07,.085,.16,(0,.05,-.68),red,rx=-90); s.cyl('Nose',.0,.07,.12,(0,.05,-.82),red,rx=-90); s.box('Handle',(.05,.18,.07),(0,-.13,.05),dk,rx=12); s.box('Grip',(.05,.14,.06),(0,-.1,-.28),dk); s.box('AimArm',(.13,.02,.03),(-.145,.07,-.2),dk); s.box('AimStalk',(.014,.09,.014),(-.2,.11,-.2),dk); aimer(s,-.2,.185,-.2,dk,s.mat((1,.42,.08),0,.5)); s.save('items/bazooka.tscn')
