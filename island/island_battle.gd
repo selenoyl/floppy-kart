@@ -97,6 +97,26 @@ func deploy_title(mine: FlagMatch.Player) -> String:
 	return "Join the %s" % SoccerMatch.TEAMS[mine.team].trim_prefix("The ")
 
 
+func home_of(team: int) -> Vector3:
+	return IslandGround.land.ships[team]
+
+
+func home_name() -> String:
+	return "Ship"
+
+
+func post_name(which: int) -> String:
+	return IslandGround.land.post_names[which]
+
+
+func shown() -> Rect2:
+	return IslandGround.land.shown
+
+
+func is_road(x: float, z: float) -> bool:
+	return IslandGround.road_gap(x, z) < 2.5
+
+
 func _new_brain() -> Node:
 	return IslandBrain.new()
 

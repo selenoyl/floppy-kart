@@ -59,7 +59,7 @@ static func worth(battle: IslandBattle, team: int, which: IslandBridge) -> float
 		var gap := which.to_local(ride.global_position if ride else there.dummy.global_position)
 		var is_on := is_on_deck(gap, 0.0)
 		if there.team == team:
-			var brain: IslandBrain = there.dummy.get_node_or_null("Brain")
+			var brain: FlagBrain = there.dummy.get_node_or_null("Brain")
 			if is_on_deck(gap, 5.0):
 				return 0.0
 			if drives and gap.length() < FRIENDS_FROM and not (brain and battle.bridge_between(ride.global_position, brain._post) != which):

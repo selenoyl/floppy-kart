@@ -51,7 +51,7 @@ static func is_busy(post: FlagMatch.Post) -> bool:
 
 ## Shows which way every flag is, at the edge of the screen when off it.
 class FlagMarks extends Control:
-	var battle: IslandBattle
+	var battle: Battle
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -92,7 +92,7 @@ class FlagMarks extends Control:
 
 ## All five below the clock, in the order they lie along the island.
 class FlagRow extends Control:
-	var battle: IslandBattle
+	var battle: Battle
 
 	func _process(_delta: float) -> void:
 		visible = battle.game.is_on()
@@ -109,7 +109,7 @@ class FlagRow extends Control:
 
 ## How far the flag is that you stand at.
 class TakingBar extends Control:
-	var battle: IslandBattle
+	var battle: Battle
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -353,11 +353,11 @@ func _on_news(news: FlagMatch.News, by: FlagMatch.Player, victim: FlagMatch.Play
 		FlagMatch.News.FELL_APART:
 			_add_news([[_name_of(victim), victim.team], ["fell apart", -1]], victim == mine)
 		FlagMatch.News.TAKEN:
-			_tell("The %s took the %s" % [_team(battle.game.news_team), IslandGround.land.post_names[battle.game.news_post]], battle.game.news_team)
+			_tell("The %s took the %s" % [_team(battle.game.news_team), battle.post_name(battle.game.news_post)], battle.game.news_team)
 			if mine and battle.game.news_team == mine.team:
 				battle.get_node("Cheer").play()
 		FlagMatch.News.LOST:
-			_tell("The %s lost the %s" % [_team(battle.game.news_team), IslandGround.land.post_names[battle.game.news_post]], battle.game.news_team)
+			_tell("The %s lost the %s" % [_team(battle.game.news_team), battle.post_name(battle.game.news_post)], battle.game.news_team)
 		FlagMatch.News.LAST_STAND:
 			_tell("The %s are out of tickets!" % _team(battle.game.news_team), battle.game.news_team)
 		FlagMatch.News.RAID:

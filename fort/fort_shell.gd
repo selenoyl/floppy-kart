@@ -515,7 +515,7 @@ func _build_pump(at: Vector3) -> void:
 	for piece: Array in [[from, middle], [middle, end]]:
 		var gap: Vector3 = piece[1] - piece[0]
 		_tube(0.055, gap.length() + 0.06, Transform3D(Basis(Quaternion(Vector3.UP, gap.normalized())), (piece[0] + piece[1]) / 2.0), _paint(DARK), -1.0, 7)
-	_sign("FILL HER UP\n%d SCRAP" % HordeMatch.OIL_PRICE, at + Vector3(1.0, 0, -0.1), -0.25, Vector2(1.5, 0.72), 0.27)
+	_sign("FILL HER UP\n%d SCRAP" % HordeMatch.OIL_PRICE, at + Vector3(1.3, 0, -0.1), -0.25, Vector2(1.5, 0.72), 0.27)
 	_block(at, Vector2.ONE * 0.45)
 
 

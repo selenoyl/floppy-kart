@@ -135,6 +135,28 @@ func _facing(_team: int, _where: int, _at: Vector3) -> float:
 	return 0.0
 
 
+## The middle of where a team comes from, and what that is called.
+func home_of(_team: int) -> Vector3:
+	return Vector3.ZERO
+
+
+func home_name() -> String:
+	return "Base"
+
+
+func post_name(_which: int) -> String:
+	return ""
+
+
+## What of the map is on the chart.
+func shown() -> Rect2:
+	return Rect2()
+
+
+func is_road(_x: float, _z: float) -> bool:
+	return false
+
+
 ## With choose_role, kit and choose_start.
 func _new_brain() -> Node:
 	return null

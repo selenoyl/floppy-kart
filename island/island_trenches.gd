@@ -81,7 +81,7 @@ func _is_taken(battle: IslandBattle, who: Dummy, spot: Spot) -> bool:
 	for there in battle.game.players:
 		if there.dummy == who or not is_instance_valid(there.dummy) or there.back_in >= 0.0:
 			continue
-		var brain: IslandBrain = there.dummy.get_node_or_null("Brain")
+		var brain: FlagBrain = there.dummy.get_node_or_null("Brain")
 		if there.dummy.global_position.distance_to(spot.at) < ELBOW_ROOM or brain and brain.dugout == spot:
 			return true
 	return false

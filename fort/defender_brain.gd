@@ -21,8 +21,8 @@ const ON_WALL := 2.0
 const SAVES_OIL_BELOW := 65.0
 
 var battle: HordeBattle
-## See IslandBrain.SKILLS.
-var skill: float = IslandBrain.SKILLS.pick_random()
+## See FlagBrain.SKILLS.
+var skill: float = FlagBrain.SKILLS.pick_random()
 
 var _post: Array = []
 var _until_post := 0.0

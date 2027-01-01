@@ -41,7 +41,7 @@ class IslandChart extends Control:
 	var picked := -1
 
 	func place(at: Vector3) -> Vector2:
-		return (Vector2(at.x, at.z) - IslandGround.land.shown.position) / IslandGround.land.shown.size * size
+		return (Vector2(at.x, at.z) - battle.shown().position) / battle.shown().size * size
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -131,7 +131,7 @@ func _add_spot(where: int) -> void:
 	_map.add_child(button)
 	var label := Label.new()
 	_write(label, 17, 6)
-	label.text = "Ship" if where == FlagMatch.SHIP else IslandGround.land.post_names[where]
+	label.text = battle.home_name() if where == FlagMatch.SHIP else battle.post_name(where)
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	label.offset_top = -3.0
@@ -252,7 +252,7 @@ func _process(delta: float) -> void:
 			_where = starts[-1]
 			_has_asked = false
 	if _spots:
-		_spots[FlagMatch.SHIP].position = _map.place(IslandGround.land.ships[mine.team]) - _spots[FlagMatch.SHIP].size / 2.0
+		_spots[FlagMatch.SHIP].position = _map.place(battle.home_of(mine.team)) - _spots[FlagMatch.SHIP].size / 2.0
 	var left := ceili(mine.back_in)
 	var can := game.can_start(mine.team, _where)
 	_go.disabled = left > 0 or not can or _has_asked and game.phase == FlagMatch.Phase.PLAYING
