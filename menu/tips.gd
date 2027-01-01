@@ -75,7 +75,7 @@ const ALL: Array[String] = [
 	"In a battle, sit down at an anti-air gun when you hear the siren. Aim a little ahead of the planes.",
 	"On Crash Island and Cold Snap there are planes on both ships and at both ends of the runway. They go where you look.",
 	"At Fort Scrap, keep the Replacements away from the oil tank. Pull the lever to drop the crusher on whoever is under it.",
-	"At Fort Scrap, scrap buys gun turrets, spare bodies and more oil. Press E at a gate to nail boards back on.",
+	"At Fort Scrap, scrap buys gun turrets, spare bodies and, between waves, more oil. Press E at a gate to nail boards back on.",
 	"At Fort Scrap, mechs soak up bullets. Use rockets, grenades or the crusher.",
 	"On Cold Snap, the lake is slippery for anything with wheels. Tanks don't mind.",
 	"On Cold Snap, a jeep that goes straight down the big slope flies off the ski jump.",

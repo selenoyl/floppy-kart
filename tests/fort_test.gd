@@ -289,15 +289,29 @@ func _shop() -> void:
 	_battle.press(_player, PlayerInput.INTERACT)
 	_check("nothing for nothing", _fight.oil == 40.0)
 	_fight.purses[me.id] = 200
+	_fight.stage = HordeMatch.Stage.FIGHT
 	_battle.press(_player, PlayerInput.INTERACT)
-	_check("oil for scrap", _fight.oil > 40.0 and _fight.purse_of(_player) == 200 - HordeMatch.OIL_PRICE, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
+	_battle.works._process(0.01)
+	_check("no oil while they attack, and the sign says so", _fight.oil == 40.0 and _battle.shell.oil_sign.text.ends_with("CLOSED"), _battle.shell.oil_sign.text)
+	_fight.stage = HordeMatch.Stage.BREAK
+	await _seconds(0.1)
+	_check("the sign has the price", _battle.shell.oil_sign.text.ends_with("75 SCRAP"), _battle.shell.oil_sign.text)
+	_battle.press(_player, PlayerInput.INTERACT)
+	_check("a full tank costs what is missing", _fight.oil == 100.0 and _fight.purse_of(_player) == 125, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
+	_fight.oil = 90.0
+	_check("the less is missing, the cheaper", _fight.oil_price() == 13, str(_fight.oil_price()))
+	_fight.oil = 20.0
+	_fight.purses[me.id] = 50
+	_battle.press(_player, PlayerInput.INTERACT)
+	_check("half the money gets half the oil", _fight.oil == 60.0 and _fight.purse_of(_player) == 0, "%.0f %d" % [_fight.oil, _fight.purse_of(_player)])
+	_fight.purses[me.id] = 200
 	_stand(FortShell.SPARE_SHOP + Vector3(0, 0.05, 1.2))
 	var spares: int = _fight.tickets[0]
 	_battle.press(_player, PlayerInput.INTERACT)
 	_check("a spare body for scrap", _fight.tickets[0] == spares + 1)
 	_stand(FortShell.SENTRY_SPOTS[0] + Vector3(1.2, 0.05, 0))
 	_battle.press(_player, PlayerInput.INTERACT)
-	_check("a sentry for scrap", _fight.sentries[0] and _fight.purse_of(_player) == 200 - HordeMatch.OIL_PRICE - HordeMatch.SPARE_PRICE - HordeMatch.SENTRY_PRICE)
+	_check("a sentry for scrap", _fight.sentries[0] and _fight.purse_of(_player) == 200 - HordeMatch.SPARE_PRICE - HordeMatch.SENTRY_PRICE)
 	var grunt: Object = _horde.add(0, Vector3(-28.0, 0, 15.0), Vector2(1, 0))
 	await _seconds(4.0)
 	_check("which takes care of whoever comes close", grunt not in _horde.all)

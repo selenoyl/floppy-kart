@@ -249,6 +249,9 @@ func _process(delta: float) -> void:
 			plank[1] = Vector3.ZERO
 			continue
 		plank[0].rotate(plank[2], delta * 5.0)
+	var price := "CLOSED" if fight.stage == HordeMatch.Stage.FIGHT and fight.is_on() else "%d SCRAP" % fight.oil_price() if fight.oil_price() > 0 else "FULL"
+	if not battle.shell.oil_sign.text.ends_with("\n" + price):
+		battle.shell.oil_sign.text = "FILL HER UP\n" + price
 	var goal := clampf(fight.oil / 100.0, 0.0, 1.0)
 	if goal < _level - 0.002 and not _bubbles.emitting and goal > 0.0:
 		_bubbles.restart()

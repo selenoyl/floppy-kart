@@ -17,8 +17,8 @@ const LEAST_SPARES := 4
 ## One board costs so much of a second to nail on.
 const NAIL_SECONDS := 0.35
 const SENTRY_PRICE := 60
-const OIL_PRICE := 25
-const OIL_POURED := 20.0
+## For each percent that is missing.
+const OIL_PRICE := 1.25
 const SPARE_PRICE := 20
 const CRUSHER_SECONDS := 40.0
 ## Everyone gets some of whatever is scrapped by anyone, or the robots with the
@@ -279,9 +279,22 @@ func owner_of(which: int) -> Dummy:
 	return _owners[which] if is_instance_valid(_owners[which]) else null
 
 
+## To fill up the tank. The more it has lost, the more that is.
+func oil_price() -> int:
+	return ceili((100.0 - oil) * OIL_PRICE - 0.01)
+
+
+## Only between waves. Whoever doesn't have enough gets as much as they can pay.
 func buy_oil(dummy: Dummy) -> void:
-	if oil < 99.5 and _pay(dummy, OIL_PRICE):
-		oil = minf(oil + OIL_POURED, 100.0)
+	if stage != Stage.BREAK:
+		battle.items.happen(Items.Event.BROKE, dummy.global_position + Vector3.UP)
+		return
+	var price := oil_price()
+	if price == 0:
+		return
+	var paid := clampi(purse_of(dummy), 1, price)
+	if _pay(dummy, paid):
+		oil = 100.0 if paid == price else minf(oil + paid / OIL_PRICE, 100.0)
 		_tell_everyone()
 
 

@@ -57,6 +57,8 @@ var gates: Array[Gate] = []
 var posts: Array = []
 ## Bottom and top of each ramp.
 var ramps: Array = []
+## What it costs to fill the tank changes all the time. See FortWorks.
+var oil_sign: Label3D
 
 static var _shapes := {}
 
@@ -280,10 +282,10 @@ func _board(text: String, size: Vector2, place: Transform3D, color: Color, ink: 
 
 
 ## On a post of its own.
-func _sign(text: String, at: Vector3, yaw: float, size: Vector2, letters: float) -> void:
+func _sign(text: String, at: Vector3, yaw: float, size: Vector2, letters: float) -> Label3D:
 	var here := _place(at, yaw)
 	_box(Vector3(0.11, 1.5 + size.y / 2.0, 0.11), here.translated_local(Vector3(0, 0.75 + size.y / 4.0, -0.095)), _wood(DARK_WOOD), false)
-	_board(text, size, here.translated_local(Vector3(0, 1.5, 0)), WOOD.lightened(0.12), Color(0.16, 0.09, 0.05), letters)
+	return _board(text, size, here.translated_local(Vector3(0, 1.5, 0)), WOOD.lightened(0.12), Color(0.16, 0.09, 0.05), letters)
 
 #endregion
 #region The fort
@@ -515,7 +517,7 @@ func _build_pump(at: Vector3) -> void:
 	for piece: Array in [[from, middle], [middle, end]]:
 		var gap: Vector3 = piece[1] - piece[0]
 		_tube(0.055, gap.length() + 0.06, Transform3D(Basis(Quaternion(Vector3.UP, gap.normalized())), (piece[0] + piece[1]) / 2.0), _paint(DARK), -1.0, 7)
-	_sign("FILL HER UP\n%d SCRAP" % HordeMatch.OIL_PRICE, at + Vector3(1.3, 0, -0.1), -0.25, Vector2(1.5, 0.72), 0.27)
+	oil_sign = _sign("FILL HER UP\nFULL", at + Vector3(1.3, 0, -0.1), -0.25, Vector2(1.5, 0.72), 0.27)
 	_block(at, Vector2.ONE * 0.45)
 
 

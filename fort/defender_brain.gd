@@ -19,6 +19,7 @@ const TOSS_RANGE := Vector2(8.0, 20.0)
 const BUNCH := 4
 const ON_WALL := 2.0
 const SAVES_OIL_BELOW := 65.0
+const LEAST_FOR_OIL := 15
 
 var battle: HordeBattle
 ## See FlagBrain.SKILLS.
@@ -118,7 +119,7 @@ func _run_errands(here: Vector3) -> void:
 		if fight.stage == HordeMatch.Stage.FIGHT and fight.left > 6 and _errand.y < 1.0:
 			_forget()
 		return
-	if fight.oil < SAVES_OIL_BELOW and fight.purse_of(_dummy) >= HordeMatch.OIL_PRICE:
+	if fight.oil < SAVES_OIL_BELOW and fight.stage == HordeMatch.Stage.BREAK and fight.purse_of(_dummy) >= LEAST_FOR_OIL:
 		_errand = FortShell.OIL_SHOP + Vector3(0, 0, 1.3)
 		_does = func() -> void:
 			fight.buy_oil(_dummy)
