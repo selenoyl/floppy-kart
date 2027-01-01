@@ -283,7 +283,6 @@ func _open_carousel(maps: Array[int], which: int, button: String) -> void:
 	_show_page(_where, "")
 	_change_robots(0)
 	_change_laps(0)
-	_cup.visible = not _is_for_lobby
 	_where.open(maps, which, button)
 
 
@@ -352,6 +351,8 @@ func _show_first_rule(which: int) -> void:
 	_rule_name.text = HouseRule.choice_name(which, Settings.first_rule)
 	_rule_row.modulate.a = 1.0 if Tracks.has_race(which) or Tracks.has_match(which) else 0.0
 	_rule_row.get_node("Title").text = HouseRule.title(which)
+	# That is for races, and there is no room for it next to the tickets.
+	_cup.visible = not _is_for_lobby and not Tracks.is_battle(which)
 	_change_laps(0)
 
 

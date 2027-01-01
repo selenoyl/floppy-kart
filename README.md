@@ -344,6 +344,7 @@ number down. This lists what it missed:
     godot --headless --path . -s tests/online_test.gd
     godot --headless --path . -s tests/online_test.gd -- lag
     godot --headless --path . -s tests/doorway_test.gd
+    godot --headless --fixed-fps 60 --path . -s tests/menu_fit_test.gd  # nothing hangs over the edge of the menus
     godot --headless --path . -s tests/lobby_test.gd
     godot --headless --path . -s tests/lobby_test.gd -- lag
     godot --headless --path . -s tests/online_kart_test.gd

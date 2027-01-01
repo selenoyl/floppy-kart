@@ -70,6 +70,11 @@ func _host_plays(_me: Node, guest: Node) -> void:
 	await _until(func() -> bool: return _link.notes.get("voting", false), 5.0)
 	_check("after the results, everyone gets to vote", online.is_voting and _game._next.visible and _link.notes.get("voting", false))
 	_check("the guest can't change the laps", not _link.notes.get("can_edit", true))
+	# Only a few maps are on offer, and not the last one if there are others.
+	_check("six maps to vote on, and the Break Room is one", online.choices.size() == 6 and online.choices.has(Tracks.BREAK_ROOM), str(online.choices))
+	if Tracks.LAB not in online.choices:
+		online.choices[0] = Tracks.LAB
+		online._share_votes()
 	online.vote(Tracks.STUNTS)
 	_check("not for the Stunt Bowl", 1 not in online.votes)
 	online.vote(Tracks.BREAK_ROOM)
